@@ -5756,3 +5756,9 @@ body:has(.npo--open.npo--vinyl) .radial-bubble { display: none; }
   box-shadow: 0 0 8px rgba(var(--accent-rgb), .3);
 }
 @media (prefers-reduced-motion: reduce) { .ember-row i { animation: none; } }
+
+/* iOS Safari zooms the page when a focused field's font is under 16px.
+   One rule for every field on touch screens keeps the layout native. */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: max(16px, 1em) !important; }
+}
