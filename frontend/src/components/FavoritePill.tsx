@@ -36,6 +36,20 @@ export const saveLocalPlaylists = (lists: Playlist[]) => {
   }
 }
 
+// One playlists request shared by every mounted pill. The Tracks page mounts a
+// pill per row (thousands), and a request each exhausted the browser's network
+// pool (ERR_INSUFFICIENT_RESOURCES) and froze the app. Reused for a short while;
+// opening the menu or changing a list always fetches fresh.
+let sharedPerm: { p: Promise<Playlist[]>; at: number } | null = null
+const loadPermLists = (fresh = false): Promise<Playlist[]> => {
+  if (fresh || !sharedPerm || Date.now() - sharedPerm.at > 30_000) {
+    const p = fetchPlaylists()
+    sharedPerm = { p, at: Date.now() }
+    p.catch(() => { if (sharedPerm?.p === p) sharedPerm = null })
+  }
+  return sharedPerm.p
+}
+
 type FavoritePillProps = {
   trackId: string
   // 'heart': only the favorite toggle, as a heart button (same Favorites action and state as the star). Default: the full pill.
@@ -67,20 +81,21 @@ export default function FavoritePill({ trackId, variant = 'pill', className }: F
   const menuRef = useRef<HTMLDivElement>(null)
 
   // Load playlists
-  const loadLists = async () => {
+  const loadLists = async (fresh = false) => {
     setLocalLists(getLocalPlaylists())
     try {
-      const serverLists = await fetchPlaylists()
+      const serverLists = await loadPermLists(fresh)
       setPermLists(serverLists)
     } catch (e) {
       console.error('Failed to fetch permanent playlists', e)
     }
   }
 
+  useEffect(() => { loadLists() }, [])
+
+  // Close dropdown on click outside — listen only while open, not once per mounted pill
   useEffect(() => {
-    loadLists()
-    
-    // Close dropdown on click outside
+    if (!isOpen) return
     const handleOutsideClick = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setIsOpen(false)
@@ -91,7 +106,7 @@ export default function FavoritePill({ trackId, variant = 'pill', className }: F
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick)
     }
-  }, [])
+  }, [isOpen])
 
   // Find all playlists containing this track
   const allLists = [
@@ -162,7 +177,7 @@ export default function FavoritePill({ trackId, variant = 'pill', className }: F
             await removeTrackFromPlaylist(listId, trackId, validPw)
           }
           // Refresh server list
-          const serverLists = await fetchPlaylists()
+          const serverLists = await loadPermLists(true)
           setPermLists(serverLists)
         } catch (e: any) {
           console.error(e)
@@ -222,7 +237,7 @@ export default function FavoritePill({ trackId, variant = 'pill', className }: F
         await createPlaylist(trimmedName, pw)
         setNewName('')
         // Refresh server list
-        const serverLists = await fetchPlaylists()
+        const serverLists = await loadPermLists(true)
         setPermLists(serverLists)
       } catch (e: any) {
         console.error(e)
@@ -316,7 +331,7 @@ export default function FavoritePill({ trackId, variant = 'pill', className }: F
         <div className="fav-sep" />
         <button 
           className="fav-arrow" 
-          onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); if (!isOpen) loadLists(); }}
+          onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); if (!isOpen) loadLists(true); }}
           title={t('playlist.add_to_playlist', { defaultValue: 'Add to playlist' })}
         >
           <IconChevronDown size={12} />
