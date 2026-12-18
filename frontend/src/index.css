@@ -2195,6 +2195,10 @@ button { cursor: pointer; border: none; background: none; color: inherit; font: 
   overflow: hidden;
 }
 .npo--open { opacity: 1; pointer-events: all; }
+/* Closed = only faded out, still on top (z-index 200). Some children turn
+   pointer-events back on (.vinyl-stage > *, the vinyl back button), which left
+   an invisible vinyl card swallowing hover and clicks over the page. */
+.npo:not(.npo--open) * { pointer-events: none !important; }
 
 .npo-bg {
   position: absolute;
