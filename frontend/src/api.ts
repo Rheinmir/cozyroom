@@ -98,8 +98,10 @@ export const saveLyrics = (trackId: string, lrc: string, password: string): Prom
 export const bustLyricsCache = (trackId: string, password: string): Promise<void> =>
   fetch(`${API}/lyrics/${trackId}`, { method: 'DELETE', headers: password ? { 'X-Owner-Password': password } : {} }).then(() => {})
 
-export const fetchLyricsTranslation = (trackId: string, lang = 'vi') =>
-  get<{ lines: string[] }>(`${API}/lyrics/${trackId}/translate?lang=${lang}`)
+// lines[i] translates orig[i]; source = the lyrics source that was translated
+export type LyricsTranslation = { lines: string[]; orig?: string[]; source?: string }
+export const fetchLyricsTranslation = (trackId: string, source = '', lang = 'vi') =>
+  get<LyricsTranslation>(`${API}/lyrics/${trackId}/translate?lang=${lang}${source ? `&source=${encodeURIComponent(source)}` : ''}`)
 
 export const detectLyricsLanguage = (text: string) =>
   get<{ lang: string; confidence: number }>(`${API}/lyrics/detect-language?text=${encodeURIComponent(text)}`)

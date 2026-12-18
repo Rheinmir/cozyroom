@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayer } from '../PlayerContext'
-import { fetchLyrics, saveLyrics, bustLyricsCache, fetchLyricsTranslation } from '../api'
+import { fetchLyrics, saveLyrics, bustLyricsCache, fetchLyricsTranslation, type LyricsTranslation } from '../api'
 import { useFlipUp } from '../useFlipPosition'
 import type { LyricsData, SourceInfo } from '../api'
 import { checkOwner, getOwnerPw, setOwnerPw, clearOwnerPw } from '../ownerAuth'
@@ -81,7 +81,8 @@ function LyricsView({ trackId, onTranslateActiveChange, onReady, autoTranslate, 
   useEffect(() => { localStorage.setItem('lyrics-manual-translate', manualOn ? '1' : '0') }, [manualOn])
   const manualOnRef = useRef(manualOn)
   manualOnRef.current = manualOn
-  const [translations, setTranslations] = useState<string[]>([])
+  // `req` = the source we asked for (the server may fall back to another one)
+  const [tr, setTr]                     = useState<(LyricsTranslation & { req: string }) | null>(null)
   const [translating, setTranslating]   = useState(false)
   const activeRef = useRef<HTMLDivElement>(null)
   const plainRef = useRef<HTMLPreElement>(null)
@@ -126,7 +127,7 @@ function LyricsView({ trackId, onTranslateActiveChange, onReady, autoTranslate, 
   useEffect(() => {
     prevIdxRef.current = -1
     setShowTr(false)
-    setTranslations([])
+    setTr(null)
     if (cache.has(trackId)) {
       const e = cache.get(trackId)
       setResults(e.results)
@@ -172,7 +173,11 @@ function LyricsView({ trackId, onTranslateActiveChange, onReady, autoTranslate, 
       }
     }
   } else {
-    synced.forEach((l, i) => pairs.push({ orig: l, tr: translations[i] ?? null }))
+    // Matched by line text, not index: the translation may come from another
+    // source or an older version of these lyrics, so indexes can't be trusted.
+    const trByText = new Map<string, string>()
+    tr?.orig?.forEach((o, i) => { if (tr.lines[i]) trByText.set(o.trim(), tr.lines[i]) })
+    synced.forEach(l => pairs.push({ orig: l, tr: trByText.get(l.text.trim()) ?? null }))
   }
 
   // currentPairIdx: last pair whose orig.time <= progress
@@ -185,23 +190,34 @@ function LyricsView({ trackId, onTranslateActiveChange, onReady, autoTranslate, 
   // idempotent, unlike the toggle below. Auto-translate must use this: if
   // it were routed through the toggle and somehow fired twice for the same
   // track, the second call would flip showTr back off even though
-  // `translations` still held valid data — data present, nothing rendered.
-  const loadAndShowTranslation = async () => {
-    if (isBilingual) { setShowTr(true); return }
+  // `tr` still held valid data — data present, nothing rendered.
+  // The fetch itself lives in the effect below, so it always sees the lyrics
+  // source on screen now — this is often called from a stale closure.
+  const loadAndShowTranslation = () => { setShowTr(true) }
+
+  // Fetch the translation of the source being shown; refetch when the user
+  // switches source. Session cache only counts for that same source.
+  const trSource = data?.source ?? ''
+  useEffect(() => {
+    if (!showTr || isBilingual || !trSource || tr?.req === trSource) return
     const ssKey = `lyr-tr:${trackId}`
-    const cached = sessionStorage.getItem(ssKey)
-    if (cached) {
-      try { setTranslations(JSON.parse(cached)); setShowTr(true); return } catch { /* fall through to refetch */ }
-    }
-    setTranslating(true)
     try {
-      const { lines } = await fetchLyricsTranslation(trackId)
-      setTranslations(lines)
-      sessionStorage.setItem(ssKey, JSON.stringify(lines))
-      setShowTr(true)
-    } catch { /* silently fail */ }
-    finally { setTranslating(false) }
-  }
+      const c = JSON.parse(sessionStorage.getItem(ssKey) || 'null')
+      if (c?.orig && c.req === trSource) { setTr(c); return }
+    } catch { /* refetch */ }
+    let live = true
+    setTranslating(true)
+    fetchLyricsTranslation(trackId, trSource)
+      .then(d => {
+        if (!live) return
+        const next = { ...d, req: trSource }
+        setTr(next)
+        sessionStorage.setItem(ssKey, JSON.stringify(next))
+      })
+      .catch(() => { if (live) setShowTr(false) })
+      .finally(() => { if (live) setTranslating(false) })
+    return () => { live = false; setTranslating(false) }
+  }, [showTr, isBilingual, trackId, trSource, tr?.req])
 
   const handleToggleTranslation = () => {
     const next = !manualOn

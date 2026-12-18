@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -857,17 +858,6 @@ func (h *handlers) translateLyricsHandler(w http.ResponseWriter, r *http.Request
 		lang = "vi"
 	}
 
-	// Check cache
-	var cachedJSON string
-	h.scanDB.QueryRowContext(r.Context(),
-		`SELECT lines_json FROM lyrics_translations WHERE track_id=$1 AND lang=$2`, id, lang,
-	).Scan(&cachedJSON)
-	if cachedJSON != "" {
-		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(cachedJSON))
-		return
-	}
-
 	// Get track meta to read local lyrics
 	meta, err := h.lib.TrackMeta(r.Context(), id)
 	if err != nil || meta == nil {
@@ -875,45 +865,57 @@ func (h *handlers) translateLyricsHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	// Collect best synced lines: sidecar > embedded > online cache
-	var synced []LyricLine
-	if sc, _ := fetchSidecar(meta.FilePath, h.lyricsDir, id); sc != nil && len(sc.Synced) > 0 {
-		synced = sc.Synced
-	} else if emb, _ := fetchEmbedded(meta.FilePath); emb != nil && len(emb.Synced) > 0 {
-		synced = emb.Synced
-	} else if cached, _ := h.lyrics.GetCached(r.Context(), id); cached != "" {
-		var results []LyricsResp
-		if json.Unmarshal([]byte(cached), &results) == nil {
-			for _, res := range results {
-				if len(res.Synced) > 0 {
-					synced = res.Synced
-					break
-				}
-			}
-		}
-	}
+	// Translate the source the client is showing (?source=), else sidecar > embedded > online cache
+	synced, source := h.translationSource(r.Context(), id, meta.FilePath, r.URL.Query().Get("source"))
 	if len(synced) == 0 {
 		http.Error(w, "no synced lyrics available", http.StatusNotFound)
 		return
 	}
 
-	// Extract original lines — skip same-timestamp translation lines (bilingual pairs)
-	origLines := make([]string, 0, len(synced)/2+1)
+	// Unique non-empty original lines — skip same-timestamp translation lines
+	// (bilingual pairs). The client matches translations to lines by this text,
+	// not by index, so a different source or edited lyrics can't shift them.
+	origLines := make([]string, 0, len(synced))
+	seen := make(map[string]bool, len(synced))
 	for i, l := range synced {
-		if i > 0 && l.Time == synced[i-1].Time {
+		text := strings.TrimSpace(l.Text)
+		if (i > 0 && l.Time == synced[i-1].Time) || text == "" || seen[text] {
 			continue
 		}
-		origLines = append(origLines, l.Text)
+		seen[text] = true
+		origLines = append(origLines, text)
 	}
 
-	translated, err := translateLines(origLines, lang)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadGateway)
+	// The cache is only valid for the exact lines it was made from — lyrics
+	// can be replaced after a translation was cached (sidecar saved, source switched).
+	var cachedJSON string
+	h.scanDB.QueryRowContext(r.Context(),
+		`SELECT lines_json FROM lyrics_translations WHERE track_id=$1 AND lang=$2`, id, lang,
+	).Scan(&cachedJSON)
+	var cached struct {
+		Lines []string `json:"lines"`
+		Orig  []string `json:"orig"`
+	}
+	var translated []string
+	if cachedJSON != "" && json.Unmarshal([]byte(cachedJSON), &cached) == nil &&
+		slices.Equal(cached.Orig, origLines) && len(cached.Lines) == len(origLines) {
+		translated = cached.Lines
+	}
+	fresh := translated == nil
+	if fresh {
+		if translated, err = translateLines(origLines, lang); err != nil {
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		}
+	}
+
+	out := map[string]interface{}{"lines": translated, "orig": origLines, "source": source}
+	b, _ := json.Marshal(out)
+	if !fresh {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(b)
 		return
 	}
-
-	out := map[string]interface{}{"lines": translated}
-	b, _ := json.Marshal(out)
 
 	// Cache in DB
 	h.scanDB.ExecContext(context.Background(),
@@ -923,6 +925,60 @@ func (h *handlers) translateLyricsHandler(w http.ResponseWriter, r *http.Request
 
 	w.Header().Set("Content-Type", "application/json")
 	w.Write(b)
+}
+
+// translationSource returns the synced lines of the named lyrics source and the
+// source actually used — falling back to sidecar > embedded > online cache when
+// the name is empty or that source has no synced lines.
+func (h *handlers) translationSource(ctx context.Context, id, filePath, want string) ([]LyricLine, string) {
+	sidecar := func() []LyricLine {
+		if sc, _ := fetchSidecar(filePath, h.lyricsDir, id); sc != nil {
+			return sc.Synced
+		}
+		return nil
+	}
+	embedded := func() []LyricLine {
+		if emb, _ := fetchEmbedded(filePath); emb != nil {
+			return emb.Synced
+		}
+		return nil
+	}
+	online := func(name string) ([]LyricLine, string) {
+		cached, _ := h.lyrics.GetCached(ctx, id)
+		var results []LyricsResp
+		if cached == "" || json.Unmarshal([]byte(cached), &results) != nil {
+			return nil, ""
+		}
+		for _, res := range results {
+			if len(res.Synced) > 0 && (name == "" || res.Source == name) {
+				return res.Synced, res.Source
+			}
+		}
+		return nil, ""
+	}
+
+	switch want {
+	case "":
+	case "sidecar":
+		if s := sidecar(); len(s) > 0 {
+			return s, want
+		}
+	case "embedded":
+		if s := embedded(); len(s) > 0 {
+			return s, want
+		}
+	default:
+		if s, src := online(want); len(s) > 0 {
+			return s, src
+		}
+	}
+	if s := sidecar(); len(s) > 0 {
+		return s, "sidecar"
+	}
+	if s := embedded(); len(s) > 0 {
+		return s, "embedded"
+	}
+	return online("")
 }
 
 // warmOnlineCache fetches online sources in the background and persists via usecase.
