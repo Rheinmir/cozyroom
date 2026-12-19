@@ -8,7 +8,32 @@ use std::io::{self, Write};
 
 struct GoFormatter;
 
+/// strconv.AppendFloat(f, 'f' or 'e', -1, 64) the way encoding/json uses it:
+/// shortest round-trip digits, no trailing ".0", exponent form below 1e-6 or from 1e21,
+/// and "e-07" shortened to "e-7".
+pub fn go_float(f: f64) -> String {
+    let a = f.abs();
+    if a != 0.0 && (a < 1e-6 || a >= 1e21) {
+        let s = format!("{f:e}"); // e.g. "1e-7", "1.5e21"
+        let (mant, exp) = s.split_once('e').unwrap();
+        let exp: i32 = exp.parse().unwrap();
+        let sign = if exp < 0 { '-' } else { '+' };
+        let e = exp.abs();
+        return if e < 10 && exp < 0 { format!("{mant}e{sign}{e}") } else { format!("{mant}e{sign}{e:02}") };
+    }
+    let s = format!("{f}");
+    s
+}
+
 impl Formatter for GoFormatter {
+    fn write_f64<W: ?Sized + Write>(&mut self, w: &mut W, value: f64) -> io::Result<()> {
+        w.write_all(go_float(value).as_bytes())
+    }
+
+    fn write_f32<W: ?Sized + Write>(&mut self, w: &mut W, value: f32) -> io::Result<()> {
+        w.write_all(go_float(value as f64).as_bytes())
+    }
+
     fn write_string_fragment<W: ?Sized + Write>(&mut self, w: &mut W, fragment: &str) -> io::Result<()> {
         let mut start = 0;
         for (i, c) in fragment.char_indices() {
@@ -64,4 +89,16 @@ pub fn ok<T: Serialize + ?Sized>(cache: Option<&'static str>, v: &T) -> Response
     }
     h.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
     res
+}
+
+#[cfg(test)]
+mod tests {
+    use super::go_float;
+    #[test]
+    fn floats_like_go() {
+        for (f, want) in [(0.0, "0"), (42.5, "42.5"), (1.0, "1"), (-3.0, "-3"), (0.1, "0.1"), (1e-7, "1e-7"),
+                          (1.5e-10, "1.5e-10"), (1e21, "1e+21"), (123456789.0, "123456789"), (42.099998474121094, "42.099998474121094")] {
+            assert_eq!(go_float(f), want, "{f}");
+        }
+    }
 }

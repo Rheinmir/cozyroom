@@ -158,3 +158,4 @@
 | [sources/draft/280726-fix-chunk-repeat-ios-background-fe.md](sources/draft/280726-fix-chunk-repeat-ios-background-fe.md) | draft (done) | Fix chunk lặp (backoff+guard retry) + iOS không chạy nền (skip AudioContext) — implement + deploy K8s thật |
 | [sources/draft/191226-rust-backend-rewrite-be.md](sources/draft/191226-rust-backend-rewrite-be.md) | draft (approved) | Viết lại backend Go sang Rust, chuyển một lần; cổng đối chiếu hợp đồng trên bản sao DB |
 | [sources/draft/191226-rust-backend-rewrite-be-PLAN.md](sources/draft/191226-rust-backend-rewrite-be-PLAN.md) | draft (proposed) | PLAN 1: testenv + corpus + khung Rust + thư viện nhạc (T1–T4) |
+| [sources/draft/191226-rust-backend-rewrite-be-PLAN-2.md](sources/draft/191226-rust-backend-rewrite-be-PLAN-2.md) | draft (done) | PLAN 2: stream, video, HLS, ảnh bìa, tiến độ phát — 0 khác biệt với Go |

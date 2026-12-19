@@ -1671,3 +1671,6 @@
 
 ## 2026-12-19 — plan — rust-backend-rewrite-be-PLAN
 - PLAN 1 (T1–T4). PLAN 2–8 viết sau khi PLAN 1 xong.
+
+## 2026-12-20 — plan — rust-backend-rewrite-be-PLAN-2
+- PLAN 2 (T5 media) xong: diff media 62 case 0 khác biệt 5/5 lượt; streaming không buffer (RSS ~4 MiB khi tải 556 MB).

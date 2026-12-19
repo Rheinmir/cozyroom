@@ -10,25 +10,47 @@ deep-set (as json-set, but every nested array is order-insensitive: for endpoint
 ORDER BY has ties that Postgres breaks non-deterministically, even in Go itself).
 Optional "ignore": [keys] drops those keys everywhere before comparing (values Go picks
 arbitrarily among ties, e.g. a genre's cover)."""
-import json, sys, pathlib, urllib.request, urllib.error
+import json, sys, pathlib, hashlib, urllib.request, urllib.error
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k): return None   # report 3xx as-is (smart stream redirects)
+
+OPENER = urllib.request.build_opener(NoRedirect)
 HERE = pathlib.Path(__file__).resolve().parent
-KEEP = ("content-type", "cache-control", "retry-after", "content-range", "accept-ranges")
+KEEP = ("content-type", "cache-control", "retry-after", "content-range", "accept-ranges",
+        "last-modified", "x-quality", "x-cache", "location", "content-length", "x-accel-buffering")
 
 def fetch(base, case):
     data = None
     headers = dict(case.get("headers", {}))
-    if "body" in case:
+    if "raw" in case:
+        data = case["raw"].encode()
+    elif "body" in case:
         data = json.dumps(case["body"]).encode()
         headers.setdefault("Content-Type", "application/json")
     req = urllib.request.Request(base + case["path"], data=data, method=case.get("method", "GET"), headers=headers)
     try:
-        r = urllib.request.urlopen(req, timeout=30)
+        r = OPENER.open(req, timeout=120)
         status, hdrs, body = r.status, r.headers, r.read()
     except urllib.error.HTTPError as e:
         status, hdrs, body = e.code, e.headers, e.read()
-    return {"status": status,
-            "headers": {k: hdrs.get(k) for k in KEEP if hdrs.get(k) is not None},
-            "body": body.decode("utf-8", "replace")}
+    h = {k: hdrs.get(k) for k in KEEP if hdrs.get(k) is not None}
+    if case.get("rule") == "bin":
+        return {"status": status, "headers": h, "body": {"len": len(body), "sha256": hashlib.sha256(body).hexdigest()}}
+    if case.get("rule") == "jpeg":
+        return {"status": status, "headers": h, "body": {"jpeg_size": jpeg_size(body)}}
+    return {"status": status, "headers": h, "body": body.decode("utf-8", "replace")}
+
+def jpeg_size(b):
+    """(width, height) from the first SOFn marker, or None."""
+    i = 2
+    while i + 9 < len(b):
+        if b[i] != 0xFF: i += 1; continue
+        m = b[i + 1]
+        if m in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            return [b[i + 7] << 8 | b[i + 8], b[i + 5] << 8 | b[i + 6]]
+        i += 2 + (b[i + 2] << 8 | b[i + 3])
+    return None
 
 def shape(v):
     if isinstance(v, dict): return {k: shape(x) for k, x in sorted(v.items())}
@@ -42,8 +64,18 @@ def deep(v, ignore):
 
 def canon(case, resp):
     rule = case.get("rule", "exact")
-    out = {"status": resp["status"], "headers": resp["headers"]}
+    out = {"status": resp["status"], "headers": {k: v for k, v in resp["headers"].items() if k not in case.get("ignore_headers", [])}}
     body = resp["body"]
+    if rule == "bin":
+        out["body"] = body
+        return out
+    if rule == "jpeg":   # re-encoded images: bytes differ by encoder, compare the dimensions
+        out["headers"].pop("content-length", None)
+        out["body"] = body
+        return out
+    # Go sends small bodies with Content-Length and large ones chunked; irrelevant
+    # for JSON/text clients, so it is only compared for binary content.
+    out["headers"].pop("content-length", None)
     if rule == "exact":
         out["body"] = body
     else:

@@ -1,0 +1,377 @@
+[
+{
+"id": "cover",
+"path": "/api/covers/00037fe9c97183fa",
+"rule": "bin"
+},
+{
+"id": "cover-w200",
+"path": "/api/covers/00037fe9c97183fa?w=200",
+"rule": "jpeg",
+"ignore_headers": [
+"last-modified"
+]
+},
+{
+"id": "cover-w80",
+"path": "/api/covers/00037fe9c97183fa?w=80",
+"rule": "jpeg",
+"ignore_headers": [
+"last-modified"
+]
+},
+{
+"id": "cover-w-not-whitelisted",
+"path": "/api/covers/00037fe9c97183fa?w=999",
+"rule": "bin"
+},
+{
+"id": "cover-range",
+"path": "/api/covers/00037fe9c97183fa",
+"headers": {
+"Range": "bytes=0-99"
+},
+"rule": "bin"
+},
+{
+"id": "cover-not-modified",
+"path": "/api/covers/00037fe9c97183fa",
+"headers": {
+"If-Modified-Since": "Sat, 01 Jan 2050 00:00:00 GMT"
+},
+"rule": "bin"
+},
+{
+"id": "cover-missing",
+"path": "/api/covers/ffffffffffffffff"
+},
+{
+"id": "cover-bad-id",
+"path": "/api/covers/not-an-id"
+},
+{
+"id": "cover-yt-cached",
+"path": "/api/covers/yt:1PVDJvCGuFA",
+"rule": "bin"
+},
+{
+"id": "cover-yt-bad",
+"path": "/api/covers/yt:short"
+},
+{
+"id": "artist-image",
+"path": "/api/artist-images/0042876d6f9985bb",
+"rule": "bin"
+},
+{
+"id": "artist-image-w300",
+"path": "/api/artist-images/0042876d6f9985bb?w=300",
+"rule": "jpeg",
+"ignore_headers": [
+"last-modified"
+]
+},
+{
+"id": "artist-image-bad",
+"path": "/api/artist-images/xyz"
+},
+{
+"id": "track-cover-cached",
+"path": "/api/track-covers/003a9c1ed14a6025",
+"rule": "bin"
+},
+{
+"id": "track-cover-fallback-album",
+"path": "/api/track-covers/013836070669d25f?album=4e1ebe35ab77949f",
+"rule": "bin"
+},
+{
+"id": "track-cover-no-album",
+"path": "/api/track-covers/ffffffffffffffff"
+},
+{
+"id": "track-cover-bad",
+"path": "/api/track-covers/bad"
+},
+{
+"id": "stream-mp3",
+"path": "/stream/013836070669d25f",
+"rule": "bin"
+},
+{
+"id": "stream-mp3-range-head",
+"path": "/stream/013836070669d25f",
+"headers": {
+"Range": "bytes=0-1023"
+},
+"rule": "bin"
+},
+{
+"id": "stream-mp3-range-open",
+"path": "/stream/013836070669d25f",
+"headers": {
+"Range": "bytes=1000000-"
+},
+"rule": "bin"
+},
+{
+"id": "stream-mp3-range-suffix",
+"path": "/stream/013836070669d25f",
+"headers": {
+"Range": "bytes=-500"
+},
+"rule": "bin"
+},
+{
+"id": "stream-mp3-range-unsatisfiable",
+"path": "/stream/013836070669d25f",
+"headers": {
+"Range": "bytes=999999999-"
+},
+"rule": "bin"
+},
+{
+"id": "stream-flac",
+"path": "/stream/e26b3236e99c18ce",
+"headers": {
+"Range": "bytes=0-65535"
+},
+"rule": "bin"
+},
+{
+"id": "stream-mp3-320-miss",
+"path": "/stream/013836070669d25f?q=320",
+"rule": "bin"
+},
+{
+"id": "stream-mp3-320-hit",
+"path": "/stream/013836070669d25f?q=320",
+"rule": "bin",
+"ignore_headers": [
+"last-modified"
+]
+},
+{
+"id": "stream-flac-clean-miss",
+"path": "/stream/e26b3236e99c18ce?q=lossless-clean",
+"rule": "bin"
+},
+{
+"id": "stream-flac-clean-hit",
+"path": "/stream/e26b3236e99c18ce?q=lossless-clean",
+"rule": "bin",
+"ignore_headers": [
+"last-modified"
+]
+},
+{
+"id": "stream-mp3-clean-is-passthrough",
+"path": "/stream/013836070669d25f?q=lossless-clean",
+"headers": {
+"Range": "bytes=0-99"
+},
+"rule": "bin"
+},
+{
+"id": "stream-missing",
+"path": "/stream/ffffffffffffffff"
+},
+{
+"id": "videos",
+"path": "/api/videos"
+},
+{
+"id": "stream-video-missing-file",
+"path": "/stream-video/0de1d582"
+},
+{
+"id": "stream-video-unknown",
+"path": "/stream-video/nope"
+},
+{
+"id": "smart-stream-chrome",
+"path": "/api/videos/0de1d582/stream",
+"headers": {
+"User-Agent": "Mozilla/5.0 Chrome/120"
+}
+},
+{
+"id": "smart-stream-safari",
+"path": "/api/videos/0de1d582/stream",
+"headers": {
+"User-Agent": "Mozilla/5.0 Safari/605"
+}
+},
+{
+"id": "smart-stream-unknown",
+"path": "/api/videos/nope/stream"
+},
+{
+"id": "video-poster",
+"path": "/api/video-posters/0de1d582"
+},
+{
+"id": "trickplay-meta",
+"path": "/api/trickplay/0de1d582"
+},
+{
+"id": "trickplay-meta-unknown",
+"path": "/api/trickplay/nope"
+},
+{
+"id": "trickplay-sprite-missing",
+"path": "/api/trickplay/0de1d582/sprite"
+},
+{
+"id": "hls-bad-file",
+"path": "/hls/0de1d582/evil.sh"
+},
+{
+"id": "hls-unknown-video",
+"path": "/hls/nope/index.m3u8"
+},
+{
+"id": "hls-index-missing-file",
+"path": "/hls/0de1d582/index.m3u8"
+},
+{
+"id": "progress-empty",
+"path": "/api/playback/progress/track/013836070669d25f"
+},
+{
+"id": "progress-bad-type",
+"path": "/api/playback/progress/podcast/013836070669d25f"
+},
+{
+"id": "progress-bad-id",
+"path": "/api/playback/progress/track/xyz"
+},
+{
+"id": "progress-set",
+"method": "POST",
+"path": "/api/playback/progress",
+"body": {
+"item_type": "track",
+"item_id": "013836070669d25f",
+"position_s": 42.5
+}
+},
+{
+"id": "progress-after-set",
+"path": "/api/playback/progress/track/013836070669d25f",
+"rule": "deep-set",
+"ignore": [
+"updated_at"
+]
+},
+{
+"id": "progress-set-bad-type",
+"method": "POST",
+"path": "/api/playback/progress",
+"body": {
+"item_type": "x",
+"item_id": "013836070669d25f",
+"position_s": 1
+}
+},
+{
+"id": "progress-set-bad-id",
+"method": "POST",
+"path": "/api/playback/progress",
+"body": {
+"item_type": "video",
+"item_id": "nope",
+"position_s": 1
+}
+},
+{
+"id": "progress-set-bad-body",
+"method": "POST",
+"path": "/api/playback/progress",
+"raw": "not json"
+},
+{
+"id": "playback-error",
+"method": "POST",
+"path": "/api/playback/error",
+"body": {
+"track_id": "013836070669d25f",
+"error_code": 3,
+"error_message": "decode"
+}
+},
+{
+"id": "playback-error-bad-body",
+"method": "POST",
+"path": "/api/playback/error",
+"raw": "{"
+},
+{
+"id": "sample-smart-chrome",
+"path": "/api/videos/aaaaaaaaaaaaaaaa/stream",
+"headers": {
+"User-Agent": "Mozilla/5.0 Chrome/120"
+}
+},
+{
+"id": "sample-smart-safari",
+"path": "/api/videos/aaaaaaaaaaaaaaaa/stream",
+"headers": {
+"User-Agent": "Mozilla/5.0 Safari/605"
+}
+},
+{
+"id": "sample-stream-video",
+"path": "/stream-video/aaaaaaaaaaaaaaaa",
+"rule": "bin"
+},
+{
+"id": "sample-stream-video-range",
+"path": "/stream-video/aaaaaaaaaaaaaaaa",
+"headers": {
+"Range": "bytes=100-4195"
+},
+"rule": "bin"
+},
+{
+"id": "sample-stream-video-ims-ignored",
+"path": "/stream-video/aaaaaaaaaaaaaaaa",
+"headers": {
+"If-Modified-Since": "Sat, 01 Jan 2050 00:00:00 GMT",
+"Range": "bytes=0-9"
+},
+"rule": "bin"
+},
+{
+"id": "sample-poster",
+"path": "/api/video-posters/aaaaaaaaaaaaaaaa",
+"rule": "jpeg",
+"ignore_headers": [
+"last-modified"
+]
+},
+{
+"id": "sample-hls-index",
+"path": "/hls/aaaaaaaaaaaaaaaa/index.m3u8"
+},
+{
+"id": "sample-hls-seg0",
+"path": "/hls/aaaaaaaaaaaaaaaa/00000.ts",
+"rule": "bin",
+"ignore_headers": [
+"last-modified"
+]
+},
+{
+"id": "sample-hls-seg-last",
+"path": "/hls/aaaaaaaaaaaaaaaa/00002.ts",
+"rule": "bin",
+"ignore_headers": [
+"last-modified"
+]
+},
+{
+"id": "sample-trickplay-first",
+"path": "/api/trickplay/aaaaaaaaaaaaaaaa"
+}
+]
