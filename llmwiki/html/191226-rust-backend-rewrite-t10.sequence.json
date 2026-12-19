@@ -1,0 +1,133 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T10 Background jobs",
+  "viewBox": [
+   850,
+   504
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "fs",
+   "type": "database",
+   "label": "Media files",
+   "sublabel": "/music /data"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  },
+  {
+   "id": "ext",
+   "type": "external",
+   "label": "External APIs",
+   "sublabel": "lrclib/Google"
+  },
+  {
+   "id": "bots",
+   "type": "external",
+   "label": "Bots",
+   "sublabel": "TG/Discord"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 374,
+   "label": "Background jobs"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "rs",
+   "to": "fs",
+   "y": 170,
+   "label": "scanner walks /music",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "rs",
+   "to": "copy",
+   "y": 216,
+   "label": "upsert artists/albums/tracks (1 tx)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "rs",
+   "to": "ext",
+   "y": 262,
+   "label": "Deezer artist images",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "bots",
+   "to": "rs",
+   "y": 308,
+   "label": "Telegram / Discord / Teams messages",
+   "variant": "default"
+  },
+  {
+   "id": "m5",
+   "from": "rs",
+   "to": "bots",
+   "y": 354,
+   "label": "replies (allowed user only)",
+   "variant": "security"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "rs",
+   "from": 164,
+   "to": 362,
+   "type": "backend"
+  },
+  {
+   "participant": "bots",
+   "from": 302,
+   "to": 362,
+   "type": "external"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  },
+  {
+   "dot": "orange",
+   "title": "Internal steps",
+   "items": [
+    "cron manager ticks",
+    "/metrics same names"
+   ]
+  }
+ ]
+}

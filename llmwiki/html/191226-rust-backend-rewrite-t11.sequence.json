@@ -1,0 +1,119 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T11 Schema migration",
+  "viewBox": [
+   820,
+   480
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "harness",
+   "type": "messagebus",
+   "label": "Contract harness",
+   "sublabel": "corpus/diff"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 328,
+   "label": "Schema migration"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "harness",
+   "to": "copy",
+   "y": 170,
+   "label": "schema dump before",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "harness",
+   "to": "rs",
+   "y": 216,
+   "label": "start Rust (runs migrate)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "rs",
+   "to": "copy",
+   "y": 262,
+   "label": "CREATE TABLE IF NOT EXISTS x36 (idempotent)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "harness",
+   "to": "copy",
+   "y": 308,
+   "label": "schema dump after",
+   "variant": "emphasis"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "harness",
+   "from": 164,
+   "to": 316,
+   "type": "messagebus"
+  },
+  {
+   "participant": "copy",
+   "from": 164,
+   "to": 316,
+   "type": "database"
+  },
+  {
+   "participant": "rs",
+   "from": 210,
+   "to": 270,
+   "type": "backend"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  },
+  {
+   "dot": "orange",
+   "title": "Internal steps",
+   "items": [
+    "diff before/after = empty",
+    "fail -> block cutover"
+   ]
+  }
+ ]
+}

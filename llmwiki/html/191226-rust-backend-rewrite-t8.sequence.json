@@ -1,0 +1,146 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T8 AI and MCP",
+  "viewBox": [
+   820,
+   550
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "owner",
+   "type": "external",
+   "label": "Owner",
+   "sublabel": "PWA"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  },
+  {
+   "id": "llm",
+   "type": "external",
+   "label": "LLM providers",
+   "sublabel": "chat/tools"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 420,
+   "label": "AI and MCP"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "owner",
+   "to": "rs",
+   "y": 170,
+   "label": "POST /api/ai/chat",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "rs",
+   "to": "copy",
+   "y": 216,
+   "label": "load session + history",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "rs",
+   "to": "llm",
+   "y": 262,
+   "label": "provider request (stream)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "llm",
+   "to": "rs",
+   "y": 308,
+   "label": "tokens / tool calls",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "rs",
+   "to": "copy",
+   "y": 354,
+   "label": "save messages + usage stats",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m6",
+   "from": "rs",
+   "to": "owner",
+   "y": 400,
+   "label": "streamed reply",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "owner",
+   "from": 164,
+   "to": 408,
+   "type": "external"
+  },
+  {
+   "participant": "rs",
+   "from": 164,
+   "to": 408,
+   "type": "backend"
+  },
+  {
+   "participant": "copy",
+   "from": 210,
+   "to": 362,
+   "type": "database"
+  },
+  {
+   "participant": "llm",
+   "from": 256,
+   "to": 316,
+   "type": "external"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  },
+  {
+   "dot": "orange",
+   "title": "Internal steps",
+   "items": [
+    "run MCP tools (library, search)"
+   ]
+  }
+ ]
+}

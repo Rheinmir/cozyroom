@@ -1,0 +1,173 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T12 Shadow and cutover",
+  "viewBox": [
+   1020,
+   596
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "owner",
+   "type": "external",
+   "label": "Owner",
+   "sublabel": "PWA"
+  },
+  {
+   "id": "nginx",
+   "type": "frontend",
+   "label": "nginx",
+   "sublabel": "/api rewrite"
+  },
+  {
+   "id": "go",
+   "type": "backend",
+   "label": "Go backend",
+   "sublabel": "golden"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  },
+  {
+   "id": "k8s",
+   "type": "security",
+   "label": "k8s rollout",
+   "sublabel": "Deployment"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 466,
+   "label": "Shadow and cutover"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "owner",
+   "to": "nginx",
+   "y": 170,
+   "label": "real GET requests",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "nginx",
+   "to": "go",
+   "y": 216,
+   "label": "serve (user sees Go)",
+   "variant": "default"
+  },
+  {
+   "id": "m3",
+   "from": "nginx",
+   "to": "rs",
+   "y": 262,
+   "label": "mirror GET (response discarded)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "rs",
+   "to": "copy",
+   "y": 308,
+   "label": "reads on DB copy",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m5",
+   "from": "k8s",
+   "to": "rs",
+   "y": 354,
+   "label": "switch Deployment image to Rust",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m6",
+   "from": "owner",
+   "to": "rs",
+   "y": 400,
+   "label": "UAT checklist",
+   "variant": "default"
+  },
+  {
+   "id": "m7",
+   "from": "k8s",
+   "to": "go",
+   "y": 446,
+   "label": "rollback in 1 command (if fail)",
+   "variant": "security"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "owner",
+   "from": 164,
+   "to": 408,
+   "type": "external"
+  },
+  {
+   "participant": "nginx",
+   "from": 164,
+   "to": 270,
+   "type": "frontend"
+  },
+  {
+   "participant": "go",
+   "from": 210,
+   "to": 454,
+   "type": "backend"
+  },
+  {
+   "participant": "rs",
+   "from": 256,
+   "to": 408,
+   "type": "backend"
+  },
+  {
+   "participant": "k8s",
+   "from": 348,
+   "to": 454,
+   "type": "security"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  },
+  {
+   "dot": "orange",
+   "title": "Internal steps",
+   "items": [
+    "log Go vs Rust diff",
+    "tag Go -> :k8s-pre-rust"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T3 Rust skeleton",
+  "viewBox": [
+   820,
+   504
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "owner",
+   "type": "external",
+   "label": "Owner",
+   "sublabel": "PWA"
+  },
+  {
+   "id": "nginx",
+   "type": "frontend",
+   "label": "nginx",
+   "sublabel": "/api rewrite"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 374,
+   "label": "Rust skeleton"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "owner",
+   "to": "nginx",
+   "y": 170,
+   "label": "GET /api/v1/stats",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "nginx",
+   "to": "rs",
+   "y": 216,
+   "label": "rewrite -> GET /api/stats",
+   "variant": "default"
+  },
+  {
+   "id": "m3",
+   "from": "rs",
+   "to": "copy",
+   "y": 262,
+   "label": "sqlx pool (Postgres 16)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "copy",
+   "to": "rs",
+   "y": 308,
+   "label": "rows",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "rs",
+   "to": "nginx",
+   "y": 354,
+   "label": "200 JSON (same shape)",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "nginx",
+   "from": 164,
+   "to": 362,
+   "type": "frontend"
+  },
+  {
+   "participant": "rs",
+   "from": 210,
+   "to": 362,
+   "type": "backend"
+  },
+  {
+   "participant": "copy",
+   "from": 256,
+   "to": 316,
+   "type": "database"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  },
+  {
+   "dot": "orange",
+   "title": "Internal steps",
+   "items": [
+    "axum router + panic recovery + metrics"
+   ]
+  }
+ ]
+}

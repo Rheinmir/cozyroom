@@ -1,0 +1,140 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T1 Contract corpus",
+  "viewBox": [
+   820,
+   550
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "harness",
+   "type": "messagebus",
+   "label": "Contract harness",
+   "sublabel": "corpus/diff"
+  },
+  {
+   "id": "go",
+   "type": "backend",
+   "label": "Go backend",
+   "sublabel": "golden"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  },
+  {
+   "id": "fs",
+   "type": "database",
+   "label": "Media files",
+   "sublabel": "/music /data"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 420,
+   "label": "Contract corpus"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "harness",
+   "to": "go",
+   "y": 170,
+   "label": "list 142 routes (routes.go)",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "harness",
+   "to": "go",
+   "y": 216,
+   "label": "GET each route x edge inputs",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "go",
+   "to": "copy",
+   "y": 262,
+   "label": "SQL reads",
+   "variant": "default"
+  },
+  {
+   "id": "m4",
+   "from": "go",
+   "to": "fs",
+   "y": 308,
+   "label": "file / Range reads",
+   "variant": "default"
+  },
+  {
+   "id": "m5",
+   "from": "go",
+   "to": "harness",
+   "y": 354,
+   "label": "status + headers + body",
+   "variant": "return"
+  },
+  {
+   "id": "m6",
+   "from": "harness",
+   "to": "copy",
+   "y": 400,
+   "label": "snapshot rows before/after writes",
+   "variant": "emphasis"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "harness",
+   "from": 164,
+   "to": 408,
+   "type": "messagebus"
+  },
+  {
+   "participant": "go",
+   "from": 164,
+   "to": 362,
+   "type": "backend"
+  },
+  {
+   "participant": "copy",
+   "from": 256,
+   "to": 408,
+   "type": "database"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  },
+  {
+   "dot": "orange",
+   "title": "Internal steps",
+   "items": [
+    "save corpus/*.json"
+   ]
+  }
+ ]
+}

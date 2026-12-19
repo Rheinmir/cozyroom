@@ -1665,3 +1665,9 @@
 - Bo nut "Bat dau nghe" (+ key vinyl.cta, CSS .vinyl-cta). Cho nut: hang transport shuffle/prev/next/repeat (icon that: IconPrev/IconNext/IconShuffle/IconRepeat). Truoc do ban vinyl khong co prev/next/shuffle/repeat vi controls cu bi an.
 - Desktop >= 1000px: cung cac khoi, 2 cot tren nen peach full-bleed (khong khung dien thoai): trai dia + bia + lo lua (Equalizer); phai tieu de, playlist, thanh song, transport, dots. --ys dich stage len, --p scale.
 - Equalizer chi mount o ban dang hien (lyrics hoac vinyl) de khong chay hai vong rAF.
+
+## 2026-12-19 — propose — rust-backend-rewrite-be
+- SPEC duyệt (3 mục CẦN LÀM RÕ đã trả lời). Số đo nền prod: RAM 28MiB, stream TTFB 2ms/14ms, search 276ms. 12 sơ đồ archify, trang 191226-rust-backend-rewrite-seq.html (audit PASS).
+
+## 2026-12-19 — plan — rust-backend-rewrite-be-PLAN
+- PLAN 1 (T1–T4). PLAN 2–8 viết sau khi PLAN 1 xong.

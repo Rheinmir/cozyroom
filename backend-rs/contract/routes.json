@@ -1,0 +1,712 @@
+[
+ {
+  "method": "GET",
+  "path": "/metrics",
+  "handler": "promhttp.Handler()"
+ },
+ {
+  "method": "GET",
+  "path": "/api/owner/check",
+  "handler": "ownerCheck"
+ },
+ {
+  "method": "GET",
+  "path": "/api/debug/requests",
+  "handler": "handleRequestLog"
+ },
+ {
+  "method": "GET",
+  "path": "/api/debug/instance",
+  "handler": "debugInstance"
+ },
+ {
+  "method": "GET",
+  "path": "/api/debug/services",
+  "handler": "debugServices"
+ },
+ {
+  "method": "GET",
+  "path": "/api/debug/traceroute",
+  "handler": "debugTraceroute"
+ },
+ {
+  "method": "GET",
+  "path": "/api/health",
+  "handler": "h.health"
+ },
+ {
+  "method": "GET",
+  "path": "/api/stats",
+  "handler": "h.stats"
+ },
+ {
+  "method": "GET",
+  "path": "/api/stats/plays",
+  "handler": "h.playStats"
+ },
+ {
+  "method": "POST",
+  "path": "/api/scan",
+  "handler": "h.scan"
+ },
+ {
+  "method": "GET",
+  "path": "/api/artists",
+  "handler": "h.listArtists"
+ },
+ {
+  "method": "GET",
+  "path": "/api/artists/{id}",
+  "handler": "h.artistDetail"
+ },
+ {
+  "method": "GET",
+  "path": "/api/albums",
+  "handler": "h.listAlbums"
+ },
+ {
+  "method": "GET",
+  "path": "/api/albums/{id}",
+  "handler": "h.getAlbum"
+ },
+ {
+  "method": "GET",
+  "path": "/api/tracks",
+  "handler": "h.listTracks"
+ },
+ {
+  "method": "POST",
+  "path": "/api/tracks/{id}/play",
+  "handler": "h.recordPlay"
+ },
+ {
+  "method": "GET",
+  "path": "/api/covers/{id}",
+  "handler": "h.cover"
+ },
+ {
+  "method": "GET",
+  "path": "/api/track-covers/{id}",
+  "handler": "h.trackCover"
+ },
+ {
+  "method": "GET",
+  "path": "/api/artist-images/{id}",
+  "handler": "h.artistImage"
+ },
+ {
+  "method": "GET",
+  "path": "/api/smart-queue",
+  "handler": "h.smartQueue"
+ },
+ {
+  "method": "GET",
+  "path": "/api/search",
+  "handler": "h.search"
+ },
+ {
+  "method": "GET",
+  "path": "/api/genres",
+  "handler": "h.listGenres"
+ },
+ {
+  "method": "GET",
+  "path": "/api/genres/{genre}",
+  "handler": "h.genreDetail"
+ },
+ {
+  "method": "GET",
+  "path": "/api/lyrics/detect-language",
+  "handler": "h.detectLyricsLanguage"
+ },
+ {
+  "method": "GET",
+  "path": "/api/lyrics/{id}",
+  "handler": "h.lyricsHandler"
+ },
+ {
+  "method": "POST",
+  "path": "/api/lyrics/{id}",
+  "handler": "h.lyricsHandler"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/lyrics/{id}",
+  "handler": "h.lyricsHandler"
+ },
+ {
+  "method": "GET",
+  "path": "/api/lyrics/{id}/translate",
+  "handler": "h.translateLyricsHandler"
+ },
+ {
+  "method": "GET",
+  "path": "/stream/{id}",
+  "handler": "h.stream"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ambient-sounds",
+  "handler": "h.listAmbientSounds"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ambient-sounds/{name}",
+  "handler": "h.serveAmbientSound"
+ },
+ {
+  "method": "GET",
+  "path": "/api/videos",
+  "handler": "vh.listVideos"
+ },
+ {
+  "method": "GET",
+  "path": "/stream-video/{id}",
+  "handler": "vh.streamVideo"
+ },
+ {
+  "method": "GET",
+  "path": "/api/videos/{id}/stream",
+  "handler": "vh.smartStream"
+ },
+ {
+  "method": "GET",
+  "path": "/api/video-posters/{id}",
+  "handler": "vh.videoPoster"
+ },
+ {
+  "method": "GET",
+  "path": "/api/trickplay/{id}",
+  "handler": "vh.trickplayMeta"
+ },
+ {
+  "method": "GET",
+  "path": "/api/trickplay/{id}/sprite",
+  "handler": "vh.trickplaySprite"
+ },
+ {
+  "method": "GET",
+  "path": "/hls/{id}/{file}",
+  "handler": "vh.serveHLS"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ebooks",
+  "handler": "h.listEbooks"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ebooks/{id}/content",
+  "handler": "h.ebookContent"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ebooks/{id}/pages",
+  "handler": "h.ebookPages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ebooks/{id}/page/{n}",
+  "handler": "h.ebookPage"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ebooks/{id}/asset",
+  "handler": "h.ebookAsset"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ebooks/{id}/toc",
+  "handler": "h.ebookTOC"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ebook-covers/{id}",
+  "handler": "h.ebookCover"
+ },
+ {
+  "method": "POST",
+  "path": "/api/ebooks/{id}/nsfw",
+  "handler": "h.setEbookNSFW"
+ },
+ {
+  "method": "POST",
+  "path": "/api/ebooks/{id}/progress",
+  "handler": "h.setEbookProgress"
+ },
+ {
+  "method": "POST",
+  "path": "/api/ebooks/{id}/collection",
+  "handler": "h.setEbookCollection"
+ },
+ {
+  "method": "GET",
+  "path": "/api/playback/progress/{type}/{id}",
+  "handler": "h.getPlaybackProgress"
+ },
+ {
+  "method": "POST",
+  "path": "/api/playback/progress",
+  "handler": "h.setPlaybackProgress"
+ },
+ {
+  "method": "POST",
+  "path": "/api/playback/error",
+  "handler": "h.logPlaybackError"
+ },
+ {
+  "method": "GET",
+  "path": "/api/lastfm/status",
+  "handler": "h.lastfmStatus"
+ },
+ {
+  "method": "POST",
+  "path": "/api/lastfm/login",
+  "handler": "h.lastfmLogin"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/lastfm/disconnect",
+  "handler": "h.lastfmDisconnect"
+ },
+ {
+  "method": "POST",
+  "path": "/api/lastfm/now-playing",
+  "handler": "h.lastfmNowPlaying"
+ },
+ {
+  "method": "POST",
+  "path": "/api/lastfm/scrobble",
+  "handler": "h.lastfmScrobble"
+ },
+ {
+  "method": "POST",
+  "path": "/api/lastfm/backfill-play-counts",
+  "handler": "h.lastfmBackfillPlayCounts"
+ },
+ {
+  "method": "GET",
+  "path": "/api/lastfm/backfill-play-counts",
+  "handler": "h.lastfmBackfillStatus"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/md/latest",
+  "handler": "sc.mdLatest"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/md/search",
+  "handler": "sc.mdSearch"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/md/chapters/{id}",
+  "handler": "sc.mdChapters"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/md/pages/{id}",
+  "handler": "sc.mdPages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/md/img",
+  "handler": "sc.mdImg"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/eh/latest",
+  "handler": "eh.ehLatest"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/eh/search",
+  "handler": "eh.ehSearch"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/eh/detail",
+  "handler": "eh.ehDetail"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/eh/pages",
+  "handler": "eh.ehPages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/eh/image",
+  "handler": "sc.ehImage"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/downloads",
+  "handler": "dl.listDownloads"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/scraper/downloads/{id}",
+  "handler": "dl.deleteDownload"
+ },
+ {
+  "method": "POST",
+  "path": "/api/scraper/downloads/{id}/retry",
+  "handler": "dl.retryDownload"
+ },
+ {
+  "method": "POST",
+  "path": "/api/scraper/enqueue/eh/{gid}/{token}",
+  "handler": "dl.enqueueEH"
+ },
+ {
+  "method": "POST",
+  "path": "/api/scraper/enqueue/md/{mangaId}",
+  "handler": "dl.enqueueMD"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/local/{id}/chapters",
+  "handler": "dl.listChapters"
+ },
+ {
+  "method": "GET",
+  "path": "/api/scraper/local/{id}/{file...}",
+  "handler": "dl.serveLocalFile"
+ },
+ {
+  "method": "GET",
+  "path": "/api/trending",
+  "handler": "th.listTrending"
+ },
+ {
+  "method": "GET",
+  "path": "/api/trending/dates",
+  "handler": "th.listDates"
+ },
+ {
+  "method": "GET",
+  "path": "/api/trending/history",
+  "handler": "th.repoHistory"
+ },
+ {
+  "method": "POST",
+  "path": "/api/trending/refresh",
+  "handler": "th.refresh"
+ },
+ {
+  "method": "POST",
+  "path": "/api/trending/enrich",
+  "handler": "th.forceEnrich"
+ },
+ {
+  "method": "GET",
+  "path": "/api/youtube/search",
+  "handler": "yh.search"
+ },
+ {
+  "method": "GET",
+  "path": "/api/youtube/channel",
+  "handler": "yh.channel"
+ },
+ {
+  "method": "GET",
+  "path": "/api/youtube/stream/{id}",
+  "handler": "yh.stream"
+ },
+ {
+  "method": "POST",
+  "path": "/api/youtube/download",
+  "handler": "yh.download"
+ },
+ {
+  "method": "POST",
+  "path": "/api/youtube/update-tools",
+  "handler": "yh.updateTools"
+ },
+ {
+  "method": "GET",
+  "path": "/api/playlists",
+  "handler": "ph.listPlaylists"
+ },
+ {
+  "method": "GET",
+  "path": "/api/playlists/{id}/tracks",
+  "handler": "ph.listPlaylistTracks"
+ },
+ {
+  "method": "POST",
+  "path": "/api/playlists",
+  "handler": "ph.createPlaylist"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/playlists/{id}",
+  "handler": "ph.deletePlaylist"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/playlists/{id}",
+  "handler": "ph.renamePlaylist"
+ },
+ {
+  "method": "POST",
+  "path": "/api/playlists/{id}/tracks",
+  "handler": "ph.addTrackToPlaylist"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/playlists/{id}/tracks/{track_id}",
+  "handler": "ph.removeTrackFromPlaylist"
+ },
+ {
+  "method": "GET",
+  "path": "/api/notes",
+  "handler": "nh.listNotes"
+ },
+ {
+  "method": "POST",
+  "path": "/api/notes",
+  "handler": "nh.createNote"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/notes/{id}",
+  "handler": "nh.updateNote"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/notes/{id}",
+  "handler": "nh.deleteNote"
+ },
+ {
+  "method": "GET",
+  "path": "/api/notes/{id}/subtasks",
+  "handler": "nh.listSubtasks"
+ },
+ {
+  "method": "POST",
+  "path": "/api/notes/{id}/subtasks",
+  "handler": "nh.createSubtask"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/notes/{id}/subtasks/{subtaskId}",
+  "handler": "nh.updateSubtask"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/notes/{id}/subtasks/{subtaskId}",
+  "handler": "nh.deleteSubtask"
+ },
+ {
+  "method": "GET",
+  "path": "/api/notes/{id}/comments",
+  "handler": "nh.listComments"
+ },
+ {
+  "method": "POST",
+  "path": "/api/notes/{id}/comments",
+  "handler": "nh.createComment"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/notes/{id}/comments/{commentId}",
+  "handler": "nh.deleteComment"
+ },
+ {
+  "method": "GET",
+  "path": "/api/boards",
+  "handler": "bh.listBoards"
+ },
+ {
+  "method": "POST",
+  "path": "/api/boards",
+  "handler": "bh.createBoard"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/boards/{id}",
+  "handler": "bh.updateBoard"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/boards/{id}",
+  "handler": "bh.deleteBoard"
+ },
+ {
+  "method": "GET",
+  "path": "/api/boards/{id}/columns",
+  "handler": "bh.listColumns"
+ },
+ {
+  "method": "POST",
+  "path": "/api/boards/{id}/columns",
+  "handler": "bh.createColumn"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/boards/{id}/columns/{columnId}",
+  "handler": "bh.updateColumn"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/boards/{id}/columns/{columnId}",
+  "handler": "bh.deleteColumn"
+ },
+ {
+  "method": "GET",
+  "path": "/api/boards/{id}/labels",
+  "handler": "bh.listLabels"
+ },
+ {
+  "method": "POST",
+  "path": "/api/boards/{id}/labels",
+  "handler": "bh.createLabel"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/boards/{id}/labels/{labelId}",
+  "handler": "bh.deleteLabel"
+ },
+ {
+  "method": "GET",
+  "path": "/api/boards/{id}/roles",
+  "handler": "bh.listRoles"
+ },
+ {
+  "method": "GET",
+  "path": "/api/boards/{id}/members",
+  "handler": "bh.listMembers"
+ },
+ {
+  "method": "POST",
+  "path": "/api/boards/{id}/members",
+  "handler": "bh.upsertMember"
+ },
+ {
+  "method": "POST",
+  "path": "/api/kanban/register",
+  "handler": "kh.register"
+ },
+ {
+  "method": "POST",
+  "path": "/api/kanban/login",
+  "handler": "kh.login"
+ },
+ {
+  "method": "POST",
+  "path": "/api/kanban/logout",
+  "handler": "kh.logout"
+ },
+ {
+  "method": "GET",
+  "path": "/api/kanban/users",
+  "handler": "kh.listApprovedUsers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/kanban/admin/pending",
+  "handler": "kh.listPending"
+ },
+ {
+  "method": "POST",
+  "path": "/api/kanban/admin/users/{id}/approve",
+  "handler": "kh.approveUser"
+ },
+ {
+  "method": "POST",
+  "path": "/api/kanban/admin/users/{id}/reject",
+  "handler": "kh.rejectUser"
+ },
+ {
+  "method": "ANY",
+  "path": "/mcp",
+  "handler": "mcp.NewHTTPHandler(mcpTools)"
+ },
+ {
+  "method": "POST",
+  "path": "/api/ai/chat",
+  "handler": "aiH.chat"
+ },
+ {
+  "method": "POST",
+  "path": "/api/ai/chat/stream",
+  "handler": "aiH.chatStream"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ai/logs",
+  "handler": "aiH.logs"
+ },
+ {
+  "method": "POST",
+  "path": "/api/ai/logs/{id}/dislike",
+  "handler": "aiH.dislike"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ai/sessions",
+  "handler": "aiH.sessions"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ai/sessions/{id}/messages",
+  "handler": "aiH.sessionMessages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ai/stats",
+  "handler": "aiH.stats"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ai/extremes",
+  "handler": "aiH.extremes"
+ },
+ {
+  "method": "POST",
+  "path": "/api/ai/ocr-pricing",
+  "handler": "aiH.ocrPricing"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ai/memory",
+  "handler": "aiH.memoryList"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/ai/memory",
+  "handler": "aiH.memoryImport"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/ai/memory/{key}",
+  "handler": "aiH.memoryDelete"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ai/model-prices",
+  "handler": "aiH.modelPricesList"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/ai/model-prices",
+  "handler": "aiH.modelPricesUpsert"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ai/stats/daily",
+  "handler": "aiH.statsDaily"
+ },
+ {
+  "method": "GET",
+  "path": "/api/ai/music-insight",
+  "handler": "aiH.musicInsight"
+ },
+ {
+  "method": "ANY",
+  "path": "/",
+  "handler": "spaHandler{root: \"./dist\"}"
+ }
+]

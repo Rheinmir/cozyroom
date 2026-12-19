@@ -1,0 +1,148 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T4 Music library slice",
+  "viewBox": [
+   820,
+   596
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "harness",
+   "type": "messagebus",
+   "label": "Contract harness",
+   "sublabel": "corpus/diff"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  },
+  {
+   "id": "fs",
+   "type": "database",
+   "label": "Media files",
+   "sublabel": "/music /data"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 466,
+   "label": "Music library slice"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "harness",
+   "to": "rs",
+   "y": 170,
+   "label": "tracks/albums/artists/genres",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "rs",
+   "to": "copy",
+   "y": 216,
+   "label": "library queries",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "copy",
+   "to": "rs",
+   "y": 262,
+   "label": "rows",
+   "variant": "return"
+  },
+  {
+   "id": "m4",
+   "from": "harness",
+   "to": "rs",
+   "y": 308,
+   "label": "search (Vietnamese diacritics)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m5",
+   "from": "harness",
+   "to": "rs",
+   "y": 354,
+   "label": "covers / track-covers",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m6",
+   "from": "rs",
+   "to": "fs",
+   "y": 400,
+   "label": "read cover / embedded art",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m7",
+   "from": "rs",
+   "to": "harness",
+   "y": 446,
+   "label": "responses",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "harness",
+   "from": 164,
+   "to": 454,
+   "type": "messagebus"
+  },
+  {
+   "participant": "rs",
+   "from": 164,
+   "to": 454,
+   "type": "backend"
+  },
+  {
+   "participant": "copy",
+   "from": 210,
+   "to": 270,
+   "type": "database"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  },
+  {
+   "dot": "orange",
+   "title": "Internal steps",
+   "items": [
+    "diff vs Go corpus = 0"
+   ]
+  }
+ ]
+}

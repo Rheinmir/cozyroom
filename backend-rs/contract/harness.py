@@ -1,0 +1,101 @@
+"""Contract harness. Runs inside the cozy-testenv network.
+  record  <base_url> <group>   write golden/<group>/<id>.json from base_url (the Go backend)
+  compare <base_url> <group> [--only id,...]   replay cases against base_url, diff with golden
+  diff    <go_url> <group> --rs <rs_url> [--only id,...]   call Go and Rust live on identical DB copies and diff them
+                               (preferred: golden goes stale for time-window endpoints like /api/stats/plays)
+Rules per case: exact (status + content-type + cache-control + body bytes),
+json-set (as exact, but JSON compared with top-level arrays order-insensitive),
+shape (status + content-type + JSON structure/types only; for random data),
+deep-set (as json-set, but every nested array is order-insensitive: for endpoints whose
+ORDER BY has ties that Postgres breaks non-deterministically, even in Go itself).
+Optional "ignore": [keys] drops those keys everywhere before comparing (values Go picks
+arbitrarily among ties, e.g. a genre's cover)."""
+import json, sys, pathlib, urllib.request, urllib.error
+HERE = pathlib.Path(__file__).resolve().parent
+KEEP = ("content-type", "cache-control", "retry-after", "content-range", "accept-ranges")
+
+def fetch(base, case):
+    data = None
+    headers = dict(case.get("headers", {}))
+    if "body" in case:
+        data = json.dumps(case["body"]).encode()
+        headers.setdefault("Content-Type", "application/json")
+    req = urllib.request.Request(base + case["path"], data=data, method=case.get("method", "GET"), headers=headers)
+    try:
+        r = urllib.request.urlopen(req, timeout=30)
+        status, hdrs, body = r.status, r.headers, r.read()
+    except urllib.error.HTTPError as e:
+        status, hdrs, body = e.code, e.headers, e.read()
+    return {"status": status,
+            "headers": {k: hdrs.get(k) for k in KEEP if hdrs.get(k) is not None},
+            "body": body.decode("utf-8", "replace")}
+
+def shape(v):
+    if isinstance(v, dict): return {k: shape(x) for k, x in sorted(v.items())}
+    if isinstance(v, list): return [shape(v[0])] if v else []
+    return type(v).__name__
+
+def deep(v, ignore):
+    if isinstance(v, dict): return {k: deep(x, ignore) for k, x in v.items() if k not in ignore}
+    if isinstance(v, list): return sorted((deep(x, ignore) for x in v), key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False))
+    return v
+
+def canon(case, resp):
+    rule = case.get("rule", "exact")
+    out = {"status": resp["status"], "headers": resp["headers"]}
+    body = resp["body"]
+    if rule == "exact":
+        out["body"] = body
+    else:
+        try: j = json.loads(body)
+        except ValueError: out["body"] = body; return out
+        if rule == "json-set" and isinstance(j, list):
+            j = sorted(j, key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False))
+        if rule == "deep-set":
+            j = deep(j, set(case.get("ignore", [])))
+        out["body"] = shape(j) if rule == "shape" else j
+    return out
+
+def cases(group):
+    return json.loads((HERE / "cases" / f"{group}.json").read_text(encoding="utf-8"))
+
+def main():
+    cmd, base, group = sys.argv[1], sys.argv[2].rstrip("/"), sys.argv[3]
+    only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None
+    gdir = HERE / "golden" / group
+    gdir.mkdir(parents=True, exist_ok=True)
+    diffs = 0
+    for c in cases(group):
+        if only and c["id"] not in only: continue
+        got = canon(c, fetch(base, c))
+        gf = gdir / f"{c['id']}.json"
+        if cmd == "diff":
+            rs = sys.argv[sys.argv.index("--rs") + 1].rstrip("/")
+            want, got = got, canon(c, fetch(rs, c))
+            if got != want:
+                diffs += 1
+                print(f"DIFF {c['id']} {c.get('method','GET')} {c['path']}")
+                for k in ("status", "headers"):
+                    if got[k] != want[k]: print(f"  {k}: go {want[k]!r} rs {got[k]!r}")
+                if got["body"] != want["body"]:
+                    print(f"  body go: {json.dumps(want['body'], ensure_ascii=False)[:300]}\n  body rs: {json.dumps(got['body'], ensure_ascii=False)[:300]}")
+            continue
+        if cmd == "record":
+            gf.write_text(json.dumps(got, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+            print(f"recorded {c['id']}: {got['status']}")
+            continue
+        want = json.loads(gf.read_text(encoding="utf-8"))
+        if got != want:
+            diffs += 1
+            print(f"DIFF {c['id']} {c.get('method','GET')} {c['path']}")
+            for k in ("status", "headers"):
+                if got[k] != want[k]: print(f"  {k}: want {want[k]!r} got {got[k]!r}")
+            if got["body"] != want["body"]:
+                w, g = json.dumps(want["body"], ensure_ascii=False)[:300], json.dumps(got["body"], ensure_ascii=False)[:300]
+                print(f"  body want: {w}\n  body got : {g}")
+    if cmd in ("compare", "diff"):
+        print(f"{diffs} diff")
+        sys.exit(1 if diffs else 0)
+
+if __name__ == "__main__":
+    main()

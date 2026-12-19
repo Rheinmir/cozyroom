@@ -1,0 +1,161 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T6 Lyrics and external content",
+  "viewBox": [
+   850,
+   642
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "owner",
+   "type": "external",
+   "label": "Owner",
+   "sublabel": "PWA"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "fs",
+   "type": "database",
+   "label": "Media files",
+   "sublabel": "/music /data"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  },
+  {
+   "id": "ext",
+   "type": "external",
+   "label": "External APIs",
+   "sublabel": "lrclib/Google"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 512,
+   "label": "Lyrics and external content"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "owner",
+   "to": "rs",
+   "y": 170,
+   "label": "GET /api/lyrics/{id}",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "rs",
+   "to": "fs",
+   "y": 216,
+   "label": "sidecar .lrc / embedded tags",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "rs",
+   "to": "copy",
+   "y": 262,
+   "label": "online cache",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "rs",
+   "to": "ext",
+   "y": 308,
+   "label": "lrclib / netease / musixmatch (miss)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m5",
+   "from": "owner",
+   "to": "rs",
+   "y": 354,
+   "label": "GET /translate?source=",
+   "variant": "default"
+  },
+  {
+   "id": "m6",
+   "from": "rs",
+   "to": "copy",
+   "y": 400,
+   "label": "cached orig == current lines?",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m7",
+   "from": "rs",
+   "to": "ext",
+   "y": 446,
+   "label": "Google Translate (if changed)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m8",
+   "from": "rs",
+   "to": "owner",
+   "y": 492,
+   "label": "{lines, orig, source}",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "owner",
+   "from": 164,
+   "to": 500,
+   "type": "external"
+  },
+  {
+   "participant": "rs",
+   "from": 164,
+   "to": 500,
+   "type": "backend"
+  },
+  {
+   "participant": "copy",
+   "from": 256,
+   "to": 408,
+   "type": "database"
+  },
+  {
+   "participant": "ext",
+   "from": 302,
+   "to": 454,
+   "type": "external"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T5 Stream and video",
+  "viewBox": [
+   850,
+   688
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "owner",
+   "type": "external",
+   "label": "Owner",
+   "sublabel": "PWA"
+  },
+  {
+   "id": "nginx",
+   "type": "frontend",
+   "label": "nginx",
+   "sublabel": "/api rewrite"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "fs",
+   "type": "database",
+   "label": "Media files",
+   "sublabel": "/music /data"
+  },
+  {
+   "id": "ffmpeg",
+   "type": "backend",
+   "label": "ffmpeg",
+   "sublabel": "subprocess"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 558,
+   "label": "Stream and video"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "owner",
+   "to": "nginx",
+   "y": 170,
+   "label": "GET /media/audio/{id} Range",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "nginx",
+   "to": "rs",
+   "y": 216,
+   "label": "/stream/{id} (no buffering)",
+   "variant": "default"
+  },
+  {
+   "id": "m3",
+   "from": "rs",
+   "to": "fs",
+   "y": 262,
+   "label": "open file, seek to Range",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "rs",
+   "to": "owner",
+   "y": 308,
+   "label": "206 chunks (streamed)",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "owner",
+   "to": "rs",
+   "y": 354,
+   "label": "?q=320",
+   "variant": "default"
+  },
+  {
+   "id": "m6",
+   "from": "rs",
+   "to": "ffmpeg",
+   "y": 400,
+   "label": "spawn transcode, pipe stdout",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m7",
+   "from": "ffmpeg",
+   "to": "rs",
+   "y": 446,
+   "label": "mp3 chunks",
+   "variant": "return"
+  },
+  {
+   "id": "m8",
+   "from": "rs",
+   "to": "fs",
+   "y": 492,
+   "label": "cache <= TRANSCODE_CACHE_MAX_MB",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m9",
+   "from": "rs",
+   "to": "owner",
+   "y": 538,
+   "label": "chunked mp3 / HLS segments",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "owner",
+   "from": 164,
+   "to": 546,
+   "type": "external"
+  },
+  {
+   "participant": "nginx",
+   "from": 164,
+   "to": 224,
+   "type": "frontend"
+  },
+  {
+   "participant": "rs",
+   "from": 210,
+   "to": 546,
+   "type": "backend"
+  },
+  {
+   "participant": "fs",
+   "from": 256,
+   "to": 500,
+   "type": "database"
+  },
+  {
+   "participant": "ffmpeg",
+   "from": 394,
+   "to": 454,
+   "type": "backend"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  }
+ ]
+}

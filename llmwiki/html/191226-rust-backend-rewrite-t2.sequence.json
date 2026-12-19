@@ -1,0 +1,132 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T2 Isolated test env",
+  "viewBox": [
+   850,
+   504
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "harness",
+   "type": "messagebus",
+   "label": "Contract harness",
+   "sublabel": "corpus/diff"
+  },
+  {
+   "id": "standby",
+   "type": "database",
+   "label": "postgres-standby",
+   "sublabel": "read-only"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  },
+  {
+   "id": "go",
+   "type": "backend",
+   "label": "Go backend",
+   "sublabel": "golden"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 374,
+   "label": "Isolated test env"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "harness",
+   "to": "standby",
+   "y": 170,
+   "label": "pg_dump (read-only)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "standby",
+   "to": "harness",
+   "y": 216,
+   "label": "dump file",
+   "variant": "return"
+  },
+  {
+   "id": "m3",
+   "from": "harness",
+   "to": "copy",
+   "y": 262,
+   "label": "pg_restore x2 (go-db, rs-db)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "harness",
+   "to": "go",
+   "y": 308,
+   "label": "start Go container -> go-db",
+   "variant": "default"
+  },
+  {
+   "id": "m5",
+   "from": "harness",
+   "to": "rs",
+   "y": 354,
+   "label": "start Rust container -> rs-db",
+   "variant": "emphasis"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "harness",
+   "from": 164,
+   "to": 362,
+   "type": "messagebus"
+  },
+  {
+   "participant": "standby",
+   "from": 164,
+   "to": 224,
+   "type": "database"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  },
+  {
+   "dot": "orange",
+   "title": "Internal steps",
+   "items": [
+    "replay corpus to both + diff"
+   ]
+  }
+ ]
+}

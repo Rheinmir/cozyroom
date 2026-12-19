@@ -1,0 +1,161 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T9 Ebooks and comics",
+  "viewBox": [
+   850,
+   642
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "owner",
+   "type": "external",
+   "label": "Owner",
+   "sublabel": "PWA"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "fs",
+   "type": "database",
+   "label": "Media files",
+   "sublabel": "/music /data"
+  },
+  {
+   "id": "chrome",
+   "type": "external",
+   "label": "Headless Chrome",
+   "sublabel": "chromiumoxide"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 512,
+   "label": "Ebooks and comics"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "owner",
+   "to": "rs",
+   "y": 170,
+   "label": "GET /api/ebooks/{id}/pages",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "rs",
+   "to": "fs",
+   "y": 216,
+   "label": "render page (poppler / tesseract)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "rs",
+   "to": "owner",
+   "y": 262,
+   "label": "page image",
+   "variant": "return"
+  },
+  {
+   "id": "m4",
+   "from": "owner",
+   "to": "rs",
+   "y": 308,
+   "label": "POST /api/scraper/...",
+   "variant": "default"
+  },
+  {
+   "id": "m5",
+   "from": "rs",
+   "to": "chrome",
+   "y": 354,
+   "label": "headless fetch (chromiumoxide)",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m6",
+   "from": "chrome",
+   "to": "rs",
+   "y": 400,
+   "label": "DOM / images",
+   "variant": "return"
+  },
+  {
+   "id": "m7",
+   "from": "rs",
+   "to": "fs",
+   "y": 446,
+   "label": "download to /data",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m8",
+   "from": "rs",
+   "to": "copy",
+   "y": 492,
+   "label": "cache metadata",
+   "variant": "emphasis"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "owner",
+   "from": 164,
+   "to": 316,
+   "type": "external"
+  },
+  {
+   "participant": "rs",
+   "from": 164,
+   "to": 500,
+   "type": "backend"
+  },
+  {
+   "participant": "fs",
+   "from": 210,
+   "to": 454,
+   "type": "database"
+  },
+  {
+   "participant": "chrome",
+   "from": 348,
+   "to": 408,
+   "type": "external"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T7 Owner writes and auth",
+  "viewBox": [
+   820,
+   550
+  ],
+  "animation": "trace",
+  "quality_profile": "standard",
+  "column_fit": "spread"
+ },
+ "participants": [
+  {
+   "id": "owner",
+   "type": "external",
+   "label": "Owner",
+   "sublabel": "PWA"
+  },
+  {
+   "id": "rs",
+   "type": "backend",
+   "label": "Rust backend",
+   "sublabel": "backend-rs/"
+  },
+  {
+   "id": "copy",
+   "type": "database",
+   "label": "Postgres copy",
+   "sublabel": "restored"
+  }
+ ],
+ "segments": [
+  {
+   "from": 145,
+   "to": 420,
+   "label": "Owner writes and auth"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "owner",
+   "to": "rs",
+   "y": 170,
+   "label": "POST /api/playlists + X-Owner-Password",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "rs",
+   "to": "owner",
+   "y": 216,
+   "label": "401 / 429 Retry-After: 60 (fail)",
+   "variant": "security"
+  },
+  {
+   "id": "m3",
+   "from": "rs",
+   "to": "copy",
+   "y": 262,
+   "label": "transaction write",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "copy",
+   "to": "rs",
+   "y": 308,
+   "label": "commit",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "owner",
+   "to": "rs",
+   "y": 354,
+   "label": "kanban token request",
+   "variant": "default"
+  },
+  {
+   "id": "m6",
+   "from": "rs",
+   "to": "owner",
+   "y": 400,
+   "label": "200",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "owner",
+   "from": 164,
+   "to": 408,
+   "type": "external"
+  },
+  {
+   "participant": "rs",
+   "from": 164,
+   "to": 408,
+   "type": "backend"
+  },
+  {
+   "participant": "copy",
+   "from": 256,
+   "to": 316,
+   "type": "database"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Added in Rust",
+   "items": [
+    "Green arrows: behaviour the Rust backend must implement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Guard / block",
+   "items": [
+    "Security arrows: auth checks and blocking failure paths"
+   ]
+  },
+  {
+   "dot": "orange",
+   "title": "Internal steps",
+   "items": [
+    "verify owner password",
+    "verify kanban token"
+   ]
+  }
+ ]
+}
