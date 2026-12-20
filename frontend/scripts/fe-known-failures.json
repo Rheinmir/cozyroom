@@ -1,0 +1,872 @@
+[
+  {
+    "rule": "FE-P05",
+    "route": "home",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P07",
+    "route": "home",
+    "viewport": "desktop",
+    "value": 28288
+  },
+  {
+    "rule": "FE-P11",
+    "route": "home",
+    "viewport": "desktop",
+    "value": 27682
+  },
+  {
+    "rule": "FE-P12",
+    "route": "home",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "home",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-I03",
+    "route": "home",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "home",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "home",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-I03",
+    "route": "home",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P01",
+    "route": "artists",
+    "viewport": "desktop",
+    "value": 4314
+  },
+  {
+    "rule": "FE-P05",
+    "route": "artists",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "artists",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "artists",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-I03",
+    "route": "artists",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P01",
+    "route": "artists",
+    "viewport": "mobile",
+    "value": 4314
+  },
+  {
+    "rule": "FE-P05",
+    "route": "artists",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "artists",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-I03",
+    "route": "artists",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P01",
+    "route": "albums",
+    "viewport": "desktop",
+    "value": 9917
+  },
+  {
+    "rule": "FE-P05",
+    "route": "albums",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "albums",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "albums",
+    "viewport": "desktop",
+    "value": 6
+  },
+  {
+    "rule": "FE-I03",
+    "route": "albums",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P01",
+    "route": "albums",
+    "viewport": "mobile",
+    "value": 9917
+  },
+  {
+    "rule": "FE-P05",
+    "route": "albums",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "albums",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-I03",
+    "route": "albums",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P01",
+    "route": "tracks",
+    "viewport": "desktop",
+    "value": 64913
+  },
+  {
+    "rule": "FE-P02",
+    "route": "tracks",
+    "viewport": "desktop",
+    "value": 713
+  },
+  {
+    "rule": "FE-P03",
+    "route": "tracks",
+    "viewport": "desktop",
+    "value": 1201
+  },
+  {
+    "rule": "FE-P05",
+    "route": "tracks",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "tracks",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "tracks",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-I03",
+    "route": "tracks",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P01",
+    "route": "tracks",
+    "viewport": "mobile",
+    "value": 64913
+  },
+  {
+    "rule": "FE-P02",
+    "route": "tracks",
+    "viewport": "mobile",
+    "value": 701
+  },
+  {
+    "rule": "FE-P03",
+    "route": "tracks",
+    "viewport": "mobile",
+    "value": 1129
+  },
+  {
+    "rule": "FE-P05",
+    "route": "tracks",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "tracks",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-I03",
+    "route": "tracks",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "search",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "search",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "search",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-I03",
+    "route": "search",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "search",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "search",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "search",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-I03",
+    "route": "search",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "album",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "album",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "album",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-I03",
+    "route": "album",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "album",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "album",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-I03",
+    "route": "album",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P01",
+    "route": "npo",
+    "viewport": "desktop",
+    "value": 4656
+  },
+  {
+    "rule": "FE-P05",
+    "route": "npo",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "npo",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-D01",
+    "route": "npo",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-D04",
+    "route": "npo",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-A01",
+    "route": "npo",
+    "viewport": "desktop",
+    "value": 12
+  },
+  {
+    "rule": "FE-I03",
+    "route": "npo",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P01",
+    "route": "npo",
+    "viewport": "mobile",
+    "value": 4656
+  },
+  {
+    "rule": "FE-P05",
+    "route": "npo",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P07",
+    "route": "npo",
+    "viewport": "mobile",
+    "value": 29456
+  },
+  {
+    "rule": "FE-P11",
+    "route": "npo",
+    "viewport": "mobile",
+    "value": 28630
+  },
+  {
+    "rule": "FE-P12",
+    "route": "npo",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-D01",
+    "route": "npo",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-D04",
+    "route": "npo",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-A01",
+    "route": "npo",
+    "viewport": "mobile",
+    "value": 4
+  },
+  {
+    "rule": "FE-I03",
+    "route": "npo",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "playlists",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P07",
+    "route": "playlists",
+    "viewport": "desktop",
+    "value": 36620
+  },
+  {
+    "rule": "FE-P11",
+    "route": "playlists",
+    "viewport": "desktop",
+    "value": 31986
+  },
+  {
+    "rule": "FE-P12",
+    "route": "playlists",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-D01",
+    "route": "playlists",
+    "viewport": "desktop",
+    "value": 8
+  },
+  {
+    "rule": "FE-A01",
+    "route": "playlists",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-I03",
+    "route": "playlists",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "playlists",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "playlists",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-D01",
+    "route": "playlists",
+    "viewport": "mobile",
+    "value": 8
+  },
+  {
+    "rule": "FE-I03",
+    "route": "playlists",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "discover",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "discover",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "discover",
+    "viewport": "desktop",
+    "value": 11
+  },
+  {
+    "rule": "FE-I03",
+    "route": "discover",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "discover",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "discover",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "discover",
+    "viewport": "mobile",
+    "value": 6
+  },
+  {
+    "rule": "FE-I03",
+    "route": "discover",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "notes",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "notes",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "notes",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-I03",
+    "route": "notes",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "notes",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "notes",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-I03",
+    "route": "notes",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "ai",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "ai",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "ai",
+    "viewport": "desktop",
+    "value": 7
+  },
+  {
+    "rule": "FE-I03",
+    "route": "ai",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "ai",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "ai",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "ai",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-A04",
+    "route": "ai",
+    "viewport": "mobile",
+    "value": 3
+  },
+  {
+    "rule": "FE-I03",
+    "route": "ai",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "books",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "books",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "books",
+    "viewport": "desktop",
+    "value": 10
+  },
+  {
+    "rule": "FE-I03",
+    "route": "books",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "books",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "books",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "books",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-I03",
+    "route": "books",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "comics",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "comics",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "comics",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-I03",
+    "route": "comics",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "comics",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P07",
+    "route": "comics",
+    "viewport": "mobile",
+    "value": 24244
+  },
+  {
+    "rule": "FE-P11",
+    "route": "comics",
+    "viewport": "mobile",
+    "value": 23579
+  },
+  {
+    "rule": "FE-P12",
+    "route": "comics",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-A04",
+    "route": "comics",
+    "viewport": "mobile",
+    "value": 6
+  },
+  {
+    "rule": "FE-I03",
+    "route": "comics",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "video",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "video",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-A01",
+    "route": "video",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-I03",
+    "route": "video",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "video",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P07",
+    "route": "video",
+    "viewport": "mobile",
+    "value": 31068
+  },
+  {
+    "rule": "FE-P11",
+    "route": "video",
+    "viewport": "mobile",
+    "value": 29602
+  },
+  {
+    "rule": "FE-P12",
+    "route": "video",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-I03",
+    "route": "video",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-P05",
+    "route": "trending",
+    "viewport": "desktop",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "trending",
+    "viewport": "desktop",
+    "value": 2
+  },
+  {
+    "rule": "FE-D01",
+    "route": "trending",
+    "viewport": "desktop",
+    "value": 5
+  },
+  {
+    "rule": "FE-A01",
+    "route": "trending",
+    "viewport": "desktop",
+    "value": 6
+  },
+  {
+    "rule": "FE-I03",
+    "route": "trending",
+    "viewport": "desktop",
+    "value": 1
+  },
+  {
+    "rule": "FE-P02",
+    "route": "trending",
+    "viewport": "mobile",
+    "value": 233
+  },
+  {
+    "rule": "FE-P03",
+    "route": "trending",
+    "viewport": "mobile",
+    "value": 318
+  },
+  {
+    "rule": "FE-P05",
+    "route": "trending",
+    "viewport": "mobile",
+    "value": 644.1
+  },
+  {
+    "rule": "FE-P12",
+    "route": "trending",
+    "viewport": "mobile",
+    "value": 2
+  },
+  {
+    "rule": "FE-D01",
+    "route": "trending",
+    "viewport": "mobile",
+    "value": 5
+  },
+  {
+    "rule": "FE-A01",
+    "route": "trending",
+    "viewport": "mobile",
+    "value": 1
+  },
+  {
+    "rule": "FE-I03",
+    "route": "trending",
+    "viewport": "mobile",
+    "value": 1
+  }
+]

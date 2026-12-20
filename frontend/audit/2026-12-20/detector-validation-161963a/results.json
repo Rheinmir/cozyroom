@@ -1,0 +1,1164 @@
+{
+ "base": "http://localhost:30991",
+ "date": "2026-12-20T17:18:00.524Z",
+ "budgets": {
+  "FE-P01": {
+   "metric": "domNodes",
+   "max": 3000,
+   "level": "fail",
+   "label": "DOM nodes after load"
+  },
+  "FE-P02": {
+   "metric": "longTaskMaxMs",
+   "max": 200,
+   "level": "fail",
+   "label": "longest main-thread task during load (ms)"
+  },
+  "FE-P03": {
+   "metric": "tbtMs",
+   "max": 300,
+   "level": "fail",
+   "label": "total blocking time during load (ms, sum of task time over 50 ms)"
+  },
+  "FE-P04": {
+   "metric": "apiRequests",
+   "max": 25,
+   "level": "fail",
+   "label": "API requests on load"
+  },
+  "FE-P05": {
+   "metric": "jsKB",
+   "max": 350,
+   "level": "fail",
+   "label": "JS transferred on cold load (KB, compressed)"
+  },
+  "FE-P06": {
+   "metric": "cssKB",
+   "max": 60,
+   "level": "fail",
+   "label": "CSS transferred on cold load (KB, compressed)"
+  },
+  "FE-P07": {
+   "metric": "lcpMs",
+   "max": 2500,
+   "level": "fail",
+   "label": "Largest Contentful Paint (ms)"
+  },
+  "FE-P08": {
+   "metric": "cls",
+   "max": 0.1,
+   "level": "fail",
+   "label": "Cumulative Layout Shift"
+  },
+  "FE-P11": {
+   "metric": "assetMaxMs",
+   "max": 3000,
+   "level": "fail",
+   "label": "slowest first-party JS/CSS download (ms) — high values point at the serving pod/network"
+  },
+  "FE-P12": {
+   "metric": "uncompressedAssets",
+   "max": 0,
+   "level": "fail",
+   "label": "first-party JS/CSS >= 10 KB served without gzip/br by the origin"
+  },
+  "FE-P09": {
+   "metric": "imageRequests",
+   "max": 120,
+   "level": "warn",
+   "label": "image requests on load"
+  },
+  "FE-D01": {
+   "metric": "duplicateApiGets",
+   "max": 0,
+   "level": "fail",
+   "label": "identical API GETs fired more than once on load"
+  },
+  "FE-D02": {
+   "metric": "failedRequests",
+   "max": 0,
+   "level": "fail",
+   "label": "failed non-image requests (HTTP >= 400 or network error) on load"
+  },
+  "FE-D04": {
+   "metric": "writesOnLoad",
+   "max": 0,
+   "level": "fail",
+   "label": "write requests (POST/PUT/PATCH/DELETE) sent on load without a user action"
+  },
+  "FE-D05": {
+   "metric": "failedImages",
+   "max": 0,
+   "level": "warn",
+   "label": "image requests that failed (a fallback is shown)"
+  },
+  "FE-D03": {
+   "metric": "pageErrors",
+   "max": 0,
+   "level": "fail",
+   "label": "uncaught JS errors"
+  },
+  "FE-P10": {
+   "metric": "infiniteAnimations",
+   "max": 0,
+   "level": "warn",
+   "label": "infinite CSS/Web animations running while idle"
+  },
+  "FE-S01": {
+   "metric": "invisibleHitTraps",
+   "max": 0,
+   "level": "fail",
+   "label": "probe points whose hit target is invisible (effective opacity < 0.05)"
+  },
+  "FE-A01": {
+   "metric": "contrastFailures",
+   "max": 0,
+   "level": "fail",
+   "label": "text elements below WCAG AA contrast"
+  },
+  "FE-A02": {
+   "metric": "unnamedControls",
+   "max": 0,
+   "level": "fail",
+   "label": "buttons/links without an accessible name"
+  },
+  "FE-A03": {
+   "metric": "focusInvisible",
+   "max": 0,
+   "level": "fail",
+   "label": "keyboard-focused elements with no visible change (first 12 Tab stops, desktop)"
+  },
+  "FE-A04": {
+   "metric": "tapTargetsUnder24",
+   "max": 0,
+   "level": "fail",
+   "label": "tap targets smaller than 24x24 CSS px (mobile)"
+  },
+  "FE-A05": {
+   "metric": "tapTargetsUnder44",
+   "max": 0,
+   "level": "warn",
+   "label": "tap targets smaller than 44x44 CSS px (mobile, Apple HIG)"
+  },
+  "FE-M01": {
+   "metric": "smallInputs",
+   "max": 0,
+   "level": "fail",
+   "label": "inputs with font-size < 16px (iOS zooms the page on focus)"
+  },
+  "FE-M02": {
+   "metric": "overflowX",
+   "max": 0,
+   "level": "fail",
+   "label": "horizontal overflow in CSS px (page slides sideways on a phone)"
+  },
+  "FE-I01": {
+   "metric": "rawI18nKeys",
+   "max": 0,
+   "level": "fail",
+   "label": "visible text that is a raw i18n key (e.g. player.hint)"
+  },
+  "FE-I02": {
+   "metric": "missingTranslations",
+   "max": 0,
+   "level": "fail",
+   "label": "i18n keys present in one language file but not the other (static)"
+  },
+  "FE-I03": {
+   "metric": "langMismatch",
+   "max": 0,
+   "level": "fail",
+   "label": "<html lang> differs from the UI language"
+  },
+  "FE-V01": {
+   "metric": "visualDiffPct",
+   "max": 1,
+   "level": "warn",
+   "label": "screenshot pixel difference vs. reference (%)"
+  }
+ },
+ "cssUnion": [
+  {
+   "url": "/assets/index-C3XXu_bc.css",
+   "totalKB": 150,
+   "usedByAnyRouteKB": 31,
+   "unusedPct": 79.4
+  }
+ ],
+ "results": [
+  {
+   "route": "tracks",
+   "path": "/music/tracks",
+   "viewport": "desktop",
+   "navError": null,
+   "loadWallMs": 26274,
+   "settleMs": 25026,
+   "longTasks": 2,
+   "longTaskTotalMs": 1300,
+   "longTaskMaxMs": 1028,
+   "tbtMs": 1200,
+   "lcpMs": 20188,
+   "cls": 0.0002,
+   "domNodes": 64910,
+   "requests": {
+    "total": 3013,
+    "failed": [
+     {
+      "url": "/api/v1/stats",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     },
+     {
+      "url": "/api/v1/playlists",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     },
+     {
+      "url": "/api/v1/playlists",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     },
+     {
+      "url": "/api/v1/playlists",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     },
+     {
+      "url": "/api/v1/playlists",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     },
+     {
+      "url": "/api/v1/playlists",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     },
+     {
+      "url": "/api/v1/playlists",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     },
+     {
+      "url": "/api/v1/playlists",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     },
+     {
+      "url": "/api/v1/playlists",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     },
+     {
+      "url": "/api/v1/playlists",
+      "status": 0,
+      "error": "net::ERR_INSUFFICIENT_RESOURCES"
+     }
+    ],
+    "failedImages": [
+     {
+      "url": "/media/track-covers/45f84a8f93ea0bad?album=43a33fdedeed0fa6&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/83e5fb1618319cd0?album=7ac1fcdc92d69b93&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/3590f23f02a8036b?album=a50e47f38b993765&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/d78ec8b90a196ae5?album=c439824a3dddd985&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/f15302887fe8b725?album=2cf043147db2c7f7&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/be5b04788711684a?album=3f852ecc5c1503a5&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/0a833cb62b33031e?album=70f47d2a18fef4af&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/96d5425781ea879c?album=5b7097601be19500&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/249a0d742f4043d8?album=83ed3c2d40ab8745&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/99fd38a2941287a5?album=123f29172368b691&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/afa15d67f3162afb?album=b1804674a130b66f&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/0f2d0870d157ed44?album=a69f507f5275c9b9&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/836f90eeb4748276?album=db39a4e7477a6725&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/b96e7fb7f8613874?album=b876600c322f9ba8&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/cc819127c61c697e?album=2f495da5d273aa9f&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/35d1f3858dc9d193?album=b4b895f3ba4e3685&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/cca081f30d9b459e?album=2f495da5d273aa9f&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/809f502a93e6a0e1?album=ecce24798a43de1a&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/009944ed5f8d1475?album=fb81d9c866534d05&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/3ef4630b70d0ed26?album=afb7556d31daa00a&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/f74dd218df184de0?album=58e6f0e801d16010&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/f7cdeee7b1a1e808?album=05040cc88a6ebb30&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/c15c2180a0a5f935?album=9c2d4748f210e5c3&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/1fe2d3baec5fb401?album=891c91441cc7256e&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/827ab9706985d878?album=618ff75ffb6c3f13&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/e056960db9a12cc4?album=0813be11ccac68c2&w=96",
+      "status": 0
+     },
+     {
+      "url": "/media/track-covers/caf59fba7dbd06b4?album=188b7bb211473051&w=96",
+      "status": 0
+     }
+    ],
+    "api": 2943,
+    "apiByPath": [
+     "2938x /api/v1/playlists",
+     "2x /api/v1/stats",
+     "1x /api/v1/lastfm/status",
+     "1x /api/v1/tracks",
+     "1x /api/v1/ambient-sounds"
+    ],
+    "images": 59,
+    "jsKB": 644,
+    "jsRawKB": 2150.7,
+    "cssKB": 28.5,
+    "cssRawKB": 168.3,
+    "imgKB": 0,
+    "totalKB": 5703.9,
+    "duplicateApiGets": 2938,
+    "duplicates": [
+     {
+      "url": "/api/v1/stats",
+      "n": 2
+     },
+     {
+      "url": "/api/v1/playlists",
+      "n": 2938
+     }
+    ],
+    "uncompressed": [
+     "/assets/index-CUxeoK3A.js",
+     "/assets/index-C3XXu_bc.css"
+    ],
+    "assetMaxMs": 69,
+    "slowest": [
+     {
+      "ms": 17681,
+      "done": true,
+      "type": "fetch",
+      "url": "/api/v1/tracks?album_id="
+     },
+     {
+      "ms": 7399,
+      "done": false,
+      "type": "fetch",
+      "url": "/api/v1/playlists"
+     },
+     {
+      "ms": 7398,
+      "done": false,
+      "type": "fetch",
+      "url": "/api/v1/playlists"
+     },
+     {
+      "ms": 7397,
+      "done": true,
+      "type": "fetch",
+      "url": "/api/v1/playlists"
+     },
+     {
+      "ms": 7384,
+      "done": false,
+      "type": "fetch",
+      "url": "/api/v1/playlists"
+     },
+     {
+      "ms": 7376,
+      "done": false,
+      "type": "fetch",
+      "url": "/api/v1/playlists"
+     }
+    ],
+    "methods": {
+     "GET": 3013
+    },
+    "nonGet": []
+   },
+   "contrast": {
+    "checked": 25,
+    "unverifiable": 86,
+    "failures": 6,
+    "samples": [
+     {
+      "el": "button.lang-opt",
+      "text": "Light",
+      "ratio": 2.87,
+      "need": 4.5,
+      "fg": [
+       102,
+       98,
+       93
+      ],
+      "bg": [
+       29,
+       26,
+       23
+      ]
+     },
+     {
+      "el": "button.lang-opt",
+      "text": "Warm",
+      "ratio": 2.87,
+      "need": 4.5,
+      "fg": [
+       102,
+       98,
+       93
+      ],
+      "bg": [
+       29,
+       26,
+       23
+      ]
+     },
+     {
+      "el": "span.lang-sep",
+      "text": "·",
+      "ratio": 1.43,
+      "need": 4.5,
+      "fg": [
+       56,
+       53,
+       51
+      ],
+      "bg": [
+       29,
+       26,
+       23
+      ]
+     },
+     {
+      "el": "span.lang-opt",
+      "text": "EN",
+      "ratio": 2.87,
+      "need": 4.5,
+      "fg": [
+       102,
+       98,
+       93
+      ],
+      "bg": [
+       29,
+       26,
+       23
+      ]
+     },
+     {
+      "el": "button.tl-play",
+      "text": "▶ Play all",
+      "ratio": 1,
+      "need": 4.5,
+      "fg": [
+       255,
+       255,
+       255
+      ],
+      "bg": [
+       255,
+       255,
+       255
+      ]
+     },
+     {
+      "el": "span.player-hint",
+      "text": "Chọn bài hát để bắt đầu phát",
+      "ratio": 2.78,
+      "need": 4.5,
+      "fg": [
+       91,
+       88,
+       83
+      ],
+      "bg": [
+       11,
+       10,
+       9
+      ]
+     }
+    ]
+   },
+   "traps": [],
+   "unnamed": {
+    "count": 0,
+    "samples": []
+   },
+   "tap": {
+    "under24": 0,
+    "under44": 0,
+    "samples24": [],
+    "samples44": []
+   },
+   "rawKeys": [],
+   "rawKeyCount": 0,
+   "htmlLang": "en",
+   "uiLang": "vi",
+   "smallInputs": [],
+   "overflowX": 0,
+   "infiniteAnimations": [
+    "body",
+    "body"
+   ],
+   "writesOnLoad": 0,
+   "blockedWrites": [],
+   "pageErrors": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES",
+    "Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES",
+    "Failed to fetch permanent playlists TypeError: Failed to fetch\n    at an (http://localhost:30991/assets/index-CUxeoK3A.js:67:8150)\n    at Yb (http://localhost:30991/assets/index-CUxeoK3A.js:67:11572)\n",
+    "Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES",
+    "Failed to fetch permanent playlists TypeError: Failed to fetch\n    at an (http://localhost:30991/assets/index-CUxeoK3A.js:67:8150)\n    at Yb (http://localhost:30991/assets/index-CUxeoK3A.js:67:11572)\n",
+    "Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES",
+    "Failed to fetch permanent playlists TypeError: Failed to fetch\n    at an (http://localhost:30991/assets/index-CUxeoK3A.js:67:8150)\n    at Yb (http://localhost:30991/assets/index-CUxeoK3A.js:67:11572)\n",
+    "Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES",
+    "Failed to fetch permanent playlists TypeError: Failed to fetch\n    at an (http://localhost:30991/assets/index-CUxeoK3A.js:67:8150)\n    at Yb (http://localhost:30991/assets/index-CUxeoK3A.js:67:11572)\n",
+    "Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES",
+    "Failed to fetch permanent playlists TypeError: Failed to fetch\n    at an (http://localhost:30991/assets/index-CUxeoK3A.js:67:8150)\n    at Yb (http://localhost:30991/assets/index-CUxeoK3A.js:67:11572)\n",
+    "Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES",
+    "Failed to fetch permanent playlists TypeError: Failed to fetch\n    at an (http://localhost:30991/assets/index-CUxeoK3A.js:67:8150)\n    at Yb (http://localhost:30991/assets/index-CUxeoK3A.js:67:11572)\n",
+    "Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES",
+    "Failed to fetch permanent playlists TypeError: Failed to fetch\n    at an (http://localhost:30991/assets/index-CUxeoK3A.js:67:8150)\n    at Yb (http://localhost:30991/assets/index-CUxeoK3A.js:67:11572)\n"
+   ],
+   "screenshot": null,
+   "focus": {
+    "checked": 12,
+    "invisible": []
+   }
+  },
+  {
+   "route": "npo",
+   "path": "/music",
+   "viewport": "desktop",
+   "navError": null,
+   "loadWallMs": 6126,
+   "settleMs": 4422,
+   "longTasks": 2,
+   "longTaskTotalMs": 216,
+   "longTaskMaxMs": 121,
+   "tbtMs": 116,
+   "lcpMs": 968,
+   "cls": 0.0222,
+   "domNodes": 5684,
+   "requests": {
+    "total": 105,
+    "failed": [],
+    "failedImages": [],
+    "api": 12,
+    "apiByPath": [
+     "2x /api/v1/playlists",
+     "2x /api/v1/lyrics/:id",
+     "1x /api/v1/lastfm/status",
+     "1x /api/v1/artists",
+     "1x /api/v1/artists/:id",
+     "1x /api/v1/lastfm/now-playing",
+     "1x /api/v1/ambient-sounds",
+     "1x /api/v1/stats",
+     "1x /api/v1/lyrics/detect-language",
+     "1x /api/v1/lyrics/:id/translate"
+    ],
+    "images": 79,
+    "jsKB": 644,
+    "jsRawKB": 2150.7,
+    "cssKB": 28.5,
+    "cssRawKB": 168.3,
+    "imgKB": 572.4,
+    "totalKB": 3169.3,
+    "duplicateApiGets": 2,
+    "duplicates": [
+     {
+      "url": "/api/v1/playlists",
+      "n": 2
+     },
+     {
+      "url": "/api/v1/lyrics/acce4c8069b0db77",
+      "n": 2
+     }
+    ],
+    "uncompressed": [
+     "/assets/index-CUxeoK3A.js",
+     "/assets/index-C3XXu_bc.css"
+    ],
+    "assetMaxMs": 144,
+    "slowest": [
+     {
+      "ms": 5623,
+      "done": false,
+      "type": "media",
+      "url": "/media/audio/acce4c8069b0db77"
+     },
+     {
+      "ms": 3418,
+      "done": true,
+      "type": "fetch",
+      "url": "/api/v1/playlists"
+     },
+     {
+      "ms": 2828,
+      "done": true,
+      "type": "fetch",
+      "url": "/api/v1/ambient-sounds"
+     },
+     {
+      "ms": 290,
+      "done": true,
+      "type": "font",
+      "url": "https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2"
+     },
+     {
+      "ms": 243,
+      "done": true,
+      "type": "fetch",
+      "url": "/api/v1/playlists"
+     },
+     {
+      "ms": 243,
+      "done": true,
+      "type": "fetch",
+      "url": "/api/v1/lyrics/acce4c8069b0db77"
+     }
+    ],
+    "methods": {
+     "GET": 104,
+     "POST": 1
+    },
+    "nonGet": [
+     "POST /api/v1/lastfm/now-playing"
+    ]
+   },
+   "contrast": {
+    "checked": 24,
+    "unverifiable": 61,
+    "failures": 4,
+    "samples": [
+     {
+      "el": "button.lang-opt",
+      "text": "Light",
+      "ratio": 2.87,
+      "need": 4.5,
+      "fg": [
+       102,
+       98,
+       93
+      ],
+      "bg": [
+       29,
+       26,
+       23
+      ]
+     },
+     {
+      "el": "button.lang-opt",
+      "text": "Warm",
+      "ratio": 2.87,
+      "need": 4.5,
+      "fg": [
+       102,
+       98,
+       93
+      ],
+      "bg": [
+       29,
+       26,
+       23
+      ]
+     },
+     {
+      "el": "span.lang-sep",
+      "text": "·",
+      "ratio": 1.43,
+      "need": 4.5,
+      "fg": [
+       56,
+       53,
+       51
+      ],
+      "bg": [
+       29,
+       26,
+       23
+      ]
+     },
+     {
+      "el": "span.lang-opt",
+      "text": "EN",
+      "ratio": 2.87,
+      "need": 4.5,
+      "fg": [
+       102,
+       98,
+       93
+      ],
+      "bg": [
+       29,
+       26,
+       23
+      ]
+     }
+    ]
+   },
+   "traps": [
+    {
+     "x": 225,
+     "y": 495,
+     "hit": "svg",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 225,
+     "y": 585,
+     "hit": "svg",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 315,
+     "y": 315,
+     "hit": "div.vinyl-disc",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 315,
+     "y": 405,
+     "hit": "div.vinyl-disc",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 315,
+     "y": 495,
+     "hit": "svg",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 315,
+     "y": 585,
+     "hit": "em",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 405,
+     "y": 315,
+     "hit": "div.vinyl-disc",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 405,
+     "y": 405,
+     "hit": "div.vinyl-label",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 405,
+     "y": 495,
+     "hit": "svg",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 405,
+     "y": 585,
+     "hit": "em",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 495,
+     "y": 315,
+     "hit": "button.vinyl-tag",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 495,
+     "y": 405,
+     "hit": "div.vinyl-disc",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 495,
+     "y": 495,
+     "hit": "svg",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 495,
+     "y": 585,
+     "hit": "em",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 585,
+     "y": 405,
+     "hit": "div.vinyl-disc",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 585,
+     "y": 495,
+     "hit": "svg",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 585,
+     "y": 585,
+     "hit": "svg",
+     "layer": "div.npo.npo--vinyl"
+    },
+    {
+     "x": 1395,
+     "y": 45,
+     "hit": "svg",
+     "layer": "div.npo.npo--vinyl"
+    }
+   ],
+   "unnamed": {
+    "count": 0,
+    "samples": []
+   },
+   "tap": {
+    "under24": 0,
+    "under44": 0,
+    "samples24": [],
+    "samples44": []
+   },
+   "rawKeys": [],
+   "rawKeyCount": 0,
+   "htmlLang": "en",
+   "uiLang": "vi",
+   "smallInputs": [],
+   "overflowX": 0,
+   "infiniteAnimations": [
+    "body",
+    "body"
+   ],
+   "writesOnLoad": 1,
+   "blockedWrites": [
+    "POST /api/v1/lastfm/now-playing"
+   ],
+   "pageErrors": [],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+   ],
+   "screenshot": null,
+   "npo": {
+    "open": {
+     "longTasks": 0,
+     "longTaskTotalMs": 0,
+     "longTaskMaxMs": 0,
+     "tbtMs": 0,
+     "domNodes": 5668,
+     "requestsOnOpen": 1,
+     "apiOnOpen": [],
+     "contrastFailures": 8,
+     "contrastSamples": [
+      {
+       "el": "button.lang-opt",
+       "text": "Light",
+       "ratio": 2.87,
+       "need": 4.5,
+       "fg": [
+        102,
+        98,
+        93
+       ],
+       "bg": [
+        29,
+        26,
+        23
+       ]
+      },
+      {
+       "el": "button.lang-opt",
+       "text": "Warm",
+       "ratio": 2.87,
+       "need": 4.5,
+       "fg": [
+        102,
+        98,
+        93
+       ],
+       "bg": [
+        29,
+        26,
+        23
+       ]
+      },
+      {
+       "el": "span.lang-sep",
+       "text": "·",
+       "ratio": 1.43,
+       "need": 4.5,
+       "fg": [
+        56,
+        53,
+        51
+       ],
+       "bg": [
+        29,
+        26,
+        23
+       ]
+      },
+      {
+       "el": "span.lang-opt",
+       "text": "EN",
+       "ratio": 2.87,
+       "need": 4.5,
+       "fg": [
+        102,
+        98,
+        93
+       ],
+       "bg": [
+        29,
+        26,
+        23
+       ]
+      },
+      {
+       "el": "span",
+       "text": "Sân khấu",
+       "ratio": 2.89,
+       "need": 4.5,
+       "fg": [
+        93,
+        94,
+        103
+       ],
+       "bg": [
+        19,
+        19,
+        19
+       ]
+      },
+      {
+       "el": "small",
+       "text": "Bộ sưu tập",
+       "ratio": 2.64,
+       "need": 4.5,
+       "fg": [
+        255,
+        255,
+        255
+       ],
+       "bg": [
+        201,
+        146,
+        138
+       ]
+      },
+      {
+       "el": "strong",
+       "text": "Blue Is The Colour",
+       "ratio": 2.64,
+       "need": 3,
+       "fg": [
+        255,
+        255,
+        255
+       ],
+       "bg": [
+        201,
+        146,
+        138
+       ]
+      },
+      {
+       "el": "em",
+       "text": "Rotterdam (or Anywhere)",
+       "ratio": 2.64,
+       "need": 4.5,
+       "fg": [
+        255,
+        255,
+        255
+       ],
+       "bg": [
+        201,
+        146,
+        138
+       ]
+      }
+     ],
+     "tapUnder24": 0,
+     "unnamed": 0
+    },
+    "closed": {
+     "traps": [
+      {
+       "x": 225,
+       "y": 495,
+       "hit": "svg",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 225,
+       "y": 585,
+       "hit": "svg",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 315,
+       "y": 315,
+       "hit": "div.vinyl-disc.vinyl-disc--spin",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 315,
+       "y": 405,
+       "hit": "div.vinyl-disc.vinyl-disc--spin",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 315,
+       "y": 495,
+       "hit": "svg",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 315,
+       "y": 585,
+       "hit": "em",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 405,
+       "y": 315,
+       "hit": "div.vinyl-disc.vinyl-disc--spin",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 405,
+       "y": 405,
+       "hit": "div.vinyl-label",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 405,
+       "y": 495,
+       "hit": "svg",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 405,
+       "y": 585,
+       "hit": "em",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 495,
+       "y": 315,
+       "hit": "button.vinyl-tag",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 495,
+       "y": 405,
+       "hit": "div.vinyl-disc.vinyl-disc--spin",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 495,
+       "y": 495,
+       "hit": "svg",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 495,
+       "y": 585,
+       "hit": "em",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 585,
+       "y": 405,
+       "hit": "div.vinyl-disc.vinyl-disc--spin",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 585,
+       "y": 495,
+       "hit": "svg",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 585,
+       "y": 585,
+       "hit": "svg",
+       "layer": "div.npo.npo--vinyl"
+      },
+      {
+       "x": 1395,
+       "y": 45,
+       "hit": "svg",
+       "layer": "div.npo.npo--vinyl"
+      }
+     ],
+     "domNodes": 5688
+    }
+   },
+   "focus": {
+    "checked": 12,
+    "invisible": []
+   }
+  }
+ ]
+}

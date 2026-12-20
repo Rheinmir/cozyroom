@@ -1,0 +1,397 @@
+# Luật frontend cozyroom
+
+Phiên bản 1 · 2026-12-21 · nhánh `kiluz/fe-refactor`
+
+Tài liệu này thay cho các luật thiết kế cũ (hallmark, DESIGN.md, .impeccable và các skill "taste") khi làm việc trên frontend cozyroom. Lý do thay và cách phân loại từng luật cũ nằm ở `frontend/audit/2026-12-20/rules-audit.md`.
+
+## 0. Nguyên tắc
+
+1. **Luật nào cũng phải có lý do nghiệp vụ.** Lý do phải chỉ ra được gia đình nhận được gì, hoặc cái gì hỏng với họ: ai, trên máy nào, trong tình huống nào. "Trông premium", "chống AI slop", "đẹp hơn" không phải lý do.
+2. **Luật nào cũng phải có thước đo, ngưỡng và cách kiểm.** Ngưỡng là con số máy đo được. Cách kiểm là một script chạy được, hoặc một bước kiểm tay có ghi rõ vì sao chưa tự động được.
+3. **AI tự chấm UI không phải là bằng chứng.** Trong nghiên cứu UICrit chỉ 13% lời phê UI của model là đúng. Điểm /10, "58/58 slop test", "Core Web Vitals plausibly hit" đều không được dùng làm cổng. AI được đề xuất, nhưng con số và người duyệt mới là cổng (FE-V02).
+4. **Luật khẩu vị** (font, bảng màu, bo góc, motion trang trí) chỉ còn ở Phụ lục A, và là tuỳ chọn.
+5. **Nguồn số duy nhất** của mọi ngưỡng máy kiểm là `frontend/scripts/fe-budgets.json`. Bảng dưới đây chép lại các ngưỡng để dễ đọc. Khi đổi một ngưỡng, phải sửa cả hai chỗ trong cùng một commit và ghi lý do (FE-R01).
+
+### Cách đọc mỗi luật
+
+| Trường | Ý nghĩa |
+|---|---|
+| **Luật** | điều phải đúng |
+| **Vì sao** | gia đình được gì / cái gì hỏng với họ (kèm sự cố thật nếu có) |
+| **Đo / ngưỡng** | metric và con số. `fail` thì exit 1. `warn` chỉ báo, không chặn. |
+| **Kiểm** | `[máy]` = `fe-check.mjs` đã kiểm. `[cần viết]` = check chưa có, mô tả cách viết. `[tay]` = phải kiểm trên máy thật, ghi lý do. |
+| **Baseline** | số đo của bản đang chạy production (commit `0bd3cc5`), lấy từ `frontend/audit/2026-12-20/` |
+
+### Cách chạy
+
+```bash
+# đo toàn bộ (15 route × desktop 1440×900 + mobile 390×844), lưu ảnh + results.json + summary.md
+node frontend/scripts/fe-check.mjs --base http://localhost:30080 --out frontend/audit/$(date +%F)
+
+# cổng "không được tệ hơn": lỗi đã biết chỉ qua được khi số đo không tăng (ratchet)
+node frontend/scripts/fe-check.mjs --ratchet frontend/scripts/fe-known-failures.json --no-screens
+
+# chỉ vài route, theme sáng, hoặc so ảnh với một lần chụp tham chiếu
+node frontend/scripts/fe-check.mjs --routes tracks,npo --theme light --compare frontend/audit/2026-12-20
+```
+
+Script chỉ đọc. Mọi request không phải GET đều bị chặn và được ghi lại. Script không đăng nhập, không bấm nút ghi. Thao tác duy nhất nó làm là mở rồi đóng overlay now-playing.
+
+---
+
+## 1. Hiệu năng (P)
+
+### FE-P01 — Mỗi trang có tối đa 3.000 DOM node sau khi tải xong
+- **Vì sao:** Mỗi node làm tốn thời gian tính style, layout và bộ nhớ. Tab Tracks render cả 2.900 dòng, tức 64.913 node. Mỗi lần mở tab, main thread bị chặn 0,58–0,71 s; trong lúc đó chạm vào gì cũng không phản hồi. Trên iPhone, bộ nhớ cao còn làm iOS dễ kill PWA đang chạy nền, nhạc tắt và app load lại từ đầu.
+- **Đo / ngưỡng:** `domNodes` ≤ 3.000 (fail). Lighthouse cảnh báo từ 1.400; đó là mục tiêu dài hạn.
+- **Kiểm:** [máy] FE-P01.
+- **Baseline:** tracks 64.913 · albums 9.917 · npo 4.667 · artists 4.314 · trending 1.617 · books 1.216. Các route khác đều dưới 1.000.
+
+### FE-P02 — Không có task nào trên main thread dài quá 200 ms khi tải trang
+- **Vì sao:** 200 ms là ngưỡng "tốt" của INP (Interaction to Next Paint). Nếu một task dài hơn mức đó, người bấm Play hoặc Back trong lúc task chạy sẽ thấy app đơ.
+- **Đo / ngưỡng:** `longTaskMaxMs` ≤ 200 (fail).
+- **Kiểm:** [máy] FE-P02 (PerformanceObserver `longtask`).
+- **Baseline (3 lần đo):** tracks 584–713 ms. trending dao động 167–979 ms (mobile). Mọi route khác ≤ 151 ms.
+
+### FE-P03 — Total Blocking Time khi tải ≤ 300 ms
+- **Vì sao:** TBT là tổng thời gian app không phản hồi trong lúc load. Lighthouse coi < 200 ms là tốt. Cổng đặt ở 300 ms vì hai lần đo liên tiếp lệch nhau khoảng ±40 ms (trending mobile đo được 162 rồi 204 ms ở hai lần đầu). Mục tiêu vẫn là 200.
+- **Đo / ngưỡng:** `tbtMs` ≤ 300 (fail).
+- **Kiểm:** [máy] FE-P03.
+- **Baseline (3 lần đo):** tracks 801–1.253 ms. trending 162–1.907 ms. Các route khác ≤ 159 ms.
+
+### FE-P04 — Tối đa 25 request API khi mở một trang
+- **Vì sao:** Sự cố tuần này: tab Tracks mount một FavoritePill cho mỗi dòng, mỗi cái tự gọi `/api/v1/playlists`. Kết quả là 2.938 request khi mở một trang, app treo, backend bị dội. Đặt trần thì một component lỡ tự fetch theo từng dòng sẽ bị bắt ngay lần chạy đầu.
+- **Đo / ngưỡng:** `apiRequests` (fetch/xhr) ≤ 25 (fail).
+- **Kiểm:** [máy] FE-P04. Đã chạy thử trên commit `161963a` (trước khi sửa), và check bắt được 2.938 lần gọi `/api/v1/playlists` (`frontend/audit/2026-12-20/detector-validation-161963a/`).
+- **Baseline:** tối đa 16 (trending mobile). Mọi route đều đạt.
+
+### FE-P05 — JS tải về lúc mở app lần đầu ≤ 350 KB (gzip)
+- **Vì sao:** Sau mỗi lần deploy, mọi thành viên phải tải lại toàn bộ bundle, và lần mở đầu trên 4G là lúc chậm nhất. Hiện app ship một bundle 2,15 MB (644 KB gzip) cho mọi trang. Trong đó trang nhạc chỉ chạy 311–357 KB (15–17%), trang trending chạy 504 KB. Phần còn lại là code của trang khác (recharts, react-pdf, hls.js, react-markdown…), vẫn phải tải và parse.
+- **Đo / ngưỡng:** `jsKB` (gzip, tính lại từ body nên không phụ thuộc việc server có nén hay không) ≤ 350 (fail).
+- **Kiểm:** [máy] FE-P05. Phụ: mục Coverage trong `summary.md` cho biết bao nhiêu KB JS thực sự chạy trên từng route.
+- **Baseline:** 644 KB gzip trên mọi route.
+
+### FE-P06 — CSS tải về ≤ 60 KB (gzip)
+- **Vì sao:** CSS chặn render: chưa tải xong CSS thì chưa vẽ được gì. Hiện CSS vẫn trong ngưỡng, nhưng `index.css` dài 5.974 dòng, và 55% số byte không khớp phần tử nào trên 15 route trong các trạng thái đã đo. Ngưỡng này giữ cho việc tách và dọn CSS (SPEC T7) không làm CSS phình thêm.
+- **Đo / ngưỡng:** `cssKB` gzip ≤ 60 (fail).
+- **Kiểm:** [máy] FE-P06 + Coverage CSS hợp nhất.
+- **Baseline:** 30,5 KB gzip (160 KB raw). Đạt.
+
+### FE-P07 — LCP ≤ 2,5 s · FE-P08 — CLS ≤ 0,1
+- **Vì sao:** Đây là hai ngưỡng "tốt" của Core Web Vitals. LCP là lúc nội dung chính hiện ra. CLS đo trang có giật nhảy khi ảnh hoặc dữ liệu về hay không (bấm nhầm bài vì danh sách nhảy).
+- **Đo / ngưỡng:** `lcpMs` ≤ 2.500 và `cls` ≤ 0,1 (fail).
+- **Kiểm:** [máy] FE-P07, FE-P08.
+- **Baseline:** CLS ≤ 0,062 ở mọi nơi, đạt. Khi bundle tải nhanh, LCP là 0,36–2,0 s. Còn 5–10/30 lần tải mỗi lượt đo thì LCP là 13–60 s, vì bundle tải chậm (xem FE-P11).
+
+### FE-P09 — Tối đa 120 request ảnh khi mở trang (warn)
+- **Vì sao:** Ảnh bìa là thứ tốn băng thông 4G nhất. Ảnh phải lazy-load và có kích thước (`?w=`).
+- **Đo / ngưỡng:** `imageRequests` ≤ 120 (warn).
+- **Kiểm:** [máy] FE-P09.
+- **Baseline:** tối đa 102 (playlists). Đạt.
+
+### FE-P10 — Không có animation lặp vô hạn khi app đứng yên (warn)
+- **Vì sao:** Animation chạy mãi khi không ai xem làm tốn pin điện thoại và CPU. Hiện có 2 animation vô hạn trên `body` ở mọi trang. Khi overlay đóng, mobile còn thêm 4 cái nữa (`water-shimmer`, `player-mini-progress-fill`).
+- **Đo / ngưỡng:** `infiniteAnimations` (Web Animations API, `iterations = Infinity`, đang chạy) = 0 (warn).
+- **Kiểm:** [máy] FE-P10.
+- **Baseline:** 2 trên mọi route, 6 ở npo mobile.
+
+### FE-P11 — File JS/CSS chính tải xong trong ≤ 3 s
+- **Vì sao:** Đây là lỗi tác động lớn nhất mà lần đo này tìm ra. Trong 3 pod `frontend`, pod nằm trên node `rhein-k8s-s2` cần 23–50 s để trả bundle 2,1 MB. Cả localhost:30080 lẫn production đều đi qua pod này: 6/12 lần tải bundle qua `https://music.giatbh.io.vn` mất 26–48 s. Gia đình gặp màn hình trắng nửa phút sau mỗi lần deploy hoặc khi cache hết. Nguyên nhân gốc nằm ở hạ tầng (đường mạng giữa các node), nhưng frontend giảm được tác động bằng FE-P12 và FE-P05.
+- **Đo / ngưỡng:** `assetMaxMs` ≤ 3.000 (fail).
+- **Kiểm:** [máy] FE-P11.
+- **Baseline:** fail ngẫu nhiên ở 5–10/30 lần tải mỗi lượt đo (17–33%), với thời gian tải 21–32 s.
+
+### FE-P12 — Server gốc phải nén JS/CSS (gzip hoặc br)
+- **Vì sao:** `nginx.conf` của container frontend hiện không bật gzip, nên chặng pod → cloudflared phải chở 2,1 MB thay vì 656 KB. Bật gzip giảm số byte đi qua đường chậm ở FE-P11 khoảng 3,3 lần. Việc này nằm trong `nginx.conf` của frontend, không đụng backend hay k8s.
+- **Đo / ngưỡng:** `uncompressedAssets` (file JS/CSS ≥ 10 KB trả về không có `content-encoding`) = 0 (fail).
+- **Kiểm:** [máy] FE-P12.
+- **Baseline:** 2 file (bundle JS + CSS) trên mọi route.
+
+### FE-P13 — Danh sách dài phải dùng windowing hoặc phân trang
+- **Vì sao:** Đây là cách để đạt FE-P01 và FE-P02 trên Tracks và Albums. Mỗi dòng Tracks tốn khoảng 22 node, nên 100 dòng đã khoảng 2.200 node.
+- **Đo / ngưỡng:** Một danh sách có thể vượt 100 phần tử thì chỉ render những dòng đang hiện cộng một vùng đệm, tối đa khoảng 100 dòng tại một thời điểm.
+- **Kiểm:** [máy, gián tiếp] FE-P01/FE-P02 trên tracks, albums, artists. [cần viết] Thêm vào fe-check bước cuộn tới cuối danh sách Tracks, đo long task khi cuộn (≤ 200 ms) và số dòng đang có trong DOM (≤ 150).
+- **Baseline:** tracks 2.900 dòng, albums khoảng 1.000 thẻ. Chưa có virtualization nào.
+
+---
+
+## 2. An toàn tương tác (S)
+
+### FE-S01 — Không có lớp vô hình nào chặn click/hover
+- **Vì sao:** Sự cố tuần này: overlay now-playing khi đóng có `opacity:0` nhưng con của nó vẫn nhận pointer event. Lớp vô hình đó nuốt hover và click trên mọi trang. Người dùng thấy nút nhưng bấm không ăn.
+- **Đo / ngưỡng:** Thả lưới 16×10 điểm lên viewport. Tại mỗi điểm, `elementFromPoint` trả về phần tử nhận click. Nếu phần tử đó có tích opacity tổ tiên < 0,05 hoặc đang `visibility:hidden`, tính là một bẫy. Ngưỡng: `invisibleHitTraps` = 0 (fail). Đo lúc tải xong, và đo lại sau khi đóng overlay.
+- **Kiểm:** [máy] FE-S01. Trên commit `161963a`, check bắt được 18/160 điểm bị lớp `div.npo.npo--vinyl` chặn.
+- **Baseline:** 0. Đạt.
+
+### FE-S02 — Overlay, drawer, sheet hay dialog khi đóng phải unmount hoặc `inert`
+- **Vì sao:** Đây là nguyên nhân gốc của FE-S01. `opacity:0` chỉ làm phần tử vô hình chứ không làm nó vô hại. Khi đóng phải unmount, hoặc gắn `inert` kèm `visibility:hidden` (hoặc `pointer-events:none` trên gốc và mọi con có `pointer-events:auto`). Luật cũ "animate only transform and opacity" (nhiều skill) và "sheet stays in the DOM with opacity 0" (wiki MobileUI) không đòi điều này.
+- **Đo / ngưỡng:** FE-S01 = 0 ở trạng thái đóng của từng overlay.
+- **Kiểm:** [máy] npo (mở rồi đóng). [cần viết] Thêm vào fe-check luồng mở/đóng cho queue panel, RadialNav, FavoritePill dropdown và dialog xác nhận. [cần viết] Lint CSS: mọi selector trạng thái ẩn có `opacity: 0` phải có kèm `visibility: hidden` hoặc `pointer-events: none`.
+
+### FE-S03 — Esc đóng overlay và trả focus về nút đã mở nó
+- **Vì sao:** Trên Mac, gia đình dùng bàn phím. Nếu focus kẹt trong overlay đã đóng, Tab sẽ đi vào những phần tử không nhìn thấy.
+- **Đo / ngưỡng:** Sau Esc, overlay không còn hiển thị và `document.activeElement` là nút đã mở nó.
+- **Kiểm:** [cần viết] Thêm bước này vào `npoFlow` của fe-check.
+
+---
+
+## 3. Dữ liệu và request (D)
+
+### FE-D01 — Không gọi trùng cùng một GET khi mở trang
+- **Vì sao:** Mỗi lần gọi trùng là tốn băng thông và tải backend, và đó là dấu hiệu sớm của lỗi "fetch theo từng dòng" (bug 1). Dữ liệu dùng chung (playlists, stats, lyrics…) phải đi qua một query react-query có `queryKey` chung, không được gọi `fetch` trong component dòng.
+- **Đo / ngưỡng:** `duplicateApiGets` (số lần gọi lặp cùng URL) = 0 (fail).
+- **Kiểm:** [máy] FE-D01. Trên `161963a`, check bắt được 2.938 lần gọi trùng.
+- **Baseline:** trang playlists gọi `/api/v1/playlists` 2–9 lần, số lần thay đổi giữa các lần đo vì đây là race. npo gọi `/api/v1/lyrics/:id` 2 lần. trending gọi 5 URL `history` mỗi URL 2 lần (có lần đo không thấy).
+
+### FE-D02 — Không có request (không phải ảnh) nào lỗi khi mở trang · FE-D05 — ảnh lỗi (warn)
+- **Vì sao:** Request API lỗi nghĩa là có phần UI đang trống hoặc sai. Ảnh lỗi thì đã có ảnh đĩa than dự phòng (main.tsx), nên chỉ cảnh báo.
+- **Đo / ngưỡng:** `failedRequests` = 0 (fail). `failedImages` = 0 (warn).
+- **Kiểm:** [máy] FE-D02, FE-D05.
+- **Baseline:** API không lỗi. Lỗi `ERR_NETWORK_CHANGED` do mạng của máy đo bị loại khỏi số đếm. Ảnh: tracks 4, albums 3, playlists 2 (404 `/media/track-covers`).
+
+### FE-D03 — Không có lỗi JS chưa bắt
+- **Vì sao:** Lỗi JS chưa bắt có thể làm trắng một phần hoặc cả app.
+- **Đo / ngưỡng:** `pageErrors` = 0 (fail).
+- **Kiểm:** [máy] FE-D03.
+- **Baseline:** 0. Đạt.
+
+### FE-D04 — Mở trang không được gửi request ghi khi người dùng chưa làm gì
+- **Vì sao:** Khi app khôi phục một bài đang tạm dừng từ localStorage, nó gửi `POST /api/v1/lastfm/now-playing` ngay lúc tải. Last.fm của chủ nhà sẽ báo "đang nghe" một bài không ai phát. Request ghi chỉ được gửi sau một hành động của người dùng.
+- **Đo / ngưỡng:** `writesOnLoad` = 0 (fail). fe-check chặn mọi request không phải GET và đếm chúng.
+- **Kiểm:** [máy] FE-D04.
+- **Baseline:** npo = 1 (`POST /api/v1/lastfm/now-playing`).
+
+### FE-D06 — Ghép hai danh sách từ server theo khoá, không theo vị trí
+- **Vì sao:** Sự cố tuần này: bản dịch lyrics được ghép với dòng theo chỉ số mảng, nên lời dịch của bài khác hiện lên. Dữ liệu sai còn tệ hơn giao diện xấu.
+- **Đo / ngưỡng:** Mọi phép ghép phải dùng khoá (id, hoặc nội dung dòng đã chuẩn hoá), và có một file `*.check.ts` chứa ít nhất một ca lệch độ dài và một ca lệch thứ tự.
+- **Kiểm:** [máy, một phần] `frontend/src/components/lyricLine.check.ts` đã có. [cần viết] Script chạy mọi `*.check.ts` (vd. `npx tsx`) trong cổng FE-R02.
+
+### FE-D07 — Component con của một danh sách không tự fetch và không gắn listener toàn cục
+- **Vì sao:** Đây là nguyên nhân gốc của bug 1 (mỗi FavoritePill gọi một request và gắn một listener lên `document`). Wiki `FavoritePlaylistPill` từng mô tả pill "on every track row" mà không nói gì về chi phí đó.
+- **Đo / ngưỡng:** Bên trong `.map()` của các trang danh sách, component không được gọi `useQuery`, `fetch(` hay `document.addEventListener`. Dữ liệu chung truyền xuống qua props hoặc lấy từ cache dùng chung.
+- **Kiểm:** [máy, gián tiếp] FE-P04 và FE-D01. [cần viết] Script grep component được render trong `.map(` ở `pages/*Page.tsx`, rồi kiểm file của component đó. Đặt chung vào `frontend/scripts/fe-static.mjs`.
+
+---
+
+## 4. Truy cập (A)
+
+### FE-A01 — Chữ đạt tương phản WCAG AA (4,5:1, chữ lớn 3:1)
+- **Vì sao:** Người nhà đọc trên điện thoại ngoài trời và trên laptop đặt độ sáng thấp. Chữ xám trên nền xám thì không đọc được. Vì đối tượng giờ là cả gia đình chứ không chỉ chủ nhà, PRODUCT.md ("not a compliance target") đã lỗi thời ở điểm này.
+- **Đo / ngưỡng:** `contrastFailures` = 0 (fail). Tính trên chữ đang hiển thị trong viewport, có trộn alpha và opacity. Chữ nằm trên ảnh hoặc gradient được đếm riêng là `unverifiable`.
+- **Kiểm:** [máy] FE-A01.
+- **Baseline:** desktop có 4–11 lỗi mỗi trang, mobile 0–6. Năm lỗi lặp ở mọi trang desktop là nút chọn theme/ngôn ngữ ở sidebar (`.lang-opt` 3,0:1, `.lang-sep` 1,13:1) và `.player-hint` (3,72:1). Ngoài ra: books `.ebook-card-meta` 3,45:1, albums `.no-cover` 3,0:1. Overlay now-playing khi mở thêm 4–8 lỗi: chữ trắng trên màu bìa (2,64:1) và nhãn "Sân khấu" (2,89:1).
+
+### FE-A02 — Nút và link phải có tên đọc được
+- **Vì sao:** VoiceOver trên iPhone và Mac đọc tên nút. Nút chỉ có icon mà không có `aria-label` sẽ bị đọc thành "button".
+- **Đo / ngưỡng:** `unnamedControls` = 0 (fail).
+- **Kiểm:** [máy] FE-A02.
+- **Baseline:** 0. Đạt.
+
+### FE-A03 — Khi Tab tới, phần tử phải có dấu focus nhìn thấy được
+- **Đo / ngưỡng:** `focusInvisible` = 0 trong 12 lần Tab đầu (desktop). So style lúc focus với lúc blur. Nếu không khác gì thì tính là lỗi.
+- **Vì sao:** Dùng bàn phím trên Mac mà không thấy focus thì không biết Enter sẽ bấm vào đâu.
+- **Kiểm:** [máy] FE-A03.
+- **Baseline:** 0. Đạt.
+
+### FE-A04 — Vùng chạm ≥ 24×24 px (fail) · FE-A05 — ≥ 44×44 px (warn)
+- **Vì sao:** 24 px là mức tối thiểu của WCAG 2.2 (2.5.8). 44 pt là khuyến nghị của Apple cho iPhone. Nút nhỏ thì người nhà bấm trượt sang nút bên cạnh.
+- **Đo / ngưỡng:** `tapTargetsUnder24` = 0 (fail). `tapTargetsUnder44` = 0 (warn). Đo ở viewport mobile, bỏ qua link nằm trong dòng chữ.
+- **Kiểm:** [máy] FE-A04, FE-A05.
+- **Baseline:** < 24 px: comics 6 (nút lọc cao 21 px), ai 3. < 44 px: tracks 29, các trang khác 1–6.
+
+### FE-A06 — FE-A01 phải đạt ở cả ba theme (dark, light, warm)
+- **Vì sao:** App có ba theme. DESIGN.md đã ghi một lỗi thật: `#fff` viết cứng làm Spinner và CozyroomMark biến mất ở theme sáng. Màu phải lấy từ token (`var(--…)`), không viết cứng.
+- **Đo / ngưỡng:** FE-A01 = 0 khi chạy với `--theme light` và `--theme warm`.
+- **Kiểm:** [máy] `fe-check --theme light|warm`. [cần viết] Lint ratchet: số màu literal trong CSS chỉ được giảm.
+- **Baseline** (`frontend/audit/2026-12-20/theme-light/`, `theme-warm/`):
+  - Theme sáng: 4–15 lỗi mỗi trang desktop. Có chữ gần như vô hình: tên ô trên trang chủ `.hub-tile-name` 1,0:1, tab đang chọn ở cổng Notes `.notes-gate-tab--active` 1,11:1, badge PDF 1,62:1.
+  - Theme ấm: 3–13 lỗi mỗi trang desktop. Ô trang chủ (tên, mô tả, số đếm) 1,26:1, `.smart-badge` 1,34:1, badge playlist 1,12:1.
+  - `index.css` có 236 màu hex viết cứng.
+
+---
+
+## 5. PWA, iOS và mobile (M)
+
+### FE-M01 — Ô nhập trên mobile có cỡ chữ ≥ 16 px
+- **Vì sao:** Khi focus vào ô nhập có cỡ chữ < 16 px, iOS Safari tự zoom cả trang và không zoom lại khi gõ xong.
+- **Đo / ngưỡng:** `smallInputs` = 0 (fail).
+- **Kiểm:** [máy] FE-M01.
+- **Baseline:** 0. Đạt.
+
+### FE-M02 — Trang không bị tràn ngang trên khổ 390 px
+- **Vì sao:** Nếu tràn ngang, lúc vuốt dọc trang sẽ trượt sang bên.
+- **Đo / ngưỡng:** `overflowX` = 0 px (fail).
+- **Kiểm:** [máy] FE-M02. [cần viết] Thêm khổ 320 px (iPhone SE).
+- **Baseline:** 0. Đạt.
+
+### FE-M03 — Thanh cố định ở mép màn hình chừa vùng an toàn của iPhone
+- **Vì sao:** Nếu không chừa, home indicator hoặc tai thỏ sẽ che nút player và thanh nav.
+- **Đo / ngưỡng:** Mọi phần tử `position: fixed` nằm sát mép dưới hoặc trên phải dùng `env(safe-area-inset-*)`.
+- **Kiểm:** [tay] Chromium emulation không giả lập được safe-area, nên phải chụp màn hình trên iPhone thật ở chế độ PWA standalone. [cần viết] Grep CSS: selector có `position: fixed` + `bottom: 0` mà không có `safe-area-inset` thì báo.
+
+### FE-M04 — Deploy bản mới không làm PWA trắng trang
+- **Vì sao:** Đã từng có sự cố này (wiki `SW blank page postmortem`): service worker giữ `index.html` cũ trỏ tới bundle không còn tồn tại.
+- **Đo / ngưỡng:** `index.html` có `Cache-Control: no-store`. `registerType` là `autoUpdate`. Sau khi reload với SW đang bật, `#root` có nội dung và không có lỗi JS.
+- **Kiểm:** [máy, một phần] nginx đang trả `no-cache, no-store` (kiểm bằng curl). [cần viết] Chế độ `fe-check --sw` không chặn service worker, tải trang 2 lần và kiểm `#root`.
+- **Ghi chú:** wiki NowPlayingUI ghi `registerType: 'prompt'`, mâu thuẫn với postmortem và với code hiện tại (`autoUpdate`). Cần sửa wiki.
+
+### FE-M05 — Service worker chỉ cache GET dữ liệu đọc
+- **Vì sao:** Nếu cache nhầm request có mật khẩu chủ nhà hoặc response của request ghi, người khác sẽ thấy dữ liệu riêng hoặc thấy trạng thái cũ.
+- **Đo / ngưỡng:** Mọi `runtimeCaching.urlPattern` trong `vite.config.ts` chỉ khớp endpoint đọc (covers, artist-images, artists/albums/stats, tracks/search).
+- **Kiểm:** [cần viết] Script tĩnh đọc `vite.config.ts` và so pattern với danh sách endpoint đọc được phép.
+
+### FE-M06 — Nhạc vẫn phát khi khoá màn hình iPhone
+- **Vì sao:** Đây là việc chính của app.
+- **Kiểm:** [tay] Phát nhạc, khoá máy 5 phút, chuyển bài từ lock screen. Headless không giả lập được audio session của iOS. Xem wiki `AudioReliability`.
+
+---
+
+## 6. Ngôn ngữ (I)
+
+### FE-I01 — Không hiện key i18n thô cho người dùng (ví dụ `player.hint`)
+- **Đo / ngưỡng:** `rawI18nKeys` = 0 (fail). So chữ đang hiển thị với tập key thật trong `en.json` và `vi.json`.
+- **Vì sao:** Key thô là chuỗi vô nghĩa với người nhà.
+- **Kiểm:** [máy] FE-I01.
+- **Baseline:** 0. Đạt.
+
+### FE-I02 — `en.json` và `vi.json` có cùng tập key
+- **Vì sao:** Thiếu key ở một ngôn ngữ thì giao diện hiện lẫn tiếng Anh và tiếng Việt.
+- **Đo / ngưỡng:** `missingTranslations` = 0 (fail, kiểm tĩnh).
+- **Kiểm:** [máy] FE-I02.
+- **Baseline:** 176 = 176. Đạt.
+
+### FE-I03 — `<html lang>` khớp ngôn ngữ đang dùng
+- **Vì sao:** `index.html` khai `lang="en"`, nhưng giao diện mặc định là tiếng Việt. VoiceOver đọc tiếng Việt bằng giọng Anh, và Safari/Chrome có thể đề nghị "dịch trang từ tiếng Anh".
+- **Đo / ngưỡng:** `langMismatch` = 0 (fail).
+- **Kiểm:** [máy] FE-I03.
+- **Baseline:** fail ở mọi trang (`en` ≠ `vi`).
+
+### FE-I04 — Chuỗi mới hiện cho người dùng phải đi qua `t()`
+- **Vì sao:** Hiện chỉ có 176 key cho khoảng 20k dòng code, nên phần lớn chữ đang viết cứng. Không bắt sửa hết ngay, nhưng không được viết cứng thêm.
+- **Đo / ngưỡng:** Số chữ JSX viết cứng trong `.tsx` không được tăng (ratchet).
+- **Kiểm:** [cần viết] Đếm trong `fe-static.mjs`.
+
+---
+
+## 7. Hồi quy hình ảnh (V)
+
+### FE-V01 — Đổi UI thì phải có ảnh trước/sau và người duyệt phần khác
+- **Vì sao:** Đây là cách duy nhất đáng tin để biết một thay đổi CSS có làm vỡ trang khác hay không (index.css dùng chung cho mọi trang). Dữ liệu thật thay đổi hằng ngày, nên phần khác do dữ liệu có thể làm diff lớn. Vì vậy đây là warn và người duyệt phải xem, không phải fail tự động.
+- **Đo / ngưỡng:** `visualDiffPct` ≤ 1% (warn). Ảnh nào vượt ngưỡng thì phải được người xem trước khi deploy.
+- **Kiểm:** [máy] `fe-check --compare <thư mục tham chiếu>`. Ảnh baseline ở `frontend/audit/2026-12-20/screens/` (34 ảnh: 15 route × 2 khổ 1440×900 và 390×844, cộng NPO mở và đóng; khoảng 18 MB). Thư mục này bị gitignore vì quá nặng, nên chỉ có ở worktree `cozyroom-fe`. Muốn tạo lại, chạy fe-check trên commit `0bd3cc5`.
+
+### FE-V02 — AI không được tự duyệt UI
+- **Vì sao:** UICrit cho thấy chỉ 13% lời phê UI của model là đúng.
+- **Luật:** Điểm do AI tự chấm, "slop test" và "self-critique" không được ghi là bằng chứng hoàn thành trong PR, SPEC hay commit. Bằng chứng hợp lệ chỉ gồm: output của fe-check, ảnh diff đã được người xem, và kết quả kiểm tay trên máy thật.
+- **Kiểm:** [tay] Người duyệt PR.
+
+### FE-V03 — Ảnh tham chiếu chỉ được thay khi người duyệt đồng ý
+- **Luật:** Chỉ cập nhật thư mục tham chiếu (`--compare`) trong commit có ghi "đã duyệt ảnh" và tên người duyệt.
+- **Vì sao:** Nếu không, việc "cập nhật baseline" sẽ âm thầm hợp thức hoá lỗi.
+
+---
+
+## 8. Quy trình (R)
+
+### FE-R01 — Thêm, đổi hoặc bỏ một luật
+Muốn thêm luật mới phải có đủ năm thứ:
+1. **ID** theo nhóm (FE-P/S/D/A/M/I/V/R + số kế tiếp; không tái sử dụng ID đã bỏ).
+2. **Lý do nghiệp vụ:** ai trong gia đình, trên máy nào, gặp chuyện gì. Ưu tiên lý do có sự cố thật hoặc số đo đi kèm.
+3. **Metric và ngưỡng**, kèm nguồn của con số (chuẩn ngoài như WCAG/INP, hoặc số đo của chính app).
+4. **Check:** đã có trong fe-check, hoặc mô tả `[cần viết]` đủ cụ thể để viết được.
+5. **Chủ nhà duyệt.**
+
+Luật nào thiếu (2) thì vào Phụ lục A. Luật nào sau 2 lần release vẫn `[cần viết]` thì bị đưa ra xem lại: viết check, hạ xuống Phụ lục A, hoặc xoá. Đổi ngưỡng phải sửa cả `fe-budgets.json` và file này trong cùng commit.
+
+### FE-R02 — Mỗi bug frontend được sửa phải kèm một check bắt được nó
+- **Vì sao:** Ba bug tuần này đều lọt vì không có check nào đo đúng thứ hỏng. Hai trong ba bug giờ đã có check (FE-P04/FE-D01 cho bug 1, FE-S01 cho bug 2), và cả hai đã được thử trên commit trước khi sửa. Bug 3 có `lyricLine.check.ts`.
+- **Kiểm:** [tay] Người duyệt PR hỏi: "check nào sẽ đỏ nếu bug này quay lại?"
+
+### FE-R03 — Ratchet: lỗi đã biết chỉ được giảm
+- **Luật:** `frontend/scripts/fe-known-failures.json` ghi lại các lỗi của baseline. Chạy `--ratchet` thì một lỗi đã biết vẫn qua nếu số đo không tăng, còn lỗi mới thì đỏ. Sửa xong lỗi nào thì chạy lại `--write-known` để hạ mốc.
+- **Ghi chú:** Các metric thời gian (FE-P02, FE-P03, FE-P07, FE-P11) dao động giữa các lần đo: tracks TBT đo được 801 đến 1.527 ms trên cùng một build. Vì vậy ratchet cho phép vượt 50% so với mốc đã biết (`ratchetTolerance`). FE-P07 và FE-P11 phụ thuộc vào pod nào phục vụ request, nên được so theo cả luật (`flaky`): mọi route qua nếu không tệ hơn giá trị tệ nhất đã biết. Số lần gọi trùng ở playlists dao động vì race (1–8 lần gọi thừa), nên mốc đã biết được đặt bằng giá trị lớn nhất đo được trong 3 lần chạy baseline. Các lỗi này có thể đỏ ngẫu nhiên cho tới khi nguyên nhân được sửa. Đó là tín hiệu đúng, không phải lỗi của check.
+
+### FE-R04 — Frontend chỉ dùng hợp đồng HTTP hiện có
+- **Vì sao:** Backend đang được viết lại bằng Rust song song (nhánh `kiluz/rust-backend`). Frontend phải chạy được với cả backend Go lẫn Rust mà không phải sửa gì.
+- **Luật:** Refactor frontend không thêm, bỏ hay đổi endpoint, query param, header hoặc dạng JSON đang dùng.
+- **Kiểm:** [máy] Chạy fe-check với `--base` trỏ vào từng backend; kết quả D01–D05 phải giống nhau. [cần viết] Script so danh sách `METHOD path` mà frontend gọi (grep `api.ts` + route log của fe-check) trước và sau refactor.
+
+### FE-R05 — Tài liệu nào thắng khi mâu thuẫn
+Thứ tự: `frontend/RULES.md` > `fe-budgets.json` (số) > wiki concepts > `DESIGN.md` > skill global. Hiện đang có các mâu thuẫn sau và sẽ sửa trong SPEC: breakpoint mobile (wiki MobileUI ghi 640 px, DESIGN.md và PRODUCT.md ghi 900 px); `registerType` (wiki NowPlayingUI ghi `prompt`, code dùng `autoUpdate`); người dùng (PRODUCT.md ghi "sole user is the owner", thực tế là cả gia đình).
+
+---
+
+## Phụ lục A — Sở thích phong cách (tuỳ chọn, không phải cổng)
+
+Đây là những thứ đang có trong DESIGN.md, `.impeccable` và hallmark mà không có lý do nghiệp vụ đo được. Có thể giữ để giao diện nhất quán, nhưng không chặn merge. Muốn đổi thì chỉ cần qua FE-V01 (người xem ảnh diff).
+
+- Bộ "UI Moments B/W": nền đen, chữ trắng, ink `--bw-ink`, accent đơn sắc.
+- Font Geist / Geist Mono, thang chữ của DESIGN.md (body 14 px, label 11 px). Riêng chữ nhỏ nhất trên mobile ≥ 12 px có thể thành luật nếu đo được ai đó đọc khó (ứng viên b→a).
+- Thang bo góc, đổ bóng, hiệu ứng glass và blur của overlay.
+- Motion trang trí: đĩa than xoay, `water-shimmer`, ember. Riêng chi phí pin của chúng đã có FE-P10.
+- Các luật "chống AI slop" của hallmark và design-taste-frontend: cấm font, cấm em-dash, cấm italic header, "variety memory"… Các skill này còn mâu thuẫn nhau (một skill bắt buộc em-dash, skill kia cấm), nên không thể làm cổng.
+
+## Phụ lục B — Tóm tắt audit luật cũ
+
+Chi tiết từng luật: `frontend/audit/2026-12-20/rules-audit.md`.
+
+| Nguồn | số luật | (a) đo được + có lý do | (b) khẩu vị | (c) bị số đo/bug phủ định |
+|---|---:|---:|---:|---:|
+| hallmark (SKILL.md + 11 reference) | 403 | 78 | 318 | 7 |
+| 4 skill taste/redesign (design-taste-frontend, high-end-visual-design, minimalist-ui, redesign-existing-projects) | 378 | 22 | 335 | 21 |
+| qc-uiux + visual-qa | 65 | 35 | 17 | 13 |
+| DESIGN.md + PRODUCT.md + .impeccable | 70 | 14 | 52 | 4 |
+| llmwiki concepts (8 trang) | 37 | 18 | 13 | 6 |
+| **Tổng** | **953** | **167 (17,5%)** | **735 (77,1%)** | **51 (5,4%)** |
+
+Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách request, số DOM node, long task, hay yêu cầu overlay đã đóng phải `inert`. Không luật nào kiểm dữ liệu hiển thị có đúng hay không (bug 3).
+
+## Phụ lục C — Bảng luật và trạng thái baseline
+
+| ID | Ngưỡng | Kiểm | Baseline (0bd3cc5) |
+|---|---|---|---|
+| FE-P01 | DOM ≤ 3.000 | máy | **fail**: tracks, albums, npo, artists |
+| FE-P02 | long task ≤ 200 ms | máy | **fail**: tracks |
+| FE-P03 | TBT ≤ 300 ms | máy | **fail**: tracks |
+| FE-P04 | API ≤ 25 | máy | đạt |
+| FE-P05 | JS ≤ 350 KB gz | máy | **fail**: mọi route (644) |
+| FE-P06 | CSS ≤ 60 KB gz | máy | đạt (30,5) |
+| FE-P07 | LCP ≤ 2,5 s | máy | **fail ngẫu nhiên** (do FE-P11) |
+| FE-P08 | CLS ≤ 0,1 | máy | đạt |
+| FE-P09 | ảnh ≤ 120 (warn) | máy | đạt |
+| FE-P10 | animation vô hạn = 0 (warn) | máy | warn: mọi route |
+| FE-P11 | JS/CSS tải ≤ 3 s | máy | **fail ngẫu nhiên** (pod s2) |
+| FE-P12 | JS/CSS được nén | máy | **fail**: mọi route |
+| FE-P13 | windowing > 100 dòng | gián tiếp + cần viết | **fail** (tracks, albums) |
+| FE-S01 | bẫy click vô hình = 0 | máy | đạt |
+| FE-S02 | overlay đóng = inert/unmount | máy (npo) + cần viết | đạt (npo) |
+| FE-S03 | Esc + trả focus | cần viết | chưa đo |
+| FE-D01 | GET trùng = 0 | máy | **fail**: playlists, npo, trending |
+| FE-D02 | request lỗi = 0 | máy | đạt |
+| FE-D03 | lỗi JS = 0 | máy | đạt |
+| FE-D04 | ghi khi tải = 0 | máy | **fail**: npo (Last.fm now-playing) |
+| FE-D05 | ảnh lỗi = 0 (warn) | máy | warn: tracks, albums, playlists |
+| FE-D06 | ghép theo khoá | một phần + cần viết | lyrics đã sửa |
+| FE-D07 | dòng không tự fetch | gián tiếp + cần viết | đạt (sau fix 2cfd9ad) |
+| FE-A01 | tương phản AA | máy | **fail**: mọi route (desktop) |
+| FE-A02 | tên nút | máy | đạt |
+| FE-A03 | focus thấy được | máy | đạt |
+| FE-A04 | chạm ≥ 24 px | máy | **fail**: comics, ai |
+| FE-A05 | chạm ≥ 44 px (warn) | máy | warn: 12 route |
+| FE-A06 | tương phản ở 3 theme | máy (`--theme`) | **fail**: light, warm (có chữ gần vô hình) |
+| FE-M01 | input ≥ 16 px | máy | đạt |
+| FE-M02 | không tràn ngang | máy | đạt |
+| FE-M03 | safe-area | tay + cần viết | chưa đo |
+| FE-M04 | deploy không trắng trang | một phần + cần viết | header đạt |
+| FE-M05 | SW chỉ cache GET đọc | cần viết | đọc tay: đạt |
+| FE-M06 | nhạc nền iOS | tay | chưa đo |
+| FE-I01 | không key thô | máy | đạt |
+| FE-I02 | en = vi | máy | đạt |
+| FE-I03 | html lang | máy | **fail**: mọi route |
+| FE-I04 | chuỗi qua t() | cần viết | chưa đo |
+| FE-V01 | diff ảnh ≤ 1% (warn) | máy | baseline đã chụp |
+| FE-V02 | AI không tự duyệt | tay | — |
+| FE-V03 | thay ảnh tham chiếu có duyệt | tay | — |
+| FE-R01…R05 | quy trình | tay | — |
+
+Tổng: 47 luật. 31 luật được `fe-check.mjs` kiểm trực tiếp (29 ngưỡng trong `fe-budgets.json`, cộng FE-A06 qua `--theme` và FE-S02 qua luồng mở/đóng npo). 2 luật được kiểm gián tiếp qua luật khác (FE-P13, FE-D07). 5 luật mới có một phần hoặc còn `[cần viết]` (FE-S03, FE-D06, FE-M04, FE-M05, FE-I04). 9 luật là quy trình hoặc kiểm tay (FE-M03, FE-M06, FE-V02, FE-V03, FE-R01…R05).
