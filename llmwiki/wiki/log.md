@@ -1665,3 +1665,12 @@
 - Bo nut "Bat dau nghe" (+ key vinyl.cta, CSS .vinyl-cta). Cho nut: hang transport shuffle/prev/next/repeat (icon that: IconPrev/IconNext/IconShuffle/IconRepeat). Truoc do ban vinyl khong co prev/next/shuffle/repeat vi controls cu bi an.
 - Desktop >= 1000px: cung cac khoi, 2 cot tren nen peach full-bleed (khong khung dien thoai): trai dia + bia + lo lua (Equalizer); phai tieu de, playlist, thanh song, transport, dots. --ys dich stage len, --p scale.
 - Equalizer chi mount o ban dang hien (lyrics hoac vinyl) de khong chay hai vong rAF.
+
+## 2026-12-21 — propose — fe-refactor (nhánh kiluz/fe-refactor)
+
+- Worktree mới `cozyroom-fe` từ `kiluz/release-1128` + bộ UI B/W chưa commit (baseline `0bd3cc5` = bản đang deploy).
+- Viết `frontend/RULES.md` (47 luật, mỗi luật: lý do nghiệp vụ + ngưỡng + check), `frontend/scripts/fe-check.mjs` + `fe-budgets.json` + `fe-known-failures.json` (ratchet). Đo baseline 15 route × desktop/mobile ở `frontend/audit/2026-12-20/`.
+- Audit 953 luật cũ (hallmark, 6 skill, DESIGN/PRODUCT/.impeccable, 8 concept): 17,5% đo được, 77,1% khẩu vị, 5,4% bị bug/số đo phủ định → `frontend/audit/2026-12-20/rules-audit.md`.
+- Phát hiện: pod frontend trên node rhein-k8s-s2 trả bundle 23–50 s (cả qua production); nginx frontend không gzip; Tracks 64.913 DOM node, long task ~0,66 s; `/api/v1/playlists` gọi trùng; `POST /lastfm/now-playing` khi chỉ khôi phục bài; `<html lang="en">` trong khi UI tiếng Việt.
+- fe-check chạy trên build `161963a` bắt lại được bug request storm (2.938 request) và bug overlay vô hình (18 điểm bị chặn).
+- Draft SPEC: [[211226-fe-refactor-fe]] — chờ duyệt, 3 câu [CẦN LÀM RÕ].
