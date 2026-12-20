@@ -92,6 +92,9 @@ export default function VinylScreen({ onClose, onLyrics, onQueue }: Props) {
 
   return (
     <div className="vinyl-screen" onClick={onBackdrop}>
+      {/* blurred cover behind the whole page, washed with the peach canvas colour */}
+      <img className="vinyl-bg" key={track.id} src={coverOf(track, 512)} alt="" aria-hidden="true" onError={e => { (e.target as HTMLImageElement).style.opacity = '0' }} />
+      <div className="vinyl-bg-wash" aria-hidden="true" />
       <div className="vinyl-card">
 
         <div className="vinyl-stage">

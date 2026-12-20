@@ -60,16 +60,10 @@ export default function TracksPage() {
 
   return (
     <div className="page">
-      <LibraryStatsBar current="tracks" />
       <div className="tl-head">
-        <div>
-          <h1 className="page-title">{t('search.tracks')}</h1>
-          <p className="tl-sub">{tracks.length} tracks · {hrs(total)} of music</p>
-        </div>
-        <div className="tl-actions">
-          <button type="button" className="tl-play" disabled={!shown.length} onClick={() => play(shown[0], shown)}>▶ Play all</button>
-          <button type="button" className="tl-ghost" disabled={!shown.length} onClick={shuffle} aria-label="Phát ngẫu nhiên danh sách đang hiện">Shuffle</button>
-        </div>
+        <h1 className="page-title">{t('search.tracks')}</h1>
+        <p className="tl-sub">{tracks.length} tracks · {hrs(total)} of music</p>
+        <LibraryStatsBar current="tracks" />
       </div>
       <div className="tl-bar">
         <input
@@ -80,6 +74,10 @@ export default function TracksPage() {
           {SORTS.map(k => <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)}>{SORT_LABEL[k]}</button>)}
         </div>
         {q && <span className="tl-sub">{shown.length} found</span>}
+        <div className="tl-actions">
+          <button type="button" className="tl-play" disabled={!shown.length} onClick={() => play(shown[0], shown)}>▶ Play all</button>
+          <button type="button" className="tl-ghost" disabled={!shown.length} onClick={shuffle} aria-label="Phát ngẫu nhiên danh sách đang hiện">Shuffle</button>
+        </div>
       </div>
       <div className="artist-grid-wrap">
         <table className="track-table tl-table">

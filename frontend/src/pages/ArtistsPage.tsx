@@ -61,9 +61,9 @@ export default function ArtistsPage() {
 
   return (
     <div className="page">
-      <LibraryStatsBar current="artists" />
       <div className="artist-head-row">
         <h1 className="page-title">{t('nav.artists')}</h1>
+        <LibraryStatsBar current="artists" />
         <div className="artist-filter-wrap">
           <svg className="artist-filter-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
@@ -94,7 +94,6 @@ export default function ArtistsPage() {
                   <ArtistAvatar imageUrl={a.image_url ?? ''} name={a.name} />
                 </div>
                 <span className="artist-name">{a.name}</span>
-                <span className="artist-sub">{t('library.artist')}</span>
               </Link>
             )
           })}
