@@ -1,9 +1,12 @@
+mod content;
 mod error;
+mod gosort;
 mod json;
 mod keyed;
 mod library;
 mod media;
 mod mime_go;
+mod owner;
 mod serve_file;
 
 use axum::Router;
@@ -21,6 +24,9 @@ pub struct Config {
     pub hls_dir: PathBuf,
     pub trickplay_dir: PathBuf,
     pub video_poster_dir: PathBuf,
+    pub lyrics_dir: PathBuf,
+    pub lastfm_key: String,
+    pub lastfm_secret: String,
 }
 
 fn env_or(k: &str, d: &str) -> String {
@@ -38,6 +44,9 @@ impl Config {
             hls_dir: env_or("HLS_DIR", "/data/hls").into(),
             trickplay_dir: env_or("TRICKPLAY_DIR", "/data/trickplay").into(),
             video_poster_dir: env_or("VIDEO_POSTER_DIR", "/data/video-posters").into(),
+            lyrics_dir: env_or("LYRICS_DIR", "/data/lyrics").into(),
+            lastfm_key: env_or("LASTFM_API_KEY", ""),
+            lastfm_secret: env_or("LASTFM_API_SECRET", ""),
         }
     }
 }
@@ -84,7 +93,7 @@ async fn main() {
         .expect("connect db");
     let cfg = Arc::new(Config::from_env());
     // The Go backend refuses to start when it cannot create these (log.Fatalf).
-    for d in [&cfg.hls_dir, &cfg.trickplay_dir, &cfg.video_poster_dir, &cfg.transcode_cache_dir] {
+    for d in [&cfg.lyrics_dir, &cfg.hls_dir, &cfg.trickplay_dir, &cfg.video_poster_dir, &cfg.transcode_cache_dir] {
         if let Err(e) = std::fs::create_dir_all(d) {
             panic!("create dir {}: {e}", d.display());
         }
@@ -106,6 +115,7 @@ async fn main() {
     let app = Router::new()
         .merge(library::router())
         .merge(media::router())
+        .merge(content::router())
         .fallback(|| async { error::not_found() })
         .layer(tower_http::catch_panic::CatchPanicLayer::new())
         .with_state(state);
@@ -113,5 +123,6 @@ async fn main() {
     let addr = "0.0.0.0:8080";
     tracing::info!("cozyroom (rust) listening on {addr}");
     let listener = tokio::net::TcpListener::bind(addr).await.expect("bind");
-    axum::serve(listener, app).await.expect("serve");
+    // peer address: the owner-password rate limit keys on it (like Go's r.RemoteAddr)
+    axum::serve(listener, app.into_make_service_with_connect_info::<std::net::SocketAddr>()).await.expect("serve");
 }

@@ -159,3 +159,4 @@
 | [sources/draft/191226-rust-backend-rewrite-be.md](sources/draft/191226-rust-backend-rewrite-be.md) | draft (approved) | Viết lại backend Go sang Rust, chuyển một lần; cổng đối chiếu hợp đồng trên bản sao DB |
 | [sources/draft/191226-rust-backend-rewrite-be-PLAN.md](sources/draft/191226-rust-backend-rewrite-be-PLAN.md) | draft (proposed) | PLAN 1: testenv + corpus + khung Rust + thư viện nhạc (T1–T4) |
 | [sources/draft/191226-rust-backend-rewrite-be-PLAN-2.md](sources/draft/191226-rust-backend-rewrite-be-PLAN-2.md) | draft (done) | PLAN 2: stream, video, HLS, ảnh bìa, tiến độ phát — 0 khác biệt với Go |
+| [sources/draft/191226-rust-backend-rewrite-be-PLAN-3.md](sources/draft/191226-rust-backend-rewrite-be-PLAN-3.md) | draft (done) | PLAN 3: lyrics, dịch, Last.fm, YouTube, trending, ambient — 0 khác biệt, 2938/2938 bài lyrics |

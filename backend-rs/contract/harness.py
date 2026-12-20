@@ -57,9 +57,11 @@ def shape(v):
     if isinstance(v, list): return [shape(v[0])] if v else []
     return type(v).__name__
 
-def deep(v, ignore):
-    if isinstance(v, dict): return {k: deep(x, ignore) for k, x in v.items() if k not in ignore}
-    if isinstance(v, list): return sorted((deep(x, ignore) for x in v), key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False))
+def deep(v, ignore, sort=True):
+    if isinstance(v, dict): return {k: deep(x, ignore, sort) for k, x in v.items() if k not in ignore}
+    if isinstance(v, list):
+        items = [deep(x, ignore, sort) for x in v]
+        return sorted(items, key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False)) if sort else items
     return v
 
 def canon(case, resp):
@@ -68,6 +70,10 @@ def canon(case, resp):
     body = resp["body"]
     if rule == "bin":
         out["body"] = body
+        return out
+    if rule == "status":   # outcome depends on the network (testenv has none): status + type only
+        out["headers"] = {k: v for k, v in out["headers"].items() if k == "content-type"}
+        out["body"] = None
         return out
     if rule == "jpeg":   # re-encoded images: bytes differ by encoder, compare the dimensions
         out["headers"].pop("content-length", None)
@@ -85,6 +91,8 @@ def canon(case, resp):
             j = sorted(j, key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False))
         if rule == "deep-set":
             j = deep(j, set(case.get("ignore", [])))
+        elif rule == "json":   # exact JSON (order kept) minus "ignore" keys, e.g. network error texts
+            j = deep(j, set(case.get("ignore", [])), sort=False)
         out["body"] = shape(j) if rule == "shape" else j
     return out
 
@@ -110,7 +118,9 @@ def main():
                 for k in ("status", "headers"):
                     if got[k] != want[k]: print(f"  {k}: go {want[k]!r} rs {got[k]!r}")
                 if got["body"] != want["body"]:
-                    print(f"  body go: {json.dumps(want['body'], ensure_ascii=False)[:300]}\n  body rs: {json.dumps(got['body'], ensure_ascii=False)[:300]}")
+                    a, b = json.dumps(want['body'], ensure_ascii=False), json.dumps(got['body'], ensure_ascii=False)
+                    i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
+                    print(f"  body go @{i}: ...{a[max(0,i-150):i+250]}\n  body rs @{i}: ...{b[max(0,i-150):i+250]}")
             continue
         if cmd == "record":
             gf.write_text(json.dumps(got, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")

@@ -55,6 +55,7 @@ app_up() {  # name image dbhost
   docker rm -f "$n" >/dev/null 2>&1 || true
   # per-container writable scratch dirs (generated media), fresh on every start
   rm -rf "data/$n"; mkdir -p data/$n/{resized,artist-resized,transcode-cache,hls,trickplay,video-posters}
+  cp -r "$DATA_DIR/lyrics" "data/$n/lyrics"   # copy of production sidecars: saves in tests never touch production
   docker run -d --name "$n" --network $NET \
     -e DATABASE_URL="postgres://cozyroom:cozyroom@$db:5432/cozyroom?sslmode=disable&default_query_exec_mode=simple_protocol" \
     -e MUSIC_PATH=/music -e COZYROOM_OWNER_PASSWORD=testenv-owner-pw \
@@ -63,6 +64,7 @@ app_up() {  # name image dbhost
     -v "$PWD/data/$n/resized:/data/covers/resized" -v "$PWD/data/$n/artist-resized:/data/artist-images/resized" \
     -v "$PWD/data/$n/transcode-cache:/data/transcode-cache" -v "$PWD/data/$n/hls:/data/hls" \
     -v "$PWD/data/$n/trickplay:/data/trickplay" -v "$PWD/data/$n/video-posters:/data/video-posters" \
+    -v "$PWD/data/$n/lyrics:/data/lyrics" \
     "$img" >/dev/null
   for i in $(seq 1 60); do
     docker run --rm --network $NET python:3.12-alpine python -c "import urllib.request,sys;urllib.request.urlopen('http://$n:8080/api/stats',timeout=2)" >/dev/null 2>&1 && { echo "[testenv] $n ready"; return; }

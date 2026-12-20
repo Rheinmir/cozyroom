@@ -80,6 +80,20 @@ pub fn encode<T: Serialize + ?Sized>(v: &T) -> Vec<u8> {
     buf
 }
 
+/// json.Marshal (no trailing newline), same escaping as `encode`.
+pub fn encode_compact<T: Serialize + ?Sized>(v: &T) -> Vec<u8> {
+    let mut b = encode(v);
+    b.pop();
+    b
+}
+
+/// Like `ok` but with an explicit Content-Type.
+pub fn ok_typed<T: Serialize + ?Sized>(cache: Option<&'static str>, ct: &'static str, v: &T) -> Response {
+    let mut r = ok(cache, v);
+    r.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static(ct));
+    r
+}
+
 /// 200 JSON response; `cache` sets Cache-Control when the Go handler did.
 pub fn ok<T: Serialize + ?Sized>(cache: Option<&'static str>, v: &T) -> Response {
     let mut res = (StatusCode::OK, encode(v)).into_response();

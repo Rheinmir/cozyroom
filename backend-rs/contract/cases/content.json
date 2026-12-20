@@ -1,0 +1,250 @@
+[
+{
+"id": "lyrics-sidecar",
+"path": "/api/lyrics/002691a15e9b8e79",
+"rule": "json",
+"ignore": [
+"err"
+]
+},
+{
+"id": "lyrics-sidecar-and-cache",
+"path": "/api/lyrics/e4393cf4cb078c2f",
+"rule": "json",
+"ignore": [
+"err"
+]
+},
+{
+"id": "lyrics-uncached-first",
+"path": "/api/lyrics/0142d2112fa5f740",
+"rule": "json",
+"ignore": [
+"err"
+]
+},
+{
+"id": "lyrics-uncached-second",
+"path": "/api/lyrics/0142d2112fa5f740",
+"rule": "json",
+"ignore": [
+"err"
+]
+},
+{
+"id": "lyrics-bad-id",
+"path": "/api/lyrics/xyz"
+},
+{
+"id": "lyrics-unknown",
+"path": "/api/lyrics/ffffffffffffffff"
+},
+{
+"id": "lyrics-post-no-pw",
+"method": "POST",
+"path": "/api/lyrics/0142d2112fa5f740",
+"body": {
+"lrc": "[00:01.00]a"
+}
+},
+{
+"id": "lyrics-post-wrong-pw",
+"method": "POST",
+"path": "/api/lyrics/0142d2112fa5f740",
+"headers": {
+"X-Owner-Password": "nope"
+},
+"body": {
+"lrc": "[00:01.00]a"
+}
+},
+{
+"id": "lyrics-post-bad-body",
+"method": "POST",
+"path": "/api/lyrics/0142d2112fa5f740",
+"headers": {
+"X-Owner-Password": "testenv-owner-pw"
+},
+"raw": "{}"
+},
+{
+"id": "lyrics-post-ok",
+"method": "POST",
+"path": "/api/lyrics/0142d2112fa5f740",
+"headers": {
+"X-Owner-Password": "testenv-owner-pw"
+},
+"body": {
+"lrc": "[00:01.00]Hello <00:01.50>world\n[00:01.00]Xin chào\n[00:03.5]Second [00:07.25]x\n[ar:Someone]\n<00:09.10>inline only\n[00:02.123]three digits"
+}
+},
+{
+"id": "lyrics-after-post",
+"path": "/api/lyrics/0142d2112fa5f740",
+"rule": "json",
+"ignore": [
+"err"
+]
+},
+{
+"id": "lyrics-delete-no-pw",
+"method": "DELETE",
+"path": "/api/lyrics/0142d2112fa5f740"
+},
+{
+"id": "lyrics-delete",
+"method": "DELETE",
+"path": "/api/lyrics/0142d2112fa5f740",
+"headers": {
+"X-Owner-Password": "testenv-owner-pw"
+}
+},
+{
+"id": "translate-cached-sidecar",
+"path": "/api/lyrics/e4393cf4cb078c2f/translate?lang=vi&source=sidecar"
+},
+{
+"id": "translate-needs-network",
+"path": "/api/lyrics/e4393cf4cb078c2f/translate?lang=vi&source=netease",
+"rule": "status"
+},
+{
+"id": "translate-after-post",
+"path": "/api/lyrics/0142d2112fa5f740/translate",
+"rule": "status"
+},
+{
+"id": "translate-no-lyrics",
+"path": "/api/lyrics/ffffffffffffffff/translate"
+},
+{
+"id": "translate-bad-id",
+"path": "/api/lyrics/nope/translate"
+},
+{
+"id": "detect-empty",
+"path": "/api/lyrics/detect-language?text=%20"
+},
+{
+"id": "detect-offline",
+"path": "/api/lyrics/detect-language?text=hello",
+"rule": "status"
+},
+{
+"id": "lastfm-status",
+"path": "/api/lastfm/status"
+},
+{
+"id": "lastfm-login-unconfigured",
+"method": "POST",
+"path": "/api/lastfm/login",
+"body": {
+"username": "a",
+"password": "b"
+}
+},
+{
+"id": "lastfm-now-playing-bad",
+"method": "POST",
+"path": "/api/lastfm/now-playing",
+"raw": "{}"
+},
+{
+"id": "lastfm-now-playing-not-connected",
+"method": "POST",
+"path": "/api/lastfm/now-playing",
+"body": {
+"track": "x",
+"artist": "y"
+}
+},
+{
+"id": "lastfm-scrobble-not-connected",
+"method": "POST",
+"path": "/api/lastfm/scrobble",
+"body": {
+"track": "x"
+}
+},
+{
+"id": "lastfm-backfill-status",
+"path": "/api/lastfm/backfill-play-counts"
+},
+{
+"id": "lastfm-backfill-not-connected",
+"method": "POST",
+"path": "/api/lastfm/backfill-play-counts"
+},
+{
+"id": "lastfm-disconnect",
+"method": "DELETE",
+"path": "/api/lastfm/disconnect"
+},
+{
+"id": "yt-search-missing",
+"path": "/api/youtube/search?q=%20"
+},
+{
+"id": "yt-search-offline",
+"path": "/api/youtube/search?q=k%2Fda"
+},
+{
+"id": "yt-channel-missing",
+"path": "/api/youtube/channel"
+},
+{
+"id": "yt-channel-offline",
+"path": "/api/youtube/channel?url=https://www.youtube.com/@kda/videos&offset=-3"
+},
+{
+"id": "yt-stream-bad-id",
+"path": "/api/youtube/stream/short"
+},
+{
+"id": "yt-stream-offline",
+"path": "/api/youtube/stream/1PVDJvCGuFA"
+},
+{
+"id": "yt-update-tools-offline",
+"method": "POST",
+"path": "/api/youtube/update-tools"
+},
+{
+"id": "trending-latest",
+"path": "/api/trending",
+"rule": "json-set"
+},
+{
+"id": "trending-date",
+"path": "/api/trending?date=2026-12-18",
+"rule": "json-set"
+},
+{
+"id": "trending-no-such-date",
+"path": "/api/trending?date=1999-01-01"
+},
+{
+"id": "trending-dates",
+"path": "/api/trending/dates"
+},
+{
+"id": "trending-history",
+"path": "/api/trending/history?id=obra/superpowers"
+},
+{
+"id": "trending-history-missing",
+"path": "/api/trending/history"
+},
+{
+"id": "ambient-list",
+"path": "/api/ambient-sounds"
+},
+{
+"id": "ambient-missing",
+"path": "/api/ambient-sounds/rain"
+},
+{
+"id": "ambient-traversal",
+"path": "/api/ambient-sounds/..%2Fetc"
+}
+]
