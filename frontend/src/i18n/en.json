@@ -184,7 +184,21 @@
     "back": "← Back",
     "loading": "Loading…"
   },
+  "tracks": {
+    "total": "{{h}} h {{m}} min of music",
+    "filter": "Filter tracks",
+    "sort": "Sort",
+    "sort_title": "Title",
+    "sort_artist": "Artist",
+    "sort_album": "Album",
+    "sort_long": "Longest",
+    "play_all": "Play",
+    "shuffle": "Shuffle"
+  },
   "playlist": {
+    "row_menu": "Track options",
+    "favorite": "Favorite",
+    "unfavorite": "Remove favorite",
     "remove_star": "Remove star",
     "add_star": "Star",
     "add_to_playlist": "Add to playlist",

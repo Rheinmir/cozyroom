@@ -484,7 +484,7 @@ export default function PlaylistsPage() {
                       </div>
                     </td>
                     <td className="col-fav" onClick={e => e.stopPropagation()}>
-                      <FavoritePill trackId={tTrack.id} />
+                      <FavoritePill trackId={tTrack.id} variant="menu" />
                     </td>
                     <td className="col-offline" onClick={e => e.stopPropagation()}>
                       {!tTrack.id.startsWith('yt:') && (

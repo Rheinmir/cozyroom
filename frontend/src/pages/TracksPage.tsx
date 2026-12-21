@@ -7,6 +7,7 @@ import { usePlayer } from '../PlayerContext'
 import FavoritePill from '../components/FavoritePill'
 import LibraryStatsBar from '../components/LibraryStatsBar'
 import Spinner from '../components/Spinner'
+import { IconShuffle } from '../components/Icons'
 import { paths } from '../routes'
 import type { Track } from '../types'
 
@@ -16,13 +17,11 @@ function letterOf(name: string) {
   return /[A-Z]/.test(c) ? c : '#'
 }
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-const hrs = (s: number) => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h} h ${m} min` : `${m} min` }
 
 // Sort keys follow the music-dashboard pattern (uiux.giatbh.io.vn/patterns/music-dashboard.html):
 // a segmented control above a table with a cover + artist line per row and an EQ on the playing row.
 type SortKey = 'title' | 'artist' | 'album' | 'long'
 const SORTS: SortKey[] = ['title', 'artist', 'album', 'long']
-const SORT_LABEL: Record<SortKey, string> = { title: 'Title', artist: 'Artist', album: 'Album', long: 'Longest' }
 const cmp: Record<SortKey, (a: Track, b: Track) => number> = {
   title: (a, b) => a.title.localeCompare(b.title),
   artist: (a, b) => (a.artist_name ?? '').localeCompare(b.artist_name ?? '') || a.title.localeCompare(b.title),
@@ -62,21 +61,26 @@ export default function TracksPage() {
     <div className="page">
       <div className="tl-head">
         <h1 className="page-title">{t('search.tracks')}</h1>
-        <p className="tl-sub">{tracks.length} tracks · {hrs(total)} of music</p>
+        {/* the count is already on the tab below; the subtitle only adds the play time */}
+        <p className="tl-sub">{t('tracks.total', { h: Math.floor(total / 3600), m: Math.floor((total % 3600) / 60) })}</p>
         <LibraryStatsBar current="tracks" />
       </div>
       <div className="tl-bar">
         <input
-          className="tl-search" type="search" value={qRaw} placeholder="Search your tracks" aria-label="Tìm trong danh sách bài hát"
+          className={'tl-search' + (qRaw ? ' tl-search--on' : '')} type="search" value={qRaw} placeholder={t('tracks.filter')} aria-label={t('tracks.filter')}
           onChange={e => setParams(p => { const v = e.target.value; if (v) p.set('q', v); else p.delete('q'); return p }, { replace: true })}
         />
-        <div className="tl-seg" role="group" aria-label="Sắp xếp danh sách bài hát">
-          {SORTS.map(k => <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)}>{SORT_LABEL[k]}</button>)}
+        <div className="tl-seg" role="group" aria-label={t('tracks.sort')}>
+          {SORTS.map(k => <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)}>{t(`tracks.sort_${k}`)}</button>)}
         </div>
-        {q && <span className="tl-sub">{shown.length} found</span>}
+        {/* phones: the same sort as one native picker */}
+        <select className="tl-sort" value={sort} aria-label={t('tracks.sort')} onChange={e => setSort(e.target.value as SortKey)}>
+          {SORTS.map(k => <option key={k} value={k}>{t(`tracks.sort_${k}`)}</option>)}
+        </select>
+        {q && <span className="tl-sub">{t('library.tracks_count', { n: shown.length })}</span>}
         <div className="tl-actions">
-          <button type="button" className="tl-play" disabled={!shown.length} onClick={() => play(shown[0], shown)}>▶ Play all</button>
-          <button type="button" className="tl-ghost" disabled={!shown.length} onClick={shuffle} aria-label="Phát ngẫu nhiên danh sách đang hiện">Shuffle</button>
+          <button type="button" className="tl-play" disabled={!shown.length} onClick={() => play(shown[0], shown)}>▶ {t('tracks.play_all')}</button>
+          <button type="button" className="tl-ghost" disabled={!shown.length} onClick={shuffle} ><IconShuffle size={15} /> {t('tracks.shuffle')}</button>
         </div>
       </div>
       <div className="artist-grid-wrap">
@@ -114,7 +118,8 @@ export default function TracksPage() {
                   </td>
                   <td>
                     <span className="tl-t">
-                      <img className="tl-cv" src={trackArt(x, 96)} alt="" loading="lazy" onError={e => { (e.target as HTMLImageElement).style.visibility = 'hidden' }} />
+                      {on && <span className={'tl-eq tl-eq--cover' + (isPlaying ? '' : ' tl-eq--paused')} aria-hidden="true"><i /><i /><i /></span>}
+                      <img className="tl-cv" src={trackArt(x, 96)} alt="" loading="lazy" onError={e => e.currentTarget.removeAttribute('src')} />
                       <span className="tl-meta">
                         <span className="track-title tt-clamp">{x.title}</span>
                         <span className="track-artist">{x.artist_name}</span>
@@ -124,7 +129,7 @@ export default function TracksPage() {
                   <td className="col-album">
                     <Link to={paths.album(x.album_id)} className="text-muted" onClick={e => e.stopPropagation()}>{x.album_title}</Link>
                   </td>
-                  <td className="col-fav" onClick={e => e.stopPropagation()}><FavoritePill trackId={x.id} /></td>
+                  <td className="col-fav" onClick={e => e.stopPropagation()}><FavoritePill trackId={x.id} variant="menu" /></td>
                   <td className="col-dur">{x.duration_s ? mmss(x.duration_s) : ''}</td>
                 </tr>
               )

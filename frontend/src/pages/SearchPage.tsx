@@ -503,7 +503,7 @@ export default function SearchPage() {
                           <td className="col-num"><span className="track-num-text">{i + 1}</span></td>
                           <td className="track-title">{t2.title}</td>
                           <td className="col-fav" onClick={e => e.stopPropagation()}>
-                            <FavoritePill trackId={t2.id} />
+                            <FavoritePill trackId={t2.id} variant="menu" />
                           </td>
                           <td className="col-album">
                             <Link
@@ -628,7 +628,7 @@ export default function SearchPage() {
                   <td className="col-num"><span className="track-num-text">{i + 1}</span></td>
                   <td className="track-title">{t2.title}</td>
                   <td className="col-fav" onClick={e => e.stopPropagation()}>
-                    <FavoritePill trackId={t2.id} />
+                    <FavoritePill trackId={t2.id} variant="menu" />
                   </td>
                   <td className="col-album">
                     <Link

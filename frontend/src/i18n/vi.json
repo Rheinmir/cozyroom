@@ -184,7 +184,21 @@
     "back": "← Quay lại",
     "loading": "Đang tải…"
   },
+  "tracks": {
+    "total": "{{h}} giờ {{m}} phút nhạc",
+    "filter": "Lọc bài hát",
+    "sort": "Sắp xếp",
+    "sort_title": "Tên bài",
+    "sort_artist": "Nghệ sĩ",
+    "sort_album": "Album",
+    "sort_long": "Dài nhất",
+    "play_all": "Phát",
+    "shuffle": "Trộn bài"
+  },
   "playlist": {
+    "row_menu": "Tuỳ chọn bài hát",
+    "favorite": "Yêu thích",
+    "unfavorite": "Bỏ yêu thích",
     "remove_star": "Gỡ gắn sao",
     "add_star": "Gắn sao",
     "add_to_playlist": "Thêm vào playlist",

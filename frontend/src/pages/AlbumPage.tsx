@@ -87,7 +87,7 @@ export default function AlbumPage() {
                 </td>
                 <td className={'track-title' + (isCurrent ? ' track-title--active' : '')}>{t.title}</td>
                 <td className="col-fav" onClick={e => e.stopPropagation()}>
-                  <FavoritePill trackId={t.id} />
+                  <FavoritePill trackId={t.id} variant="menu" />
                 </td>
                 <td className="col-dur">{fmt(t.duration_s)}</td>
               </tr>

@@ -10,7 +10,7 @@ import {
 import { useDialogs } from '../DialogContext'
 import { useFlipUp } from '../useFlipPosition'
 import { checkOwner } from '../ownerAuth'
-import { IconStar, IconChevronDown } from './Icons'
+import { IconStar, IconChevronDown, IconMore } from './Icons'
 
 // Helper for session password storage
 const getSessionPassword = () => sessionStorage.getItem('cozyroom_owner_password') || ''
@@ -53,7 +53,9 @@ const loadPermLists = (fresh = false): Promise<Playlist[]> => {
 type FavoritePillProps = {
   trackId: string
   // 'heart': only the favorite toggle, as a heart button (same Favorites action and state as the star). Default: the full pill.
-  variant?: 'pill' | 'heart'
+  // 'menu': one ⋯ button for list rows; the favorite toggle is the first item of the menu (a star + arrow
+  // pair per row put two 24px targets side by side with nothing telling them apart).
+  variant?: 'pill' | 'heart' | 'menu'
   className?: string
 }
 
@@ -119,7 +121,9 @@ export default function FavoritePill({ trackId, variant = 'pill', className }: F
   // The new-name box also searches existing playlists (accent- and case-insensitive).
   const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
   const query = fold(newName.trim())
-  const shownLists = query ? allLists.filter(l => fold(l.name).includes(query)) : allLists
+  // The row menu has its own favorite toggle on top, so Favorites is not repeated in the list below it.
+  const listed = variant === 'menu' ? allLists.filter(l => l.name !== 'Favorites') : allLists
+  const shownLists = query ? listed.filter(l => fold(l.name).includes(query)) : listed
   const activeLists = allLists.filter(l => l.track_ids.includes(trackId))
   const isStarred = activeLists.some(l => l.name === 'Favorites')
 
@@ -320,26 +324,51 @@ export default function FavoritePill({ trackId, variant = 'pill', className }: F
 
   return (
     <div className="fav-pill-wrapper" style={{ display: 'inline-block' }} ref={dropdownRef}>
-      <div className="fav-pill" ref={pillRef} onClick={e => e.stopPropagation()}>
-        <button 
-          className={'fav-star' + (isStarred ? ' fav-star--active' : '')} 
-          onClick={handleStarClick}
-          title={isStarred ? t('playlist.remove_star', { defaultValue: 'Starred' }) : t('playlist.add_star', { defaultValue: 'Star' })}
-        >
-          <IconStar filled={isStarred} size={16} />
-        </button>
-        <div className="fav-sep" />
-        <button 
-          className="fav-arrow" 
-          onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); if (!isOpen) loadLists(true); }}
-          title={t('playlist.add_to_playlist', { defaultValue: 'Add to playlist' })}
-        >
-          <IconChevronDown size={12} />
-        </button>
+      <div className={variant === 'menu' ? 'row-menu' : 'fav-pill'} ref={pillRef} onClick={e => e.stopPropagation()}>
+        {variant === 'menu' ? (
+          <>
+            {isStarred && <span className="row-menu-liked" title={t('playlist.favorite')}><IconStar filled size={12} /></span>}
+            <button
+              type="button"
+              className="row-menu-btn"
+              aria-haspopup="true"
+              aria-expanded={isOpen}
+              aria-label={t('playlist.row_menu')}
+              title={t('playlist.row_menu')}
+              onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); if (!isOpen) loadLists(true); }}
+            >
+              <IconMore size={18} />
+            </button>
+          </>
+        ) : (
+          <>
+            <button 
+              className={'fav-star' + (isStarred ? ' fav-star--active' : '')} 
+              onClick={handleStarClick}
+              title={isStarred ? t('playlist.remove_star', { defaultValue: 'Starred' }) : t('playlist.add_star', { defaultValue: 'Star' })}
+            >
+              <IconStar filled={isStarred} size={16} />
+            </button>
+            <div className="fav-sep" />
+            <button 
+              className="fav-arrow" 
+              onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); if (!isOpen) loadLists(true); }}
+              title={t('playlist.add_to_playlist', { defaultValue: 'Add to playlist' })}
+            >
+              <IconChevronDown size={12} />
+            </button>
+          </>
+        )}
         
         {isOpen && (
           <div className={'fav-dropdown' + (flipUp ? ' fav-dropdown--up' : '')} ref={menuRef}>
-            <div className="dropdown-header">{t('playlist.my_playlists', { defaultValue: 'Playlists' })}</div>
+            {variant === 'menu' && (
+              <button type="button" className="row-menu-fav" aria-pressed={isStarred} onClick={handleStarClick}>
+                <IconStar filled={isStarred} size={16} />
+                {isStarred ? t('playlist.unfavorite') : t('playlist.favorite')}
+              </button>
+            )}
+            <div className="dropdown-header">{variant === 'menu' ? t('playlist.add_to_playlist') : t('playlist.my_playlists', { defaultValue: 'Playlists' })}</div>
             
             <div className="dropdown-list">
               {shownLists.length === 0 ? (
