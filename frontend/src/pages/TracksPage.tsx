@@ -16,6 +16,8 @@ function letterOf(name: string) {
   const c = (name ?? '').trim().charAt(0).toUpperCase()
   return /[A-Z]/.test(c) ? c : '#'
 }
+// 1px transparent image: a missing cover shows the plain tile, not the browser's broken-image icon
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 // Sort keys follow the music-dashboard pattern (uiux.giatbh.io.vn/patterns/music-dashboard.html):
@@ -119,7 +121,7 @@ export default function TracksPage() {
                   <td>
                     <span className="tl-t">
                       {on && <span className={'tl-eq tl-eq--cover' + (isPlaying ? '' : ' tl-eq--paused')} aria-hidden="true"><i /><i /><i /></span>}
-                      <img className="tl-cv" src={trackArt(x, 96)} alt="" loading="lazy" onError={e => e.currentTarget.removeAttribute('src')} />
+                      <img className="tl-cv" src={trackArt(x, 96)} alt="" loading="lazy" onError={e => { e.currentTarget.src = BLANK }} />
                       <span className="tl-meta">
                         <span className="track-title tt-clamp">{x.title}</span>
                         <span className="track-artist">{x.artist_name}</span>
