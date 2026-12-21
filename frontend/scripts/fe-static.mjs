@@ -1,0 +1,110 @@
+// Static gate: reads the source, needs no browser and no backend (about 2 s).
+// Dockerfile.frontend runs it before `vite build`, so an image that breaks a rule cannot be built.
+//
+//   node scripts/fe-static.mjs            check (exit 1 on a violation)
+//   node scripts/fe-static.mjs --write    lower the known debt after fixing some (never raises it)
+//   node scripts/fe-static.mjs --root DIR check another frontend/ directory
+//
+// FE-S05  every var(--x) without a fallback is defined somewhere
+// FE-I02  vi.json and en.json have the same keys, and every t('key') exists
+// FE-I04  text shown to the user goes through t()  (existing debt: fe-static-known.json, may only shrink)
+// FE-P12  nginx.conf compresses JS and CSS
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1] }
+const ROOT = path.resolve(arg('--root') ?? path.join(HERE, '..'))
+const KNOWN = path.join(HERE, 'fe-static-known.json')
+const ts = createRequire(process.env.TS_DIR ? path.join(process.env.TS_DIR, 'x.js') : import.meta.url)('typescript')
+
+const read = f => fs.readFileSync(f, 'utf8').replace(/\r/g, '')
+const files = fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }).map(f => 'src/' + String(f).replaceAll('\\', '/'))
+const css = files.filter(f => f.endsWith('.css')), code = files.filter(f => /\.tsx?$/.test(f) && !f.endsWith('.d.ts'))
+const fails = []
+const lineAt = (s, i) => s.slice(0, i).split('\n').length
+
+// ── FE-S05 ──
+const texts = new Map([...css, ...code].map(f => [f, read(path.join(ROOT, f)).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))]))
+const defined = new Set()
+for (const [f, s] of texts) for (const m of s.matchAll(f.endsWith('.css') ? /(--[\w-]+)\s*:/g : /['"`](--[\w-]+)['"`]/g)) defined.add(m[1])
+for (const [f, s] of texts) for (const m of s.matchAll(/var\(\s*(--[\w-]+)\s*\)/g))
+  if (!defined.has(m[1])) fails.push(`FE-S05 ${f}:${lineAt(s, m.index)} ${m[0]} is not defined anywhere: the whole declaration is dropped`)
+
+// ── FE-I02 + FE-I04 ──
+const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' ? flat(v, p + k + '.') : [p + k])
+const [vi, en] = ['vi', 'en'].map(l => new Set(flat(JSON.parse(read(path.join(ROOT, `src/i18n/${l}.json`))))))
+for (const k of vi) if (!en.has(k)) fails.push(`FE-I02 "${k}" is in vi.json but not in en.json`)
+for (const k of en) if (!vi.has(k)) fails.push(`FE-I02 "${k}" is in en.json but not in vi.json`)
+const hasKey = k => vi.has(k) || vi.has(k + '_one') || vi.has(k + '_other')
+
+const TEXT_ATTRS = new Set(['placeholder', 'title', 'aria-label', 'alt', 'label'])
+const TEXT_CALLS = new Set(['toast', 'confirm', 'prompt', 'alert'])
+const isText = s => /\p{L}{2,}/u.test(s.replace(/&\w+;/g, ''))
+const hard = {}, missing = {}
+for (const f of code) {
+  const src = ts.createSourceFile(f, read(path.join(ROOT, f)), ts.ScriptTarget.Latest, true, f.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+  const at = n => src.getLineAndCharacterOfPosition(n.getStart()).line + 1
+  const add = (to, n, s) => (to[f] ??= []).push(`${at(n)}: ${s.trim().replace(/\s+/g, ' ').slice(0, 60)}`)
+  // The strings an expression can show: 'a', cond ? 'a' : 'b', x || 'a', `a ${b}`
+  const shown = e => {
+    if (!e) return
+    if (ts.isStringLiteralLike(e)) { if (isText(e.text)) add(hard, e, e.text) }
+    else if (ts.isTemplateExpression(e)) { const s = [e.head, ...e.templateSpans.map(x => x.literal)].map(x => x.text).join(' '); if (isText(s)) add(hard, e, s) }
+    else if (ts.isConditionalExpression(e)) { shown(e.whenTrue); shown(e.whenFalse) }
+    else if (ts.isParenthesizedExpression(e)) shown(e.expression)
+    else if (ts.isBinaryExpression(e)) {
+      const op = e.operatorToken.kind
+      if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken || op === ts.SyntaxKind.PlusToken) { shown(e.left); shown(e.right) }
+      else if (op === ts.SyntaxKind.AmpersandAmpersandToken) shown(e.right)
+    }
+  }
+  const visit = n => {
+    if (ts.isJsxText(n)) { if (isText(n.text)) add(hard, n, n.text) }
+    else if (ts.isJsxAttribute(n)) {
+      if (TEXT_ATTRS.has(n.name.getText()) && n.initializer) shown(ts.isJsxExpression(n.initializer) ? n.initializer.expression : n.initializer)
+    } else if (ts.isJsxExpression(n) && (ts.isJsxElement(n.parent) || ts.isJsxFragment(n.parent))) shown(n.expression)
+    else if (ts.isCallExpression(n)) {
+      const name = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : n.expression.getText()
+      if (TEXT_CALLS.has(name)) shown(n.arguments[0])
+      if (name === 't' && n.arguments[0] && ts.isStringLiteralLike(n.arguments[0]) && !hasKey(n.arguments[0].text)) add(missing, n, n.arguments[0].text)
+    }
+    ts.forEachChild(n, visit)
+  }
+  visit(src)
+}
+
+const known = fs.existsSync(KNOWN) ? JSON.parse(read(KNOWN)) : null
+const now = { hardcoded: hard, missingKeys: missing }
+if (process.argv.includes('--write')) {
+  const out = {}
+  for (const [k, by] of Object.entries(now)) {
+    out[k] = {}
+    for (const f of Object.keys(by).sort()) { const n = known ? Math.min(by[f].length, known[k]?.[f] ?? 0) : by[f].length; if (n) out[k][f] = n }
+  }
+  fs.writeFileSync(KNOWN, JSON.stringify(out, null, 2) + '\n')
+  Object.assign(known ?? {}, out)
+}
+const limits = process.argv.includes('--write') ? JSON.parse(read(KNOWN)) : known ?? {}
+let debt = 0, cap = 0
+for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())'], ['missingKeys', 'FE-I02', "t() keys missing from vi.json/en.json"]]) {
+  for (const [f, list] of Object.entries(now[k])) {
+    const max = limits[k]?.[f] ?? 0
+    debt += list.length
+    if (list.length > max) fails.push(`${rule} ${f}: ${list.length} ${why}, allowed ${max}\n${list.map(s => `         ${f}:${s}`).join('\n')}`)
+  }
+  cap += Object.values(limits[k] ?? {}).reduce((a, b) => a + b, 0)
+}
+
+// ── FE-P12 ── (nginx.conf sits next to frontend/)
+const nginx = path.join(ROOT, '..', 'nginx.conf')
+if (fs.existsSync(nginx)) {
+  const s = read(nginx).replace(/#.*/g, ''), types = s.match(/gzip_types([^;]*);/)?.[1] ?? ''
+  if (!/\bgzip\s+on\s*;/.test(s) || !/javascript/.test(types) || !/text\/css/.test(types)) fails.push('FE-P12 nginx.conf does not gzip JavaScript and CSS')
+} else console.log('note: nginx.conf not found, FE-P12 not checked here')
+
+if (debt < cap) console.log(`Known text debt went down (${cap} -> ${debt}). Run with --write to lock it in.`)
+if (fails.length) { console.log(fails.map(f => 'FAIL ' + f).join('\n')); console.log(`\nfe-static: ${fails.length} violation(s)`); process.exit(1) }
+console.log(`fe-static: PASS (${files.length} files, ${debt} known text items left)`)

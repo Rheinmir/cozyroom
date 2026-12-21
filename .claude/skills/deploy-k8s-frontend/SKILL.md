@@ -21,6 +21,14 @@ Dùng khi user nói: "deploy", "lên k8s", "push lên cluster", "build và deplo
 
 ## Steps
 
+### 0. Gate — bắt buộc, FAIL thì dừng
+
+```bash
+cd <worktree sẽ deploy> && bash frontend/scripts/gate.sh 100.88.197.64:5000/cozyroom-frontend:k8s
+```
+
+Expected: `GATE: PASS`. Lệnh này đã build luôn image với tag trên, nên bỏ qua bước 1. Chi tiết: `frontend/RULES.md` FE-R06.
+
 ### 1. Build image
 
 ```bash
@@ -30,6 +38,14 @@ wsl -d Ubuntu-22.04 -- bash -c "cd /mnt/c/Users/olive/orca/cozyroom && docker bu
 Expected: last line `Successfully tagged 100.88.197.64:5000/cozyroom-frontend:k8s`
 
 ### 2. Push to registry
+
+Giữ bản đang chạy làm bản quay lại, trước khi ghi đè tag `:k8s`:
+
+```bash
+R=100.88.197.64:5000/cozyroom-frontend
+D=$(kubectl get pods -n cozyroom-k8s -l app=frontend -o jsonpath='{.items[0].status.containerStatuses[0].imageID}')
+docker pull "$D" && docker tag "$D" $R:rollback && docker push $R:rollback
+```
 
 ```bash
 wsl -d Ubuntu-22.04 -- bash -c "docker push 100.88.197.64:5000/cozyroom-frontend:k8s 2>&1 | tail -5"
@@ -52,6 +68,20 @@ wsl -d Ubuntu-22.04 -- bash -c "kubectl rollout status deployment/frontend -n co
 ```
 
 Expected: `deployment "frontend" successfully rolled out`
+
+### 5. Kiểm từng pod — bắt buộc
+
+```bash
+bash frontend/scripts/check-pods.sh
+```
+
+Expected: mọi dòng `ok`. Có dòng `FAIL` thì báo user và quay lại bản cũ:
+
+```bash
+kubectl set image deployment/frontend frontend=100.88.197.64:5000/cozyroom-frontend:rollback -n cozyroom-k8s
+```
+
+`kubectl rollout undo` không có tác dụng ở đây: bản cũ và bản mới dùng chung tag `:k8s`.
 
 ## ⚠️ Notes
 

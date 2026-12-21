@@ -3,6 +3,9 @@ WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ ./
+COPY nginx.conf ../
+# Static gate (frontend/RULES.md): a source tree that breaks a rule cannot become an image
+RUN node scripts/fe-static.mjs
 RUN npx vite build
 
 FROM nginx:alpine

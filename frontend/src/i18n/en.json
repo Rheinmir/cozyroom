@@ -185,6 +185,8 @@
     "loading": "Loading…"
   },
   "tracks": {
+    "playing": "Playing",
+    "paused": "Paused",
     "total": "{{h}} h {{m}} min of music",
     "filter": "Filter tracks",
     "sort": "Sort",

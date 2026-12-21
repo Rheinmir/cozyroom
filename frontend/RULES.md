@@ -19,12 +19,16 @@ Tài liệu này thay cho các luật thiết kế cũ (hallmark, DESIGN.md, .im
 | **Luật** | điều phải đúng |
 | **Vì sao** | gia đình được gì / cái gì hỏng với họ (kèm sự cố thật nếu có) |
 | **Đo / ngưỡng** | metric và con số. `fail` thì exit 1. `warn` chỉ báo, không chặn. |
-| **Kiểm** | `[máy]` = `fe-check.mjs` đã kiểm. `[cần viết]` = check chưa có, mô tả cách viết. `[tay]` = phải kiểm trên máy thật, ghi lý do. |
+| **Kiểm** | `[máy]` = script đã kiểm (`fe-check.mjs` nếu không ghi tên khác). `[cần viết]` = check chưa có, mô tả cách viết. `[tay]` = phải kiểm trên máy thật, ghi lý do. |
 | **Baseline** | số đo của bản đang chạy production (commit `0bd3cc5`), lấy từ `frontend/audit/2026-12-20/` |
 
 ### Cách chạy
 
 ```bash
+# CỔNG TRƯỚC DEPLOY (khoảng 1 phút, dữ liệu giả, không đụng production), rồi kiểm từng pod SAU deploy
+bash frontend/scripts/gate.sh
+bash frontend/scripts/check-pods.sh
+
 # đo toàn bộ (15 route × desktop 1440×900 + mobile 390×844), lưu ảnh + results.json + summary.md
 node frontend/scripts/fe-check.mjs --base http://localhost:30080 --out frontend/audit/$(date +%F)
 
@@ -105,7 +109,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** `nginx.conf` của container frontend hiện không bật gzip, nên chặng pod → cloudflared phải chở 2,1 MB thay vì 656 KB. Bật gzip giảm số byte đi qua đường chậm ở FE-P11 khoảng 3,3 lần. Việc này nằm trong `nginx.conf` của frontend, không đụng backend hay k8s.
 - **Đo / ngưỡng:** `uncompressedAssets` (file JS/CSS ≥ 10 KB trả về không có `content-encoding`) = 0 (fail).
 - **Kiểm:** [máy] FE-P12.
-- **Baseline:** 2 file (bundle JS + CSS) trên mọi route.
+- **Baseline:** 2 file (bundle JS + CSS) trên mọi route. Đã bật gzip trong `nginx.conf` của nhánh này (2.145 KB còn 640 KB); `fe-static.mjs` giữ không cho tắt, `check-pods.sh` kiểm từng pod.
 
 ### FE-P13 — Danh sách dài phải dùng windowing hoặc phân trang
 - **Vì sao:** Đây là cách để đạt FE-P01 và FE-P02 trên Tracks và Albums. Mỗi dòng Tracks tốn khoảng 22 node, nên 100 dòng đã khoảng 2.200 node.
@@ -132,6 +136,18 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Trên Mac, gia đình dùng bàn phím. Nếu focus kẹt trong overlay đã đóng, Tab sẽ đi vào những phần tử không nhìn thấy.
 - **Đo / ngưỡng:** Sau Esc, overlay không còn hiển thị và `document.activeElement` là nút đã mở nó.
 - **Kiểm:** [cần viết] Thêm bước này vào `npoFlow` của fe-check.
+
+### FE-S04 — Menu đang mở phải che hết những gì phía sau
+- **Vì sao:** Menu ⋯ của dòng nhạc từng trong suốt vì nền dùng một biến CSS không tồn tại, nên chữ của menu và chữ của danh sách chồng lên nhau, không đọc được.
+- **Đo / ngưỡng:** Tô phần phía sau menu thành một màu chói: ≤ 1% điểm ảnh của menu được thay đổi, ở cả ba theme (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 51–91% menu bị nhìn xuyên.
+
+### FE-S05 — Mọi `var(--x)` không có giá trị dự phòng phải được khai báo
+- **Vì sao:** Trình duyệt bỏ cả dòng CSS khi biến không tồn tại và không báo lỗi. Đây là nguyên nhân gốc của lỗi menu trong suốt.
+- **Đo / ngưỡng:** 0 biến không khai báo (fail).
+- **Kiểm:** [máy] `fe-static.mjs`, chạy trong `Dockerfile.frontend`.
+- **Baseline:** 3 biến, 7 chỗ dùng. Đã sửa.
 
 ---
 
@@ -171,6 +187,12 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Đo / ngưỡng:** Bên trong `.map()` của các trang danh sách, component không được gọi `useQuery`, `fetch(` hay `document.addEventListener`. Dữ liệu chung truyền xuống qua props hoặc lấy từ cache dùng chung.
 - **Kiểm:** [máy, gián tiếp] FE-P04 và FE-D01. [cần viết] Script grep component được render trong `.map(` ở `pages/*Page.tsx`, rồi kiểm file của component đó. Đặt chung vào `frontend/scripts/fe-static.mjs`.
 
+### FE-D08 — Bài không có bìa thì không hiện biểu tượng ảnh vỡ
+- **Vì sao:** Nhiều bài trong thư viện thật không có bìa. Biểu tượng ảnh vỡ làm người nhà tưởng app hỏng.
+- **Đo / ngưỡng:** 0 ảnh vỡ nhìn thấy được trên 4 trang nhạc (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`, dữ liệu giả có 1/3 số bài thiếu bìa.
+- **Baseline:** 0. Lỗi này xuất hiện lúc sửa giao diện và được chặn trước khi deploy.
+
 ---
 
 ## 4. Truy cập (A)
@@ -207,6 +229,36 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
   - Theme sáng: 4–15 lỗi mỗi trang desktop. Có chữ gần như vô hình: tên ô trên trang chủ `.hub-tile-name` 1,0:1, tab đang chọn ở cổng Notes `.notes-gate-tab--active` 1,11:1, badge PDF 1,62:1.
   - Theme ấm: 3–13 lỗi mỗi trang desktop. Ô trang chủ (tên, mô tả, số đếm) 1,26:1, `.smart-badge` 1,34:1, badge playlist 1,12:1.
   - `index.css` có 236 màu hex viết cứng.
+
+### FE-A07 — Một ô nhập chỉ vẽ một viền
+- **Vì sao:** Ô tìm kiếm trên điện thoại vẽ hai viền lồng nhau, người dùng tưởng là lỗi.
+- **Đo / ngưỡng:** ≤ 1 lớp vẽ viền (border, ring hoặc outline) quanh một ô, lúc thường và lúc focus, ở ba theme (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 2 lớp trên điện thoại.
+
+### FE-A08 — Mỗi màn hình điện thoại chỉ có một ô tìm kiếm
+- **Vì sao:** Trang Tracks có ô lọc ở trên và ô tìm kiếm ở dưới, không rõ dùng ô nào.
+- **Đo / ngưỡng:** ≤ 1 `input[type=search]` nhìn thấy khi chưa gõ gì (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 2 ô ở Tracks.
+
+### FE-A09 — Mỗi dòng nhạc có tối đa một nút phụ, ít nhất 44 px
+- **Vì sao:** Ngôi sao và mũi tên 24 px nằm sát nhau trên từng dòng: khó hiểu và dễ bấm nhầm bằng ngón tay.
+- **Đo / ngưỡng:** ≤ 1 nút trong một dòng, rộng và cao ≥ 44 px trên điện thoại (fail). Chưa kiểm trang chi tiết playlist (còn nút tải offline).
+- **Kiểm:** [máy] `fe-ui-check.mjs` trên Tracks, Album, Search.
+- **Baseline:** 2 nút 24×24.
+
+### FE-A10 — Trên điện thoại, bài đầu tiên nằm trong 1/4 trên của màn hình
+- **Vì sao:** Mở Tracks là để chọn bài. Hàng nút dày ở trên đẩy danh sách xuống và không ai hiểu chúng.
+- **Đo / ngưỡng:** Mép trên của dòng đầu ≤ 25% chiều cao màn hình (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 234 px, ngưỡng 213 px.
+
+### FE-A11 — Chữ trên thanh phát mini đọc được khi phần đã phát chạy qua
+- **Vì sao:** FE-A01 chỉ so màu khai báo, không thấy lớp chuyển động nằm dưới chữ. Tên nghệ sĩ gần như biến mất khi bài chạy quá nửa.
+- **Đo / ngưỡng:** Tương phản đo từ điểm ảnh thật ≥ 4,5:1 ở mức phát 60%, ba theme (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 1,01:1 ở theme tối.
 
 ---
 
@@ -269,7 +321,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-I04 — Chuỗi mới hiện cho người dùng phải đi qua `t()`
 - **Vì sao:** Hiện chỉ có 176 key cho khoảng 20k dòng code, nên phần lớn chữ đang viết cứng. Không bắt sửa hết ngay, nhưng không được viết cứng thêm.
 - **Đo / ngưỡng:** Số chữ JSX viết cứng trong `.tsx` không được tăng (ratchet).
-- **Kiểm:** [cần viết] Đếm trong `fe-static.mjs`.
+- **Kiểm:** [máy] `fe-static.mjs`: số chữ viết cứng của từng file không được vượt `fe-static-known.json`. Key `t()` thiếu trong vi/en cũng bị đếm như vậy.
 
 ---
 
@@ -306,6 +358,11 @@ Luật nào thiếu (2) thì vào Phụ lục A. Luật nào sau 2 lần release
 ### FE-R02 — Mỗi bug frontend được sửa phải kèm một check bắt được nó
 - **Vì sao:** Ba bug tuần này đều lọt vì không có check nào đo đúng thứ hỏng. Hai trong ba bug giờ đã có check (FE-P04/FE-D01 cho bug 1, FE-S01 cho bug 2), và cả hai đã được thử trên commit trước khi sửa. Bug 3 có `lyricLine.check.ts`.
 - **Kiểm:** [tay] Người duyệt PR hỏi: "check nào sẽ đỏ nếu bug này quay lại?"
+
+### FE-R06 — Chỉ deploy bản đã qua cổng, và kiểm từng pod sau khi deploy
+- **Vì sao:** Các lỗi trong tuần đều do người nhà báo sau khi đã lên production. Một pod trong ba trả bundle mất 25 s mà vẫn báo "Ready", vì kiểm qua service thì thường rơi vào pod nhanh.
+- **Kiểm:** [máy] Trước: `bash frontend/scripts/gate.sh` (kiểm tĩnh trong lúc build, kiểm bằng trình duyệt trên đúng bản build đó, rồi cố ý đưa lỗi cũ vào để chắc check vẫn bắt được). Sau: `bash frontend/scripts/check-pods.sh`. Không dùng pre-commit hook.
+- **Baseline:** Pod trên node `rhein-k8s-s2` mất 25,4 s cho file JS, 2 pod kia dưới 0,01 s.
 
 ### FE-R03 — Ratchet: lỗi đã biết chỉ được giảm
 - **Luật:** `frontend/scripts/fe-known-failures.json` ghi lại các lỗi của baseline. Chạy `--ratchet` thì một lỗi đã biết vẫn qua nếu số đo không tăng, còn lỗi mới thì đỏ. Sửa xong lỗi nào thì chạy lại `--write-known` để hạ mốc.
@@ -366,19 +423,27 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-S01 | bẫy click vô hình = 0 | máy | đạt |
 | FE-S02 | overlay đóng = inert/unmount | máy (npo) + cần viết | đạt (npo) |
 | FE-S03 | Esc + trả focus | cần viết | chưa đo |
+| FE-S04 | menu mở phải đục | máy (ui-check) | **fail**, đã sửa |
+| FE-S05 | biến CSS có khai báo | máy (static) | **fail**, đã sửa |
 | FE-D01 | GET trùng = 0 | máy | **fail**: playlists, npo, trending |
 | FE-D02 | request lỗi = 0 | máy | đạt |
 | FE-D03 | lỗi JS = 0 | máy | đạt |
 | FE-D04 | ghi khi tải = 0 | máy | **fail**: npo (Last.fm now-playing) |
 | FE-D05 | ảnh lỗi = 0 (warn) | máy | warn: tracks, albums, playlists |
-| FE-D06 | ghép theo khoá | một phần + cần viết | lyrics đã sửa |
+| FE-D06 | ghép theo khoá | máy (ui-check, phần lyrics) | lyrics đã sửa |
 | FE-D07 | dòng không tự fetch | gián tiếp + cần viết | đạt (sau fix 2cfd9ad) |
+| FE-D08 | không ảnh vỡ | máy (ui-check) | đạt |
 | FE-A01 | tương phản AA | máy | **fail**: mọi route (desktop) |
 | FE-A02 | tên nút | máy | đạt |
 | FE-A03 | focus thấy được | máy | đạt |
 | FE-A04 | chạm ≥ 24 px | máy | **fail**: comics, ai |
 | FE-A05 | chạm ≥ 44 px (warn) | máy | warn: 12 route |
 | FE-A06 | tương phản ở 3 theme | máy (`--theme`) | **fail**: light, warm (có chữ gần vô hình) |
+| FE-A07 | một viền mỗi ô | máy (ui-check) | **fail**, đã sửa |
+| FE-A08 | một ô tìm kiếm | máy (ui-check) | **fail**, đã sửa |
+| FE-A09 | một nút phụ ≥ 44 px | máy (ui-check) | **fail**, đã sửa |
+| FE-A10 | bài đầu ở 1/4 trên | máy (ui-check) | **fail**, đã sửa |
+| FE-A11 | chữ mini player | máy (ui-check) | **fail**, đã sửa |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | tay + cần viết | chưa đo |
@@ -388,10 +453,11 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-I01 | không key thô | máy | đạt |
 | FE-I02 | en = vi | máy | đạt |
 | FE-I03 | html lang | máy | **fail**: mọi route |
-| FE-I04 | chuỗi qua t() | cần viết | chưa đo |
+| FE-I04 | chuỗi qua t() | máy (static, ratchet) | 403 chuỗi, 21 key thiếu |
 | FE-V01 | diff ảnh ≤ 1% (warn) | máy | baseline đã chụp |
 | FE-V02 | AI không tự duyệt | tay | — |
 | FE-V03 | thay ảnh tham chiếu có duyệt | tay | — |
 | FE-R01…R05 | quy trình | tay | — |
+| FE-R06 | cổng trước deploy, kiểm từng pod | máy (gate.sh, check-pods.sh) | **fail**: 1 pod chậm, chưa có gzip |
 
-Tổng: 47 luật. 31 luật được `fe-check.mjs` kiểm trực tiếp (29 ngưỡng trong `fe-budgets.json`, cộng FE-A06 qua `--theme` và FE-S02 qua luồng mở/đóng npo). 2 luật được kiểm gián tiếp qua luật khác (FE-P13, FE-D07). 5 luật mới có một phần hoặc còn `[cần viết]` (FE-S03, FE-D06, FE-M04, FE-M05, FE-I04). 9 luật là quy trình hoặc kiểm tay (FE-M03, FE-M06, FE-V02, FE-V03, FE-R01…R05).
+Tổng: 56 luật (47 luật đầu, cộng 9 luật ngày 22/12: FE-S04, S05, D08, A07–A11, R06). Các luật ngày 22/12 và FE-I04 do `fe-static.mjs`, `fe-ui-check.mjs` và `check-pods.sh` kiểm. 31 luật do `fe-check.mjs` kiểm trực tiếp. Còn cần viết một phần hoặc toàn bộ: FE-S03, FE-D07, FE-M04, FE-M05.

@@ -115,7 +115,7 @@ export default function TracksPage() {
                 >
                   <td className="col-num">
                     {on
-                      ? <span className={'tl-eq' + (isPlaying ? '' : ' tl-eq--paused')} aria-label={isPlaying ? 'Đang phát' : 'Đang dừng'}><i /><i /><i /></span>
+                      ? <span className={'tl-eq' + (isPlaying ? '' : ' tl-eq--paused')} aria-label={t(isPlaying ? 'tracks.playing' : 'tracks.paused')}><i /><i /><i /></span>
                       : <span className="track-num-text">{i + 1}</span>}
                   </td>
                   <td>

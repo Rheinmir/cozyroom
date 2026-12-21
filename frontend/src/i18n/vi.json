@@ -185,6 +185,8 @@
     "loading": "Đang tải…"
   },
   "tracks": {
+    "playing": "Đang phát",
+    "paused": "Đang dừng",
     "total": "{{h}} giờ {{m}} phút nhạc",
     "filter": "Lọc bài hát",
     "sort": "Sắp xếp",

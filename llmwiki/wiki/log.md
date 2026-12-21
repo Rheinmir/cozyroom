@@ -1674,3 +1674,9 @@
 - Phát hiện: pod frontend trên node rhein-k8s-s2 trả bundle 23–50 s (cả qua production); nginx frontend không gzip; Tracks 64.913 DOM node, long task ~0,66 s; `/api/v1/playlists` gọi trùng; `POST /lastfm/now-playing` khi chỉ khôi phục bài; `<html lang="en">` trong khi UI tiếng Việt.
 - fe-check chạy trên build `161963a` bắt lại được bug request storm (2.938 request) và bug overlay vô hình (18 điểm bị chặn).
 - Draft SPEC: [[211226-fe-refactor-fe]] — chờ duyệt, 3 câu [CẦN LÀM RÕ].
+
+## 2026-12-22 — shift-left — các bug frontend user đã báo
+
+- `frontend/scripts/fe-static.mjs` (chạy trong Dockerfile.frontend), `fe-ui-check.mjs` (trình duyệt + dữ liệu giả), `gate.sh`, `check-pods.sh`; RULES.md thêm FE-S04, S05, D08, A07–A11, R06; skill deploy thêm bước 0 và 5.
+- Trên bản build cũ: `0bd3cc5` đỏ 6 check, `161963a` đỏ 8, trước `161963a` đỏ 9 (kể cả dịch lyrics sai dòng). Bản hiện tại xanh.
+- Cổng phát hiện bản sửa mini player trước đó chưa đủ (tên nghệ sĩ 3,94:1 ở theme tối) → đã sửa. Bật gzip trong nginx.conf. Chưa deploy.

@@ -960,7 +960,7 @@ button { cursor: pointer; border: none; background: none; color: inherit; font: 
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 .sidebar-lastfm-dot {
   width: 7px;
@@ -982,7 +982,7 @@ button { cursor: pointer; border: none; background: none; color: inherit; font: 
   text-decoration: none;
   display: block;
 }
-.sidebar-lastfm-btn:hover { background: var(--hover); color: var(--text); }
+.sidebar-lastfm-btn:hover { background: var(--surface-hover); color: var(--text); }
 .sidebar-lastfm-btn--connect { border-color: #888888; color: #888888; }
 .sidebar-lastfm-btn--connect:hover { background: rgba(128,128,128,.12); }
 .sidebar-lastfm-form { display: flex; flex-direction: column; gap: 6px; }
@@ -1990,7 +1990,7 @@ button { cursor: pointer; border: none; background: none; color: inherit; font: 
 }
 .channel-search-input-wrap {
   flex: 1; display: flex; align-items: center; gap: 8px;
-  background: var(--surface2); border: 1px solid var(--border);
+  background: var(--elevated); border: 1px solid var(--border);
   border-radius: 8px; padding: 0 12px;
   transition: border-color .15s;
 }
@@ -2017,7 +2017,7 @@ button { cursor: pointer; border: none; background: none; color: inherit; font: 
 .channel-search-btn:disabled { opacity: .4; cursor: not-allowed; }
 .channel-loading { display: flex; align-items: center; gap: 12px; padding: 40px 0; color: var(--text-muted); }
 .channel-spinner {
-  width: 22px; height: 22px; border: 3px solid var(--surface2);
+  width: 22px; height: 22px; border: 3px solid var(--elevated);
   border-top-color: var(--green); border-radius: 50%;
   animation: spin .7s linear infinite;
 }
@@ -2025,7 +2025,7 @@ button { cursor: pointer; border: none; background: none; color: inherit; font: 
 @keyframes eq-pulse { 0%, 100% { transform: scaleY(0.35); opacity: 0.45; } 50% { transform: scaleY(1); opacity: 1; } }
 .channel-load-more { display: flex; justify-content: center; padding: 24px 0 8px; }
 .load-more-btn {
-  background: var(--surface2); color: var(--text);
+  background: var(--elevated); color: var(--text);
   border: 1px solid var(--border, rgba(255,255,255,.1));
   border-radius: 20px; padding: 10px 28px;
   font-size: 13px; font-weight: 600; cursor: pointer;
@@ -3429,12 +3429,12 @@ button { cursor: pointer; border: none; background: none; color: inherit; font: 
   border-radius: 6px;
   border: 1px solid var(--border);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 12px;
   cursor: pointer;
   transition: background 0.15s;
 }
-.lyrics-retry-btn:hover { background: var(--hover); }
+.lyrics-retry-btn:hover { background: var(--surface-hover); }
 
 /* ── Videos Poster Grid ───────────────────────────────── */
 .videos-loading {
@@ -5997,8 +5997,8 @@ body:has(.npo--open.npo--vinyl) .radial-bubble { display: none; }
 .row-menu .dropdown-create-btn { background: var(--text); color: var(--bg); min-height: 36px; }
 /* Mini player: the moving sheen washed out the artist name once playback passed under it. */
 @media (max-width: 900px) {
-  .water-shimmer { opacity: .3; }
-  .player-mini .player-mini-artist { color: color-mix(in srgb, var(--text) 82%, transparent); }
+  .water-shimmer { opacity: .15; }
+  .player-mini .player-mini-artist { color: color-mix(in srgb, var(--text) 90%, transparent); }
 }
 
 
