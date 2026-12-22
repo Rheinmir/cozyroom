@@ -1,16 +1,10 @@
 {
   "nav": {
-    "library": "Your Library",
-    "home": "Home",
-    "search": "Search",
     "discover": "Discover",
     "artists": "Artists",
     "films": "Films",
-    "ebooks": "Ebooks",
     "books": "Books",
-    "comics": "Comics",
-    "trending": "Trending",
-    "ai": "AI Assistant"
+    "comics": "Comics"
   },
   "ai": {
     "greeting": "Hi! I can search music, play tracks, download from YouTube, manage playlists, and check trending repos. What can I do for you?",
@@ -28,21 +22,13 @@
     "network_error": "Network error"
   },
   "search": {
-    "placeholder": "Artists, albums, tracks…",
     "title": "Search",
-    "hint": "Type something to search your library.",
-    "searching": "Searching…",
-    "results_for": "Results for \"{{q}}\"",
     "no_results": "No results found.",
     "ask_ai": "Try the AI Assistant — it understands natural queries like \"sad songs by Sơn Tùng\"",
-    "ask_ai_button": "🤖 Ask AI",
     "artists": "Artists",
     "albums": "Albums",
     "tracks": "Tracks",
     "artist": "Artist",
-    "title_col": "Title",
-    "album_col": "Album",
-    "duration_col": "Duration",
     "browse_genres": "Browse by Genre",
     "back_to_genres": "Genres",
     "idle_hint": "Type in the box at the bottom. Accents are optional.",
@@ -72,7 +58,6 @@
     "solved": "Solved",
     "technology": "Technology",
     "flow": "Flow",
-    "ai_estimated": "ℹ️ AI-estimated",
     "ai_disclaimer": "Impact labels are AI-generated estimates",
     "tiers": {
       "transformative": "Transformative",
@@ -100,7 +85,6 @@
     "rose_group": "{{name}} stars/week group",
     "rose_inner": "Gained",
     "rose_outer": "Total",
-    "stars_vs_impact": "Stars vs Impact",
     "top_star_gains": "Top Star Gains",
     "languages": "Languages",
     "star_delta_dist": "Star Delta Distribution",
@@ -216,59 +200,14 @@
     "c_failures": "Failure reasons",
     "no_30d": "No data in the last 30 days"
   },
-  "vinyl": {
-    "collection": "My Collection",
-    "playlist": "My Playlist"
-  },
   "hub": {
     "greeting_morning": "Good morning",
     "greeting_afternoon": "Good afternoon",
-    "greeting_evening": "Good evening",
-    "subtitle": "Your homelab, in one place.",
-    "continue": "Continue",
-    "nothing": "Nothing playing yet",
-    "start": "Start with Music",
-    "resume": "Resume",
-    "pause": "Pause",
-    "open_player": "Open player",
-    "modules": "Modules",
-    "tracks_count_one": "{{count}} track",
-    "tracks_count_other": "{{count}} tracks",
-    "tiles": {
-      "music": {
-        "name": "Music",
-        "desc": "Artists, albums, playlists"
-      },
-      "video": {
-        "name": "Video",
-        "desc": "Films and shows"
-      },
-      "read": {
-        "name": "Read",
-        "desc": "Books and comics"
-      },
-      "ai": {
-        "name": "AI",
-        "desc": "Chat, tools and memory"
-      },
-      "notes": {
-        "name": "Notes",
-        "desc": "Boards and quick notes"
-      },
-      "explore": {
-        "name": "Explore",
-        "desc": "GitHub trending"
-      },
-      "system": {
-        "name": "System",
-        "desc": "Tools and request log"
-      }
-    }
+    "greeting_evening": "Good evening"
   },
   "player": {
     "hint": "Select a track to start playing",
     "now_playing": "Now Playing",
-    "close": "Close",
     "repeat": "Repeat",
     "repeat_off": "off",
     "repeat_all": "all",
@@ -280,26 +219,14 @@
     "smart_radio_hint": "Click for Smart Radio",
     "smart_radio_active": "Smart Radio active — click for shuffle",
     "shuffle_active": "Shuffle active — click to turn off",
-    "smart_on": "Smart Radio on",
-    "smart_off": "Turn on Smart Radio",
-    "show_translation": "Show translation",
-    "hide_translation": "Hide translation",
-    "auto_translate_on": "Auto-translate: on (non-Vietnamese songs auto-translate)",
-    "auto_translate_off": "Auto-translate: off",
-    "lyrics": "Lyrics",
-    "ui_vinyl": "Vinyl",
-    "ui_stage": "Stage",
     "queue": "Up Next",
     "queue_empty": "Queue is empty",
     "playback_failed": "Playback Failed",
     "playback_error": "Failed to play song. Error: {{message}} (Code: {{code}})"
   },
   "lyrics": {
-    "finding": "Finding lyrics…",
-    "not_found": "No lyrics found",
     "retry": "Search again",
     "save": "Save",
-    "overwrite": "Overwrite",
     "save_title": "Save lyrics",
     "overwrite_title": "Overwrite lyrics",
     "wrong_password": "Wrong password",
@@ -312,17 +239,11 @@
     "cached": "cached"
   },
   "library": {
-    "artists": "Artists",
     "artist": "Artist",
     "album": "Album",
-    "tracks_count": "{{n}} tracks",
-    "back": "← Back",
-    "loading": "Loading…"
+    "tracks_count": "{{n}} tracks"
   },
   "tracks": {
-    "playing": "Playing",
-    "paused": "Paused",
-    "total": "{{h}} h {{m}} min of music",
     "filter": "Filter tracks",
     "sort": "Sort",
     "sort_title": "Title",
@@ -333,29 +254,21 @@
     "shuffle": "Shuffle"
   },
   "playlist": {
-    "row_menu": "Track options",
     "favorite": "Favorite",
-    "unfavorite": "Remove favorite",
     "remove_star": "Remove star",
     "add_star": "Star",
     "add_to_playlist": "Add to playlist",
     "my_playlists": "Playlists",
     "no_playlists": "No playlists yet",
     "no_match": "No playlist matches",
-    "create_placeholder": "New playlist name...",
     "create_btn": "Create",
     "password_required": "Password Required",
     "password_desc": "Please enter the owner password to modify permanent data.",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "delete_confirm": "Are you sure you want to delete this playlist?",
-    "local": "Local Playlist",
-    "permanent": "Permanent Playlist",
-    "play": "Play",
     "no_tracks": "No tracks in this playlist yet.",
     "no_playlists_yet": "No playlists yet. Add a track to a playlist to create one!",
-    "badge_local": "Local",
-    "badge_perm": "Perm",
     "delete": "Delete Playlist",
     "offline_download": "Download for offline",
     "offline_remove": "Remove offline copy",
@@ -381,9 +294,6 @@
   "install": {
     "description": "Install app for offline & fullscreen",
     "action": "Install"
-  },
-  "lang": {
-    "switch": "🇻🇳 VI"
   },
   "ui": {
     "back": "Back",
@@ -423,7 +333,11 @@
     "lyrics": "Lyrics",
     "queue": "Queue",
     "bg_sounds": "Background sounds",
-    "search_side": "Search the library"
+    "search_side": "Search the library",
+    "route_failed": "This page could not open",
+    "route_failed_body": "The app may have just been updated, or the network is patchy. Reload to open the latest version.",
+    "reload": "Reload",
+    "route_loading": "Opening the page…"
   },
   "modules": {
     "library": "Artists, albums, playlists",
@@ -473,12 +387,6 @@
     "install": "Install the app",
     "install_ios": "On iPhone: tap Share, then “Add to Home Screen”.",
     "install_done": "Installed: running as an app."
-  },
-  "npo": {
-    "lyric_settings": "Lyrics settings",
-    "back_to_player": "Back to Now Playing",
-    "smart": "SMART",
-    "lossless": "LOSSLESS"
   },
   "np": {
     "close": "Minimise Now Playing",

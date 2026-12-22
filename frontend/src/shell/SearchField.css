@@ -13,7 +13,7 @@
 .app-shell .sf-input::placeholder { color: var(--c-ink-2); opacity: 1; }
 .app-shell .sf-input::-webkit-search-cancel-button,
 .app-shell .sf-input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
-/* beats index.css's global `input:focus-visible { outline … !important }` (higher specificity) */
+/* the field draws its own focus edge instead of the global ring (one edge only, FE-A07) */
 .app-shell .sf .sf-input:focus,
 .app-shell .sf .sf-input:focus-visible { outline: none !important; border-color: var(--c-accent); }
 .sf-clear {

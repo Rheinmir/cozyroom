@@ -21,8 +21,6 @@ type PlayerCtx = {
   repeat:      RepeatMode
   shuffleMode: ShuffleMode
   quality:     Quality
-  analyser:    AnalyserNode | null
-  coverColors: string[]
   play:          (t: Track, queue?: Track[]) => void
   playFromQueue: (idx: number) => void
   /** Put a track right after the current one in the queue ("Phát tiếp theo"); plays it if nothing is loaded. */
@@ -34,7 +32,6 @@ type PlayerCtx = {
   setRepeat:     (m: RepeatMode)  => void
   setShuffleMode:(m: ShuffleMode) => void
   setQuality:    (q: Quality)     => void
-  setCoverColors:(c: string[])    => void
   playbackError:  { code: number; message: string; trackId: string } | null
   setPlaybackError: (err: { code: number; message: string; trackId: string } | null) => void
   // Shared so the queue toggle button can live in more than one place
@@ -206,8 +203,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [repeat,      setRepeat]     = useState<RepeatMode>    (init.current?.repeat      ?? 'off')
   const [shuffleMode, setShuffleMode]= useState<ShuffleMode>   (init.current?.shuffleMode ?? 'off')
   const [quality,     setQuality]    = useState<Quality>       (init.current?.quality     ?? 'lossless')
-  const [analyser,    setAnalyser]   = useState<AnalyserNode | null>(null)
-  const [coverColors, setCoverColors] = useState<string[]>(['#1db954', '#191414']) // default palette
   const [playbackError, setPlaybackError] = useState<{ code: number; message: string; trackId: string } | null>(null)
   const [queueOpen, setQueueOpen] = useState(false)
   // Now Playing overlay state is the ?np= search param (see PlayerCtx.npoOpen).
@@ -337,7 +332,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
       an.connect(ctx.destination)
       audioCtxRef.current = ctx
-      setAnalyser(an)
     } catch (e) { console.warn('AudioContext init failed', e) }
   }, [])
 
@@ -862,7 +856,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const seek = (s: number) => { getActive().currentTime = s; setProgress(s) }
 
   // First gesture anywhere in the app = the user gesture browsers want before audio may run.
-  // It (1) builds the AudioContext/analyser (the equalizer "fireplace" needs it; initAudioCtx is
+  // It (1) builds the AudioContext/analyser graph (no UI reads the analyser any more; the graph stays so desktop
+  // playback is routed exactly as before; initAudioCtx is
   // idempotent and a no-op on iOS, which must keep plain audio for background playback) and
   // (2) if a track is loaded but nothing plays, the first tap on EMPTY space starts it. Taps on links,
   // buttons, inputs and other controls are never hijacked: they only unlock the audio graph.
@@ -1004,9 +999,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={{
       track, queue, queueIdx, isPlaying, progress, duration,
-      repeat, shuffleMode, quality, analyser, coverColors,
+      repeat, shuffleMode, quality,
       play, playFromQueue, playNext, toggle, seek, prev, next,
-      setRepeat, setShuffleMode: handleSetShuffleMode, setQuality, setCoverColors,
+      setRepeat, setShuffleMode: handleSetShuffleMode, setQuality,
       playbackError, setPlaybackError,
       queueOpen, setQueueOpen,
       npoOpen, setNpoOpen, npoTab, setNpoTab, npoQueue, setNpoQueue,

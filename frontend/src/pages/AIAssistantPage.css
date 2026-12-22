@@ -143,7 +143,7 @@
 .as-field-box { position: relative; flex: 1; min-width: 0; border-radius: 24px; background: var(--c-surface-2); font-size: var(--fs-input); }
 .as-input, .as-ghost {
   display: block; width: 100%; margin: 0; padding: 12px 18px; border: 0; border-radius: 24px;
-  /* same size for the field and its ghost: index.css forces touch fields to max(16px, 1em) of the parent */
+  /* same size for the field and its ghost: base.css forces touch fields to max(16px, 1em) of the parent */
   font: inherit; font-size: inherit; line-height: 1.4; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: break-word;
 }
 .as-input { position: relative; min-height: 48px; max-height: 40dvh; resize: none; background: transparent; color: var(--c-ink); }

@@ -1,4 +1,4 @@
-// App theme: 'dark' is the :root default, the others are :root[data-theme="..."] in index.css.
+// App theme: 'dark' is the :root default, the others are :root[data-theme="..."] in styles/tokens.css.
 // The saved choice is applied before first paint by the inline script in index.html (keep both lists in sync).
 export type Theme = 'dark' | 'light' | 'warm'
 export const THEMES: Theme[] = ['dark', 'light', 'warm']

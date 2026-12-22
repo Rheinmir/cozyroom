@@ -239,6 +239,26 @@ const ROUTES = ['/music/tracks', '/music/albums/al1', '/music/search?q=bai', '/m
 const firstOf = { '/music': '[data-album-tile]', '/music/albums': '[data-album-tile]', '/music/artists': '.mu-lrow', '/notes': '.nt-gate input', '/ai': '.as-input', '/system/tools': '.mcp-search' }
 
 // ── Checks: each returns a list of violations. `bug` puts the original fault back (--self-test). ──
+// FE-M04 after a deploy: this tab runs the OLD build, so every /assets/ file it has not fetched yet is gone (404).
+// `persistent` = the chunk is missing in the new build too. Counts real page loads (reloads) after the first.
+const STALE_ROUTE = '/read/books'   // a lazy route (AppRoutes.tsx)
+const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' }, async p => {
+  const bad = []
+  const have = new Set(await p.evaluate(() => performance.getEntriesByType('resource').map(e => new URL(e.name).pathname).filter(u => u.startsWith('/assets/'))))
+  let gone = true, loads = 0
+  p.on('domcontentloaded', () => { loads++; if (!persistent) gone = false })   // the new index.html: its chunks exist
+  await p.context().route(u => u.pathname.startsWith('/assets/'), r => gone && !have.has(new URL(r.request().url()).pathname) ? r.fulfill({ status: 404, contentType: 'text/plain', body: '' }) : r.continue())
+  await p.locator(`.app-main a[href="${STALE_ROUTE}"]`).first().click()
+  const want = persistent ? '.route-failed' : '[data-shelf-grid]'
+  const shown = await p.waitForFunction(([r, w]) => location.pathname === r && document.querySelector(w), [STALE_ROUTE, want], { timeout: 10_000 }).then(() => true, () => false)
+  await p.waitForTimeout(2500)   // a reload loop would show up here
+  const root = await p.evaluate(() => ({ kids: document.getElementById('root')?.childElementCount ?? 0, text: document.querySelector('.app-main')?.innerText.trim().slice(0, 80) ?? '' })).catch(() => ({ kids: 0, text: '' }))
+  if (!shown) bad.push(persistent ? `chunk still missing: no readable message on ${STALE_ROUTE} (main shows "${root.text}")` : `chunk gone after a deploy: ${STALE_ROUTE} did not open after the reload (main shows "${root.text}")`)
+  if (loads !== 1) bad.push(`${loads} page reloads, expected exactly 1${loads > 1 ? ' (reload loop)' : ''}`)
+  if (!root.kids) bad.push('blank page: #root is empty')
+  return bad
+})
+
 const CHECKS = {
   'FE-A07 a field draws one outline': {
     bug: { css: '.sf{box-shadow:inset 0 0 0 1px #888!important}.sf .sf-input{border:1px solid #888!important}' },
@@ -673,6 +693,17 @@ const CHECKS = {
       if (l !== 'en') bad.push(`English saved, but the page loads with <html lang="${l}">`)
       await q.context().close(); return bad
     },
+  },
+  // ── Deploys (FE-M04): lazy route chunks of an old build are gone after a new deploy ──
+  'FE-M04 a lazy page whose chunk is gone after a deploy: the app reloads once and opens it, never a white page': {
+    // the bug: the recovery never reloads (here: its loop guard believes it just did)
+    bug: { js: "sessionStorage.setItem('cz-chunk-reload', String(Date.now()))" },
+    run: bug => staleChunk(bug, false),
+  },
+  'FE-M04 a lazy page whose chunk is missing even after the reload: one reload, then a readable message, no reload loop': {
+    // the bug: no loop guard (the reload time is never remembered)
+    bug: { js: "{ const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (this === sessionStorage && k === 'cz-chunk-reload') return; return set.call(this, k, v) } }" },
+    run: bug => staleChunk(bug, true),
   },
 }
 

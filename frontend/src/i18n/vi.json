@@ -1,16 +1,10 @@
 {
   "nav": {
-    "library": "Thư viện",
-    "home": "Trang chủ",
-    "search": "Tìm kiếm",
     "discover": "Khám phá",
     "artists": "Nghệ sĩ",
     "films": "Phim",
-    "ebooks": "Sách điện tử",
     "books": "Sách",
-    "comics": "Truyện tranh",
-    "trending": "Xu hướng",
-    "ai": "Trợ lý AI"
+    "comics": "Truyện tranh"
   },
   "ai": {
     "greeting": "Xin chào! Tôi có thể tìm nhạc, phát bài, tải từ YouTube, quản lý playlist, và xem repo trending. Bạn cần gì?",
@@ -28,21 +22,13 @@
     "network_error": "Lỗi mạng"
   },
   "search": {
-    "placeholder": "Nghệ sĩ, album, bài hát…",
     "title": "Tìm kiếm",
-    "hint": "Nhập từ khoá để tìm trong thư viện.",
-    "searching": "Đang tìm…",
-    "results_for": "Kết quả cho \"{{q}}\"",
     "no_results": "Không tìm thấy kết quả.",
     "ask_ai": "Thử hỏi Trợ lý AI — có thể hiểu câu tự nhiên như \"nhạc buồn của Sơn Tùng\"",
-    "ask_ai_button": "🤖 Hỏi AI",
     "artists": "Nghệ sĩ",
     "albums": "Album",
     "tracks": "Bài hát",
     "artist": "Nghệ sĩ",
-    "title_col": "Tên bài",
-    "album_col": "Album",
-    "duration_col": "Thời lượng",
     "browse_genres": "Duyệt theo thể loại",
     "back_to_genres": "Thể loại",
     "idle_hint": "Gõ ở ô dưới cùng. Gõ không dấu vẫn tìm được: “cay vi cam” ra “Cây Vĩ Cầm”.",
@@ -72,7 +58,6 @@
     "solved": "Giải quyết",
     "technology": "Công nghệ",
     "flow": "Luồng",
-    "ai_estimated": "ℹ️ Ước tính bởi AI",
     "ai_disclaimer": "Nhãn impact do AI tạo ra, chỉ mang tính tham khảo",
     "tiers": {
       "transformative": "Đột phá",
@@ -100,7 +85,6 @@
     "rose_group": "Nhóm {{name}} sao/tuần",
     "rose_inner": "Tăng thêm",
     "rose_outer": "Tích luỹ",
-    "stars_vs_impact": "Sao & Đánh giá",
     "top_star_gains": "Tăng trưởng sao nhanh nhất",
     "languages": "Ngôn ngữ",
     "star_delta_dist": "Phân bổ lượt sao tăng",
@@ -216,59 +200,14 @@
     "c_failures": "Lý do thất bại",
     "no_30d": "Không có dữ liệu trong 30 ngày qua"
   },
-  "vinyl": {
-    "collection": "Bộ sưu tập",
-    "playlist": "Danh sách phát"
-  },
   "hub": {
     "greeting_morning": "Chào buổi sáng",
     "greeting_afternoon": "Chào buổi chiều",
-    "greeting_evening": "Chào buổi tối",
-    "subtitle": "Cả homelab của bạn, gói gọn một chỗ.",
-    "continue": "Tiếp tục",
-    "nothing": "Chưa phát gì",
-    "start": "Bắt đầu với Nhạc",
-    "resume": "Phát tiếp",
-    "pause": "Tạm dừng",
-    "open_player": "Mở trình phát",
-    "modules": "Các mục",
-    "tracks_count_one": "{{count}} bài",
-    "tracks_count_other": "{{count}} bài",
-    "tiles": {
-      "music": {
-        "name": "Nhạc",
-        "desc": "Nghệ sĩ, album, playlist"
-      },
-      "video": {
-        "name": "Phim",
-        "desc": "Phim và video"
-      },
-      "read": {
-        "name": "Đọc",
-        "desc": "Sách và truyện tranh"
-      },
-      "ai": {
-        "name": "AI",
-        "desc": "Chat, công cụ và bộ nhớ"
-      },
-      "notes": {
-        "name": "Ghi chú",
-        "desc": "Bảng và ghi chú nhanh"
-      },
-      "explore": {
-        "name": "Khám phá",
-        "desc": "GitHub trending"
-      },
-      "system": {
-        "name": "Hệ thống",
-        "desc": "Công cụ và nhật ký request"
-      }
-    }
+    "greeting_evening": "Chào buổi tối"
   },
   "player": {
     "hint": "Chọn bài hát để bắt đầu phát",
     "now_playing": "Đang phát",
-    "close": "Đóng",
     "repeat": "Lặp lại",
     "repeat_off": "tắt",
     "repeat_all": "tất cả",
@@ -280,26 +219,14 @@
     "smart_radio_hint": "Bật Smart Radio",
     "smart_radio_active": "Smart Radio đang bật — click để shuffle",
     "shuffle_active": "Shuffle đang bật — click để tắt",
-    "smart_on": "Smart Radio đang bật",
-    "smart_off": "Bật Smart Radio",
-    "show_translation": "Hiện bản dịch",
-    "hide_translation": "Ẩn bản dịch",
-    "auto_translate_on": "Tự động dịch: đang bật (bài không phải tiếng Việt sẽ tự dịch)",
-    "auto_translate_off": "Tự động dịch: đang tắt",
-    "lyrics": "Lời bài hát",
-    "ui_vinyl": "Vinyl",
-    "ui_stage": "Sân khấu",
     "queue": "Danh sách phát tiếp",
     "queue_empty": "Danh sách phát trống",
     "playback_failed": "Không thể phát bài hát",
     "playback_error": "Lỗi: {{message}} (Mã: {{code}})"
   },
   "lyrics": {
-    "finding": "Đang tìm lời bài hát…",
-    "not_found": "Không tìm thấy lời bài hát",
     "retry": "Tìm lại",
     "save": "Lưu",
-    "overwrite": "Ghi đè",
     "save_title": "Lưu lời bài hát",
     "overwrite_title": "Ghi đè lời bài hát",
     "wrong_password": "Sai mật khẩu",
@@ -312,17 +239,11 @@
     "cached": "đã cache"
   },
   "library": {
-    "artists": "Nghệ sĩ",
     "artist": "Nghệ sĩ",
     "album": "Album",
-    "tracks_count": "{{n}} bài",
-    "back": "← Quay lại",
-    "loading": "Đang tải…"
+    "tracks_count": "{{n}} bài"
   },
   "tracks": {
-    "playing": "Đang phát",
-    "paused": "Đang dừng",
-    "total": "{{h}} giờ {{m}} phút nhạc",
     "filter": "Lọc bài hát",
     "sort": "Sắp xếp",
     "sort_title": "Tên bài",
@@ -333,29 +254,21 @@
     "shuffle": "Trộn bài"
   },
   "playlist": {
-    "row_menu": "Tuỳ chọn bài hát",
     "favorite": "Yêu thích",
-    "unfavorite": "Bỏ yêu thích",
     "remove_star": "Gỡ gắn sao",
     "add_star": "Gắn sao",
     "add_to_playlist": "Thêm vào playlist",
     "my_playlists": "Danh sách phát",
     "no_playlists": "Chưa có danh sách phát nào",
     "no_match": "Không có playlist nào khớp",
-    "create_placeholder": "Tên danh sách mới...",
     "create_btn": "Tạo",
     "password_required": "Yêu cầu Mật khẩu",
     "password_desc": "Vui lòng nhập mật khẩu chủ sở hữu để chỉnh sửa dữ liệu vĩnh viễn.",
     "cancel": "Hủy",
     "confirm": "Xác nhận",
     "delete_confirm": "Bạn có chắc chắn muốn xóa playlist này không?",
-    "local": "Local Playlist",
-    "permanent": "Permanent Playlist",
-    "play": "Phát",
     "no_tracks": "Chưa có bài hát nào trong playlist này.",
     "no_playlists_yet": "Chưa có playlist nào. Hãy thêm một bài hát vào playlist để tạo mới!",
-    "badge_local": "Cục bộ",
-    "badge_perm": "Vĩnh viễn",
     "delete": "Xóa Playlist",
     "offline_download": "Tải để nghe offline",
     "offline_remove": "Xoá bản offline",
@@ -381,9 +294,6 @@
   "install": {
     "description": "Cài app để dùng offline & toàn màn hình",
     "action": "Cài ngay"
-  },
-  "lang": {
-    "switch": "🇬🇧 EN"
   },
   "ui": {
     "back": "Quay lại",
@@ -423,7 +333,11 @@
     "lyrics": "Lời",
     "queue": "Hàng chờ",
     "bg_sounds": "Âm thanh nền",
-    "search_side": "Tìm trong thư viện"
+    "search_side": "Tìm trong thư viện",
+    "route_failed": "Không mở được trang này",
+    "route_failed_body": "Có thể app vừa được cập nhật, hoặc mạng đang chập chờn. Tải lại để mở bản mới nhất.",
+    "reload": "Tải lại",
+    "route_loading": "Đang mở trang…"
   },
   "modules": {
     "library": "Nghệ sĩ, album, playlist",
@@ -473,12 +387,6 @@
     "install": "Cài app",
     "install_ios": "Trên iPhone: bấm nút Chia sẻ, rồi chọn “Thêm vào MH chính”.",
     "install_done": "Đã cài: đang chạy như một app."
-  },
-  "npo": {
-    "lyric_settings": "Cài đặt lời",
-    "back_to_player": "Về màn hình đang phát",
-    "smart": "SMART",
-    "lossless": "LOSSLESS"
   },
   "np": {
     "close": "Thu nhỏ màn hình đang phát",

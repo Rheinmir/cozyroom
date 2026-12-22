@@ -103,6 +103,6 @@ div.sh-tile-hit { cursor: default; }
   -webkit-appearance: none; appearance: none;
 }
 .sh-field::placeholder { color: var(--c-ink-3); }
-.sh-field:focus-visible { box-shadow: inset 0 0 0 2px var(--c-focus); outline: none !important; }   /* index.css rings every input with !important: one edge only (FE-A07) */
+.sh-field:focus-visible { box-shadow: inset 0 0 0 2px var(--c-focus); outline: none !important; }   /* one edge only (FE-A07) */
 .sh-field::-webkit-search-cancel-button { -webkit-appearance: none; }
 .sh-sheet-title { margin: 6px 8px 10px; font-size: var(--fs-lead); font-weight: var(--fw-heavy); line-height: var(--lh-title); }

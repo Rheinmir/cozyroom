@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useFlipUp } from '../useFlipPosition'
 import { FAVORITES, usePlaylistActions, usePlaylists } from '../music/playlists'
 import { fold } from '../music/text'
-import { IconStar, IconChevronDown } from './Icons'
+import { Icon } from '../ui'
+import './FavoritePill.css'
 
 // Re-exported for older imports; the store lives in music/playlists.
 export { getLocalPlaylists, saveLocalPlaylists } from '../music/playlists'
@@ -69,11 +70,11 @@ export default function FavoritePill({ trackId, variant = 'pill', className }: F
     <div className="fav-pill-wrapper" style={{ display: 'inline-block' }} ref={dropdownRef}>
       <div className="fav-pill" ref={pillRef} onClick={e => e.stopPropagation()}>
         <button className={'fav-star' + (isStarred ? ' fav-star--active' : '')} onClick={star} title={starLabel} aria-label={starLabel} aria-pressed={isStarred}>
-          <IconStar filled={isStarred} size={16} />
+          <Icon name={isStarred ? 'heart-filled' : 'heart'} size={16} />
         </button>
         <div className="fav-sep" />
         <button className="fav-arrow" onClick={e => { e.stopPropagation(); setIsOpen(!isOpen) }} title={t('playlist.add_to_playlist')} aria-label={t('playlist.add_to_playlist')} aria-expanded={isOpen}>
-          <IconChevronDown size={12} />
+          <Icon name="chevron-down" size={12} />
         </button>
 
         {isOpen && (

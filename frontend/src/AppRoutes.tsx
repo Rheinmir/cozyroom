@@ -1,3 +1,4 @@
+import { Suspense, type ReactNode } from 'react'
 import { Routes, Route, Navigate, useParams, useLocation, generatePath } from 'react-router-dom'
 import { PlayerProvider } from './PlayerContext'
 import { BgSoundsProvider } from './BgSoundsContext'
@@ -6,26 +7,33 @@ import AppShell from './shell/AppShell'
 import HomePage from './pages/HomePage'
 import LibraryPage from './pages/LibraryPage'
 import ArtistsPage from './pages/ArtistsPage'
-import DiscoverPage from './pages/DiscoverPage'
 import ArtistPage from './pages/ArtistPage'
 import AlbumPage from './pages/AlbumPage'
 import AlbumsPage from './pages/AlbumsPage'
 import TracksPage from './pages/TracksPage'
 import SearchPage from './pages/SearchPage'
-import VideosPage from './pages/VideosPage'
-import VideoPlayerPage from './pages/VideoPlayerPage'
-import TrendingPage from './pages/TrendingPage'
-import EbooksPage from './pages/EbooksPage'
-import EbookReaderPage from './pages/EbookReaderPage'
-import ComicsPage from './pages/ComicsPage'
 import PlaylistsPage from './pages/PlaylistsPage'
-import NotesPage from './pages/NotesPage'
-import AIAssistantPage from './pages/AIAssistantPage'
-import AIStatsPage from './pages/AIStatsPage'
-import MusicStatsPage from './pages/MusicStatsPage'
-import ToolsPage from './pages/ToolsPage'
-import RequestLogPage from './pages/RequestLogPage'
 import { ROUTES, LEGACY_REDIRECTS } from './routes'
+import { lazyPage } from './staleChunk'
+import { RouteBoundary, RouteFallback } from './shell/RouteFallback'
+
+// Code splitting (FE-P05). In the main chunk: the shell, Now Playing and the music core (Trang chủ = PWA start_url,
+// the 4 tabs, albums/artists/playlists), so opening the app and playing music never waits for another file.
+// Everything else loads when its route opens (recharts, react-pdf, hls.js, react-markdown live in these chunks);
+// a chunk missing after a deploy reloads the app once (staleChunk.ts, FE-M04).
+const DiscoverPage = lazyPage(() => import('./pages/DiscoverPage'))
+const VideosPage = lazyPage(() => import('./pages/VideosPage'))
+const VideoPlayerPage = lazyPage(() => import('./pages/VideoPlayerPage'))
+const TrendingPage = lazyPage(() => import('./pages/TrendingPage'))
+const EbooksPage = lazyPage(() => import('./pages/EbooksPage'))
+const EbookReaderPage = lazyPage(() => import('./pages/EbookReaderPage'))
+const ComicsPage = lazyPage(() => import('./pages/ComicsPage'))
+const NotesPage = lazyPage(() => import('./pages/NotesPage'))
+const AIAssistantPage = lazyPage(() => import('./pages/AIAssistantPage'))
+const AIStatsPage = lazyPage(() => import('./pages/AIStatsPage'))
+const MusicStatsPage = lazyPage(() => import('./pages/MusicStatsPage'))
+const ToolsPage = lazyPage(() => import('./pages/ToolsPage'))
+const RequestLogPage = lazyPage(() => import('./pages/RequestLogPage'))
 
 // Old URL -> new URL: keeps :id params, ?query, #hash and router state (e.g. the AI prompt).
 function LegacyRedirect({ to }: { to: string }) {
@@ -34,12 +42,19 @@ function LegacyRedirect({ to }: { to: string }) {
   return <Navigate to={{ pathname: generatePath(to, params), search, hash }} state={state} replace />
 }
 
+// a page that failed to load shows its message until the user goes elsewhere
+function RouteBoundaryByPath({ children }: { children: ReactNode }) {
+  return <RouteBoundary resetKey={useLocation().pathname}>{children}</RouteBoundary>
+}
+
 export default function AppRoutes() {
   return (
     <DialogProvider>
     <BgSoundsProvider>
     <PlayerProvider>
       <AppShell>
+        <RouteBoundaryByPath>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path={ROUTES.home}            element={<HomePage />} />
           <Route path={ROUTES.music}           element={<LibraryPage />} />
@@ -65,6 +80,8 @@ export default function AppRoutes() {
           <Route path={ROUTES.debug}       element={<RequestLogPage />} />
           {LEGACY_REDIRECTS.map(([from, to]) => <Route key={from} path={from} element={<LegacyRedirect to={to} />} />)}
         </Routes>
+        </Suspense>
+        </RouteBoundaryByPath>
       </AppShell>
     </PlayerProvider>
     </BgSoundsProvider>

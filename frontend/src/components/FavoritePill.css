@@ -1,0 +1,52 @@
+/* FavoritePill (desktop player bar): star = the Favorites playlist + ▾ menu to add the track to any playlist.
+   Moved out of index.css; same look, A1 tokens. The menu is opaque (FE-S04). */
+.fav-pill {
+  position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 0 4px;
+  background: var(--c-surface-1); border: 1px solid var(--c-line); border-radius: 20px;
+  transition: background .2s, border-color .2s;
+}
+.fav-pill:hover { background: var(--c-surface-2); border-color: var(--c-line-3); }
+.fav-star, .fav-arrow {
+  display: flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px;   /* WCAG 2.5.8 */
+  padding: 2px; border: 0; cursor: pointer; color: var(--c-ink-2);
+}
+.fav-star {
+  border-radius: 50%; background: var(--c-surface-2); font-size: 13px;
+  transition: transform .35s cubic-bezier(.3, 1.8, .5, 1), color .3s cubic-bezier(.3, 1.2, .5, 1);
+}
+.fav-star:hover { transform: scale(1.2); }
+.fav-star--active { color: var(--c-accent); transform: scale(1.12); }
+.fav-sep { width: 1px; height: 10px; background: var(--c-line-2); }
+.fav-arrow { background: none; font-size: 9px; transition: color .15s; }
+.fav-arrow:hover { color: var(--c-ink); }
+
+.fav-dropdown {
+  position: absolute; top: 100%; right: 0; z-index: 999; width: 240px; margin-top: 6px; padding: 8px 0; text-align: left;
+  background: var(--c-surface-1); border: 1px solid var(--c-line-2); border-radius: var(--r-s); box-shadow: var(--sh-2);
+}
+.fav-dropdown--up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 6px; }
+.dropdown-header { padding: 6px 12px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--c-ink-2); }
+.dropdown-list { max-height: 160px; overflow-y: auto; padding-bottom: 6px; border-bottom: 1px solid var(--c-line); }
+.dropdown-item { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; color: var(--c-ink); cursor: pointer; transition: background .15s; }
+.dropdown-item:hover { background: var(--c-surface-2); }
+.dropdown-item input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--c-ink); cursor: pointer; }
+.dropdown-item-type { margin-left: auto; padding: 1px 4px; border-radius: 3px; font-size: 10px; color: var(--c-ink-2); background: var(--c-surface-2); }
+.dropdown-create-form { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 4px; }
+.dropdown-input {
+  width: 100%; padding: 5px 8px; border: 1px solid var(--c-line-2); border-radius: 4px; outline: none;
+  font: inherit; font-size: 16px; color: var(--c-ink); background: var(--c-surface-2);
+}
+.dropdown-input:focus { border-color: var(--c-ink); }
+.dropdown-type-toggle { display: flex; padding: 2px; border-radius: 4px; background: var(--c-surface-2); }
+.dropdown-type-btn {
+  flex: 1; padding: 3px 0; border: 0; border-radius: 3px; background: none; cursor: pointer;
+  font-size: 10px; font-weight: 600; color: var(--c-ink-2); transition: background .15s, color .15s;
+}
+.dropdown-type-btn--active { background: var(--c-surface-3); color: var(--c-ink); }
+.dropdown-create-btn {
+  padding: 6px 0; border: 0; border-radius: 4px; cursor: pointer; transition: opacity .15s;
+  font-size: 12px; font-weight: 700; background: var(--c-ink); color: var(--c-bg);   /* was #000 on ink: unreadable on light */
+}
+.dropdown-create-btn:hover { opacity: .9; }
+.dropdown-create-btn:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .fav-star { transition: none; } }

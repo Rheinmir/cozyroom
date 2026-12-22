@@ -1,17 +1,24 @@
 /* Base layer for the A1 "Bìa" UI: reset, typography, focus ring, reduced motion, utilities.
-   Loaded after tokens.css and BEFORE index.css (main.tsx). Selectors stay low-specificity so the
-   old pages keep their own rules until index.css is emptied; the few `html body` rules are the
-   exceptions noted inline. */
+   Loaded after tokens.css (main.tsx). The old global index.css is gone; its few genuinely global rules
+   (reset, link/button reset, hidden scrollbars, iOS tap + input-zoom fixes) live here, unchanged. */
 
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--c-bg); }
-/* `html body` beats index.css's `body { font-family: 'Geist' … }` (warm theme), so every theme uses
-   the system font (0 bytes on iPhone); size/line-height stay with the old pages until stage 4. */
-html body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-body { margin: 0; background: var(--c-bg); color: var(--c-ink); }
-/* Body size/line-height (--fs-body / --lh-body) are NOT set globally yet: index.css lays the old pages
-   out at 14 px / normal. New components set their own type from the scale; the shell (stage 2) sets
-   them on its root. Same for img/svg display and form-control fonts. */
+/* System font in every theme (0 bytes on iPhone). The page itself never scrolls: .app-main does.
+   14 px is only the inherited fallback: every page, the shell and the ui kit set their own size from the scale. */
+body {
+  background: var(--c-bg); color: var(--c-ink); font-family: var(--font-sans); font-size: 14px; overflow: hidden;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; color: inherit; font: inherit; }
+/* iOS: no ~300 ms double-tap-zoom wait on controls (two quick taps = two clicks, never a zoom); pinch-zoom stays. */
+button, a, [role="button"], input, select, textarea { touch-action: manipulation; }
+/* iOS zooms into any field under 16 px when it gets focus (FE-M01). */
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em) !important; } }
+/* No scrollbars: lists scroll by touch/trackpad; the A–Z scrubber and windowed lists carry the position. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; }
 
 /* Chinese/Japanese titles: a CJK face before the Latin fallbacks, a hair of tracking. */
 :lang(zh), :lang(ja), [lang="zh"], [lang="ja"] { font-family: var(--font-cjk), var(--font-sans); letter-spacing: .01em; }
@@ -22,8 +29,7 @@ body { margin: 0; background: var(--c-bg); color: var(--c-ink); }
 .ui-eyebrow { font-size: var(--fs-micro); font-weight: var(--fw-heavy); line-height: var(--lh-snug); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-ink-2); }
 @media (min-width: 900px) { .ui-h1 { font-size: var(--fs-display); letter-spacing: -.035em; } .ui-h2 { font-size: 26px; } }
 
-/* Keyboard focus (FE-A03). index.css still forces its own ring with !important on a/button/input;
-   both are visible, and the new ring takes over once index.css is emptied. */
+/* Keyboard focus (FE-A03): one ring for the whole app, in the accent of the playing cover. */
 :focus-visible { outline: 2.5px solid var(--c-focus); outline-offset: 2px; }
 
 /* Reduced motion: no transitions, animations run once and end at once. */
