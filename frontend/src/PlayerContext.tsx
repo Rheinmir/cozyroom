@@ -25,6 +25,8 @@ type PlayerCtx = {
   coverColors: string[]
   play:          (t: Track, queue?: Track[]) => void
   playFromQueue: (idx: number) => void
+  /** Put a track right after the current one in the queue ("Phát tiếp theo"); plays it if nothing is loaded. */
+  playNext:      (t: Track) => void
   toggle:        () => void
   seek:          (s: number) => void
   prev:          () => void
@@ -842,6 +844,15 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     startTrack(q[idx], idx)
   }, [startTrack])
 
+  const playNext = useCallback((t: Track) => {
+    const q = queueRef.current, idx = idxRef.current
+    if (!trackRef.current || idx < 0 || !q.length) { play(t, [t]); return }
+    if (q[idx]?.id === t.id) return
+    const nextQ = [...q.slice(0, idx + 1), t, ...q.slice(idx + 1).filter(x => x.id !== t.id)]
+    queueRef.current = nextQ
+    setQueue(nextQ)
+  }, [play])
+
   const toggle = () => {
     const active = getActive()
     if (isPlaying) { active.pause(); setPlaying(false) }
@@ -994,7 +1005,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={{
       track, queue, queueIdx, isPlaying, progress, duration,
       repeat, shuffleMode, quality, analyser, coverColors,
-      play, playFromQueue, toggle, seek, prev, next,
+      play, playFromQueue, playNext, toggle, seek, prev, next,
       setRepeat, setShuffleMode: handleSetShuffleMode, setQuality, setCoverColors,
       playbackError, setPlaybackError,
       queueOpen, setQueueOpen,

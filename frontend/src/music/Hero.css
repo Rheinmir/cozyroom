@@ -1,0 +1,50 @@
+/* Collection header on the cover's colour (.ui-tone sets background + text from --cc-*). The text sits on
+   the solid part; only the bottom padding fades into the page, so contrast never depends on the fade. */
+.mu-hero {
+  position: relative; isolation: isolate; margin: -12px -16px 8px; padding: 8px 12px 40px 16px;
+  background: linear-gradient(to bottom, var(--cc-bg) 0, var(--cc-bg) calc(100% - 40px), var(--c-bg) 100%);
+  color: var(--cc-fg);
+}
+.mu-hero::before {
+  content: ""; position: absolute; inset: 0 0 40px; z-index: -1; pointer-events: none;
+  background: radial-gradient(90% 120% at 0% 0%, var(--cc-g1), transparent 65%), radial-gradient(70% 120% at 100% 100%, var(--cc-g2), transparent 70%);
+}
+.mu-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-left: -6px; }
+.mu-hero-top .ui-icon-btn--soft { background: color-mix(in srgb, var(--cc-fg) 12%, transparent); color: var(--cc-fg); }
+.mu-hero-chip {
+  min-width: 0; max-width: 62%; min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px 0 16px;
+  border-radius: 22px; background: color-mix(in srgb, var(--cc-fg) 12%, transparent); color: var(--cc-fg) !important;
+  font-size: var(--fs-small); font-weight: var(--fw-bold); text-decoration: none;
+}
+.mu-hero-chip span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mu-hero-chip .ui-icon { width: 18px; height: 18px; flex: none; }
+.mu-hero-body { display: flex; gap: 16px; margin-top: 6px; }
+.mu-hero-cover { width: 122px !important; height: 122px !important; border-radius: var(--r-m); flex: none; }
+.mu-hero--round .mu-hero-cover { border-radius: 50%; }
+.mu-hero-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mu-hero-title {
+  margin: 0; font-size: 23px; line-height: var(--lh-title); font-weight: var(--fw-heavy); letter-spacing: -.022em; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.mu-hero-meta { margin: 4px 0 0; font-size: var(--fs-caption); line-height: 1.35; color: var(--cc-mu); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mu-hero-act { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+/* Play: cover ink on the cover colour (always ≥ 7:1, coverColor.check.ts); Shuffle: a soft round button */
+.mu-hero-act .ui-btn--solid { flex: 1; background: var(--cc-fg); color: var(--cc-bg); box-shadow: 0 10px 22px -12px rgba(0, 0, 0, .6); }
+.mu-hero-act .ui-btn--soft { background: color-mix(in srgb, var(--cc-fg) 12%, transparent); color: var(--cc-fg); }
+.mu-hero-act .mu-hero-icon-only { width: 44px; padding: 0; }
+.mu-hero-act .mu-hero-icon-only .ui-btn-label { display: none; }
+
+@media (min-width: 900px) {
+  .mu-hero { margin: -32px -48px 22px; padding: 28px 48px 64px; }
+  .mu-hero::before { bottom: 64px; }
+  .mu-hero { background: linear-gradient(to bottom, var(--cc-bg) 0, var(--cc-bg) calc(100% - 64px), var(--c-bg) 100%); }
+  .mu-hero-top { margin-left: -10px; }
+  .mu-hero-body { gap: 32px; margin-top: 12px; align-items: flex-end; }
+  .mu-hero-cover { width: 232px !important; height: 232px !important; border-radius: 18px; }
+  .mu-hero-title { font-size: 52px; line-height: var(--lh-title); letter-spacing: -.04em; }
+  .mu-hero-meta { font-size: var(--fs-body); margin-top: 10px; }
+  .mu-hero-act { margin-top: 22px; }
+  .mu-hero-act .ui-btn--solid { flex: none; }
+  .mu-hero-act .mu-hero-icon-only { width: auto; padding: 0 22px; }
+  .mu-hero-act .mu-hero-icon-only .ui-btn-label { display: inline; }
+}

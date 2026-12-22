@@ -75,7 +75,8 @@ async function routeTable() {
   try { track = (await (await fetch(`${BASE}/api/v1/tracks?limit=1`)).json())[0] } catch {}
   return [
     { id: 'home',      path: '/' },
-    { id: 'artists',   path: '/music' },
+    { id: 'library',   path: '/music' },
+    { id: 'artists',   path: '/music/artists' },
     { id: 'albums',    path: '/music/albums' },
     { id: 'tracks',    path: '/music/tracks' },
     { id: 'search',    path: '/music/search?q=love' },
@@ -472,7 +473,7 @@ async function npoFlow(page, reqs, vpName) {
     const p = await page.evaluate(PROBE, { mobile: vpName === 'mobile', i18nKeys: I18N_KEYS })
     res.open = { ...ltStats(perf.lt), domNodes: p.domNodes, requestsOnOpen: reqs.length - before, apiOnOpen: topPaths(reqs.slice(before).filter(r => r.type === 'fetch' || r.type === 'xhr')), contrastFailures: p.contrast.failures, contrastSamples: p.contrast.samples.slice(0, 10), tapUnder24: p.tap.under24, unnamed: p.unnamed.count }
     if (SCREENS) await page.screenshot({ path: path.join(OUT, 'screens', `npo-open-${vpName}.png`) })
-    if (vpName === 'mobile') await page.click('.npo-btn-back', { timeout: 3000 }).catch(() => page.keyboard.press('Escape'))
+    if (vpName === 'mobile') await page.click('.npo-close', { timeout: 3000 }).catch(() => page.keyboard.press('Escape'))   // nowplaying/NowPlaying.tsx
     else await page.keyboard.press('Escape')
     await page.waitForTimeout(1200)
     const c = await page.evaluate(PROBE, { mobile: vpName === 'mobile', i18nKeys: I18N_KEYS })

@@ -1,0 +1,34 @@
+/* Tìm kiếm. The field itself is the shell's (shell/SearchField). */
+.sr-hint { margin: -4px 0 14px; color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); }
+.sr-sec { margin-top: 18px; }
+.sr-label { margin: 0 0 6px; font-size: 12.5px; font-weight: var(--fw-heavy); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-ink-2); line-height: var(--lh-snug); }
+.sr-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sr-label-row .sr-label { margin: 0; }
+.sr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sr-genre-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.sr-genre-head .ui-h2 { margin: 0; }
+.sr-plcover { width: 48px; height: 48px; flex: none; border-radius: var(--r-s); overflow: hidden; display: block; }
+.sr-plcover .mu-mosaic, .sr-plcover .ui-cover { border-radius: 0; }
+
+/* YouTube result: thumbnail + title, channel · time, then Nghe / Tải về (44 px each) */
+.sr-yt { display: flex; gap: 12px; padding: 8px 0; align-items: flex-start; }
+.sr-yt-thumb { width: 96px; height: 54px; flex: none; object-fit: cover; border-radius: var(--r-s); background: var(--c-surface-2); }
+.sr-yt-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sr-yt-title { font-size: var(--fs-title); font-weight: var(--fw-semibold); line-height: var(--lh-snug); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.sr-yt-sub { font-size: var(--fs-small); color: var(--c-ink-2); line-height: var(--lh-snug); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sr-yt-ch {
+  min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--c-line-3); text-underline-offset: 3px;
+}
+.sr-yt-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.sr-ch-search { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.sr-ch-search .mu-field { flex: 1 1 220px; }
+.sr-more { margin-top: 12px; }
+
+@media (min-width: 900px) {
+  .sr { max-width: 980px; }
+  .sr-sec { margin-top: 26px; }
+  .sr-sec .mu-lrow, .sr-sec .ui-row { margin: 0 -10px; }
+  .sr-yt { padding: 10px 0; }
+  .sr-yt-thumb { width: 128px; height: 72px; }
+}

@@ -11,7 +11,7 @@ export type SearchFieldHandle = { focus: () => void }
  * THE search field (one per screen, FE-A08). Phone: docked at the bottom of the Search screen above the
  * mini player (thumb reach). Desktop: top of the sidebar. Both write `?q=` to the URL, so deep links
  * like /music/search?q=thuy keep working and Back steps through searches.
- * Desktop only: on the Albums / Tracks / Books / Films lists it filters that list (`?q=` on the list's
+ * Desktop only: on the Albums / Tracks / Artists / Books / Films lists it filters that list (`?q=` on the list's
  * own URL, as the old header did); everywhere else it searches the music library.
  */
 export const SearchField = forwardRef<SearchFieldHandle, { variant: 'dock' | 'side' }>(function SearchField({ variant }, ref) {
@@ -28,6 +28,7 @@ export const SearchField = forwardRef<SearchFieldHandle, { variant: 'dock' | 'si
   const ctx = variant === 'side' && (
     isRoute(pathname, ROUTES.albums) ? { path: ROUTES.albums, place: t('shell.albums') } :
     isRoute(pathname, ROUTES.tracks) ? { path: ROUTES.tracks, place: t('shell.tracks') } :
+    isRoute(pathname, ROUTES.artists) ? { path: ROUTES.artists, place: t('shell.artists') } :
     isRoute(pathname, ROUTES.ebooks) ? { path: ROUTES.ebooks, place: t('shell.books') } :
     isRoute(pathname, ROUTES.videos) ? { path: ROUTES.videos, place: t('shell.films') } : null
   ) || { path: ROUTES.search, place: '' }

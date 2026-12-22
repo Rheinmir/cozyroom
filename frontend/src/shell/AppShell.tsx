@@ -6,8 +6,8 @@ import { useBgSounds } from '../BgSoundsContext'
 import { useScrollRestoration } from '../useScrollRestoration'
 import { ROUTES, isRoute } from '../routes'
 import { IconButton, Sheet, useCoverAccent } from '../ui'
-import NowPlayingOverlay from '../components/NowPlayingOverlay'
-import QueueList from '../components/QueueList'
+import NowPlaying from '../nowplaying/NowPlaying'
+import { NpQueue } from '../nowplaying/NpQueue'
 import { DesktopSidebar } from './DesktopSidebar'
 import { TabBar } from './TabBar'
 import { MiniPlayer } from './MiniPlayer'
@@ -52,9 +52,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <NowPlayingOverlay />
+      <NowPlaying />
       <Sheet open={queueOpen && !npoOpen} onClose={() => setQueueOpen(false)} label={t('player.queue')} cancelLabel={t('ui.close')} className="app-queue">
-        <QueueList />
+        <NpQueue />
       </Sheet>
       <Sheet open={bg.panelOpen} onClose={() => bg.setPanelOpen(false)} label={t('settings.bg')} cancelLabel={t('ui.close')}>
         <h2 className="app-sheet-title">{t('settings.bg')}</h2>

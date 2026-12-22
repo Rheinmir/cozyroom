@@ -4,6 +4,7 @@ import { BgSoundsProvider } from './BgSoundsContext'
 import { DialogProvider } from './DialogContext'
 import AppShell from './shell/AppShell'
 import HomePage from './pages/HomePage'
+import LibraryPage from './pages/LibraryPage'
 import ArtistsPage from './pages/ArtistsPage'
 import DiscoverPage from './pages/DiscoverPage'
 import ArtistPage from './pages/ArtistPage'
@@ -41,7 +42,7 @@ export default function AppRoutes() {
       <AppShell>
         <Routes>
           <Route path={ROUTES.home}            element={<HomePage />} />
-          <Route path={ROUTES.music}           element={<ArtistsPage />} />
+          <Route path={ROUTES.music}           element={<LibraryPage />} />
           <Route path={ROUTES.discover}    element={<DiscoverPage />} />
           <Route path={ROUTES.artists}     element={<ArtistsPage />} />
           <Route path={ROUTES.artist}  element={<ArtistPage />} />

@@ -1,0 +1,27 @@
+/* Play queue (Now Playing "Hàng chờ", desktop right column, shell queue sheet). */
+.npq { display: flex; flex-direction: column; min-width: 0; }
+.npq-h {
+  margin: 14px 0 4px; font-size: 12.5px; font-weight: var(--fw-heavy); letter-spacing: .1em; text-transform: uppercase;
+  line-height: var(--lh-snug); color: var(--c-ink-2);
+}
+.npq-h:first-child { margin-top: 4px; }
+.npq-list { display: flex; flex-direction: column; }
+.npq-empty { margin: 8px 0; font-size: var(--fs-small); line-height: var(--lh-body); color: var(--c-ink-2); }
+.npq-past {
+  align-self: flex-start; min-height: var(--tap); padding: 0 14px; margin: 0 0 2px -2px; border: 0; border-radius: var(--r-pill);
+  font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2);
+  background: color-mix(in srgb, currentColor 10%, transparent); cursor: pointer;
+}
+.npq-past[aria-expanded="true"] { color: var(--c-ink); }
+.npq-more { align-self: center; margin: 10px 0 4px; }
+
+/* on the cover-coloured Now Playing surface: cover ink, never the page ink */
+.ui-tone .npq-h, .ui-tone .npq-empty, .ui-tone .npq-past { color: var(--cc-mu); }
+.ui-tone .npq-past[aria-expanded="true"], .ui-tone .npq .ui-row-title { color: var(--cc-fg); }
+.ui-tone .npq .ui-btn--soft { color: var(--cc-fg); background: color-mix(in srgb, var(--cc-fg) 12%, transparent); }
+.ui-tone .npq .ui-row-main:active { background: color-mix(in srgb, var(--cc-fg) 10%, transparent); }
+.ui-tone .npq .ui-row.is-current { background: color-mix(in srgb, var(--cc-fg) 10%, transparent); }
+.ui-tone .npq .ui-row.is-current .ui-row-main { padding-left: 6px; }
+@media (min-width: 900px) {
+  .ui-tone .npq .ui-row:hover { background: color-mix(in srgb, var(--cc-fg) 8%, transparent); }
+}

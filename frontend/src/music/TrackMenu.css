@@ -1,0 +1,16 @@
+/* Song "⋯" menu (inside the ui Sheet: opaque, FE-S04). */
+.mu-menu-head { display: flex; align-items: center; gap: 13px; min-width: 0; flex: 1; }
+.mu-menu-head-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mu-menu-head-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: var(--lh-snug); }
+.mu-menu-head-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-small); color: var(--c-ink-2); line-height: var(--lh-snug); }
+.mu-menu-pl { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mu-menu-pl-n { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mu-menu-kind {
+  flex: none; padding: 2px 7px; border-radius: var(--r-xs); background: var(--c-surface-2);
+  font-size: var(--fs-micro); font-weight: var(--fw-semibold); color: var(--c-ink-2); vertical-align: 1px;
+}
+.mu-menu-scroll { max-height: 38dvh; overflow-y: auto; overscroll-behavior: contain; }
+.mu-menu-empty { margin: 8px 12px 12px; color: var(--c-ink-2); font-size: var(--fs-small); }
+.mu-menu-new { display: flex; flex-direction: column; gap: 8px; padding: 10px 4px 2px; margin-top: 4px; border-top: 1px solid var(--c-line); }
+.mu-menu-new-row { display: flex; align-items: center; gap: 8px; }
+.mu-menu-new-row .ui-seg { flex: 1; min-width: 0; }

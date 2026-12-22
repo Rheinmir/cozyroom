@@ -1,673 +1,305 @@
-import { useState, useEffect } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { usePlayer } from '../PlayerContext'
-import { imgSrc, searchYoutube, fetchYouTubeChannel, downloadYoutube, fetchGenres, fetchGenreDetail } from '../api'
+import { searchYoutube, fetchYouTubeChannel, downloadYoutube, fetchGenres, fetchGenreDetail, trackArt } from '../api'
 import type { Artist, Album, Track } from '../types'
-import type { YouTubeResult, Genre } from '../api'
-import FavoritePill from '../components/FavoritePill'
-import Spinner from '../components/Spinner'
-import BackButton from '../components/BackButton'
+import type { YouTubeResult } from '../api'
 import { ROUTES, paths } from '../routes'
 import { API } from '../endpoints'
+import { Button, Chip, Cover, EmptyState, Icon, PageHeader, SkeletonRows, TrackRow } from '../ui'
+import { usePlaylists } from '../music/playlists'
+import { Hl, TrackTitle, fold, langOf, mmss, useNames } from '../music/text'
+import { AlbumTile, LinkRow, PlaylistCover } from '../music/tiles'
+import { useTrackMenu } from '../music/TrackMenu'
+import './SearchPage.css'
 
+// Tìm kiếm (/music/search?q=). The ONE search field is the shell's (bottom of the screen on the phone,
+// top of the sidebar on desktop); this page shows what it finds. Same API calls as before: /search?q=,
+// YouTube search, genres. Results grouped Bài hát · Nghệ sĩ · Album · Playlist · YouTube, the matching
+// part underlined. Empty field: recent searches + genres to browse.
 type SearchResult = {
   artists: Artist[]
   albums:  Album[]
   tracks:  (Track & { album_title: string })[]
 }
-
-// Artist-avatar gradients — mirrors ArtistsPage.tsx so search-result avatars
-// read the same as the Artists library (deterministic hue per name). Kept as a
-// local copy on purpose: shares no code file, so the two surfaces stay
-// independent. /api/search returns artists without an image, so these avatars
-// are always the gradient + first-letter form.
-const AVATAR_GRADIENTS = [
-  'radial-gradient(125% 125% at 30% 22%, oklch(0.64 0.17 262) 0%, oklch(0.4 0.13 300) 46%, oklch(0.17 0.06 340) 100%)',
-  'radial-gradient(125% 125% at 30% 22%, oklch(0.70 0.18 45) 0%, oklch(0.46 0.15 20) 46%, oklch(0.20 0.06 355) 100%)',
-  'radial-gradient(125% 125% at 70% 78%, oklch(0.65 0.14 185) 0%, oklch(0.42 0.12 210) 46%, oklch(0.18 0.05 230) 100%)',
-  'radial-gradient(125% 125% at 30% 22%, oklch(0.67 0.19 345) 0%, oklch(0.43 0.14 310) 46%, oklch(0.18 0.06 280) 100%)',
-  'radial-gradient(125% 125% at 70% 22%, oklch(0.65 0.15 145) 0%, oklch(0.41 0.12 170) 46%, oklch(0.18 0.05 200) 100%)',
-  'radial-gradient(125% 125% at 30% 78%, oklch(0.55 0.20 240) 0%, oklch(0.35 0.15 270) 46%, oklch(0.15 0.07 300) 100%)',
-  'radial-gradient(125% 125% at 30% 22%, oklch(0.60 0.22 290) 0%, oklch(0.38 0.16 320) 46%, oklch(0.16 0.07 350) 100%)',
-  'radial-gradient(125% 125% at 70% 78%, oklch(0.62 0.20 20) 0%, oklch(0.40 0.15 350) 46%, oklch(0.18 0.06 320) 100%)',
-]
-function gradientFor(name: string) {
-  let h = 0
-  for (let i = 0; i < name.length; i++) h = (Math.imul(31, h) + name.charCodeAt(i)) | 0
-  return AVATAR_GRADIENTS[Math.abs(h) % AVATAR_GRADIENTS.length]
-}
-
 const fetchSearch = (q: string): Promise<SearchResult> =>
   fetch(`${API}/search?q=${encodeURIComponent(q)}`).then(r => r.json())
 
-function fmtDuration(s: number): string {
-  const m = Math.floor(s / 60)
-  const sec = s % 60
-  return `${m}:${String(sec).padStart(2, '0')}`
-}
+const RECENT_KEY = 'cozyroom-recent-searches'
+const readRecent = (): string[] => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]') } catch { return [] } }
+const saveRecent = (l: string[]) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify(l)) } catch { /* private mode */ } }
 
-// ── YouTube result row (shared between search & channel mode) ─────────────
-function YouTubeRow({
-  r,
-  localTracks,
-  downloading,
-  onStream,
-  onDownload,
-  onChannelClick,
-}: {
-  r: YouTubeResult
-  localTracks: { title: string }[]
-  downloading: Record<string, 'loading' | 'done' | 'failed'>
-  onStream: (r: YouTubeResult) => void
-  onDownload: (r: YouTubeResult) => void
-  onChannelClick: (r: YouTubeResult) => void
-}) {
-  const { t } = useTranslation()
-  const isLocal  = localTracks.some(t => t.title.toLowerCase() === r.title.toLowerCase())
-  const dlState  = downloading[r.id] || (isLocal ? 'done' : undefined)
-
-  return (
-    <div className="youtube-result">
-      <img
-        className="youtube-thumb"
-        src={`https://i.ytimg.com/vi/${r.id}/mqdefault.jpg`}
-        alt={r.title}
-        loading="lazy"
-      />
-      <div className="youtube-info">
-        <div className="youtube-title">{r.title}</div>
-        {r.channel_url ? (
-          <button
-            className="youtube-uploader youtube-uploader--link"
-            onClick={() => onChannelClick(r)}
-            title={`Xem video của kênh ${r.uploader}`}
-          >
-            {r.uploader}
-          </button>
-        ) : (
-          <div className="youtube-uploader">{r.uploader}</div>
-        )}
-      </div>
-      <span className="youtube-dur">{fmtDuration(r.duration)}</span>
-      <div className="youtube-actions">
-        <button
-          className="youtube-btn youtube-btn--stream"
-          onClick={() => onStream(r)}
-        >
-          {t('youtube.stream')}
-        </button>
-        <button
-          className={`youtube-btn youtube-btn--download${dlState === 'loading' ? ' youtube-btn--downloading' : ''}${dlState === 'done' ? ' youtube-btn--done' : ''}`}
-          onClick={() => onDownload(r)}
-          disabled={!!dlState}
-        >
-          {dlState === 'loading' ? t('youtube.downloading') :
-           dlState === 'done'    ? t('youtube.downloaded')  :
-           dlState === 'failed'  ? t('youtube.failed')      :
-           t('youtube.download')}
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// ── Channel view ──────────────────────────────────────────────────────────
-function ChannelView({
-  channelUrl,
-  channelName,
-  localTracks,
-  downloading,
-  onStream,
-  onDownload,
-  onBack,
-}: {
-  channelUrl: string
-  channelName: string
-  localTracks: { title: string }[]
-  downloading: Record<string, 'loading' | 'done' | 'failed'>
-  onStream: (r: YouTubeResult) => void
-  onDownload: (r: YouTubeResult) => void
-  onBack: () => void
-}) {
-  const { t } = useTranslation()
-
-  // Browse mode state
-  const [videos, setVideos] = useState<YouTubeResult[]>([])
-  const [offset, setOffset] = useState(0)
-  const [hasMore, setHasMore] = useState(true)
-
-  // Search mode state
-  const [searchInput, setSearchInput] = useState('')
-  const [activeQuery, setActiveQuery] = useState('')   // committed query
-  const [searchResults, setSearchResults] = useState<YouTubeResult[]>([])
-
-  // Shared loading state
-  const [isLoading, setIsLoading] = useState(false)
-  const [isError, setIsError] = useState(false)
-
-  const isSearchMode = activeQuery !== ''
-
-  // Initial browse load
-  useEffect(() => {
-    setVideos([])
-    setOffset(0)
-    setHasMore(true)
-    loadPage(0)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [channelUrl])
-
-  const loadPage = async (pageOffset: number) => {
-    setIsLoading(true)
-    setIsError(false)
-    try {
-      const result = await fetchYouTubeChannel(channelUrl, pageOffset)
-      setVideos(prev => {
-        const seen = new Set(prev.map(v => v.id))
-        return [...prev, ...result.filter(v => !seen.has(v.id))]
-      })
-      if (result.length < 20) setHasMore(false)
-      setOffset(pageOffset + 20)
-    } catch {
-      setIsError(true)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const doSearch = async (q: string) => {
-    if (!q.trim()) return
-    setActiveQuery(q)
-    setSearchResults([])
-    setIsLoading(true)
-    setIsError(false)
-    try {
-      const result = await fetchYouTubeChannel(channelUrl, 0, q)
-      setSearchResults(result)
-    } catch {
-      setIsError(true)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const clearSearch = () => {
-    setSearchInput('')
-    setActiveQuery('')
-    setSearchResults([])
-    setIsError(false)
-  }
-
-  const displayedVideos = isSearchMode ? searchResults : videos
-
-  return (
-    <div className="page">
-      <BackButton onClick={onBack} label={t('search.title')} />
-
-      <div className="channel-header">
-        <div className="channel-avatar">{channelName.charAt(0).toUpperCase()}</div>
-        <div>
-          <p className="hero-type">YouTube Channel</p>
-          <h1 className="hero-title">{channelName}</h1>
-          {!isSearchMode && videos.length > 0 && (
-            <p className="hero-meta">{videos.length} videos loaded</p>
-          )}
-          {isSearchMode && (
-            <p className="hero-meta">Search results for "{activeQuery}"</p>
-          )}
-        </div>
-      </div>
-
-      {/* Search bar */}
-      <div className="channel-search-bar">
-        <div className="channel-search-input-wrap">
-          <span className="channel-search-icon">🔍</span>
-          <input
-            className="channel-search-input"
-            type="text"
-            placeholder={`Search in ${channelName}…`}
-            value={searchInput}
-            onChange={e => setSearchInput(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter') doSearch(searchInput)
-              if (e.key === 'Escape') clearSearch()
-            }}
-          />
-          {searchInput && (
-            <button className="channel-search-clear" onClick={clearSearch} title="Clear">✕</button>
-          )}
-        </div>
-        <button
-          className="channel-search-btn"
-          onClick={() => doSearch(searchInput)}
-          disabled={!searchInput.trim() || isLoading}
-        >
-          Search
-        </button>
-      </div>
-
-      <h2 className="section-title">
-        {isSearchMode
-          ? `Results for "${activeQuery}"`
-          : t('youtube.latest_videos', { defaultValue: 'Latest Videos' })}
-      </h2>
-
-      {isError && displayedVideos.length === 0 && (
-        <p className="text-muted">
-          {isSearchMode ? 'Search failed. Please try again.' : 'Failed to load channel videos. Please try again.'}
-        </p>
-      )}
-
-      {!isLoading && !isError && displayedVideos.length === 0 && (
-        <p className="text-muted">
-          {isSearchMode ? `No results found for "${activeQuery}".` : 'No videos found for this channel.'}
-        </p>
-      )}
-
-      {displayedVideos.length > 0 && (
-        <div className="youtube-list">
-          {displayedVideos.map(r => (
-            <YouTubeRow
-              key={r.id}
-              r={r}
-              localTracks={localTracks}
-              downloading={downloading}
-              onStream={onStream}
-              onDownload={onDownload}
-              onChannelClick={() => {}}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Load more — only in browse mode */}
-      {!isSearchMode && (
-        <div className="channel-load-more">
-          {isLoading && (
-            <div className="channel-loading">
-              <div className="channel-spinner" />
-              <span>Loading…</span>
-            </div>
-          )}
-          {!isLoading && hasMore && videos.length > 0 && (
-            <button className="load-more-btn" onClick={() => loadPage(offset)}>
-              Load 20 more
-            </button>
-          )}
-          {!isLoading && !hasMore && videos.length > 0 && (
-            <p className="text-muted" style={{ textAlign: 'center', padding: '16px 0' }}>
-              All videos loaded ({videos.length} total)
-            </p>
-          )}
-          {isError && videos.length > 0 && (
-            <p className="text-muted" style={{ textAlign: 'center' }}>
-              Failed to load more.{' '}
-              <button className="load-more-btn" onClick={() => loadPage(offset)}>Retry</button>
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Search loading indicator */}
-      {isSearchMode && isLoading && (
-        <div className="channel-loading" style={{ padding: '40px 0' }}>
-          <div className="channel-spinner" />
-          <span>Searching…</span>
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ── Browse-by-genre grid (Apple-Music-style duotone tiles) ────────────────
-// Deliberate, scoped exception to the One Accent Rule — see "The Genre Tile
-// Color Rule" in DESIGN.md. Palette is local to this grid only.
-const GENRE_PALETTE_SIZE = 6
-
-function GenreGrid({ genres, onSelect }: { genres: Genre[]; onSelect: (name: string) => void }) {
-  return (
-    <div className="genre-grid">
-      {genres.map((g, i) => (
-        <button
-          key={g.name}
-          type="button"
-          className={`genre-tile genre-tile--${i % GENRE_PALETTE_SIZE}`}
-          onClick={() => onSelect(g.name)}
-        >
-          {g.cover_url && (
-            <img className="genre-tile-img" src={imgSrc(g.cover_url, 300)} alt="" loading="lazy" />
-          )}
-          <div className="genre-tile-overlay" />
-          <span className="genre-tile-label">{g.name}</span>
-        </button>
-      ))}
-    </div>
-  )
-}
-
-// ── Main SearchPage ───────────────────────────────────────────────────────
 export default function SearchPage() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
-  const q = params.get('q') ?? ''
+  const q = (params.get('q') ?? '').trim()
   const { play } = usePlayer()
-
   const [downloading, setDownloading] = useState<Record<string, 'loading' | 'done' | 'failed'>>({})
+  const [channel, setChannel] = useState<{ url: string; name: string } | null>(null)
+  useEffect(() => { setChannel(null) }, [q])
 
-  // channel mode state
-  const [selectedChannel, setSelectedChannel] = useState<{ url: string; name: string } | null>(null)
-
-  // Browse-by-genre state (only relevant while the search box is empty)
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(null)
-  useEffect(() => { if (q) setSelectedGenre(null) }, [q])
-
-  const { data: genres } = useQuery({
-    queryKey: ['genres'],
-    queryFn:  fetchGenres,
-    enabled:  !q,
+  const stream = (r: YouTubeResult) => play({
+    id: `yt:${r.id}`, album_id: `yt:${r.id}`, title: r.title, track_num: 1, duration_s: r.duration,
+    artist_name: r.uploader, artist_id: '', album_title: r.uploader,
   })
-
-  const { data: genreDetail, isLoading: genreLoading } = useQuery({
-    queryKey: ['genre-detail', selectedGenre],
-    queryFn:  () => fetchGenreDetail(selectedGenre!),
-    enabled:  !q && !!selectedGenre,
-  })
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['search', q],
-    queryFn:  () => fetchSearch(q),
-    enabled:  q.length >= 2,
-  })
-
-  const { data: ytResults } = useQuery({
-    queryKey: ['youtube-search', q],
-    queryFn:  () => searchYoutube(q),
-    enabled:  q.length >= 2,
-  })
-
-  const handleStream = (r: YouTubeResult) => {
-    const ytTrack: Track = {
-      id: `yt:${r.id}`,
-      album_id: `yt:${r.id}`,
-      title: r.title,
-      track_num: 1,
-      duration_s: r.duration,
-      artist_name: r.uploader,
-      artist_id: '',
-      album_title: r.uploader,
-    }
-    play(ytTrack)
+  const download = async (r: YouTubeResult) => {
+    setDownloading(p => ({ ...p, [r.id]: 'loading' }))
+    try { await downloadYoutube(r.id, r.title, r.uploader); setDownloading(p => ({ ...p, [r.id]: 'done' })) }
+    catch { setDownloading(p => ({ ...p, [r.id]: 'failed' })) }
   }
+  const yt = { downloading, stream, download }
 
-  const handleDownload = async (r: YouTubeResult) => {
-    setDownloading(prev => ({ ...prev, [r.id]: 'loading' }))
-    try {
-      await downloadYoutube(r.id, r.title, r.uploader)
-      setDownloading(prev => ({ ...prev, [r.id]: 'done' }))
-    } catch {
-      setDownloading(prev => ({ ...prev, [r.id]: 'failed' }))
-    }
-  }
+  if (channel) return <ChannelView channel={channel} onBack={() => setChannel(null)} {...yt} />
+  return (
+    <div className="mu-page sr">
+      <PageHeader title={t('search.title')} />
+      {q ? <Results q={q} onChannel={setChannel} {...yt} /> : <Idle />}
+    </div>
+  )
+}
 
-  const handleChannelClick = (r: YouTubeResult) => {
-    if (r.channel_url) {
-      setSelectedChannel({ url: r.channel_url, name: r.uploader })
-    }
-  }
-
-  // ── Channel mode ─────────────────────────────────────────────────────────
-  if (selectedChannel) {
-    return (
-      <ChannelView
-        channelUrl={selectedChannel.url}
-        channelName={selectedChannel.name}
-        localTracks={data?.tracks ?? []}
-        downloading={downloading}
-        onStream={handleStream}
-        onDownload={handleDownload}
-        onBack={() => setSelectedChannel(null)}
-      />
-    )
-  }
-
-  // ── Empty query: Browse-by-genre (or genre drill-down) ───────────────────
-  if (!q) {
-    if (selectedGenre) {
-      const genreAlbums = genreDetail?.albums ?? []
-      const genreTracks = genreDetail?.tracks ?? []
-      return (
-        <div className="page">
-          <div className="genre-detail-head">
-            <button
-              type="button"
-              className="genre-back-pill"
-              onClick={() => setSelectedGenre(null)}
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-              {t('search.back_to_genres')}
-            </button>
-            <h1 className="page-title">{selectedGenre}</h1>
+// ── empty field: recent searches + genres ──
+function Idle() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [recent, setRecent] = useState(readRecent)
+  const [genre, setGenre] = useState<string | null>(null)
+  const { data: genres } = useQuery({ queryKey: ['genres'], queryFn: fetchGenres })
+  if (genre) return <GenreView genre={genre} onBack={() => setGenre(null)} />
+  return (
+    <>
+      <p className="sr-hint">{t('search.idle_hint')}</p>
+      {recent.length > 0 && (
+        <section className="sr-sec" aria-labelledby="sr-recent">
+          <div className="sr-label-row">
+            <h2 id="sr-recent" className="sr-label">{t('search.recent')}</h2>
+            <Button variant="ghost" onClick={() => { saveRecent([]); setRecent([]) }}>{t('search.clear_recent')}</Button>
           </div>
+          <div className="sr-chips">{recent.map(r => <Chip key={r} outline lang={langOf(r)} onClick={() => navigate(paths.search(r))}>{r}</Chip>)}</div>
+        </section>
+      )}
+      {genres && genres.length > 0 && (
+        <section className="sr-sec" aria-labelledby="sr-genres">
+          <h2 id="sr-genres" className="sr-label">{t('search.browse_genres')}</h2>
+          <div className="sr-chips">{genres.map(g => <Chip key={g.name} outline onClick={() => setGenre(g.name)}>{g.name}</Chip>)}</div>
+        </section>
+      )}
+    </>
+  )
+}
 
-          {genreLoading ? (
-            <div className="loading"><Spinner size={28} label={t('search.searching')} /></div>
-          ) : (
-            <>
-              {genreAlbums.length > 0 && (
-                <section className="search-section">
-                  <h2 className="section-title">{t('search.albums')}</h2>
-                  <div className="album-grid search-album-grid">
-                    {genreAlbums.map(al => (
-                      <Link key={al.id} to={paths.album(al.id)} className="album-card">
-                        <div className="album-cover">
-                          {al.cover_url
-                            ? <img src={imgSrc(al.cover_url, 200)} alt={al.title} loading="lazy" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
-                            : <span className="no-cover">♪</span>
-                          }
-                        </div>
-                        <div className="album-info">
-                          <span className="album-title">{al.title}</span>
-                          <span className="album-year">{al.artist_name}</span>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {genreTracks.length > 0 && (
-                <section className="search-section">
-                  <h2 className="section-title">{t('search.tracks')}</h2>
-                  <table className="track-table">
-                    <thead>
-                      <tr>
-                        <th className="col-num">#</th>
-                        <th>{t('search.title_col')}</th>
-                        <th className="col-fav"></th>
-                        <th>{t('search.album_col')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {genreTracks.map((t2, i) => (
-                        <tr
-                          key={t2.id}
-                          className="track-row"
-                          onClick={() => play(t2)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(t2) } }}
-                        >
-                          <td className="col-num"><span className="track-num-text">{i + 1}</span></td>
-                          <td className="track-title">{t2.title}</td>
-                          <td className="col-fav" onClick={e => e.stopPropagation()}>
-                            <FavoritePill trackId={t2.id} variant="menu" />
-                          </td>
-                          <td className="col-album">
-                            <Link
-                              to={paths.album(t2.album_id)}
-                              className="text-muted"
-                              onClick={e => e.stopPropagation()}
-                            >
-                              {t2.album_title}
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </section>
-              )}
-
-              {genreAlbums.length === 0 && genreTracks.length === 0 && (
-                <p className="text-muted">{t('search.no_results')}</p>
-              )}
-            </>
-          )}
-        </div>
-      )
-    }
-
-    return (
-      <div className="page">
-        <h1 className="page-title">{t('search.title')}</h1>
-        {genres && genres.length > 0 ? (
-          <>
-            <h2 className="section-title">{t('search.browse_genres')}</h2>
-            <GenreGrid genres={genres} onSelect={setSelectedGenre} />
-          </>
-        ) : (
-          <p className="text-muted">{t('search.hint')}</p>
-        )}
+function GenreView({ genre, onBack }: { genre: string; onBack: () => void }) {
+  const { t } = useTranslation()
+  const { data, isLoading } = useQuery({ queryKey: ['genre-detail', genre], queryFn: () => fetchGenreDetail(genre) })
+  const albums = data?.albums ?? [], tracks = data?.tracks ?? []
+  return (
+    <>
+      <div className="sr-genre-head">
+        <Button variant="soft" icon="chevron-left" onClick={onBack}>{t('search.back_to_genres')}</Button>
+        <h2 className="ui-h2">{genre}</h2>
       </div>
-    )
-  }
+      {isLoading ? <SkeletonRows count={6} /> : !albums.length && !tracks.length ? <EmptyState title={t('search.no_results')} /> : (
+        <>
+          {tracks.length > 0 && <TrackGroup label={t('search.tracks')} tracks={tracks} />}
+          {albums.length > 0 && (
+            <section className="sr-sec">
+              <h2 className="sr-label">{t('search.albums')} · {albums.length}</h2>
+              <div className="mu-grid">{albums.map(al => <AlbumTile key={al.id} al={al} />)}</div>
+            </section>
+          )}
+        </>
+      )}
+    </>
+  )
+}
 
-  if (isLoading) return <div className="loading"><Spinner size={28} label={t('search.searching')} /></div>
+// ── results ──
+type YtProps = { downloading: Record<string, 'loading' | 'done' | 'failed'>; stream: (r: YouTubeResult) => void; download: (r: YouTubeResult) => void }
+
+function Results({ q, onChannel, ...yt }: YtProps & { q: string; onChannel: (c: { url: string; name: string }) => void }) {
+  const { t } = useTranslation()
+  const names = useNames()
+  const long = q.length >= 2
+  const { data, isLoading } = useQuery({ queryKey: ['search', q], queryFn: () => fetchSearch(q), enabled: long })
+  const { data: ytResults } = useQuery({ queryKey: ['youtube-search', q], queryFn: () => searchYoutube(q), enabled: long })
+  const { all: playlists } = usePlaylists()
 
   const { artists = [], albums = [], tracks = [] } = data ?? {}
-  const empty = artists.length + albums.length + tracks.length === 0
+  const fq = fold(q)
+  const lists = playlists.filter(l => fold(l.name).includes(fq))
+  const found = artists.length + albums.length + tracks.length + lists.length
+  // remember searches that found something (newest first, 8 at most)
+  useEffect(() => {
+    if (!data || !found) return
+    saveRecent([q, ...readRecent().filter(r => fold(r) !== fq)].slice(0, 8))
+  }, [data, found, q, fq])
+
+  if (!long) return <p className="sr-hint">{t('search.too_short')}</p>
+  if (isLoading) return <SkeletonRows count={8} />
+  return (
+    <>
+      {found > 0 && <p className="sr-hint">{t('search.results_hint')}</p>}
+      {!found && (
+        <EmptyState title={t('search.none', { q })} action={<Link to={ROUTES.ai} state={{ prompt: q }} className="ui-btn ui-btn--soft"><Icon name="ai" /><span className="ui-btn-label">{t('search.ask_ai_short')}</span></Link>}>
+          {t('search.none_hint')} {t('search.ask_ai')}
+        </EmptyState>
+      )}
+      {tracks.length > 0 && <TrackGroup label={t('search.tracks')} tracks={tracks} q={q} />}
+      {artists.length > 0 && (
+        <section className="sr-sec" aria-labelledby="sr-artists">
+          <h2 id="sr-artists" className="sr-label">{t('search.artists')} · {artists.length}</h2>
+          {artists.map(a => {
+            const name = names.artist(a.name)
+            return <LinkRow key={a.id} to={paths.artist(a.id)} round cover={<Cover src={a.image_url} seed={a.id} label={name} size={48} round />}
+              title={<span lang={langOf(name)}><Hl text={name} q={q} /></span>} sub={t('search.artist')} />
+          })}
+        </section>
+      )}
+      {albums.length > 0 && (
+        <section className="sr-sec" aria-labelledby="sr-albums">
+          <h2 id="sr-albums" className="sr-label">{t('search.albums')} · {albums.length}</h2>
+          {albums.map(al => {
+            const title = names.album(al.title)
+            return <LinkRow key={al.id} to={paths.album(al.id)} cover={<Cover src={al.cover_url} seed={al.id} label={title} size={48} />}
+              title={<span lang={langOf(title)}><Hl text={title} q={q} /></span>} sub={<>{t('library.album')} · <Hl text={names.artist(al.artist_name)} q={q} /></>} />
+          })}
+        </section>
+      )}
+      {lists.length > 0 && (
+        <section className="sr-sec" aria-labelledby="sr-lists">
+          <h2 id="sr-lists" className="sr-label">{t('search.playlists')} · {lists.length}</h2>
+          {lists.map(pl => (
+            <LinkRow key={pl.id} to={`${ROUTES.playlists}?id=${encodeURIComponent(pl.id)}`} cover={<span className="sr-plcover"><PlaylistCover pl={pl} size={48} /></span>}
+              title={<span lang={langOf(pl.name)}><Hl text={pl.name} q={q} /></span>} sub={t('library.tracks_count', { n: pl.track_ids.length })} />
+          ))}
+        </section>
+      )}
+      {ytResults && ytResults.length > 0 && (
+        <section className="sr-sec" aria-labelledby="sr-yt">
+          <h2 id="sr-yt" className="sr-label">{t('youtube.title')} · {ytResults.length}</h2>
+          {ytResults.map(r => <YouTubeRow key={r.id} r={r} localTracks={tracks} onChannel={onChannel} {...yt} />)}
+        </section>
+      )}
+      {ytResults && !ytResults.length && !found && <p className="sr-hint">{t('youtube.no_results')}</p>}
+    </>
+  )
+}
+
+/** Songs found: rows with the ONE ⋯ menu; a tap plays the song (smart radio continues from it, as before). */
+function TrackGroup({ label, tracks, q }: { label: string; tracks: Track[]; q?: string }) {
+  const { t } = useTranslation()
+  const names = useNames()
+  const { play, track: current, isPlaying } = usePlayer()
+  const menu = useTrackMenu()
+  return (
+    <section className="sr-sec" aria-label={label}>
+      <h2 className="sr-label">{label} · {tracks.length}</h2>
+      {tracks.map(x => (
+        <TrackRow
+          key={x.id}
+          trackId={x.id}
+          title={<TrackTitle title={x.title} q={q} />}
+          sub={<Hl text={names.artist(x.artist_name)} q={q} />}
+          subTail={x.duration_s ? mmss(x.duration_s) : undefined}
+          lead={<Cover src={trackArt(x, 96)} seed={x.album_id || x.id} label={x.title} size={48} />}
+          cols={<>
+            <span className="ui-row-col" lang={langOf(x.album_title)}><Hl text={names.album(x.album_title)} q={q} /></span>
+            <span className="ui-row-col ui-row-col--num">{x.duration_s ? mmss(x.duration_s) : ''}</span>
+          </>}
+          playLabel={names.playLabel(x)}
+          onPlay={() => play(x)}
+          onMore={e => menu.open(x, e)}
+          moreLabel={t('music.more_for', { title: names.title(x.title) })}
+          moreOpen={menu.openId === x.id}
+          current={current?.id === x.id}
+          playing={isPlaying}
+        />
+      ))}
+      {menu.element}
+    </section>
+  )
+}
+
+// ── YouTube ──
+function YouTubeRow({ r, localTracks, downloading, stream, download, onChannel }: YtProps & {
+  r: YouTubeResult
+  localTracks: { title: string }[]
+  onChannel?: (c: { url: string; name: string }) => void
+}) {
+  const { t } = useTranslation()
+  const isLocal = localTracks.some(x => x.title.toLowerCase() === r.title.toLowerCase())
+  const st = downloading[r.id] || (isLocal ? 'done' : undefined)
+  return (
+    <div className="sr-yt">
+      <img className="sr-yt-thumb" src={`https://i.ytimg.com/vi/${r.id}/mqdefault.jpg`} alt="" loading="lazy" />
+      <div className="sr-yt-txt">
+        <span className="sr-yt-title" lang={langOf(r.title)}>{r.title}</span>
+        <span className="sr-yt-sub">
+          {r.channel_url && onChannel
+            ? <button type="button" className="sr-yt-ch" onClick={() => onChannel({ url: r.channel_url!, name: r.uploader })} aria-label={t('youtube.channel_of', { name: r.uploader })}>{r.uploader}</button>
+            : r.uploader}
+          {' · '}<span className="u-num">{mmss(r.duration)}</span>
+        </span>
+        <span className="sr-yt-act">
+          <Button variant="soft" icon="play" onClick={() => stream(r)}>{t('youtube.stream')}</Button>
+          <Button variant="soft" icon={st === 'done' ? 'check' : 'download'} disabled={!!st && st !== 'failed'} onClick={() => download(r)}>
+            {st === 'loading' ? t('youtube.downloading') : st === 'done' ? t('youtube.downloaded') : st === 'failed' ? t('youtube.failed') : t('youtube.download')}
+          </Button>
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function ChannelView({ channel, onBack, ...yt }: YtProps & { channel: { url: string; name: string }; onBack: () => void }) {
+  const { t } = useTranslation()
+  const [videos, setVideos] = useState<YouTubeResult[]>([])
+  const [offset, setOffset] = useState(0)
+  const [hasMore, setHasMore] = useState(true)
+  const [input, setInput] = useState('')
+  const [active, setActive] = useState('')
+  const [found, setFound] = useState<YouTubeResult[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
+  const searching = active !== ''
+
+  const loadPage = async (at: number) => {
+    setLoading(true); setError(false)
+    try {
+      const res = await fetchYouTubeChannel(channel.url, at)
+      setVideos(prev => { const seen = new Set(prev.map(v => v.id)); return [...prev, ...res.filter(v => !seen.has(v.id))] })
+      if (res.length < 20) setHasMore(false)
+      setOffset(at + 20)
+    } catch { setError(true) } finally { setLoading(false) }
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { setVideos([]); setOffset(0); setHasMore(true); loadPage(0) }, [channel.url])
+
+  const doSearch = async (s: string) => {
+    if (!s.trim()) return
+    setActive(s); setFound([]); setLoading(true); setError(false)
+    try { setFound(await fetchYouTubeChannel(channel.url, 0, s)) } catch { setError(true) } finally { setLoading(false) }
+  }
+  const clear = () => { setInput(''); setActive(''); setFound([]); setError(false) }
+  const shown = searching ? found : videos
 
   return (
-    <div className="page">
-      <h1 className="page-title">{t('search.results_for', { q })}</h1>
-
-      {empty && (
-        <div className="search-empty-ai">
-          <p className="text-muted">{t('search.no_results')}</p>
-          <p className="text-muted">{t('search.ask_ai')}</p>
-          <Link to={ROUTES.ai} state={{ prompt: q }} className="search-ask-ai-btn">
-            {t('search.ask_ai_button')}
-          </Link>
-        </div>
-      )}
-
-      {artists.length > 0 && (
-        <section className="search-section">
-          <h2 className="section-title">{t('search.artists')}</h2>
-          <div className="search-artist-list">
-            {artists.map(a => (
-              <Link key={a.id} to={paths.artist(a.id)} className="search-artist-row">
-                <div className="search-avatar" style={{ background: gradientFor(a.name) }}>{a.name.charAt(0).toUpperCase()}</div>
-                <div>
-                  <p className="search-row-title">{a.name}</p>
-                  <p className="search-row-sub">{t('search.artist')}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {albums.length > 0 && (
-        <section className="search-section">
-          <h2 className="section-title">{t('search.albums')}</h2>
-          <div className="album-grid search-album-grid">
-            {albums.map(al => (
-              <Link key={al.id} to={paths.album(al.id)} className="album-card">
-                <div className="album-cover">
-                  {al.cover_url
-                    ? <img src={imgSrc(al.cover_url, 200)} alt={al.title} loading="lazy" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
-                    : <span className="no-cover">♪</span>
-                  }
-                </div>
-                <div className="album-info">
-                  <span className="album-title">{al.title}</span>
-                  <span className="album-year">{al.artist_name}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {tracks.length > 0 && (
-        <section className="search-section">
-          <h2 className="section-title">{t('search.tracks')}</h2>
-          <table className="track-table">
-            <thead>
-              <tr>
-                <th className="col-num">#</th>
-                <th>{t('search.title_col')}</th>
-                <th className="col-fav"></th>
-                <th>{t('search.album_col')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tracks.map((t2, i) => (
-                <tr
-                  key={t2.id}
-                  className="track-row"
-                  onClick={() => play(t2)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(t2) } }}
-                >
-                  <td className="col-num"><span className="track-num-text">{i + 1}</span></td>
-                  <td className="track-title">{t2.title}</td>
-                  <td className="col-fav" onClick={e => e.stopPropagation()}>
-                    <FavoritePill trackId={t2.id} variant="menu" />
-                  </td>
-                  <td className="col-album">
-                    <Link
-                      to={paths.album(t2.album_id)}
-                      className="text-muted"
-                      onClick={e => e.stopPropagation()}
-                    >
-                      {t2.album_title}
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
-
-      {ytResults && ytResults.length > 0 && (
-        <section className="search-section">
-          <h2 className="section-title">{t('youtube.title')}</h2>
-          <div className="youtube-list">
-            {ytResults.map(r => (
-              <YouTubeRow
-                key={r.id}
-                r={r}
-                localTracks={tracks}
-                downloading={downloading}
-                onStream={handleStream}
-                onDownload={handleDownload}
-                onChannelClick={handleChannelClick}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {ytResults && ytResults.length === 0 && empty && (
-        <p className="text-muted">{t('youtube.no_results')}</p>
-      )}
+    <div className="mu-page sr">
+      <PageHeader title={channel.name} onBack={onBack} backLabel={t('search.title')}
+        sub={searching ? t('youtube.results_for', { q: active }) : videos.length ? t('youtube.loaded', { n: videos.length }) : undefined} />
+      <form className="sr-ch-search" onSubmit={e => { e.preventDefault(); doSearch(input) }}>
+        <input className="mu-field" type="text" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') clear() }}
+          placeholder={t('youtube.search_in', { name: channel.name })} aria-label={t('youtube.search_in', { name: channel.name })} />
+        <Button variant="solid" type="submit" icon="search" disabled={!input.trim() || loading}>{t('search.title')}</Button>
+        {input && <Button variant="ghost" icon="close" onClick={clear}>{t('music.filter_clear')}</Button>}
+      </form>
+      {error && !shown.length && <EmptyState title={t('youtube.load_failed')} action={<Button variant="soft" onClick={() => searching ? doSearch(active) : loadPage(offset)}>{t('music.retry')}</Button>} />}
+      {!loading && !error && !shown.length && <EmptyState title={searching ? t('search.none', { q: active }) : t('youtube.no_videos')} />}
+      {shown.map(r => <YouTubeRow key={r.id} r={r} localTracks={[]} {...yt} />)}
+      {loading && <SkeletonRows count={4} />}
+      {!searching && !loading && hasMore && videos.length > 0 && <Button variant="soft" block onClick={() => loadPage(offset)} className="sr-more">{t('youtube.load_more')}</Button>}
     </div>
   )
 }

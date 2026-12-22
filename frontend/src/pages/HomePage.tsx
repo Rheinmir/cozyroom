@@ -16,7 +16,7 @@ import './HomePage.css'
  * "Nghe tiếp": the current (or restored) track in its cover colour. One tap on the round button plays;
  * the rest of the card opens Now Playing. Rendering it sends nothing but GETs (FE-D04).
  */
-function ResumeCard() {
+export function ResumeCard() {
   const { t } = useTranslation()
   const { track, isPlaying, progress, duration, toggle, setNpoOpen } = usePlayer()
   const tone = useCoverTone(track?.album_id || null, track?.album_id || track?.id)

@@ -1,100 +1,83 @@
-import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { fetchTracks, fetchAlbum, imgSrc } from '../api'
+import { fetchAlbum, fetchTracks } from '../api'
 import { usePlayer } from '../PlayerContext'
-import FavoritePill from '../components/FavoritePill'
-import Spinner from '../components/Spinner'
-import BackButton from '../components/BackButton'
+import { paths } from '../routes'
+import { Button, Cover, EmptyState, Icon, Skeleton, SkeletonRows, TrackRow, useCoverTone } from '../ui'
+import { useDesktop } from '../shell/useDesktop'
+import { TrackTitle, langOf, mmss, shuffled, useNames, useTotal } from '../music/text'
+import { useTrackMenu } from '../music/TrackMenu'
+import { Hero } from '../music/Hero'
+import type { Track } from '../types'
 
-function HeroCoverImg({ url, title }: { url: string; title: string }) {
-  const [err, setErr] = useState(false)
-  if (!url || err) return <span className="no-cover-lg">♪</span>
-  return <img src={imgSrc(url, 400)} alt={title} onError={() => setErr(true)} />
-}
-
-const fmt = (s: number) => {
-  if (!s) return '--:--'
-  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-}
-
+// Album: a header in the album's own colour (cover tone, capped per theme so text stays AA; designed tile
+// and hash colour when there is no cover), Play + Shuffle, then the songs with one ⋯ menu each.
 export default function AlbumPage() {
   const { t } = useTranslation()
-  const { id } = useParams<{ id: string }>()
+  const names = useNames()
+  const total = useTotal()
+  const desktop = useDesktop()
+  const { id = '' } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { play, track: current, isPlaying } = usePlayer()
+  const menu = useTrackMenu()
+  const { data: tracks = [], isLoading } = useQuery({ queryKey: ['tracks', id], queryFn: () => fetchTracks(id), staleTime: 5 * 60_000 })
+  const { data: album, isError } = useQuery({ queryKey: ['album', id], queryFn: () => fetchAlbum(id), staleTime: 5 * 60_000 })
+  const tone = useCoverTone(album?.cover_url ? id : null, id)
 
-  const { data: tracks = [], isLoading } = useQuery({
-    queryKey: ['tracks', id],
-    queryFn: () => fetchTracks(id!),
-    staleTime: 5 * 60_000,
-  })
-
-  const { data: album } = useQuery({
-    queryKey: ['album', id],
-    queryFn: () => fetchAlbum(id!),
-    staleTime: 5 * 60_000,
-  })
-
-  if (isLoading) return <div className="loading"><Spinner size={28} label={t('library.loading')} /></div>
+  if (isError && !tracks.length) {
+    return <div className="mu-page"><EmptyState icon="album" title={t('music.not_found')} action={<Button variant="solid" onClick={() => navigate(-1)}>{t('ui.back')}</Button>} /></div>
+  }
+  const title = album ? names.album(album.title) : ''
+  const secs = tracks.reduce((n, x) => n + (x.duration_s || 0), 0)
+  const meta = [t('library.album'), album?.year && album.year > 1 ? album.year : null, t('library.tracks_count', { n: tracks.length }), secs ? total(secs) : null].filter(Boolean).join(' · ')
+  const playAll = (l: Track[]) => { if (l.length) play(l[0], l) }
 
   return (
-    <div className="page album-page">
-      <BackButton onClick={() => navigate(-1)} label={t('library.back')} />
+    <div className="mu-page">
+      <Hero
+        tone={tone} onBack={() => navigate(-1)} label={title || t('library.album')}
+        chip={album?.artist_id ? (
+          <Link to={paths.artist(album.artist_id)} className="mu-hero-chip" aria-label={t('music.see_artist', { name: names.artist(album.artist_name) })}>
+            <span lang={langOf(album.artist_name)}>{names.artist(album.artist_name)}</span><Icon name="chevron-right" />
+          </Link>
+        ) : undefined}
+        cover={album
+          ? <Cover src={album.cover_url} seed={id} label={title} size={desktop ? 232 : 122} depth eager className="mu-hero-cover" />
+          : <Skeleton shape="block" className="mu-hero-cover" />}
+        title={album ? title : null} titleLang={langOf(title)} meta={album ? meta : ''}
+        actions={<>
+          <Button variant="solid" icon="play" disabled={!tracks.length} onClick={() => playAll(tracks)}>{t('tracks.play_all')}</Button>
+          <Button variant="soft" icon="shuffle" disabled={!tracks.length} onClick={() => playAll(shuffled(tracks))} aria-label={t('music.shuffle_album')} className="mu-hero-icon-only">{t('tracks.shuffle')}</Button>
+        </>}
+      />
 
-      <div className="album-hero">
-        <div className="album-hero-cover">
-          <HeroCoverImg url={album?.cover_url ?? ''} title={album?.title ?? ''} />
+      {isLoading ? <SkeletonRows count={8} /> : !tracks.length ? (
+        <EmptyState icon="music" title={t('playlist.no_tracks')} />
+      ) : (
+        <div>
+          {tracks.map((x, i) => (
+            <TrackRow
+              key={x.id}
+              trackId={x.id}
+              title={<TrackTitle title={x.title} />}
+              sub={names.artist(x.artist_name)}
+              subTail={x.duration_s ? mmss(x.duration_s) : undefined}
+              lead={current?.id === x.id ? '' : x.track_num > 0 ? x.track_num : i + 1}
+              cols={<span className="ui-row-col ui-row-col--num">{x.duration_s ? mmss(x.duration_s) : ''}</span>}
+              playLabel={names.playLabel(x)}
+              onPlay={() => play(x, tracks)}
+              onMore={e => menu.open(x, e)}
+              moreLabel={t('music.more_for', { title: names.title(x.title) })}
+              moreOpen={menu.openId === x.id}
+              current={current?.id === x.id}
+              playing={isPlaying}
+            />
+          ))}
         </div>
-        <div className="album-hero-info">
-          <p className="hero-type">{t('library.album')}</p>
-          <h1 className="hero-title">{album?.title ?? ''}</h1>
-          <p className="hero-meta">
-            {album?.artist_name}
-            {album?.year ? ` · ${album.year}` : ''}
-            {` · ${t('library.tracks_count', { n: tracks.length })}`}
-          </p>
-        </div>
-      </div>
-
-      <table className="track-table">
-        <thead>
-          <tr>
-            <th className="col-num">#</th>
-            <th>{t('search.title_col')}</th>
-            <th className="col-fav"></th>
-            <th className="col-dur">{t('search.duration_col')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {tracks.map((t, i) => {
-            const isCurrent = current?.id === t.id
-            return (
-              <tr
-                key={t.id}
-                className={'track-row' + (isCurrent ? ' track-row--active' : '')}
-                onClick={() => play(t, tracks)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(t, tracks) } }}
-              >
-                <td className="col-num">
-                  {isCurrent && isPlaying
-                    ? <svg viewBox="0 0 24 24" width="14" height="14" fill="var(--green)"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                    : <span className="track-num-text">{t.track_num || i + 1}</span>
-                  }
-                </td>
-                <td className={'track-title' + (isCurrent ? ' track-title--active' : '')}>{t.title}</td>
-                <td className="col-fav" onClick={e => e.stopPropagation()}>
-                  <FavoritePill trackId={t.id} variant="menu" />
-                </td>
-                <td className="col-dur">{fmt(t.duration_s)}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      )}
+      {menu.element}
     </div>
   )
 }

@@ -1,30 +1,21 @@
 {
   "hardcoded": {
     "src/DialogContext.tsx": 2,
-    "src/components/FavoritePill.tsx": 7,
-    "src/components/LyricsView.tsx": 4,
     "src/components/Spinner.tsx": 1,
     "src/components/TrendingRepoCard.tsx": 1,
     "src/pages/AIAssistantPage.tsx": 38,
     "src/pages/AIStatsPage.tsx": 55,
-    "src/pages/ArtistPage.tsx": 4,
-    "src/pages/ArtistsPage.tsx": 1,
     "src/pages/ComicsPage.tsx": 43,
     "src/pages/DiscoverPage.tsx": 2,
     "src/pages/EbookReaderPage.tsx": 18,
     "src/pages/EbooksPage.tsx": 19,
     "src/pages/MusicStatsPage.tsx": 12,
     "src/pages/NotesPage.tsx": 55,
-    "src/pages/PlaylistsPage.tsx": 3,
     "src/pages/RequestLogPage.tsx": 51,
-    "src/pages/SearchPage.tsx": 19,
     "src/pages/ToolsPage.tsx": 11,
     "src/pages/TrendingChartMode.tsx": 11,
     "src/pages/VideoPlayerPage.tsx": 2,
     "src/pages/VideosPage.tsx": 4
   },
-  "missingKeys": {
-    "src/pages/PlaylistsPage.tsx": 8,
-    "src/pages/SearchPage.tsx": 1
-  }
+  "missingKeys": {}
 }

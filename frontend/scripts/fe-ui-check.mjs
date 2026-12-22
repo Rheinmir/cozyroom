@@ -8,6 +8,7 @@
 // Exit 0 pass, 1 violation, 2 could not run. Playwright: frontend/node_modules, else $PW_DIR.
 import fs from 'node:fs'
 import http from 'node:http'
+import zlib from 'node:zlib'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -27,17 +28,23 @@ if (!chromium) die('playwright not found (set PW_DIR to a folder with node_modul
 if (!fs.existsSync(path.join(DIST, 'index.html'))) die(`no index.html in ${DIST} (build first, or pass --dist)`)
 
 // ── Fake backend ──
-const pad = n => String(n).padStart(3, '0')
-const track = i => ({ id: `t${i}`, album_id: `al${i % 9}`, title: `Bài hát số ${pad(i)}`, track_num: i, duration_s: 200 + i, artist_id: `ar${i % 5}`, artist_name: `Nghệ sĩ ${i % 5}`, album_title: `Album ${i % 9}` })
-const TRACKS = Array.from({ length: 300 }, (_, i) => track(i + 1))
-const album = i => ({ id: `al${i}`, artist_id: 'ar1', artist_name: 'Nghệ sĩ 1', title: `Album ${i}`, year: 2020, cover_url: `/api/covers/al${i}` })
+const pad = n => String(n).padStart(4, '0')
+// As big and as mixed as the real library (FE-P13 needs ~3,000 rows): titles from A to Z, Chinese, Japanese,
+// digits, and YouTube ids as titles; every third album has no cover.
+const WORDS = ['Anh', 'Bên', 'Cây', 'Đêm', 'Em', 'Phố', 'Giấc', 'Hà', 'Im', 'Jazz', 'Khi', 'Lá', 'Mưa', 'Nắng', 'Ơi', 'Quê', 'Ráng', 'Sông', 'Thu', 'Ước', 'Về', 'Wave', 'Xa', 'Yêu', 'Zero', '刚好', '天若有情', 'さくら', '1989']
+const nameOf = (i, k) => i % 31 === 30 ? `Zq${String(i).padStart(9, '0')}` : `${WORDS[(i * k) % WORDS.length]} ${pad(i)}`
+const track = i => ({ id: `t${i}`, album_id: `al${i % 9}`, title: nameOf(i, 1), track_num: i, duration_s: 200 + i % 300, artist_id: `ar${i % 5}`, artist_name: `Nghệ sĩ ${i % 5}`, album_title: `Album ${i % 9}` })
+const TRACKS = Array.from({ length: 3000 }, (_, i) => track(i + 1))
+const album = i => ({ id: `al${i}`, artist_id: 'ar1', artist_name: 'Nghệ sĩ 1', title: i < 9 ? `Album ${i}` : nameOf(i, 7), year: 2020, cover_url: i % 3 || i < 9 ? `/api/covers/al${i}` : '' })
+const ALBUMS = Array.from({ length: 1600 }, (_, i) => album(i))
+const ARTISTS = Array.from({ length: 1000 }, (_, i) => ({ id: `ar${i}`, name: i < 5 ? `Nghệ sĩ ${i}` : nameOf(i, 11), image_url: i % 4 ? `/api/artist-images/ar${i}` : undefined }))
 const LINES = ['Every night I walk alone', 'Under silver city lights', 'Tell me where the river goes']
 const API = [
-  [/^\/stats$/, () => ({ artists: 5, albums: 9, tracks: TRACKS.length })],
+  [/^\/stats$/, () => ({ artists: ARTISTS.length, albums: ALBUMS.length, tracks: TRACKS.length })],
   [/^\/tracks$/, u => u.searchParams.get('album_id') ? TRACKS.slice(0, 12) : TRACKS],
-  [/^\/albums$/, () => Array.from({ length: 9 }, (_, i) => album(i))],
+  [/^\/albums$/, u => u.searchParams.get('artist_id') ? ALBUMS.slice(0, 9) : ALBUMS],
   [/^\/albums\/\w+$/, () => album(1)],
-  [/^\/artists$/, () => Array.from({ length: 5 }, (_, i) => ({ id: `ar${i}`, name: `Nghệ sĩ ${i}` }))],
+  [/^\/artists$/, () => ARTISTS],
   [/^\/artists\/\w+$/, () => ({ id: 'ar1', name: 'Nghệ sĩ 1', album_count: 2, track_count: 60, genres: ['Pop'] })],
   [/^\/search$/, () => ({ artists: [{ id: 'ar1', name: 'Nghệ sĩ 1' }], albums: [album(1)], tracks: TRACKS.slice(0, 12) })],
   [/^\/playlists$/, () => [{ id: 'p1', name: 'Đi ngủ', track_ids: ['t2'] }, { id: 'p2', name: 'Nấu ăn', track_ids: [] }]],
@@ -49,11 +56,30 @@ const API = [
   [/^\/lyrics\/detect-language$/, () => ({ lang: 'en', confidence: 0.99 })],
   // The translation answers for OTHER lyrics that share only the last line (the WATCH ME bug).
   [/^\/lyrics\/\w+\/translate$/, () => ({ source: 'lrclib', orig: ['A line of another song', 'One more foreign line', LINES[2]], lines: ['DỊCH NHẦM 1', 'DỊCH NHẦM 2', 'DỊCH ĐÚNG'] })],
+  [/^\/lyrics\/tc_\w+$/, () => ({ cached: true, sources: [], results: [{ source: 'lrclib', plain: LINES.join('\n'), synced: LINES.map((text, i) => ({ time: i * 4, text })) }] })],
   [/^\/lyrics\/\w+$/, () => ({ cached: true, sources: [], results: [{ source: 'lrclib', plain: LINES.join('\n'), synced: LINES.map((text, i) => ({ time: 10 + i * 20, text })) }] })],
 ]
 const COVER = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#c84"/></svg>'
+// Real PNG covers that stress the cover-colour engine (album c_<kind>, track tc_<kind>); c_none has no cover at all.
+const png = (w, h, px) => {
+  const raw = Buffer.alloc((w * 3 + 1) * h)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw.set(px(x, y), y * (w * 3 + 1) + 1 + x * 3)
+  const chunk = (type, data) => { const len = Buffer.alloc(4), crc = Buffer.alloc(4), td = Buffer.concat([Buffer.from(type), data]); len.writeUInt32BE(data.length); crc.writeUInt32BE(zlib.crc32(td)); return Buffer.concat([len, td, crc]) }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr.set([8, 2, 0, 0, 0], 8)
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
+}
+const COVERS = {
+  light: png(96, 96, (x, y) => (y % 12 < 3 && x > 10 && x < 86 && y > 50) ? [70, 70, 74] : [246, 243, 235]),   // paper sleeve, a few dark text lines
+  dark: png(96, 96, (x, y) => (x - 60) ** 2 + (y - 40) ** 2 < 200 ? [120, 10, 20] : [12, 12, 16]),             // near-black, one deep red dot
+  red: png(96, 96, (x, y) => [255, Math.round((x + y) * 1.3), 20]),                                          // saturated red → yellow
+  neon: png(96, 96, x => [Math.round(x * 2.6), 235, 255 - Math.round(x * 0.6)]),                             // bright cyan → lime
+  split: png(96, 96, x => x < 48 ? [255, 255, 255] : [0, 0, 0]),                                            // half white, half black
+}
+const coverTrack = kind => ({ id: `tc_${kind}`, album_id: `c_${kind}`, title: `Bìa ${kind} — Ánh đèn thành phố`, track_num: 1, duration_s: 240, artist_id: 'ar1', artist_name: 'Nghệ sĩ thử màu', album_title: `Album ${kind}` })
 // 10 s of silence, so the player loads normally instead of showing its error message
-const WAV = (n => { const b = Buffer.alloc(44 + n, 128); b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40); return b })(80_000)
+const wav = (rate, n) => { const b = Buffer.alloc(44 + n, 128); b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40); return b }
+const WAV = wav(8000, 80_000)
+const WAV_LONG = wav(3000, 900_000)   // 5 min: the colour tracks must not end (and change) while they are measured
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' }
 const server = http.createServer((q, s) => {
   const u = new URL(q.url, 'http://x')
@@ -61,10 +87,12 @@ const server = http.createServer((q, s) => {
   if (/^\/(api|media)\//.test(u.pathname)) {
     if (q.method !== 'GET') return send(204, 'text/plain')
     // Every third track has no cover, like the real library
+    const kind = u.pathname.match(/\/(?:covers|track-covers)\/t?c_(\w+)/)?.[1]
+    if (kind) return COVERS[kind] ? send(200, 'image/png', COVERS[kind]) : send(404, 'text/plain', '')
     const cover = u.pathname.match(/\/track-covers\/t(\d+)/)
     if (cover) return cover[1] % 3 ? send(200, 'image/svg+xml', COVER) : send(404, 'text/plain', '')
     if (/\/(covers|artist-images)\//.test(u.pathname)) return send(200, 'image/svg+xml', COVER)
-    if (u.pathname.startsWith('/media/audio/')) return send(200, 'audio/wav', WAV)
+    if (u.pathname.startsWith('/media/audio/')) return send(200, 'audio/wav', u.pathname.includes('tc_') ? WAV_LONG : WAV)
     if (u.pathname.startsWith('/media/')) return send(404, 'text/plain', '')
     const p = u.pathname.replace(/^\/api(\/v1)?/, '')
     const hit = API.find(([re]) => re.test(p))
@@ -85,11 +113,16 @@ let free = 8
 const queue = []
 const open = async (route, o = {}) => {
   if (free) free--; else await new Promise(r => queue.push(r))
-  const p = await openNow(route, o)
-  p.context().once('close', () => { const next = queue.shift(); if (next) next(); else free++ })
+  const release = () => { const next = queue.shift(); if (next) next(); else free++ }
+  // a page that fails to open must give its slot back, or every later check waits forever
+  let p
+  try { p = await openNow(route, o) } catch (e) { release(); throw e }
+  p.context().once('close', release)
   return p
 }
-const openNow = async (route, { device = PHONE, theme = 'dark', bug = {}, player = false, store = {}, wait = '.track-row' } = {}) => {
+/** open → fn(page) → always close (a throwing check must not keep its slot). */
+const withPage = async (route, o, fn) => { const p = await open(route, o); try { return await fn(p) } finally { await p.context().close().catch(() => {}) } }
+const openNow = async (route, { device = PHONE, theme = 'dark', bug = {}, player = false, store = {}, wait = '[data-track-row]' } = {}) => {
   const ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
   await ctx.route(u => u.origin !== BASE, r => r.abort())
   const ls = { 'cozyroom-theme': theme, ...store }
@@ -97,6 +130,9 @@ const openNow = async (route, { device = PHONE, theme = 'dark', bug = {}, player
   await ctx.addInitScript(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v) }, ls)
   if (bug.js) await ctx.addInitScript(bug.js)
   const p = await ctx.newPage()
+  try { return await load(p, route, bug, wait, theme, device) } catch (e) { await ctx.close().catch(() => {}); throw e }
+}
+const load = async (p, route, bug, wait, theme, device) => {
   p.setDefaultTimeout(15_000)
   p.api = {}
   p.errors = []
@@ -118,6 +154,56 @@ const pixels = (p, buf) => p.evaluate(async b64 => {
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height
   const g = c.getContext('2d'); g.drawImage(im, 0, 0); return Array.from(g.getImageData(0, 0, c.width, c.height).data)
 }, buf.toString('base64'))
+
+// Only the listed pixels of a screenshot (a full-screen array through JSON takes seconds per page)
+const pixelsAt = (p, buf, pts) => p.evaluate(async ([b64, pts]) => {
+  const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode()
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0)
+  return pts.map(([x, y]) => Array.from(g.getImageData(Math.min(c.width - 1, Math.round(x)), Math.min(c.height - 1, Math.round(y)), 1, 1).data.slice(0, 3)))
+}, [buf.toString('base64'), pts])
+// Now Playing is opened the way the family opens it: a tap on the mini player (phone) / player bar (desktop).
+// Its pages load still (FREEZE, and play() refused as when iOS blocks autoplay — the restored song stays paused):
+// in software-rendered headless pages a spinning record or a ticking seek bar re-composites the blurred ambient
+// every frame, and a few such pages starve the screenshots of every other check.
+const STILL = bug => ({ ...bug, css: FREEZE + (bug.css ?? ''), js: "HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException('autoplay blocked', 'NotAllowedError')) };" + (bug.js ?? '') })
+const OPENER = { phone: '.mini-open', desktop: '.pbar-open' }
+const devName = d => d === PHONE ? 'phone' : 'desktop'
+const openNpo = async (p, device) => {
+  const o = p.locator(OPENER[devName(device)])
+  await o.click({ timeout: 5000 }).catch(() => o.click({ force: true }))
+  await p.locator('.npo').waitFor()
+  await p.waitForTimeout(800)   // entrance animation done
+}
+// The old fault, put back for --self-test: when Now Playing closes, an invisible copy of it stays on the page
+const NPO_LEFT_BEHIND = `new MutationObserver(ms => { for (const m of ms) for (const n of m.removedNodes) if (n.classList?.contains('npo') && !document.querySelector('.npo')) { const c = n.cloneNode(true); c.className = 'npo'; c.removeAttribute('inert'); c.style.cssText += ';opacity:0;transform:none;pointer-events:auto;visibility:visible'; document.querySelector('.app-shell')?.append(c) } }).observe(document, { subtree: true, childList: true })`
+// In the page: text boxes of Now Playing (colour, sample points where the text is on top) — measure.mjs method
+const npoTextBoxes = () => {
+  const out = [], parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1] }
+  const w = document.createTreeWalker(document.querySelector('.npo'), NodeFilter.SHOW_TEXT)
+  const seen = new Set()
+  while (w.nextNode()) {
+    const n = w.currentNode, el = n.parentElement
+    if (!n.textContent.trim() || !el || seen.has(el) || el.closest('[aria-hidden="true"],[inert]')) continue
+    seen.add(el)
+    const rg = document.createRange(); rg.selectNodeContents(n)
+    const r = rg.getBoundingClientRect()
+    if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) continue
+    let op = 1; for (let e = el; e && e.nodeType === 1; e = e.parentElement) op *= +getComputedStyle(e).opacity
+    const cs = getComputedStyle(el), fg = parse(cs.color)
+    if (!fg || fg[3] === 0 || op < .05) continue
+    const pts = []
+    for (let i = 1; i <= 5; i++) for (let j = 1; j <= 3; j++) {
+      const x = r.left + r.width * i / 6, y = r.top + r.height * j / 4
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue
+      const top = document.elementFromPoint(x, y); if (top && (el.contains(top) || top.contains(el))) pts.push([x, y])
+    }
+    if (!pts.length) continue
+    const scale = el.offsetHeight ? r.height / el.offsetHeight : 1, size = parseFloat(cs.fontSize) * Math.min(1, scale), wt = +cs.fontWeight || 400
+    out.push({ fg: [fg[0], fg[1], fg[2], fg[3] * op], pts, large: size >= 24 || (size >= 18.66 && wt >= 700), d: (el.className || el.tagName) + ' "' + n.textContent.trim().slice(0, 18) + '"' })
+  }
+  return out
+}
 
 // In the page: how many nested boxes of about the same size draw an edge around one field
 const countEdges = el => {
@@ -141,7 +227,7 @@ const countEdges = el => {
 }
 const FIELDS = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea'
 const ROUTES = ['/music/tracks', '/music/albums/al1', '/music/search?q=bai', '/music']
-const firstOf = { '/music': '.artist-card' }
+const firstOf = { '/music': '[data-album-tile]', '/music/albums': '[data-album-tile]', '/music/artists': '.mu-lrow' }
 
 // ── Checks: each returns a list of violations. `bug` puts the original fault back (--self-test). ──
 const CHECKS = {
@@ -170,21 +256,22 @@ const CHECKS = {
     }))).flat(),
   },
   'FE-A09 a list row has one secondary button, at least 44 px': {
-    bug: { css: '.row-menu-btn{width:24px!important;height:24px!important}' },
+    bug: { css: '[data-row-more]{width:24px!important;height:24px!important}' },
     run: async bug => (await Promise.all(ROUTES.slice(0, 3).map(async r => {
       const p = await open(r, { bug })
-      const bad = await p.locator('.track-row').first().evaluate(row => {
-        const b = [...row.querySelectorAll('button')].filter(e => e.checkVisibility()).map(e => { const q = e.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)] })
+      const bad = await p.locator('[data-track-row]').first().evaluate(row => {
+        // the row itself is one play button ([data-row-main]); every other button is a secondary one
+        const b = [...row.querySelectorAll('button:not([data-row-main])')].filter(e => e.checkVisibility()).map(e => { const q = e.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)] })
         return [b.length > 1 && `${b.length} buttons in one row`, ...b.filter(([w, h]) => w < 44 || h < 44).map(([w, h]) => `button ${w}x${h}`)].filter(Boolean)
       })
       await p.context().close(); return bad.map(x => `${r}: ${x}`)
     }))).flat(),
   },
   'FE-A10 on a phone the first song starts in the top quarter of the screen': {
-    bug: { css: '.tl-bar{padding-bottom:120px!important}' },
+    bug: { css: '.tl-chips{padding-bottom:120px!important}' },
     run: async bug => {
       const p = await open('/music/tracks', { bug })
-      const y = await p.locator('.track-row').first().evaluate(e => Math.round(e.getBoundingClientRect().top))
+      const y = await p.locator('[data-track-row]').first().evaluate(e => Math.round(e.getBoundingClientRect().top))
       await p.context().close(); return y > 852 / 4 ? [`first song starts at ${y}px, allowed ${852 / 4}px`] : []
     },
   },
@@ -216,30 +303,116 @@ const CHECKS = {
     }))).flat(),
   },
   'FE-S01 a closed now-playing screen does not block the page': {
-    bug: { css: '.npo:not(.npo--open) *{pointer-events:auto!important}' },
-    run: async bug => (await Promise.all([PHONE, DESKTOP].map(async device => {
-      const p = await open('/music/tracks', { device, bug, player: true, wait: '.npo' })
-      const hit = await p.evaluate(() => {
+    bug: { js: NPO_LEFT_BEHIND },
+    run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug: STILL(bug), player: true, wait: OPENER[devName(device)] }, async p => {
+      await openNpo(p, device)
+      await p.locator('.npo-close').click()
+      await p.waitForTimeout(900)
+      const [n, all, left] = await p.evaluate(() => {
         let n = 0, all = 0
         for (let x = 10; x < innerWidth; x += 40) for (let y = 10; y < innerHeight; y += 40) { all++; if (document.elementFromPoint(x, y)?.closest('.npo')) n++ }
-        return [n, all]
+        // FE-S02: closed = unmounted, or inert AND not visible
+        const left = [...document.querySelectorAll('.npo')].filter(e => !(e.closest('[inert]') && getComputedStyle(e).visibility === 'hidden')).length
+        return [n, all, left]
       })
-      await p.context().close(); return hit[0] ? [`${device === PHONE ? 'phone' : 'desktop'}: ${hit[0]} of ${hit[1]} points are covered by the closed .npo`] : []
-    }))).flat(),
+      return [n && `${devName(device)}: ${n} of ${all} points are covered by the closed .npo`, left && `${devName(device)}: ${left} closed .npo still mounted without inert + visibility:hidden`].filter(Boolean)
+    })))).flat(),
+  },
+  'FE-S03 Esc closes now playing and gives focus back to the button that opened it': {
+    // the old focus fault: nothing moves focus back, it falls to <body>
+    bug: { js: 'HTMLElement.prototype.focus = function () {}' },
+    run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug: STILL(bug), player: true, wait: OPENER[devName(device)] }, async p => {
+      await openNpo(p, device)
+      const inside = await p.evaluate(() => !!document.activeElement?.closest('.npo'))
+      await p.keyboard.press('Escape')
+      await p.waitForTimeout(900)
+      const [still, focus] = await p.evaluate(sel => [!!document.querySelector('.npo'), document.activeElement?.matches(sel) ? 'opener' : (document.activeElement?.className || document.activeElement?.tagName)], OPENER[devName(device)])
+      return [!inside && `${devName(device)}: focus did not move into Now Playing when it opened`, still && `${devName(device)}: Esc did not close Now Playing`, focus !== 'opener' && `${devName(device)}: after Esc focus is on "${focus}", not on ${OPENER[devName(device)]}`].filter(Boolean)
+    })))).flat(),
+  },
+  'now playing: swipe down closes it on a phone, a short drag does not': {
+    bug: { js: "addEventListener('pointermove', e => e.stopPropagation(), true)" },
+    run: bug => withPage('/', { bug: STILL(bug), player: true, wait: OPENER.phone }, async p => {
+      await openNpo(p, PHONE)
+      // a still sheet first: on a loaded machine the entrance may still be running
+      await p.waitForFunction(() => !document.querySelector('.npo')?.getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity))
+      await p.evaluate(() => { window.__pe = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(t, e => window.__pe.push(t), true) })
+      const cdp = await p.context().newCDPSession(p)
+      const drag = async (y0, y1, steps, ms) => {
+        const pt = y => [{ x: 196, y }]
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(y0) })
+        for (let i = 1; i <= steps; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(y0 + (y1 - y0) * i / steps) }); await p.waitForTimeout(ms / steps) }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      }
+      const settled = (fn, arg) => p.waitForFunction(fn, arg, { timeout: 3000 }).then(() => true, () => false)
+      const bad = []
+      await drag(60, 100, 8, 400)                     // 40 px, slow: springs back
+      if (!await settled(() => { const e = document.querySelector('.npo'); return !e || getComputedStyle(e).transform === 'none' })) bad.push(`after a short drag the sheet did not spring back (${await p.evaluate(() => window.__pe.join(' '))})`)
+      if (!await p.locator('.npo').count()) bad.push('a short slow drag closed Now Playing')
+      await drag(60, 520, 12, 180)                    // from the handle bar, a real swipe
+      if (!await settled(() => !document.querySelector('.npo'))) bad.push(`a swipe down from the handle did not close Now Playing (${await p.evaluate(() => window.__pe.join(' '))})`)
+      else if (new URL(p.url()).searchParams.has('np')) bad.push('swiped closed, but ?np= is still in the URL')
+      return bad
+    }),
+  },
+  'FE-A01 now playing text stays readable on every cover (real pixels, 3 themes)': {
+    // the ambient light no longer governed: a light cover glows under light text
+    bug: { css: '.npo-bg{filter:brightness(3.2) saturate(1.4)!important}' },
+    run: async bug => {
+      const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
+      // one page per theme × device; "next" walks through the covers (light, dark, saturated, neon, half white/black, none)
+      const runs = ['dark', 'light', 'warm'].flatMap(theme => [[theme, PHONE, ['light', 'dark', 'red', 'neon', 'split', 'none']], [theme, DESKTOP, ['light', 'red', 'none']]])
+      return (await Promise.all(runs.map(([theme, device, kinds]) => {
+        const q = kinds.map(coverTrack)
+        // frozen from the start: a spinning record + blur repainting in software-rendered pages starves the machine
+        return withPage('/?np=lyrics', { device, theme, bug: STILL(bug), wait: '.npl-line', store: { 'lyrics-manual-translate': '1', 'hs-player': JSON.stringify({ track: q[0], queue: q, queueIdx: 0, progress: 0, repeat: 'off', shuffleMode: 'off', quality: 'auto' }) } }, async p => {
+          const bad = []
+          for (let n = 0; n < kinds.length; n++) {
+            const kind = kinds[n], where = `${theme} ${devName(device)} cover "${kind}"`
+            if (n) await p.locator('.npo-ctrls button').nth(3).click()          // next
+            await p.locator('.npo-t', { hasText: `Bìa ${kind} ` }).waitFor()
+            await p.locator('.npl-line').first().waitFor()
+            await p.waitForTimeout(500)                                           // the new cover's grid is read
+            if (kind !== 'none') await p.locator('.npo[data-tone="cover"]').waitFor()
+            await p.waitForTimeout(150)
+            const boxes = await p.evaluate(npoTextBoxes)
+            const hide = await p.addStyleTag({ content: '.npo *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}' })
+            await p.waitForTimeout(60)
+            const px = await pixelsAt(p, await p.screenshot(), boxes.flatMap(b => b.pts))
+            await hide.evaluate(e => e.remove())
+            let at = 0
+            for (const b of boxes) {
+              let worst = 99
+              for (let i = 0; i < b.pts.length; i++) {
+                const bg = px[at++], a = b.fg[3], fg = bg.map((v, j) => b.fg[j] * a + v * (1 - a))
+                const [l1, l2] = [lum(fg), lum(bg)]; worst = Math.min(worst, (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05))
+              }
+              if (worst < (b.large ? 3 : 4.5)) bad.push(`${where}: ${b.d} ${worst.toFixed(2)}:1, needs ${b.large ? 3 : 4.5}:1`)
+            }
+            if (boxes.length < 8) bad.push(`${where}: only ${boxes.length} text boxes measured`)
+          }
+          return bad
+        })
+      }))).flat()
+    },
   },
   'FE-S04 an open row menu hides what is behind it': {
-    bug: { css: '.row-menu .fav-dropdown{background:var(--card)!important}' },
+    bug: { css: '[data-sheet]{background:var(--no-such-token)!important}' },
     run: async bug => (await Promise.all([...['dark', 'light', 'warm'].map(t => [t, PHONE]), ['dark', DESKTOP]].map(async ([theme, device]) => {
       const p = await open('/music/tracks', { theme, device, bug })
-      await p.addStyleTag({ content: FREEZE })
-      await p.locator('.track-row button[aria-haspopup], .track-row .row-menu-btn, .track-row .fav-arrow').first().click()
-      const menu = p.locator('.fav-dropdown').first()
-      await menu.waitFor(); await p.mouse.move(1, 1); await p.waitForTimeout(400)
+      await p.locator('[data-track-row] [data-row-more]').first().click()
+      const menu = p.locator('[data-sheet]').first()
+      // frozen only once the sheet has slid in (frozen earlier, it would stay below the screen)
+      await menu.waitFor(); await p.mouse.move(1, 1)
+      await menu.evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)))
+      await p.waitForTimeout(200)
+      await p.addStyleTag({ content: FREEZE }); await p.waitForTimeout(100)
       const box = await menu.boundingBox(), clip = { x: box.x + 16, y: box.y + 16, width: box.width - 32, height: Math.min(box.height - 32, device.viewport.height - box.y - 32) }
-      const shot = async () => pixels(p, await p.screenshot({ clip }))
+      // generous timeout: 8 pages render in software at once during the gate
+      const shot = async () => pixels(p, await p.screenshot({ clip, timeout: 45_000 }))
       const a = await shot()
       // Paint everything behind the menu in one loud colour: an opaque menu looks the same
-      await p.addStyleTag({ content: '.track-row td>span,.track-row img{visibility:hidden!important}.track-row,.track-row td,.page{background:#f0f!important}' })
+      await p.addStyleTag({ content: '[data-track-row] *{visibility:hidden!important}[data-track-row],.mu-page,.app-main{background:#f0f!important}' })
       const b = await shot()
       let n = 0
       for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 12) n++
@@ -249,30 +422,107 @@ const CHECKS = {
   },
   'FE-D01 opening a page asks for the same thing at most twice': {
     bug: { js: "addEventListener('load', () => { for (let i = 0; i < 40; i++) fetch('/api/v1/playlists') })" },
-    run: async bug => (await Promise.all(ROUTES.map(async r => {
-      const p = await open(r, { bug, wait: firstOf[r] })
-      const bad = Object.entries(p.api).filter(([, n]) => n > 2)
+    run: async bug => (await Promise.all([...ROUTES, '/?np=lyrics'].map(async r => {
+      const npo = r.includes('np=')
+      const p = await open(r, npo ? { bug, player: true, wait: '.npl-line' } : { bug, wait: firstOf[r] })
+      if (npo) { await p.locator('.npo-seg button').first().click(); await p.waitForTimeout(300); await p.locator('.npo-seg button').nth(1).click(); await p.waitForTimeout(500) }
+      // Now Playing asks for its lyrics once (the old overlay asked twice: lyrics view + vinyl line)
+      const bad = Object.entries(p.api).filter(([u, n]) => n > (npo && u.includes('/lyrics/') ? 1 : 2))
       await p.context().close(); return bad.map(([u, n]) => `${r}: GET ${u} x${n}`)
     }))).flat(),
   },
   'FE-D06 a translation never lands on another line': {
     // The fault was in the pairing code, so the old build proves this one, not a style.
     run: async () => {
-      const p = await open('/music/tracks', { player: true, wait: '.lyrics-line', store: { 'lyrics-manual-translate': '1' } })
-      await p.locator('.lyrics-line-translation').first().waitFor({ state: 'attached' })
-      const got = await p.locator('.lyrics-line').evaluateAll(l => l.map(e => e.textContent))
+      const p = await open('/?np=lyrics', { player: true, wait: '.npl-line', store: { 'lyrics-manual-translate': '1' } })
+      await p.locator('.npl-tr').first().waitFor({ state: 'attached' })
+      const got = await p.locator('.npl-line').evaluateAll(l => l.map(e => e.textContent))
       await p.context().close()
       const bad = got.filter(x => x.includes('DỊCH NHẦM'))
       return bad.length ? bad.map(x => `wrong translation shown: "${x}"`) : got.some(x => x.includes(LINES[2]) && x.includes('DỊCH ĐÚNG')) ? [] : ['the matching line has no translation']
     },
   },
-  'FE-D08 a missing cover never shows the broken-image icon': {
+  'FE-D08 a missing cover never shows the broken-image icon, rows and cards show the designed tile': {
     bug: { js: "addEventListener('error', e => { if (e.target?.tagName === 'IMG') e.stopImmediatePropagation() }, true)" },
-    run: async bug => (await Promise.all(ROUTES.map(async r => {
+    run: async bug => (await Promise.all([...ROUTES, '/music/albums', '/music/artists'].map(async r => {
       const p = await open(r, { bug, wait: firstOf[r] })
       const n = await p.locator('img').evaluateAll(l => l.filter(i => i.getAttribute('src') && i.complete && !i.naturalWidth && i.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length)
-      await p.context().close(); return n ? [`${r}: ${n} broken images`] : []
+      // every third song / album of the fake library has no cover: those must be the designed tile (ui/Cover)
+      const want = { '/music/tracks': '[data-track-row] .ui-cover--fb', '/music/albums': '[data-album-tile] .ui-cover--fb' }[r]
+      const fb = want ? await p.locator(want).count() : 1
+      await p.context().close(); return [n && `${r}: ${n} broken images`, !fb && `${r}: no designed no-cover tile (${want})`].filter(Boolean)
     }))).flat(),
+  },
+  'FE-P13 long lists are windowed: Tracks to the very end with ≤ 150 rows in the DOM, no task over 200 ms, a tapped row plays; Tracks, Albums, Artists ≤ 3,000 nodes': {
+    // the old fault: every row rendered (here: the list believes the screen is a million px tall)
+    bug: { js: "{ const d = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight'); Object.defineProperty(Element.prototype, 'clientHeight', { configurable: true, get() { return this.classList?.contains('app-main') ? 1e6 : d.get.call(this) } }) }" },
+    run: async bug => {
+      // scroll the shell's one scroll container to the end in screenful steps, measuring as it goes
+      const toEnd = (p, screens) => p.evaluate(async screens => {
+        const lt = [], po = new PerformanceObserver(l => { for (const e of l.getEntries()) lt.push(e.duration) })
+        po.observe({ type: 'longtask' })
+        const m = document.querySelector('.app-main'), h = m.getBoundingClientRect().height
+        const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+        let rows = 0, dom = 0
+        for (let i = 0; i < 400 && m.scrollTop + h < m.scrollHeight - 2; i++) {
+          m.scrollTop += h * screens; await frame()
+          rows = Math.max(rows, document.querySelectorAll('[data-track-row]').length); dom = Math.max(dom, document.querySelectorAll('*').length)
+        }
+        await new Promise(r => setTimeout(r, 300)); po.disconnect()
+        rows = Math.max(rows, document.querySelectorAll('[data-track-row]').length); dom = Math.max(dom, document.querySelectorAll('*').length)
+        return { rows, dom, long: Math.round(Math.max(0, ...lt)), end: m.scrollTop + h >= m.scrollHeight - 2 }
+      }, screens)
+      const bad = []
+      const p = await open('/music/tracks', { bug })
+      const total = await p.evaluate(() => document.querySelector('[data-tracks-list]')?.getBoundingClientRect().height ?? 0)
+      const r = await toEnd(p, 3)
+      if (total < 3000 * 62) bad.push(`the Tracks list is ${Math.round(total)} px tall, expected all 3,000 songs`)
+      if (!r.end) bad.push('could not scroll Tracks to the end')
+      if (r.rows > 150) bad.push(`Tracks: ${r.rows} song rows in the DOM while scrolling, allowed 150`)
+      if (r.dom > 3000) bad.push(`Tracks: ${r.dom} DOM nodes, allowed 3,000`)
+      if (r.long > 200) bad.push(`Tracks: a ${r.long} ms task while scrolling, allowed 200`)
+      // a row near the end still plays when tapped
+      const row = p.locator('[data-track-row]').last()
+      const id = await row.getAttribute('data-track-id')
+      await row.locator('[data-row-main]').click()
+      await p.waitForTimeout(600)
+      const cur = await p.locator('[data-track-row][data-current]').getAttribute('data-track-id', { timeout: 2000 }).catch(() => null)
+      if (cur !== id) bad.push(`tapped ${id} at the end of Tracks, the playing row is ${cur}`)
+      await p.context().close()
+      // the other long lists: DOM size at the top, in the middle and at the end (big jumps)
+      bad.push(...(await Promise.all([['/music/albums', PHONE], ['/music/albums', DESKTOP], ['/music/artists', PHONE], ['/music/artists', DESKTOP], ['/music/tracks', DESKTOP]].map(async ([route, device]) => {
+        const q = await open(route, { bug, device, wait: firstOf[route] })
+        const x = await toEnd(q, 40)
+        await q.context().close()
+        return x.dom > 3000 ? [`${route} ${devName(device)}: ${x.dom} DOM nodes, allowed 3,000`] : []
+      }))).flat())
+      return bad
+    },
+  },
+  'scrubber: the A–Z index on Tracks has 44 px targets and jumps the list to the letter': {
+    bug: { js: 'Element.prototype.scrollTo = function () {}' },
+    run: async bug => {
+      const bad = []
+      const p = await open('/music/tracks', { bug })
+      const sizes = await p.locator('[data-scrubber] button').evaluateAll(l => l.map(b => { const r = b.getBoundingClientRect(); return [b.dataset.bucket, Math.round(r.width), Math.round(r.height)] }))
+      if (sizes.length < 11) bad.push(`${sizes.length} scrubber buttons, expected 11 (A–C … V–Z, 中, 日, #)`)
+      for (const [b, w, h] of sizes) if (w < 44 || h < 44) bad.push(`scrubber ${b} is ${w}x${h}px`)
+      for (const [bucket, sec] of [['M–O', 'M'], ['中', '中'], ['日', '日'], ['#', '#'], ['A–C', 'A']]) {
+        await p.locator(`[data-scrubber] button[data-bucket="${bucket}"]`).click()
+        // wait (up to 3 s on a busy machine) for the list to settle on the section, then judge
+        await p.waitForFunction(s => { const h = document.querySelector(`[data-sec="${s}"]`), m = document.querySelector('.app-main'); return h && Math.abs(h.getBoundingClientRect().top - m.getBoundingClientRect().top) <= 48 }, sec, { timeout: 3000 }).catch(() => {})
+        await p.waitForTimeout(150)
+        // the section's header is at the top of the list area, and the header that stays on top names it
+        const [top, stuck] = await p.evaluate(s => {
+          const m = document.querySelector('.app-main').getBoundingClientRect().top
+          const h = document.querySelector(`[data-sec="${s}"]`)
+          return [h ? Math.round(h.getBoundingClientRect().top - m) : null, document.querySelector('.mu-sticky')?.textContent ?? null]
+        }, sec)
+        if (top === null || Math.abs(top) > 48) bad.push(`after tapping ${bucket} the "${sec}" header is ${top === null ? 'not in the DOM' : top + 'px from the top'}`)
+        if (stuck !== sec) bad.push(`after tapping ${bucket} the header on top reads "${stuck}", expected "${sec}"`)
+      }
+      await p.context().close(); return bad
+    },
   },
   // ── App shell (A1). Not rule ids yet: they guard the navigation model of the redesign. ──
   'shell: the phone tab bar has 4 tabs of at least 44 px, each opening its page': {

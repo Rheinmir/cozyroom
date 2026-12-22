@@ -9,9 +9,9 @@ import { generatePath, matchPath } from 'react-router-dom'
 //   ai      /ai, /ai/stats        notes   /notes
 export const ROUTES = {
   home:       '/',                       // Trang chủ: Nghe tiếp, every module, Cài đặt
-  music:      '/music',                  // Thư viện (library home; stage 3 rebuilds it, for now = ArtistsPage)
+  music:      '/music',                  // Thư viện: library home (Nghe tiếp, artists, albums, playlists)
   discover:   '/music/discover',
-  artists:    '/music/artists',          // full Artists list (stage 3 rebuilds it; for now = ArtistsPage)
+  artists:    '/music/artists',          // full Artists list (A–Z, windowed)
   artist:     '/music/artists/:id',
   album:      '/music/albums/:id',
   albums:     '/music/albums',

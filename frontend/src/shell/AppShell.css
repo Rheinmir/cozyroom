@@ -26,7 +26,7 @@
 
 /* sheets opened by the shell */
 .app-sheet-title { margin: 6px 8px 14px; font-size: var(--fs-lead); font-weight: var(--fw-heavy); line-height: var(--lh-title); }
-.app-queue .queue-list { max-height: 60dvh; overflow-y: auto; }
+.app-queue .npq { max-height: 60dvh; overflow-y: auto; padding: 0 8px; }
 
 /* playback error: opaque danger slab above the dock / bar */
 .app-toast {

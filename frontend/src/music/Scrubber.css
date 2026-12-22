@@ -1,0 +1,26 @@
+/* Right-edge index of the long lists. Phone: above the dock, in thumb reach; desktop: centred on the right. */
+.mu-scrub {
+  position: fixed; z-index: var(--z-float); right: calc(3px + var(--safe-r)); bottom: calc(var(--dock-h, 60px) + 16px);
+  display: flex; flex-direction: column; padding: 2px 0; border-radius: 22px;
+  background: var(--c-surface-1); box-shadow: 0 0 0 1px var(--c-line), var(--sh-2);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.mu-scrub button {
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px;
+  background: none; color: var(--c-ink-3); font: inherit; font-size: var(--fs-micro); font-weight: var(--fw-bold); line-height: 1;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mu-scrub button.has { color: var(--c-ink); font-weight: var(--fw-heavy); }
+.mu-scrub button.on { background: var(--c-accent); color: var(--c-on-accent); }
+@media (hover: hover) { .mu-scrub button:hover { background: var(--c-surface-2); } }
+.mu-scrub-bubble {
+  position: fixed; z-index: var(--z-float); right: calc(66px + var(--safe-r)); width: 78px; height: 78px; border-radius: 24px;
+  display: grid; place-items: center; background: var(--c-accent); color: var(--c-on-accent);
+  font-size: 26px; font-weight: var(--fw-heavy); box-shadow: var(--sh-2); pointer-events: none;
+}
+/* short phones: the buckets still fit between the top and the dock */
+@media (max-height: 700px) and (max-width: 899px) { .mu-scrub { bottom: calc(var(--dock-h, 60px) + 6px); } }
+@media (min-width: 900px) {
+  .mu-scrub { right: 24px; bottom: auto; top: calc(50% - var(--bar-h) / 2); transform: translateY(-50%); }
+  .mu-scrub-bubble { right: 86px; }
+}

@@ -1,69 +1,69 @@
 import { useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { fetchAlbums, imgSrc } from '../api'
-import Spinner from '../components/Spinner'
-import BackButton from '../components/BackButton'
-import { ROUTES, paths } from '../routes'
+import { fetchAlbums, fetchArtists, fetchTracks } from '../api'
+import { usePlayer } from '../PlayerContext'
+import { Button, Cover, EmptyState, Skeleton, useCoverTone } from '../ui'
+import { useDesktop } from '../shell/useDesktop'
+import { Hero } from '../music/Hero'
+import { langOf, shuffled, useNames } from '../music/text'
+import { AlbumTile, SectionHead, TileSkeleton } from '../music/tiles'
+import type { Track } from '../types'
 
-function AlbumCoverImg({ url, title }: { url: string; title: string }) {
-  const [err, setErr] = useState(false)
-  if (!url || err) return <span className="no-cover">♪</span>
-  return <img src={imgSrc(url, 300)} alt={title} loading="lazy" onError={() => setErr(true)} />
-}
-
-function ArtistHeroImg({ url, name }: { url: string; name: string }) {
-  const [err, setErr] = useState(false)
-  if (!url || err) return <>{name.charAt(0).toUpperCase()}</>
-  return <img src={imgSrc(url, 400)} alt={name} onError={() => setErr(true)} />
-}
-
+// Nghệ sĩ: portrait header in the colour of the artist's first album cover, Play / Shuffle everything by
+// the artist (the album track lists are fetched when tapped, the same GETs as opening each album), then
+// the albums.
 export default function ArtistPage() {
   const { t } = useTranslation()
-  const { id } = useParams<{ id: string }>()
-  const { data: albums = [], isLoading } = useQuery({
-    queryKey: ['albums', id],
-    queryFn: () => fetchAlbums(id),
-    staleTime: 5 * 60_000,
-  })
+  const names = useNames()
+  const desktop = useDesktop()
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const { play } = usePlayer()
+  const { id = '' } = useParams<{ id: string }>()
+  const { data: albums = [], isLoading, isError } = useQuery({ queryKey: ['albums', id], queryFn: () => fetchAlbums(id), staleTime: 5 * 60_000 })
+  // name/picture when the artist has no album: the artists list, only if it is already cached (no extra GET)
+  const { data: artists } = useQuery({ queryKey: ['artists'], queryFn: fetchArtists, enabled: false })
+  const known = artists?.find(a => a.id === id)
+  const name = names.artist(albums[0]?.artist_name ?? known?.name)
+  const image = albums[0]?.artist_image_url ?? known?.image_url
+  const tone = useCoverTone(albums.find(a => a.cover_url)?.id ?? null, id)
+  const [busy, setBusy] = useState(false)
 
-  const artistName     = albums[0]?.artist_name ?? ''
-  const artistImageUrl = albums[0]?.artist_image_url ?? ''
+  const playAll = async (mix: boolean) => {
+    setBusy(true)
+    try {
+      const lists = await Promise.all(albums.map(al => qc.fetchQuery({ queryKey: ['tracks', al.id], queryFn: () => fetchTracks(al.id), staleTime: 5 * 60_000 })))
+      const all: Track[] = mix ? shuffled(lists.flat()) : lists.flat()
+      if (all.length) play(all[0], all)
+    } finally { setBusy(false) }
+  }
 
-  if (isLoading) return <div className="loading"><Spinner size={28} label={t('library.loading')} /></div>
+  if (isError) return <div className="mu-page"><EmptyState icon="artist" title={t('music.not_found')} action={<Button variant="solid" onClick={() => navigate(-1)}>{t('ui.back')}</Button>} /></div>
 
   return (
-    <div className="page">
-      <BackButton to={ROUTES.music} label="Artists" />
-      <div className="artist-hero">
-        <div className="artist-hero-avatar">
-          <ArtistHeroImg url={artistImageUrl} name={artistName} />
-        </div>
-        <div>
-          <p className="hero-type">Artist</p>
-          <h1 className="hero-title">{artistName}</h1>
-          <p className="hero-meta">{albums.length} album{albums.length === 1 ? '' : 's'}</p>
-        </div>
-      </div>
-
-      <h2 className="section-title">Albums</h2>
-      <div className="album-grid">
-        {albums.map(al => (
-          <Link key={al.id} to={paths.album(al.id)} className="album-card">
-            <div className="album-cover">
-              <AlbumCoverImg url={al.cover_url} title={al.title} />
-              <div className="album-play-overlay">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
-              </div>
-            </div>
-            <div className="album-info">
-              <span className="album-title">{al.title}</span>
-              {al.year > 0 && <span className="album-year">{al.year}</span>}
-            </div>
-          </Link>
-        ))}
-      </div>
+    <div className="mu-page">
+      <Hero
+        round tone={tone} onBack={() => navigate(-1)} label={name}
+        cover={isLoading ? <Skeleton shape="circle" className="mu-hero-cover" /> : <Cover src={image} seed={id} label={name} size={desktop ? 232 : 122} round depth eager className="mu-hero-cover" />}
+        title={isLoading ? null : name} titleLang={langOf(name)}
+        meta={isLoading ? '' : `${t('library.artist')} · ${t('music.n_albums', { n: albums.length })}`}
+        actions={<>
+          <Button variant="solid" icon="play" disabled={!albums.length || busy} onClick={() => playAll(false)}>{t('tracks.play_all')}</Button>
+          <Button variant="soft" icon="shuffle" disabled={!albums.length || busy} onClick={() => playAll(true)} aria-label={t('music.shuffle_artist')} className="mu-hero-icon-only">{t('tracks.shuffle')}</Button>
+        </>}
+      />
+      <section className="mu-sec" aria-labelledby="ar-albums">
+        <SectionHead id="ar-albums" title={t('search.albums')} />
+        {isLoading ? (
+          <div className="mu-grid" aria-hidden="true">
+            {Array.from({ length: 4 }, (_, i) => <TileSkeleton key={i} />)}
+          </div>
+        ) : albums.length ? (
+          <div className="mu-grid">{albums.map(al => <AlbumTile key={al.id} al={al} sub={al.year > 1 ? al.year : '\u00a0'} />)}</div>
+        ) : <EmptyState icon="album" title={t('music.no_albums')} />}
+      </section>
     </div>
   )
 }
