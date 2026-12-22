@@ -50,10 +50,19 @@ const API = [
   [/^\/playlists$/, () => [{ id: 'p1', name: 'Đi ngủ', track_ids: ['t2'] }, { id: 'p2', name: 'Nấu ăn', track_ids: [] }]],
   [/^\/playlists\/\w+\/tracks$/, () => TRACKS.slice(0, 12)],
   [/^\/lastfm\/status$/, () => ({ connected: false, username: '', configured: false })],
+  // Phim / Sách / Truyện tranh: a film series, a shelf of books, and as many comics as the server discovers (~4,000)
+  [/^\/videos$/, () => Array.from({ length: 24 }, (_, i) => ({ id: `v${i}`, title: `Xem Phim Arcane Vietsub - Arcane - Ep${i + 1}`, duration_s: 0, size_bytes: 5e8, created_at: 0, group_name: i < 20 ? 'Arcane' : '' }))],
+  [/^\/ebooks$/, () => Array.from({ length: 140 }, (_, i) => ({ id: `b${i}`, title: nameOf(i, 3), author: i % 4 ? `Tác giả ${i % 7}` : 'Unknown Author', format: i % 5 ? 'epub' : 'pdf', size_bytes: 1e6 + i, cover_url: i % 3 ? `/api/ebook-covers/b${i}` : '', is_nsfw: i % 9 === 0, collection: i % 6 ? '' : 'Tiên hiệp', progress: '' }))],
+  [/^\/scraper\/downloads$/, () => Array.from({ length: 3000 }, (_, i) => ({ id: `md_${i}`, source: 'md', title: nameOf(i, 5), cover: '', local_dir: '', page_count: i < 6 ? 12 : 0, downloaded: i < 6 ? 12 : 0, status: i < 6 ? 'done' : 'idle', created_at: 0, updated_at: 0 }))],
+  [/^\/scraper\/local\/\w+\/chapters$/, () => [{ id: 'c1', page_count: 4 }, { id: 'c2', page_count: 3 }]],
   // AI stats page: an empty but well-formed answer (a bare [] froze the page; the real API sends this shape)
   [/^\/ai\/stats$/, () => ({ actions: [], all_models: [], daily: [], failures: [], hourly: [], models: [], providers: [], summary: { total: 0, failed: 0, tokens_in: 0, tokens_out: 0, avg_ms: 0 } })],
   [/^\/ai\/extremes$/, () => ({})],
   [/^\/lyrics\/detect-language$/, () => ({ lang: 'en', confidence: 0.99 })],
+  // Ghi chú (kanban): one board, two columns, two notes (reached with a kanban session token in sessionStorage)
+  [/^\/boards$/, () => [{ id: 'b1', name: 'Việc nhà', position: 0, created_at: 0 }]],
+  [/^\/boards\/\w+\/columns$/, () => [{ id: 'c1', board_id: 'b1', name: 'Cần làm', position: 0 }, { id: 'c2', board_id: 'b1', name: 'Xong', position: 1 }]],
+  [/^\/notes$/, () => ['Mua sữa', 'Gọi thợ sửa máy giặt'].map((title, i) => ({ id: `n${i}`, board_id: 'b1', column_id: 'c1', position: i, title, content: '', priority: '', due_date: null, assigned_user_id: '', label_ids: [], subtask_done: 0, subtask_total: 0 }))],
   // The translation answers for OTHER lyrics that share only the last line (the WATCH ME bug).
   [/^\/lyrics\/\w+\/translate$/, () => ({ source: 'lrclib', orig: ['A line of another song', 'One more foreign line', LINES[2]], lines: ['DỊCH NHẦM 1', 'DỊCH NHẦM 2', 'DỊCH ĐÚNG'] })],
   [/^\/lyrics\/tc_\w+$/, () => ({ cached: true, sources: [], results: [{ source: 'lrclib', plain: LINES.join('\n'), synced: LINES.map((text, i) => ({ time: i * 4, text })) }] })],
@@ -227,15 +236,15 @@ const countEdges = el => {
 }
 const FIELDS = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea'
 const ROUTES = ['/music/tracks', '/music/albums/al1', '/music/search?q=bai', '/music']
-const firstOf = { '/music': '[data-album-tile]', '/music/albums': '[data-album-tile]', '/music/artists': '.mu-lrow' }
+const firstOf = { '/music': '[data-album-tile]', '/music/albums': '[data-album-tile]', '/music/artists': '.mu-lrow', '/notes': '.nt-gate input', '/ai': '.as-input', '/system/tools': '.mcp-search' }
 
 // ── Checks: each returns a list of violations. `bug` puts the original fault back (--self-test). ──
 const CHECKS = {
   'FE-A07 a field draws one outline': {
     bug: { css: '.sf{box-shadow:inset 0 0 0 1px #888!important}.sf .sf-input{border:1px solid #888!important}' },
-    run: async bug => (await Promise.all(['dark', 'light', 'warm'].flatMap(theme => [PHONE, DESKTOP].flatMap(device => ['/music/tracks', '/music/search?q=bai'].map(async route => {
+    run: async bug => (await Promise.all(['dark', 'light', 'warm'].flatMap(theme => [PHONE, DESKTOP].flatMap(device => ['/music/tracks', '/music/search?q=bai', '/notes', '/ai', '/system/tools'].map(async route => {
       const bad = []
-      const p = await open(route, { theme, device, bug })
+      const p = await open(route, { theme, device, bug, wait: firstOf[route] })
       for (const el of await p.locator(FIELDS).all()) {
         if (!await el.isVisible()) continue
         const rest = await el.evaluate(countEdges)
@@ -420,6 +429,41 @@ const CHECKS = {
       await p.context().close(); return pct > 1 ? [`${theme} ${device === PHONE ? 'phone' : 'desktop'}: the page shows through ${pct.toFixed(0)}% of the menu`] : []
     }))).flat(),
   },
+  'FE-S02/S03 a confirm dialog is opaque, Esc cancels it, leaves nothing behind and gives focus back': {
+    bug: { js: "window.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopImmediatePropagation() }, true)" },
+    run: async bug => (await Promise.all([['dark', PHONE], ['light', PHONE], ['warm', DESKTOP]].map(async ([theme, device]) => {
+      const bad = [], at = `${theme} ${devName(device)}`
+      const p = await open('/', { theme, device, bug, wait: '.home-tile' })
+      const writes = []
+      p.on('request', r => { if (r.method() !== 'GET') writes.push(`${r.method()} ${new URL(r.url()).pathname}`) })
+      // a kanban session (the Notes page keeps it in sessionStorage), then "⋯ → Xoá ghi chú" on the first note
+      await p.evaluate(() => sessionStorage.setItem('cozyroom_kanban_token', 'tok'))
+      await p.goto(BASE + '/notes')
+      const more = p.locator('[data-note-card] .nt-card-more').first()
+      await more.click()
+      await p.locator('[data-sheet] .ui-menu-item--danger').click()
+      const dlg = p.locator('[data-dialog]')
+      await dlg.waitFor(); await dlg.evaluate(e => Promise.all(e.getAnimations().map(a => a.finished))); await p.waitForTimeout(300)
+      const st = await dlg.evaluate(d => ({
+        bg: getComputedStyle(d).backgroundColor, op: getComputedStyle(d).opacity,
+        inside: d.contains(document.activeElement), inert: document.getElementById('root').hasAttribute('inert'),
+      }))
+      const alpha = (st.bg.match(/[\d.]+/g) ?? []).map(Number)[3] ?? 1
+      if (alpha < 1 || +st.op < 1) bad.push(`${at}: the dialog is see-through (${st.bg}, opacity ${st.op})`)
+      if (!st.inside) bad.push(`${at}: focus is not inside the open dialog`)
+      if (!st.inert) bad.push(`${at}: the page behind the open dialog is not inert`)
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300)
+      const after = await p.evaluate(() => ({
+        left: document.querySelectorAll('[data-dialog], .dlg-scrim').length, inert: document.getElementById('root').hasAttribute('inert'),
+        focus: document.activeElement?.matches('[data-note-card] .nt-card-more') && document.activeElement === document.querySelector('[data-note-card] .nt-card-more'),
+      }))
+      if (after.left) bad.push(`${at}: Esc did not close the dialog (${after.left} node(s) left in the DOM)`)
+      if (after.inert) bad.push(`${at}: the page stays inert after the dialog closed`)
+      if (!after.left && !after.focus) bad.push(`${at}: focus did not go back to the ⋯ button that opened it`)
+      if (writes.length) bad.push(`${at}: cancelling still sent ${writes.join(', ')}`)
+      await p.context().close(); return bad
+    }))).flat(),
+  },
   'FE-D01 opening a page asks for the same thing at most twice': {
     bug: { js: "addEventListener('load', () => { for (let i = 0; i < 40; i++) fetch('/api/v1/playlists') })" },
     run: async bug => (await Promise.all([...ROUTES, '/?np=lyrics'].map(async r => {
@@ -578,6 +622,35 @@ const CHECKS = {
         if (u.pathname !== '/music/search' || u.searchParams.get('q') !== 'bai') bad.push(`${name}: searching "bai" opened ${u.pathname}${u.search}`)
       }
       await Promise.all([phone, desk].map(p => p.context().close()))
+      return bad
+    },
+  },
+  'shelves: Phim, Sách, Truyện tranh are windowed (3,000 comics ≤ 3,000 nodes), every phone control is ≥ 44 px, the comics reader closes with Esc and gives focus back': {
+    bug: { css: '.sh-tile-act .ui-icon-btn { width: 22px !important; height: 22px !important; }' },
+    run: async bug => {
+      const bad = []
+      for (const r of ['/read/comics', '/read/books', '/video']) await withPage(r, { bug, wait: '[data-shelf-grid] .sh-tile' }, async p => {
+        // every control in the page (not the shell's dock): ≥ 44×44 on the phone (comics' filter buttons were 21 px)
+        const small = await p.evaluate(() => [...document.querySelectorAll('.app-main :is(a[href], button, input, select, [role=button])')].filter(e => {
+          const b = e.getBoundingClientRect(); return b.width && b.height && b.bottom > 0 && b.top < innerHeight && (b.width < 44 || b.height < 44)
+        }).map(e => `${e.className || e.tagName} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`))
+        if (small.length) bad.push(`${r}: ${small.length} controls under 44 px (${small.slice(0, 3).join(', ')})`)
+        if (r !== '/read/comics') return
+        // windowed: scrolled to the very end, still only the tiles on screen
+        const dom = async () => p.evaluate(() => ({ nodes: document.querySelectorAll('*').length, tiles: document.querySelectorAll('.sh-tile').length }))
+        const top = await dom()
+        await p.evaluate(() => document.querySelector('.app-main').scrollTo(0, 1e7)); await p.waitForTimeout(400)
+        const end = await dom()
+        for (const [at, d] of [['top', top], ['end', end]]) if (d.nodes > 3000 || d.tiles > 150) bad.push(`/read/comics at the ${at}: ${d.nodes} nodes, ${d.tiles} tiles in the DOM`)
+        // the reader: a saved comic opens full screen, Esc closes it and focus returns to the tile
+        await p.evaluate(() => document.querySelector('.app-main').scrollTo(0, 0)); await p.waitForTimeout(300)
+        const tile = p.locator('.sh-tile-hit').first()
+        await tile.focus(); await p.keyboard.press('Enter')
+        await p.locator('[data-comic-reader]').waitFor({ timeout: 5000 }).catch(() => bad.push('a saved comic did not open the reader'))
+        await p.keyboard.press('Escape'); await p.waitForTimeout(300)
+        if (await p.locator('[data-comic-reader]').count()) bad.push('Esc did not close the comics reader')
+        if (!await tile.evaluate(e => e === document.activeElement)) bad.push(`after closing the reader focus is on ${await p.evaluate(() => document.activeElement?.className || document.activeElement?.tagName)}, not the comic`)
+      })
       return bad
     },
   },

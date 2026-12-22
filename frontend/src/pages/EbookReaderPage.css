@@ -1,0 +1,111 @@
+/* Đọc sách (/read/books/:id). Prefix rd-. Full screen over the shell (the shell also hides its bars, .reader-active).
+   Paper Sáng · Sepia · Tối is the reader's own choice (kept per device, independent of the app theme): it
+   re-declares the A1 colour roles with the values of the light / warm / dark themes in tokens.css, so every
+   ui/ component inside the reader follows the paper and keeps the contrast proven for those themes. */
+.rd--light {
+  --c-bg: #f6f4f0; --c-surface-1: #ffffff; --c-surface-2: #ece9e3; --c-surface-3: #e1ddd5;
+  --c-ink: #131316; --c-ink-2: #4b4944; --c-ink-3: #625f59;
+  --c-line: rgba(20, 18, 12, .09); --c-line-2: rgba(20, 18, 12, .16); --c-line-3: rgba(20, 18, 12, .28);
+  --c-accent: #1f5a4e; --c-on-accent: #ffffff; --c-skel: #e7e3dc; --c-skel-2: #efece6;
+  color-scheme: light;
+}
+.rd--sepia {
+  --c-bg: #f4e8d6; --c-surface-1: #fcf5ea; --c-surface-2: #eadcc5; --c-surface-3: #dfcdb2;
+  --c-ink: #24170c; --c-ink-2: #55402b; --c-ink-3: #69523b;
+  --c-line: rgba(90, 55, 20, .12); --c-line-2: rgba(90, 55, 20, .2); --c-line-3: rgba(90, 55, 20, .32);
+  --c-accent: #763a0c; --c-on-accent: #ffffff; --c-skel: #eadcc6; --c-skel-2: #f1e6d4;
+  color-scheme: light;
+}
+.rd--dark {
+  --c-bg: #0b0b0d; --c-surface-1: #141417; --c-surface-2: #1e1e23; --c-surface-3: #292930;
+  --c-ink: #f6f5f2; --c-ink-2: #c3c1ba; --c-ink-3: #9a9892;
+  --c-line: rgba(255, 255, 255, .085); --c-line-2: rgba(255, 255, 255, .14); --c-line-3: rgba(255, 255, 255, .24);
+  --c-accent: #9fd5c6; --c-on-accent: #0b0b0d; --c-skel: #1d1d22; --c-skel-2: #26262c;
+  color-scheme: dark;
+}
+.rd--light, .rd--sepia, .rd--dark { --c-focus: var(--c-accent); }
+
+.rd {
+  position: fixed; inset: 0; z-index: var(--z-now); display: flex; flex-direction: column;
+  background: var(--c-bg); color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-body);
+}
+.rd-bar {
+  flex: none; display: flex; align-items: center; gap: 4px; min-height: 56px;
+  padding: calc(6px + var(--safe-t)) calc(8px + var(--safe-r)) 6px calc(8px + var(--safe-l));
+  background: var(--c-surface-1); border-bottom: 1px solid var(--c-line);
+}
+.rd-title {
+  flex: 1; min-width: 0; margin: 0 4px; font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: var(--lh-title);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.rd-aa {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--c-ink); font: inherit; font-size: 18px; font-weight: var(--fw-heavy); letter-spacing: -.02em; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { .rd-aa:hover { background: color-mix(in srgb, currentColor 8%, transparent); } }
+
+.rd-body { position: relative; flex: 1; font-size: 17px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.rd-body > .ui-empty { min-height: 100%; justify-content: center; padding: 24px 20px; }
+.rd-fail-act { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.rd-fail-act .ui-btn { margin: 0; }
+.rd-wait { display: flex; justify-content: center; padding: 24px 16px; }
+.rd-wait-page { width: min(100%, 560px); aspect-ratio: 3 / 4; height: auto; }
+
+/* EPUB text: a readable column (≤ 38em), comfortable line height; "Rộng" lets it fill the screen */
+.rd-html {
+  width: 100%; max-width: 38em; margin: 0 auto; padding: 24px 20px 40px; line-height: 1.7;
+  color: var(--c-ink); overflow-wrap: break-word;
+}
+.rd-html--wide { max-width: none; padding: 24px clamp(20px, 5vw, 64px) 40px; }
+.rd-html img, .rd-html svg { max-width: 100%; height: auto; }
+.rd-html a { color: var(--c-accent); }
+.rd-html h1, .rd-html h2, .rd-html h3 { line-height: var(--lh-title); }
+.rd-scroll .rd-html + .rd-html { border-top: 1px solid var(--c-line); }
+.rd-img { display: flex; justify-content: center; width: 100%; }
+.rd-img img { display: block; max-width: 100%; height: auto; }
+.rd-img--paged { min-height: 100%; align-items: center; }
+.rd-img--paged img { max-height: calc(100dvh - 140px); object-fit: contain; }
+
+/* PDF: white pages on the paper colour */
+.rd-pdf { display: flex; flex-direction: column; align-items: center; min-height: 100%; }
+.rd-pdf .react-pdf__Document { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.rd-pdf--paged { padding: 0; }
+.rd-pdf-page { box-shadow: 0 2px 6px rgba(0, 0, 0, .12), 0 14px 32px -14px rgba(0, 0, 0, .35); }
+.rd-pdf .react-pdf__message { width: 100%; }
+
+/* paged mode: ‹  12 / 120  › at the thumb */
+.rd-foot {
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 60px;
+  padding: 6px calc(10px + var(--safe-r)) calc(6px + var(--safe-b)) calc(10px + var(--safe-l));
+  background: var(--c-surface-1); border-top: 1px solid var(--c-line);
+}
+.rd-pos { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rd-pos-n { color: var(--c-ink-2); font-size: var(--fs-small); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.rd-pos-bar { width: min(100%, 360px); height: 4px; border-radius: 2px; background: var(--c-surface-3); overflow: hidden; }
+.rd-pos-bar > i { display: block; height: 100%; background: var(--c-accent); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+
+/* sheets (they live in <body>, so they follow the app theme) */
+.rd-sheet-title { margin: 6px 8px 12px; font-size: var(--fs-lead); font-weight: var(--fw-heavy); line-height: var(--lh-title); }
+.rd-set { display: flex; flex-direction: column; gap: 8px; padding: 0 8px 16px; }
+.rd-size { display: flex; align-items: center; gap: 12px; }
+.rd-step {
+  display: grid; place-items: center; width: 56px; height: 48px; padding: 0; border: 0; border-radius: var(--r-m);
+  background: var(--c-surface-2); color: var(--c-ink); font: inherit; font-weight: var(--fw-bold); line-height: 1; cursor: pointer;
+}
+.rd-step:disabled { opacity: .45; cursor: default; }
+.rd-a-s { font-size: 15px; } .rd-a-l { font-size: 24px; }
+.rd-size-v { min-width: 4em; text-align: center; font-size: var(--fs-title); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.rd-toc .ui-menu-item { min-height: 52px; font-weight: var(--fw-medium); }
+.rd-toc .ui-menu-item[aria-checked="true"] { color: var(--c-accent); font-weight: var(--fw-bold); }
+
+@media (min-width: 900px) {
+  .rd-bar { min-height: 64px; padding: 8px 20px; }
+  .rd-title { font-size: var(--fs-lead); text-align: center; }
+  .rd-pdf--paged { padding: 24px 0; }
+  .rd-pdf--scroll { padding: 16px 0; }
+  .rd-html { padding: 40px 32px 64px; }
+  /* the reader covers the whole window (no sidebar), so its sheets centre on the window */
+  .rd-sheet.ui-sheet { left: 50%; bottom: 24px; }
+  .rd-toc.ui-sheet { max-height: min(640px, calc(100dvh - 48px)); }
+}

@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   KanbanCreds, KanbanBoard, KanbanColumn, KanbanLabel, KanbanUser, KanbanPendingUser,
   KanbanBoardRole, KanbanBoardMember,
@@ -6,36 +7,63 @@ import {
   registerKanbanUser, loginKanbanUser, logoutKanbanUser,
   listApprovedKanbanUsers, listPendingKanbanUsers, approveKanbanUser, rejectKanbanUser,
   listBoardRoles, listBoardMembers, upsertBoardMember,
-  listBoards, createBoard, updateBoard, deleteBoard,
+  listBoards, createBoard, deleteBoard,
   listColumns, createColumn, updateColumn, deleteColumn,
-  listLabels, createLabel, deleteLabel,
+  listLabels,
   listNotes, createNote, updateNote, deleteNote,
   listSubtasks, createSubtask, updateSubtask, deleteSubtask,
   listComments, createComment, deleteComment,
 } from '../api'
 import { useDialogs } from '../DialogContext'
-import { checkOwner } from '../ownerAuth'
+import { checkOwner, OWNER_PW_KEY } from '../ownerAuth'
+import { Button, Chip, EmptyState, Icon, IconButton, Menu, MenuItem, PageHeader, Segmented, Sheet } from '../ui'
+import './NotesPage.css'
 
-const OWNER_PW_KEY = 'cozyroom_owner_password'
+// Ghi chú (/notes): the family's kanban. Two ways in, both kept in sessionStorage for this tab only
+// (exactly as before): the owner password (admin: approve users, roles) or a kanban account
+// (register → owner approves → log in). No board/note request is sent before one of them is present.
 const TOKEN_KEY = 'cozyroom_kanban_token'
 const USERNAME_KEY = 'cozyroom_kanban_username'
 const COLOR_KEY = 'cozyroom_kanban_color'
 
-const PRIORITIES: { key: string; label: string }[] = [
-  { key: '', label: 'Không đặt' },
-  { key: 'low', label: 'Thấp' },
-  { key: 'medium', label: 'Trung bình' },
-  { key: 'high', label: 'Cao' },
-]
-const priorityLabel = (p: string) => PRIORITIES.find(x => x.key === p)?.label ?? p
+const PRIORITY_KEYS = ['', 'low', 'medium', 'high'] as const
 
 const toDateInput = (epoch: number | null) => epoch ? new Date(epoch * 1000).toISOString().slice(0, 10) : ''
 const fromDateInput = (s: string): number | null => s ? Math.floor(new Date(`${s}T00:00:00`).getTime() / 1000) : null
 const isOverdue = (epoch: number | null) => !!epoch && epoch * 1000 < Date.now()
+// "17/12" this year, "15/1/2027" otherwise (the date input itself keeps YYYY-MM-DD)
+const fmtDue = (epoch: number, lang: string) => {
+  const d = new Date(epoch * 1000)
+  return d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN', { day: 'numeric', month: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })
+}
+
+// Readable letter on a user's own colour (any colour the server stored)
+const inkOn = (hex: string) => {
+  const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})/i.exec(hex)
+  if (!m) return '#000'
+  const [r, g, b] = m.slice(1).map(x => parseInt(x, 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
+  return .2126 * r + .7152 * g + .0722 * b > .18 ? '#000' : '#fff'
+}
 
 type Session = { creds: KanbanCreds; isOwner: boolean; username: string; color: string }
 
+function usePriorityLabel() {
+  const { t } = useTranslation()
+  return (p: string) => p ? t(`notes.priority_${p}`, { defaultValue: p }) : t('notes.priority_none')
+}
+
+/** A native <select> in the kit's field style (filled box, one focus ring), chevron drawn on top. */
+function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode }) {
+  return (
+    <span className={className ? `nt-select ${className}` : 'nt-select'}>
+      <select className="nt-field" {...rest}>{children}</select>
+      <Icon name="chevron-down" />
+    </span>
+  )
+}
+
 function GateScreen({ onEnter }: { onEnter: (s: Session) => void }) {
+  const { t } = useTranslation()
   const [tab, setTab] = useState<'login' | 'register' | 'owner'>('login')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -60,53 +88,57 @@ function GateScreen({ onEnter }: { onEnter: (s: Session) => void }) {
   const doRegister = () => {
     setError(''); setInfo(''); setBusy(true)
     registerKanbanUser(username.trim(), password)
-      .then(() => setInfo('Đã đăng ký — vui lòng chờ owner duyệt tài khoản trước khi đăng nhập.'))
+      .then(() => setInfo(t('notes.registered')))
       .catch(err => setError(err.message))
       .finally(() => setBusy(false))
   }
 
   const doOwnerEnter = async () => {
     const pw = ownerInput.trim()
-    if (!(await checkOwner(pw))) {
-      setError('Mật khẩu owner sai!')
-      return
-    }
+    setBusy(true)
+    const ok = await checkOwner(pw)
+    setBusy(false)
+    if (!ok) { setError(t('notes.owner_wrong')); return }
     sessionStorage.setItem(OWNER_PW_KEY, pw)
     onEnter({ creds: { password: pw }, isOwner: true, username: 'owner', color: '#ffffff' })
   }
 
-  return (
-    <div className="notes-gate">
-      <div className="notes-gate-card">
-        <div className="notes-gate-title">Kanban</div>
-        <div className="notes-gate-tabs">
-          <button className={`notes-gate-tab ${tab === 'login' ? 'notes-gate-tab--active' : ''}`} onClick={() => { setTab('login'); setError(''); setInfo('') }}>Đăng nhập</button>
-          <button className={`notes-gate-tab ${tab === 'register' ? 'notes-gate-tab--active' : ''}`} onClick={() => { setTab('register'); setError(''); setInfo('') }}>Đăng ký</button>
-          <button className={`notes-gate-tab ${tab === 'owner' ? 'notes-gate-tab--active' : ''}`} onClick={() => { setTab('owner'); setError(''); setInfo('') }}>Owner</button>
-        </div>
+  const submit = () => { if (busy) return; if (tab === 'owner') doOwnerEnter(); else if (tab === 'login') doLogin(); else doRegister() }
+  const sub = tab === 'owner' ? t('notes.gate_owner_sub') : tab === 'login' ? t('notes.gate_login_sub') : t('notes.gate_register_sub')
+  const action = tab === 'owner' ? t('notes.enter') : tab === 'login' ? t('notes.login') : t('notes.register')
 
+  return (
+    <div className="nt-page nt-page--gate">
+      <PageHeader title={t('notes.title')} />
+      <form className="nt-gate" onSubmit={e => { e.preventDefault(); submit() }}>
+        <span className="nt-gate-ill" aria-hidden="true"><Icon name="notes" size={34} /></span>
+        <Segmented
+          label={t('notes.gate_mode')} value={tab}
+          onChange={v => { setTab(v); setError(''); setInfo('') }}
+          options={[{ value: 'login', label: t('notes.login') }, { value: 'register', label: t('notes.register') }, { value: 'owner', label: t('notes.owner') }]}
+        />
+        <p className="nt-gate-sub">{sub}</p>
         {tab === 'owner' ? (
-          <>
-            <div className="notes-gate-sub">Nhập mật khẩu owner để vào bằng quyền quản trị</div>
-            <input className="notes-gate-input" type="password" placeholder="Mật khẩu owner" value={ownerInput}
-              onChange={e => setOwnerInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && doOwnerEnter()} autoFocus />
-            <button className="notes-gate-btn" onClick={doOwnerEnter}>Vào</button>
-          </>
+          <input
+            key="owner" className="nt-field" type="password" autoComplete="current-password" value={ownerInput}
+            aria-label={t('notes.owner_password')} placeholder={t('notes.owner_password')} onChange={e => setOwnerInput(e.target.value)}
+          />
         ) : (
           <>
-            <div className="notes-gate-sub">{tab === 'login' ? 'Đăng nhập tài khoản đã được duyệt' : 'Đăng ký tài khoản mới — cần owner duyệt trước khi dùng được'}</div>
-            <input className="notes-gate-input" placeholder="Tên đăng nhập" value={username} onChange={e => setUsername(e.target.value)} autoFocus />
-            <input className="notes-gate-input" type="password" placeholder="Mật khẩu" value={password}
-              onChange={e => setPassword(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && (tab === 'login' ? doLogin() : doRegister())} />
-            <button className="notes-gate-btn" disabled={busy} onClick={tab === 'login' ? doLogin : doRegister}>
-              {tab === 'login' ? 'Đăng nhập' : 'Đăng ký'}
-            </button>
+            <input
+              key="user" className="nt-field" autoComplete="username" autoCapitalize="none" value={username}
+              aria-label={t('notes.username')} placeholder={t('notes.username')} onChange={e => setUsername(e.target.value)}
+            />
+            <input
+              className="nt-field" type="password" autoComplete={tab === 'login' ? 'current-password' : 'new-password'} value={password}
+              aria-label={t('notes.password')} placeholder={t('notes.password')} onChange={e => setPassword(e.target.value)}
+            />
           </>
         )}
-        {error && <div className="notes-gate-error">{error}</div>}
-        {info && <div className="notes-gate-info">{info}</div>}
-      </div>
+        {error && <p className="nt-msg nt-msg--err" role="alert">{error}</p>}
+        {info && <p className="nt-msg" role="status">{info}</p>}
+        <Button variant="solid" type="submit" block disabled={busy}>{action}</Button>
+      </form>
     </div>
   )
 }
@@ -115,7 +147,8 @@ function GateScreen({ onEnter }: { onEnter: (s: Session) => void }) {
 // approving pending users onto the currently active board, and changing an
 // already-approved user's role on that same board (needed e.g. after a
 // board created later than their original approval).
-function AdminPendingPanel({ password, boardId }: { password: string; boardId: string }) {
+function AdminPanel({ password, boardId }: { password: string; boardId: string }) {
+  const { t } = useTranslation()
   const { toast } = useDialogs()
   const [pending, setPending] = useState<KanbanPendingUser[]>([])
   const [members, setMembers] = useState<KanbanBoardMember[]>([])
@@ -142,44 +175,48 @@ function AdminPendingPanel({ password, boardId }: { password: string; boardId: s
     upsertBoardMember(boardId, userId, roleId, { password }).then(load).catch(err => toast(err.message, 'error'))
 
   return (
-    <div className="notes-admin-panel">
-      <button className="notes-admin-toggle" onClick={() => setOpen(o => !o)}>
-        👤 Quản lý user {pending.length > 0 && open === false ? `(${pending.length} chờ duyệt)` : ''}
+    <section className="nt-admin">
+      <button type="button" className="nt-admin-toggle" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <Icon name="artists" />
+        <span className="u-grow">{t('notes.manage_users')}{pending.length > 0 && !open ? ` · ${t('notes.pending_n', { n: pending.length })}` : ''}</span>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} />
       </button>
       {open && (
-        <div className="notes-admin-list">
-          {pending.length === 0 && <div className="notes-admin-empty">Không có user chờ duyệt</div>}
+        <div className="nt-admin-body">
+          {pending.length === 0 && <p className="nt-hint">{t('notes.no_pending')}</p>}
           {pending.map(u => (
-            <div key={u.id} className="notes-admin-row">
-              <span className="notes-admin-username">{u.username}</span>
-              <select className="notes-detail-select" value={pendingRole[u.id] || defaultRoleId}
+            <div key={u.id} className="nt-admin-row">
+              <span className="nt-admin-name">{u.username}</span>
+              <Select aria-label={t('notes.role_for', { name: u.username })} value={pendingRole[u.id] || defaultRoleId}
                 onChange={e => setPendingRole(prev => ({ ...prev, [u.id]: e.target.value }))}>
                 {assignableRoles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-              </select>
-              <button className="note-card-btn note-card-btn--save" onClick={() => approve(u.id)}>Duyệt</button>
-              <button className="note-card-btn note-card-btn--danger" onClick={() => reject(u.id)}>Từ chối</button>
+              </Select>
+              <span className="nt-admin-act">
+                <Button variant="solid" onClick={() => approve(u.id)}>{t('notes.approve')}</Button>
+                <Button variant="ghost" onClick={() => reject(u.id)}>{t('notes.reject')}</Button>
+              </span>
             </div>
           ))}
           {members.length > 0 && (
             <>
-              <div className="notes-detail-section-title" style={{ marginTop: 10 }}>Thành viên board này</div>
+              <h3 className="nt-sec-title">{t('notes.board_members')}</h3>
               {members.map(m => (
-                <div key={m.user_id} className="notes-admin-row">
-                  <span className="notes-admin-username">{m.username}</span>
-                  <select className="notes-detail-select" value={m.role_id} onChange={e => changeRole(m.user_id, e.target.value)}>
+                <div key={m.user_id} className="nt-admin-row">
+                  <span className="nt-admin-name">{m.username}</span>
+                  <Select aria-label={t('notes.role_for', { name: m.username })} value={m.role_id} onChange={e => changeRole(m.user_id, e.target.value)}>
                     {assignableRoles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
+                  </Select>
                 </div>
               ))}
             </>
           )}
         </div>
       )}
-    </div>
+    </section>
   )
 }
 
-function NoteDetailPanel({
+function NoteDetail({
   note, columns, labels, users, creds, onClose, onChanged,
 }: {
   note: KanbanNote
@@ -190,7 +227,9 @@ function NoteDetailPanel({
   onClose: () => void
   onChanged: () => void
 }) {
+  const { t } = useTranslation()
   const { toast } = useDialogs()
+  const priorityLabel = usePriorityLabel()
   const [title, setTitle] = useState(note.title)
   const [content, setContent] = useState(note.content)
   const [priority, setPriority] = useState(note.priority)
@@ -244,158 +283,179 @@ function NoteDetailPanel({
   const removeComment = (id: string) =>
     deleteComment(note.id, id, creds).then(() => setComments(prev => prev.filter(x => x.id !== id))).catch(err => toast(err.message, 'error'))
 
+  const done = subtasks.filter(s => s.done).length
+  const header = (
+    <>
+      <h2 className="nt-detail-h u-grow">{t('notes.detail')}</h2>
+      <IconButton icon="close" label={t('ui.close')} onClick={onClose} />
+    </>
+  )
+
   return (
-    <div className="notes-detail-overlay" onClick={onClose}>
-      <div className="notes-detail-panel" onClick={e => e.stopPropagation()}>
-        <button className="notes-detail-close" onClick={onClose}>✕</button>
-        <input className="notes-detail-title" value={title} onChange={e => setTitle(e.target.value)} />
-        <textarea className="notes-detail-content" value={content} onChange={e => setContent(e.target.value)} rows={3} />
+    <Sheet open onClose={onClose} label={t('notes.detail')} header={header} className="nt-detail">
+      <div className="nt-detail-body">
+        <input className="nt-field nt-detail-title" value={title} aria-label={t('notes.note_title')} onChange={e => setTitle(e.target.value)} />
+        <textarea className="nt-field nt-area" value={content} rows={4} aria-label={t('notes.note_content')} placeholder={t('notes.content_ph')} onChange={e => setContent(e.target.value)} />
 
-        <div className="notes-detail-row">
-          <label className="notes-detail-label">Cột</label>
-          <select className="notes-detail-select" value={note.column_id} disabled>
-            {columns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <label className="notes-detail-label">Độ ưu tiên</label>
-          <select className="notes-detail-select" value={priority} onChange={e => setPriority(e.target.value)}>
-            {PRIORITIES.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
-          </select>
+        <div className="nt-grid">
+          <label className="nt-lab">
+            <span>{t('notes.column')}</span>
+            <Select value={note.column_id} disabled>
+              {columns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </Select>
+          </label>
+          <label className="nt-lab">
+            <span>{t('notes.priority')}</span>
+            <Select value={priority} onChange={e => setPriority(e.target.value)}>
+              {PRIORITY_KEYS.map(p => <option key={p} value={p}>{priorityLabel(p)}</option>)}
+            </Select>
+          </label>
+          <label className="nt-lab">
+            <span>{t('notes.due')}</span>
+            <input className="nt-field" type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
+          </label>
+          <label className="nt-lab">
+            <span>{t('notes.assignee')}</span>
+            <Select value={assignee} onChange={e => setAssignee(e.target.value)}>
+              <option value="">{t('notes.unassigned')}</option>
+              {users.map(u => <option key={u.id} value={u.id}>{u.username}</option>)}
+            </Select>
+          </label>
         </div>
 
-        <div className="notes-detail-row">
-          <label className="notes-detail-label">Hạn</label>
-          <input className="notes-detail-select" type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
-          <label className="notes-detail-label">Người phụ trách</label>
-          <select className="notes-detail-select" value={assignee} onChange={e => setAssignee(e.target.value)}>
-            <option value="">Chưa gán</option>
-            {users.map(u => <option key={u.id} value={u.id}>{u.username}</option>)}
-          </select>
+        <div className="nt-sec">
+          <h3 className="nt-sec-title">{t('notes.labels')}</h3>
+          {labels.length === 0 ? <p className="nt-hint">{t('notes.no_labels')}</p> : (
+            <div className="nt-chips">
+              {labels.map(l => (
+                <Chip key={l.id} pressed={labelIds.includes(l.id)} onClick={() => toggleLabel(l.id)}>
+                  <span className="nt-dot" style={{ background: l.color }} aria-hidden="true" />{l.name}
+                </Chip>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="notes-detail-labels">
-          {labels.map(l => (
-            <button key={l.id} className={`notes-label-chip ${labelIds.includes(l.id) ? 'notes-label-chip--active' : ''}`}
-              style={{ borderColor: l.color, color: labelIds.includes(l.id) ? '#000' : l.color, background: labelIds.includes(l.id) ? l.color : 'transparent' }}
-              onClick={() => toggleLabel(l.id)}>{l.name}</button>
-          ))}
-          {labels.length === 0 && <span className="notes-detail-hint">Board này chưa có label nào</span>}
-        </div>
-
-        <div className="notes-detail-section">
-          <div className="notes-detail-section-title">Checklist {subtasks.length > 0 && `(${subtasks.filter(s => s.done).length}/${subtasks.length})`}</div>
+        <div className="nt-sec">
+          <h3 className="nt-sec-title">{t('notes.checklist')}{subtasks.length > 0 && <span className="nt-count">{done}/{subtasks.length}</span>}</h3>
           {subtasks.map(s => (
-            <div key={s.id} className="notes-subtask-row">
-              <input type="checkbox" checked={s.done} onChange={() => toggleSubtask(s)} />
-              <span className={s.done ? 'notes-subtask-done' : ''}>{s.title}</span>
-              <button className="note-card-btn note-card-btn--danger" onClick={() => removeSubtask(s.id)}>✕</button>
+            <div key={s.id} className="nt-check">
+              <label className="nt-check-lab">
+                <input type="checkbox" checked={s.done} onChange={() => toggleSubtask(s)} />
+                <span className={s.done ? 'nt-done' : undefined}>{s.title}</span>
+              </label>
+              <IconButton icon="close" label={t('notes.remove_item', { name: s.title })} onClick={() => removeSubtask(s.id)} />
             </div>
           ))}
-          <div className="notes-subtask-add">
-            <input className="notes-gate-input" placeholder="Thêm việc cần làm..." value={newSubtask}
-              onChange={e => setNewSubtask(e.target.value)} onKeyDown={e => e.key === 'Enter' && addSubtask()} />
-            <button className="note-card-btn" onClick={addSubtask}>+</button>
-          </div>
+          <form className="nt-add-line" onSubmit={e => { e.preventDefault(); addSubtask() }}>
+            <input className="nt-field" placeholder={t('notes.add_todo')} aria-label={t('notes.add_todo')} value={newSubtask} onChange={e => setNewSubtask(e.target.value)} />
+            <IconButton icon="plus" label={t('notes.add')} variant="soft" type="submit" disabled={!newSubtask.trim()} />
+          </form>
         </div>
 
-        <div className="notes-detail-section">
-          <div className="notes-detail-section-title">Bình luận</div>
+        <div className="nt-sec">
+          <h3 className="nt-sec-title">{t('notes.comments')}</h3>
           {comments.map(c => (
-            <div key={c.id} className="notes-comment-row">
-              <span className="notes-comment-author">{c.author_label || 'owner'}</span>
-              <span className="notes-comment-content">{c.content}</span>
-              <button className="note-card-btn note-card-btn--danger" onClick={() => removeComment(c.id)}>✕</button>
+            <div key={c.id} className="nt-comment">
+              <div className="u-grow">
+                <span className="nt-comment-by">{c.author_label || t('notes.owner_label')}</span>
+                <p className="nt-comment-txt">{c.content}</p>
+              </div>
+              <IconButton icon="trash" label={t('notes.remove_comment')} onClick={() => removeComment(c.id)} />
             </div>
           ))}
-          <div className="notes-subtask-add">
-            <input className="notes-gate-input" placeholder="Viết bình luận..." value={newComment}
-              onChange={e => setNewComment(e.target.value)} onKeyDown={e => e.key === 'Enter' && addComment()} />
-            <button className="note-card-btn" onClick={addComment}>+</button>
-          </div>
+          <form className="nt-add-line" onSubmit={e => { e.preventDefault(); addComment() }}>
+            <input className="nt-field" placeholder={t('notes.write_comment')} aria-label={t('notes.write_comment')} value={newComment} onChange={e => setNewComment(e.target.value)} />
+            <IconButton icon="send" label={t('notes.send_comment')} variant="soft" type="submit" disabled={!newComment.trim()} />
+          </form>
         </div>
 
-        <div className="notes-detail-actions">
-          <button className="note-card-btn note-card-btn--save" onClick={save}>Lưu</button>
-          <button className="note-card-btn" onClick={onClose}>Đóng</button>
+        <div className="nt-detail-act">
+          <Button variant="soft" onClick={onClose}>{t('ui.close')}</Button>
+          <Button variant="solid" onClick={save} disabled={!title.trim()}>{t('notes.save')}</Button>
         </div>
       </div>
-    </div>
+    </Sheet>
   )
 }
 
-function NoteCard({
-  note, users, labels, onOpen, onDelete, onMoveColumn, onDragStart, canMoveLeft, canMoveRight,
-}: {
+function NoteCard({ note, users, labels, onOpen, onMore, onDragStart, onDragEnd, dragging }: {
   note: KanbanNote
   users: KanbanUser[]
   labels: KanbanLabel[]
   onOpen: () => void
-  onDelete: () => void
-  onMoveColumn: (dir: -1 | 1) => void
-  onDragStart: (e: React.DragEvent) => void
-  canMoveLeft: boolean
-  canMoveRight: boolean
+  onMore: (el: HTMLElement) => void
+  onDragStart: () => void
+  onDragEnd: () => void
+  dragging: boolean
 }) {
+  const { t, i18n } = useTranslation()
+  const priorityLabel = usePriorityLabel()
   const assignee = users.find(u => u.id === note.assigned_user_id)
   const noteLabels = labels.filter(l => note.label_ids.includes(l.id))
+  const hasMeta = noteLabels.length > 0 || note.priority || note.due_date || assignee || note.subtask_total > 0
 
   return (
-    <div className="note-card" draggable onDragStart={onDragStart}>
-      <div
-        className="note-card-title"
-        onClick={onOpen}
-        role="button"
-        tabIndex={0}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}
-      >{note.title}</div>
-      {note.content && <div className="note-card-content" onClick={onOpen}>{note.content}</div>}
-      {(noteLabels.length > 0 || note.priority || note.due_date || assignee || note.subtask_total > 0) && (
-        <div className="note-card-meta">
-          {noteLabels.map(l => <span key={l.id} className="notes-label-chip notes-label-chip--sm" style={{ borderColor: l.color, color: l.color }}>{l.name}</span>)}
-          {note.priority && <span className={`notes-priority-badge notes-priority-badge--${note.priority}`}>{priorityLabel(note.priority)}</span>}
-          {note.due_date && <span className={`notes-due-badge ${isOverdue(note.due_date) ? 'notes-due-badge--overdue' : ''}`}>{toDateInput(note.due_date)}</span>}
-          {note.subtask_total > 0 && <span className="notes-subtask-badge">✓ {note.subtask_done}/{note.subtask_total}</span>}
-          {assignee && <span className="notes-assignee-avatar" style={{ background: assignee.color }} title={assignee.username}>{assignee.username[0]?.toUpperCase()}</span>}
-        </div>
-      )}
-      <div className="note-card-actions">
-        <button className="note-card-btn" disabled={!canMoveLeft} onClick={() => onMoveColumn(-1)} title="Chuyển cột trái">‹</button>
-        <button className="note-card-btn" disabled={!canMoveRight} onClick={() => onMoveColumn(1)} title="Chuyển cột phải">›</button>
-        <button className="note-card-btn note-card-btn--danger" onClick={onDelete} title="Xoá">✕</button>
-      </div>
-    </div>
+    <article
+      className={dragging ? 'nt-card is-dragging' : 'nt-card'} draggable data-note-card=""
+      onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', note.id); onDragStart() }}
+      onDragEnd={onDragEnd}
+    >
+      <button type="button" className="nt-card-open" onClick={onOpen}>
+        <span className="nt-card-title">{note.title}</span>
+        {note.content && <span className="nt-card-text">{note.content}</span>}
+        {hasMeta && (
+          <span className="nt-card-meta">
+            {noteLabels.map(l => <span key={l.id} className="nt-tag"><span className="nt-dot" style={{ background: l.color }} />{l.name}</span>)}
+            {note.priority && <span className={`nt-tag nt-pri nt-pri--${note.priority}`}>{priorityLabel(note.priority)}</span>}
+            {note.due_date && <span className={isOverdue(note.due_date) ? 'nt-tag nt-tag--late' : 'nt-tag'}><Icon name="history" /><span className="u-num">{fmtDue(note.due_date, i18n.language)}</span></span>}
+            {note.subtask_total > 0 && <span className="nt-tag"><Icon name="check" /><span className="u-num">{note.subtask_done}/{note.subtask_total}</span></span>}
+            {assignee && <span className="nt-avatar" style={{ background: assignee.color, color: inkOn(assignee.color) }} title={assignee.username}>{assignee.username[0]?.toUpperCase()}</span>}
+          </span>
+        )}
+      </button>
+      <IconButton icon="more" label={t('notes.note_options', { title: note.title })} className="nt-card-more" onClick={e => onMore(e.currentTarget)} />
+    </article>
   )
 }
 
 function NewNoteForm({ onCreate }: { onCreate: (title: string, content: string) => void }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
 
-  if (!open) {
-    return <button className="note-add-btn" onClick={() => setOpen(true)}>+ Thêm note</button>
-  }
+  if (!open) return <Button variant="ghost" icon="plus" className="nt-add-note" onClick={() => setOpen(true)}>{t('notes.add_note')}</Button>
 
   const submit = () => {
     if (!title.trim()) return
     onCreate(title.trim(), content.trim())
     setTitle(''); setContent(''); setOpen(false)
   }
+  const cancel = () => { setOpen(false); setTitle(''); setContent('') }
 
   return (
-    <div className="note-card note-card--editing">
-      <input className="note-card-input" placeholder="Tiêu đề" value={title} onChange={e => setTitle(e.target.value)} autoFocus />
-      <textarea className="note-card-textarea" placeholder="Nội dung (tuỳ chọn)" value={content} onChange={e => setContent(e.target.value)} rows={3} />
-      <div className="note-card-actions">
-        <button className="note-card-btn note-card-btn--save" onClick={submit}>Tạo</button>
-        <button className="note-card-btn" onClick={() => { setOpen(false); setTitle(''); setContent('') }}>Huỷ</button>
+    <form className="nt-new" onSubmit={e => { e.preventDefault(); submit() }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); cancel() } }}>
+      <input className="nt-field" placeholder={t('notes.note_title')} aria-label={t('notes.note_title')} value={title} onChange={e => setTitle(e.target.value)} autoFocus />
+      <textarea className="nt-field nt-area" placeholder={t('notes.content_optional')} aria-label={t('notes.note_content')} value={content} onChange={e => setContent(e.target.value)} rows={3} />
+      <div className="nt-new-act">
+        <Button variant="ghost" onClick={cancel}>{t('dialog.cancel')}</Button>
+        <Button variant="solid" type="submit" disabled={!title.trim()}>{t('notes.create')}</Button>
       </div>
-    </div>
+    </form>
   )
 }
 
+type MenuState =
+  | { kind: 'note'; note: KanbanNote; anchor: HTMLElement }
+  | { kind: 'column'; column: KanbanColumn; anchor: HTMLElement }
+  | { kind: 'board'; board: KanbanBoard; anchor: HTMLElement }
+
 export default function NotesPage() {
-  const { confirm, toast } = useDialogs()
+  const { t } = useTranslation()
+  const { confirm, prompt, toast } = useDialogs()
   const [session, setSession] = useState<Session | null>(null)
+  const [restoring, setRestoring] = useState(() => !!sessionStorage.getItem(OWNER_PW_KEY))
   const [boards, setBoards] = useState<KanbanBoard[]>([])
   const [activeBoardId, setActiveBoardId] = useState('')
   const [columns, setColumns] = useState<KanbanColumn[]>([])
@@ -404,14 +464,13 @@ export default function NotesPage() {
   const [notes, setNotes] = useState<KanbanNote[]>([])
   const [loading, setLoading] = useState(false)
   const [dragId, setDragId] = useState<string | null>(null)
+  const [dropCol, setDropCol] = useState<string | null>(null)
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
-  const [newBoardName, setNewBoardName] = useState('')
-  const [addingBoard, setAddingBoard] = useState(false)
-  const [newColumnName, setNewColumnName] = useState('')
-  const [addingColumn, setAddingColumn] = useState(false)
+  const [menu, setMenu] = useState<MenuState | null>(null)
   const [search, setSearch] = useState('')
   const [filterLabel, setFilterLabel] = useState('')
   const [filterPriority, setFilterPriority] = useState('')
+  const priorityLabel = usePriorityLabel()
 
   // Restore session (owner or logged-in user) — no board/note API call happens
   // before one of these two credentials is confirmed present.
@@ -428,6 +487,7 @@ export default function NotesPage() {
       checkOwner(ownerPw).then(ok => {
         if (ok) setSession({ creds: { password: ownerPw }, isOwner: true, username: 'owner', color: '#ffffff' })
         else { sessionStorage.removeItem(OWNER_PW_KEY); restoreUser() }
+        setRestoring(false)
       })
       return
     }
@@ -457,7 +517,10 @@ export default function NotesPage() {
     if (session && activeBoardId) loadBoard(activeBoardId, session.creds)
   }, [activeBoardId, session, loadBoard])
 
-  if (!session) return <GateScreen onEnter={setSession} />
+  if (!session) {
+    if (restoring) return <div className="nt-page"><PageHeader title={t('notes.title')} sub={t('ui.loading')} /></div>
+    return <GateScreen onEnter={setSession} />
+  }
 
   const logout = () => {
     sessionStorage.removeItem(OWNER_PW_KEY)
@@ -496,7 +559,7 @@ export default function NotesPage() {
   }
 
   const handleDelete = async (note: KanbanNote) => {
-    if (!(await confirm({ message: `Xoá note "${note.title}"?`, danger: true }))) return
+    if (!(await confirm({ message: t('notes.delete_note_q', { title: note.title }), danger: true, confirmLabel: t('notes.delete') }))) return
     deleteNote(note.id, session.creds)
       .then(() => setNotes(prev => prev.filter(n => n.id !== note.id)))
       .catch(err => toast(err.message, 'error'))
@@ -513,14 +576,8 @@ export default function NotesPage() {
       .catch(err => toast(err.message, 'error'))
   }
 
-  const handleMoveArrow = (note: KanbanNote, dir: -1 | 1) => {
-    const idx = sortedColumns.findIndex(c => c.id === note.column_id)
-    const nextIdx = idx + dir
-    if (nextIdx < 0 || nextIdx >= sortedColumns.length) return
-    moveToColumn(note, sortedColumns[nextIdx].id)
-  }
-
   const handleDropOnColumn = (columnId: string) => {
+    setDropCol(null)
     if (!dragId) return
     const dragged = notes.find(n => n.id === dragId)
     if (!dragged) return
@@ -531,17 +588,16 @@ export default function NotesPage() {
     persistColumnOrder(columnId, targetOrdered)
   }
 
-  const handleAddBoard = () => {
-    const name = newBoardName.trim()
+  const handleAddBoard = async () => {
+    const name = await prompt({ title: t('notes.new_board'), label: t('notes.board_name'), placeholder: t('notes.board_name'), confirmLabel: t('notes.create') })
     if (!name) return
-    setNewBoardName('') // clear synchronously so a repeated Enter before the request resolves is a no-op, not a duplicate create
     createBoard(name, session.creds)
-      .then(b => { setBoards(prev => [...prev, b]); setActiveBoardId(b.id); setAddingBoard(false) })
+      .then(b => { setBoards(prev => [...prev, b]); setActiveBoardId(b.id) })
       .catch(err => toast(err.message, 'error'))
   }
 
   const handleDeleteBoard = async (b: KanbanBoard) => {
-    if (!(await confirm({ message: `Xoá board "${b.name}"? (chỉ xoá được khi board không còn note nào)`, danger: true }))) return
+    if (!(await confirm({ title: t('notes.delete_board_q', { name: b.name }), message: t('notes.delete_board_hint'), danger: true, confirmLabel: t('notes.delete') }))) return
     deleteBoard(b.id, session.creds)
       .then(() => {
         setBoards(prev => prev.filter(x => x.id !== b.id))
@@ -550,121 +606,139 @@ export default function NotesPage() {
       .catch(err => toast(err.message, 'error'))
   }
 
-  const handleAddColumn = () => {
-    const name = newColumnName.trim()
+  const handleAddColumn = async () => {
+    const name = await prompt({ title: t('notes.new_column'), label: t('notes.column_name'), placeholder: t('notes.column_name'), confirmLabel: t('notes.create') })
     if (!name) return
-    setNewColumnName('') // clear synchronously — same double-submit guard as handleAddBoard
     createColumn(activeBoardId, name, session.creds)
-      .then(c => { setColumns(prev => [...prev, c]); setAddingColumn(false) })
+      .then(c => setColumns(prev => [...prev, c]))
       .catch(err => toast(err.message, 'error'))
   }
 
-  const handleRenameColumn = (c: KanbanColumn) => {
-    const name = window.prompt('Tên cột mới:', c.name)
-    if (!name || !name.trim()) return
-    updateColumn(activeBoardId, c.id, { name: name.trim(), position: c.position }, session.creds)
-      .then(() => setColumns(prev => prev.map(x => x.id === c.id ? { ...x, name: name.trim() } : x)))
+  const handleRenameColumn = async (c: KanbanColumn) => {
+    const name = await prompt({ title: t('notes.rename_column'), label: t('notes.column_name'), defaultValue: c.name, confirmLabel: t('notes.save') })
+    if (!name) return
+    updateColumn(activeBoardId, c.id, { name, position: c.position }, session.creds)
+      .then(() => setColumns(prev => prev.map(x => x.id === c.id ? { ...x, name } : x)))
       .catch(err => toast(err.message, 'error'))
   }
 
   const handleDeleteColumn = async (c: KanbanColumn) => {
-    if (!(await confirm({ message: `Xoá cột "${c.name}"? (chỉ xoá được khi cột không còn note nào)`, danger: true }))) return
+    if (!(await confirm({ title: t('notes.delete_column_q', { name: c.name }), message: t('notes.delete_column_hint'), danger: true, confirmLabel: t('notes.delete') }))) return
     deleteColumn(activeBoardId, c.id, session.creds)
       .then(() => setColumns(prev => prev.filter(x => x.id !== c.id)))
       .catch(err => toast(err.message, 'error'))
   }
 
   const selectedNote = notes.find(n => n.id === selectedNoteId) || null
+  const activeBoard = boards.find(b => b.id === activeBoardId)
+  const closeMenu = () => setMenu(null)
+  const act = (fn: () => void) => () => { closeMenu(); fn() }
+  const filtering = !!(search || filterLabel || filterPriority)
 
   return (
-    <div className="notes-page">
-      <div className="notes-header">
-        <h1 className="notes-title">Kanban</h1>
-        <p className="notes-subtitle">
-          {loading ? 'Đang tải...' : `${filteredNotes.length} note`} · đăng nhập là <strong>{session.username}</strong>
-          <button className="notes-logout-btn" onClick={logout}>Đăng xuất</button>
-        </p>
-      </div>
+    <div className="nt-page">
+      <PageHeader
+        title={t('notes.title')}
+        sub={<>{loading ? t('ui.loading') : t('notes.count', { count: filteredNotes.length })} · {t('notes.signed_in_as')} <strong>{session.username}</strong></>}
+        actions={<IconButton icon="logout" label={t('notes.logout')} variant="soft" onClick={logout} />}
+      />
 
-      {session.isOwner && activeBoardId && <AdminPendingPanel password={session.creds.password ?? ''} boardId={activeBoardId} />}
+      {session.isOwner && activeBoardId && <AdminPanel password={session.creds.password ?? ''} boardId={activeBoardId} />}
 
-      <div className="notes-board-switcher">
+      <div className="nt-boards" role="group" aria-label={t('notes.boards')}>
         {boards.map(b => (
-          <div key={b.id} className={`notes-board-tab ${b.id === activeBoardId ? 'notes-board-tab--active' : ''}`}>
-            <span
-              onClick={() => setActiveBoardId(b.id)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveBoardId(b.id) } }}
-            >{b.name}</span>
-            <button className="notes-board-tab-del" onClick={() => handleDeleteBoard(b)} title="Xoá board">✕</button>
-          </div>
+          <Chip key={b.id} pressed={b.id === activeBoardId} onClick={() => setActiveBoardId(b.id)}>{b.name}</Chip>
         ))}
-        {addingBoard ? (
-          <input className="notes-gate-input notes-board-add-input" autoFocus placeholder="Tên board mới"
-            value={newBoardName} onChange={e => setNewBoardName(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleAddBoard()} onBlur={() => !newBoardName && setAddingBoard(false)} />
-        ) : (
-          <button className="notes-board-tab notes-board-tab--add" onClick={() => setAddingBoard(true)}>+ Board</button>
+        {activeBoard && (
+          <IconButton icon="more" label={t('notes.board_options', { name: activeBoard.name })} onClick={e => setMenu({ kind: 'board', board: activeBoard, anchor: e.currentTarget })} />
         )}
+        <Chip icon="plus" onClick={handleAddBoard}>{t('notes.board')}</Chip>
       </div>
 
-      <div className="notes-filter-bar">
-        <input className="notes-gate-input notes-search-input" placeholder="Tìm theo tiêu đề/nội dung..." value={search} onChange={e => setSearch(e.target.value)} />
-        <select className="notes-detail-select" value={filterLabel} onChange={e => setFilterLabel(e.target.value)}>
-          <option value="">Mọi label</option>
+      <div className="nt-filters">
+        <input className="nt-field nt-search" type="search" placeholder={t('notes.search_ph')} aria-label={t('notes.search_ph')} value={search} onChange={e => setSearch(e.target.value)} />
+        <Select aria-label={t('notes.filter_label')} value={filterLabel} onChange={e => setFilterLabel(e.target.value)}>
+          <option value="">{t('notes.all_labels')}</option>
           {labels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
-        </select>
-        <select className="notes-detail-select" value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
-          <option value="">Mọi độ ưu tiên</option>
-          {PRIORITIES.filter(p => p.key).map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
-        </select>
+        </Select>
+        <Select aria-label={t('notes.filter_priority')} value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
+          <option value="">{t('notes.all_priorities')}</option>
+          {PRIORITY_KEYS.filter(Boolean).map(p => <option key={p} value={p}>{priorityLabel(p)}</option>)}
+        </Select>
       </div>
 
-      <div className="notes-board">
-        {sortedColumns.map((col, idx) => (
-          <div key={col.id} className="notes-column" onDragOver={e => e.preventDefault()} onDrop={() => handleDropOnColumn(col.id)}>
-            <div className="notes-column-title">
-              <span
-                onClick={() => handleRenameColumn(col)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleRenameColumn(col) } }}
-              >{col.name}</span>
-              <button className="notes-board-tab-del" onClick={() => handleDeleteColumn(col)} title="Xoá cột">✕</button>
-            </div>
-            <div className="notes-column-list">
-              {columnNotes(col.id).map(note => (
-                <NoteCard
-                  key={note.id}
-                  note={note}
-                  users={users}
-                  labels={labels}
-                  onOpen={() => setSelectedNoteId(note.id)}
-                  onDelete={() => handleDelete(note)}
-                  onMoveColumn={dir => handleMoveArrow(note, dir)}
-                  onDragStart={() => setDragId(note.id)}
-                  canMoveLeft={idx > 0}
-                  canMoveRight={idx < sortedColumns.length - 1}
-                />
-              ))}
-            </div>
-            <NewNoteForm onCreate={(title, content) => handleCreate(col.id, title, content)} />
-          </div>
-        ))}
-        <div className="notes-column notes-column--add">
-          {addingColumn ? (
-            <input className="notes-gate-input" autoFocus placeholder="Tên cột mới" value={newColumnName}
-              onChange={e => setNewColumnName(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAddColumn()}
-              onBlur={() => !newColumnName && setAddingColumn(false)} />
-          ) : (
-            <button className="note-add-btn" onClick={() => setAddingColumn(true)}>+ Cột mới</button>
-          )}
+      {!loading && sortedColumns.length === 0 ? (
+        <EmptyState icon="notes" title={t('notes.no_columns')} action={<Button variant="solid" icon="plus" onClick={handleAddColumn}>{t('notes.new_column')}</Button>}>
+          {t('notes.no_columns_hint')}
+        </EmptyState>
+      ) : (
+        <div className="nt-board">
+          {sortedColumns.map(col => {
+            const list = columnNotes(col.id)
+            return (
+              <section
+                key={col.id} className={dropCol === col.id ? 'nt-col is-drop' : 'nt-col'} aria-label={col.name}
+                onDragOver={e => { if (dragId) { e.preventDefault(); if (dropCol !== col.id) setDropCol(col.id) } }}
+                onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropCol(null) }}
+                onDrop={e => { e.preventDefault(); handleDropOnColumn(col.id) }}
+              >
+                <header className="nt-col-head">
+                  <h2 className="nt-col-name">{col.name}</h2>
+                  <span className="nt-count">{list.length}</span>
+                  <IconButton icon="more" label={t('notes.column_options', { name: col.name })} onClick={e => setMenu({ kind: 'column', column: col, anchor: e.currentTarget })} />
+                </header>
+                <div className="nt-col-list">
+                  {list.map(note => (
+                    <NoteCard
+                      key={note.id} note={note} users={users} labels={labels}
+                      dragging={dragId === note.id}
+                      onOpen={() => setSelectedNoteId(note.id)}
+                      onMore={el => setMenu({ kind: 'note', note, anchor: el })}
+                      onDragStart={() => setDragId(note.id)}
+                      onDragEnd={() => { setDragId(null); setDropCol(null) }}
+                    />
+                  ))}
+                  {list.length === 0 && <p className="nt-col-empty">{filtering ? t('notes.no_match') : t('notes.col_empty')}</p>}
+                </div>
+                <NewNoteForm onCreate={(title, content) => handleCreate(col.id, title, content)} />
+              </section>
+            )
+          })}
+          <button type="button" className="nt-col nt-col--add" onClick={handleAddColumn}>
+            <Icon name="plus" />{t('notes.new_column')}
+          </button>
         </div>
-      </div>
+      )}
+
+      {menu && (
+        <Sheet open onClose={closeMenu} anchor={menu.anchor} cancelLabel={t('ui.close')}
+          label={menu.kind === 'note' ? t('notes.note_options', { title: menu.note.title }) : menu.kind === 'column' ? t('notes.column_options', { name: menu.column.name }) : t('notes.board_options', { name: menu.board.name })}
+          header={<span className="nt-menu-head">{menu.kind === 'note' ? menu.note.title : menu.kind === 'column' ? menu.column.name : menu.board.name}</span>}
+        >
+          {menu.kind === 'note' ? (
+            <Menu label={t('notes.note_options', { title: menu.note.title })}>
+              <MenuItem icon="edit" onSelect={act(() => setSelectedNoteId(menu.note.id))}>{t('notes.open_detail')}</MenuItem>
+              {sortedColumns.filter(c => c.id !== menu.note.column_id).map(c => (
+                <MenuItem key={c.id} icon="chevron-right" onSelect={act(() => moveToColumn(menu.note, c.id))}>{t('notes.move_to', { name: c.name })}</MenuItem>
+              ))}
+              <MenuItem icon="trash" danger onSelect={act(() => handleDelete(menu.note))}>{t('notes.delete_note')}</MenuItem>
+            </Menu>
+          ) : menu.kind === 'column' ? (
+            <Menu label={t('notes.column_options', { name: menu.column.name })}>
+              <MenuItem icon="edit" onSelect={act(() => handleRenameColumn(menu.column))}>{t('notes.rename_column')}</MenuItem>
+              <MenuItem icon="trash" danger onSelect={act(() => handleDeleteColumn(menu.column))}>{t('notes.delete_column')}</MenuItem>
+            </Menu>
+          ) : (
+            <Menu label={t('notes.board_options', { name: menu.board.name })}>
+              <MenuItem icon="plus" onSelect={act(handleAddColumn)}>{t('notes.new_column')}</MenuItem>
+              <MenuItem icon="trash" danger onSelect={act(() => handleDeleteBoard(menu.board))}>{t('notes.delete_board')}</MenuItem>
+            </Menu>
+          )}
+        </Sheet>
+      )}
 
       {selectedNote && (
-        <NoteDetailPanel
+        <NoteDetail
           note={selectedNote}
           columns={sortedColumns}
           labels={labels}

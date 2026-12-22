@@ -1,0 +1,78 @@
+/* Chart colours + chart card for the A1 skin (Thống kê nghe, Xu hướng, Thống kê AI).
+   Why: the family reads these on a phone outdoors and on a dim laptop, so every mark must stand out
+   from the card it sits on (non-text contrast ≥ 3:1, WCAG 1.4.11) in all three themes, and identity
+   must survive colour-blindness (adjacent slots ΔE ≥ 8 deutan/protan/tritan).
+   Validated with the dataviz validator: dark slots vs --c-surface-1 #141417; light slots vs #ffffff
+   (light) and #fcf5ea / #eadcc5 (warm): lightness band, chroma floor, CVD, normal-vision floor, 3:1.
+   Fixed slot order, never cycled by rank: a series keeps its colour when a filter removes others.
+   Text never wears a series colour: ticks, legends and labels use --c-ink-2 (≥ 6:1). */
+:root {
+  --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05;
+  --viz-5: #e24d8b; --viz-6: #0aac23; --viz-7: #9887ef; --viz-8: #eb6263;
+  /* ordinal ramp (impact tiers): one hue, strongest = most important, every step ≥ 3:1 on the card */
+  --viz-o1: #9dc8f7; --viz-o2: #6aabf1; --viz-o3: #338ced; --viz-o4: #2370cd;
+  /* heat cells mix --viz-1 into the card up to 70 % at most: ink stays ≥ 5:1 on every cell */
+  --viz-heat: #338ced;
+  --viz-ok: #0aac23;           /* status "thành công" (always next to a label) */
+  --viz-bad: var(--c-danger);  /* status "thất bại" */
+  --viz-grid: var(--c-line);
+  --viz-axis: var(--c-line-3);
+  --viz-cursor: color-mix(in srgb, var(--c-ink) 7%, transparent);
+}
+:root[data-theme="light"], :root[data-theme="warm"] {
+  --viz-1: #2370cd; --viz-2: #c4510f; --viz-3: #00806a; --viz-4: #946800;
+  --viz-5: #c2306f; --viz-6: #2f7d1f; --viz-7: #6a4ce2; --viz-8: #c93a3b;
+  --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced;
+  --viz-heat: #2370cd;
+  --viz-ok: #2f7d1f;
+}
+
+/* ── chart card ── */
+.viz-card {
+  min-width: 0; padding: 14px 14px 10px; border-radius: var(--r-l);
+  background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-ink);
+}
+.viz-card-h { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; margin: 0 0 10px; }
+.viz-card-t { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: var(--lh-title); letter-spacing: -.005em; }
+.viz-card-sub { margin: -6px 0 10px; color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+.viz-empty { display: grid; place-items: center; min-height: 160px; padding: 16px; color: var(--c-ink-2); font-size: var(--fs-small); text-align: center; }
+/* recharts: no focus box around the whole svg on click; the hover tooltip is our own panel */
+.viz-card svg:focus, .viz-card svg *:focus { outline: none; }
+.viz-card .recharts-legend-item-text { color: var(--c-ink-2) !important; }
+.viz-tip {
+  padding: 8px 12px; border-radius: var(--r-s); background: var(--c-surface-1); color: var(--c-ink);
+  box-shadow: var(--sh-2), inset 0 0 0 1px var(--c-line-2); font-size: var(--fs-caption); line-height: var(--lh-snug);
+}
+.viz-tip-t { margin-bottom: 2px; font-weight: var(--fw-bold); }
+.viz-tip-row { display: flex; align-items: center; gap: 6px; color: var(--c-ink-2); }
+.viz-tip-row b { color: var(--c-ink); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.viz-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+/* legend as HTML (colour + name, so identity is never colour alone) */
+.viz-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 2px; padding: 0; list-style: none; color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+.viz-legend li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.viz-legend span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* HTML bar list (ranked lists: readable names in any script, real text for screen readers) */
+.viz-bars { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.viz-bar { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 44px; padding: 4px 0; }
+.viz-bar-n { color: var(--c-ink-2); font-size: var(--fs-caption); font-weight: var(--fw-bold); text-align: right; font-variant-numeric: tabular-nums; }
+.viz-bar-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.viz-bar-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-small); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.viz-bar-name small { color: var(--c-ink-2); font-size: var(--fs-caption); font-weight: var(--fw-regular); }
+.viz-bar-track { display: block; height: 8px; border-radius: 4px; background: var(--c-surface-2); overflow: hidden; }
+.viz-bar-fill { display: block; height: 100%; width: var(--w, 0%); min-width: 4px; border-radius: 4px; background: var(--viz-1); }
+.viz-bar-v { color: var(--c-ink); font-size: var(--fs-small); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+
+/* bento grid of chart cards: one column on the phone, 12 columns on desktop */
+.viz-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) {
+  .viz-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: dense; gap: 16px; }
+  .viz-span-4 { grid-column: span 4; } .viz-span-6 { grid-column: span 6; }
+  .viz-span-8 { grid-column: span 8; } .viz-span-12 { grid-column: span 12; }
+  .viz-card { padding: 18px 20px 14px; }
+}
+/* between 900 and 1400 px a third of the column is too narrow for a chart: halves and full rows */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .viz-span-4 { grid-column: span 6; } .viz-span-8 { grid-column: span 12; }
+}

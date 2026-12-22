@@ -1,0 +1,108 @@
+/* Shelves of Phim / Sách / Truyện tranh (A1 "Bìa"). Prefix sh-. Pages: VideosPage, EbooksPage, ComicsPage. */
+
+/* page gutters like the music screens: phone 16 px, desktop 48 px in a 1336 px column */
+.sh-page { padding: 12px 16px 24px; color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-body); }
+.sh-page a { color: inherit; text-decoration: none; }
+@media (min-width: 900px) { .sh-page { max-width: 1336px; padding: 32px 48px 48px; } }
+
+/* a row of chips under the title (filters); scrolls sideways on a narrow phone instead of wrapping */
+.sh-tools {
+  display: flex; align-items: center; gap: 8px; margin: 0 -16px 14px; padding: 2px 16px 4px;
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.sh-tools::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) { .sh-tools { margin: 0 0 20px; padding: 2px 0 4px; flex-wrap: wrap; overflow: visible; } }
+.sh-tools .ui-chip .sh-chip-n { margin-left: 2px; color: inherit; opacity: .78; font-variant-numeric: tabular-nums; }
+.sh-tools .ui-chip .sh-caret { width: 18px; height: 18px; margin-right: -4px; }
+
+/* ?q= from the desktop sidebar search: shown, one tap clears it */
+.sh-filter { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--c-ink-2); font-size: var(--fs-small); }
+.sh-filter > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ── windowed grid ── */
+.sh-grid { width: 100%; }
+.sh-vlist { position: relative; width: 100%; }
+.sh-vitem { position: absolute; top: 0; left: 0; width: 100%; }
+.sh-row { display: grid; align-items: start; }
+.sh-cell { min-width: 0; }
+.sh-sec { display: flex; align-items: flex-end; gap: 10px; margin: 0; padding-bottom: 12px; color: var(--c-ink); }
+.sh-sec-n { flex: none; padding-bottom: 3px; color: var(--c-ink-2); font-size: var(--fs-small); font-weight: var(--fw-semibold); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+/* ── tile ── */
+.sh-tile { position: relative; min-width: 0; }
+.sh-tile-hit {
+  display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: var(--r-m);
+  background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+div.sh-tile-hit { cursor: default; }
+.sh-tile-cover { position: relative; display: block; border-radius: var(--r-s); overflow: hidden; isolation: isolate;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 14px 26px -16px var(--cc-sh);
+  transition: transform var(--dur-base) var(--ease-out); }
+.sh-tile-cover .ui-cover { width: 100%; aspect-ratio: 3 / 4; border-radius: inherit; }
+.sh-grid--wide .sh-tile-cover .ui-cover, .sh-wide .sh-tile-cover .ui-cover { aspect-ratio: 16 / 9; }
+.sh-grid--wide .ui-cover-glyph, .sh-wide .ui-cover-glyph { font-size: 30cqi; bottom: 5cqi; }
+.sh-tile-hit:active .sh-tile-cover { transform: scale(.97); }
+.sh-tile-cover--blur img { filter: blur(18px) saturate(.7); transform: scale(1.2); }
+.sh-tile-txt { display: flex; flex-direction: column; height: 58px; margin-top: 8px; min-width: 0; }
+.sh-tile-t {
+  flex: none; max-height: 40px; font-size: var(--fs-body); font-weight: var(--fw-semibold); line-height: 20px; letter-spacing: -.005em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.sh-grid--wide .sh-tile-txt { height: 38px; }
+.sh-grid--wide .sh-tile-t { max-height: 20px; -webkit-line-clamp: 1; }
+.sh-tile-s { flex: none; height: 18px; font-size: var(--fs-caption); line-height: 18px; color: var(--c-ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (hover: hover) {
+  .sh-tile-hit:hover .sh-tile-cover { transform: translateY(-3px); }
+  a.sh-tile-hit:hover .sh-tile-t, button.sh-tile-hit:hover .sh-tile-t { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* labels on the cover: solid surface, so the text keeps its contrast on any picture */
+.sh-badge {
+  position: absolute; z-index: 3; top: 6px; left: 6px; padding: 3px 7px; border-radius: var(--r-xs);
+  background: var(--c-surface-1); color: var(--c-ink); font-size: var(--fs-micro); font-weight: var(--fw-heavy); line-height: 1.25; letter-spacing: .02em;
+}
+.sh-status {
+  position: absolute; z-index: 3; left: 6px; right: 6px; bottom: 6px; display: flex; align-items: center; gap: 6px; min-width: 0;
+  padding: 4px 9px; border-radius: var(--r-pill); background: var(--c-surface-1); color: var(--c-ink);
+  font-size: var(--fs-micro); font-weight: var(--fw-bold); line-height: 1.3; font-variant-numeric: tabular-nums;
+}
+.sh-status > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sh-status .ui-icon { flex: none; width: 15px; height: 15px; }
+.sh-status--bad { background: var(--c-danger); color: var(--c-on-danger); }
+.sh-bar { flex: 1; min-width: 16px; height: 4px; border-radius: 2px; background: var(--c-surface-3); overflow: hidden; }
+.sh-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--c-accent); transform-origin: left; }
+/* the one secondary action: 44 px target, 32 px disc */
+.sh-tile-act { position: absolute; z-index: 4; top: 0; right: 0; }
+.sh-more.ui-icon-btn { color: var(--c-ink); }
+.sh-more.ui-icon-btn::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--c-surface-1); box-shadow: var(--sh-1); }
+.sh-more.ui-icon-btn .ui-icon { position: relative; width: 20px; height: 20px; }
+@media (hover: hover) { .sh-more.ui-icon-btn--plain:hover { background: none; } .sh-more.ui-icon-btn:hover::before { background: var(--c-surface-2); } }
+
+/* ── loading placeholders ── */
+.sh-skel { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 20px 12px; }
+.sh-skel--wide { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.sh-skel-tile { display: flex; flex-direction: column; gap: 8px; }
+.sh-skel-cover { width: 100%; aspect-ratio: 3 / 4; margin-bottom: 2px; }
+.sh-skel--wide .sh-skel-cover { aspect-ratio: 16 / 9; }
+@media (min-width: 900px) {
+  .sh-skel { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 28px 22px; }
+  .sh-skel--wide { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+}
+
+/* ── sheets: owner password, small forms ── */
+.sh-form { display: flex; flex-direction: column; gap: 12px; padding: 8px 8px 4px; }
+.sh-form-title { margin: 0; font-size: var(--fs-lead); font-weight: var(--fw-heavy); line-height: var(--lh-title); }
+.sh-form-desc { margin: 0; color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); }
+.sh-form-err { margin: 0; color: var(--c-danger); font-size: var(--fs-small); font-weight: var(--fw-semibold); }
+.sh-form-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+/* the one text-field look of the shelves: a single edge, only on focus (FE-A07) */
+.sh-field {
+  width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-m);
+  background: var(--c-surface-2); color: var(--c-ink); font: inherit; font-size: var(--fs-input); outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.sh-field::placeholder { color: var(--c-ink-3); }
+.sh-field:focus-visible { box-shadow: inset 0 0 0 2px var(--c-focus); outline: none !important; }   /* index.css rings every input with !important: one edge only (FE-A07) */
+.sh-field::-webkit-search-cancel-button { -webkit-appearance: none; }
+.sh-sheet-title { margin: 6px 8px 10px; font-size: var(--fs-lead); font-weight: var(--fw-heavy); line-height: var(--lh-title); }

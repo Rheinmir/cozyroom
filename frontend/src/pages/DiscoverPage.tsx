@@ -1,16 +1,16 @@
-import { useMemo } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { fetchPlayStats, fetchAlbums, fetchArtists, fetchTracks, fetchSmartQueue, imgSrc, trackArt } from '../api'
-import type { Track } from '../types'
+import { fetchPlayStats, fetchAlbums, fetchArtists, fetchTracks, fetchSmartQueue, fetchStats, trackArt } from '../api'
+import type { Album, Track } from '../types'
 import { usePlayer } from '../PlayerContext'
-import LibraryStatsBar from '../components/LibraryStatsBar'
-import Spinner from '../components/Spinner'
-import { paths } from '../routes'
-import { MEDIA } from '../endpoints'
-
-const cover = (albumId: string, w: number) => imgSrc(`${MEDIA}/covers/${albumId}`, w)
+import { paths, ROUTES } from '../routes'
+import { Button, Cover, Icon, PageHeader, Skeleton, SkeletonRows, TrackRow, coverToneStyle, useCoverTone } from '../ui'
+import { AlbumTile, ArtistBubble, SectionHead, TileSkeleton } from '../music/tiles'
+import { TrackTitle, langOf, useNames } from '../music/text'
+import { useTrackMenu } from '../music/TrackMenu'
+import './DiscoverPage.css'
 
 // Fisher-Yates, seeded off the array length + a rotating salt so the mix is
 // fresh-ish per mount but stable across a render pass (not re-shuffled on every
@@ -23,25 +23,57 @@ function shuffle<T>(arr: T[], salt: number): T[] {
   return a
 }
 
-function TrackList({ title, tracks, onPlay }: { title: string; tracks: Track[]; onPlay: (t: Track) => void }) {
-  if (!tracks.length) return null
+/** A featured album in its own cover colour (text contrast proven by coverColor.check.ts). */
+function HeroCard({ al }: { al: Album }) {
+  const names = useNames()
+  const tone = useCoverTone(al.cover_url ? al.id : null, al.id)
+  const title = names.album(al.title)
   return (
-    <section className="discover-section">
-      <h2 className="discover-section-title">{title}</h2>
-      <div className="discover-tracks">
-        {tracks.map((t, i) => (
-          <button key={t.id + i} className="discover-track" onClick={() => onPlay(t)}>
-            <span className="discover-track-num">{i + 1}</span>
-            <span className="discover-track-cover">
-              {t.album_id ? <img src={trackArt(t, 80)} alt="" loading="lazy" /> : <span className="no-cover">♪</span>}
-            </span>
-            <span className="discover-track-meta">
-              <span className="discover-track-title">{t.title}</span>
-              <span className="discover-track-artist">{t.artist_name}</span>
-            </span>
-          </button>
-        ))}
+    <Link to={paths.album(al.id)} className="dc-hero-card ui-tone" style={coverToneStyle(tone) as CSSProperties}>
+      <Cover src={al.cover_url} seed={al.id} label={title} size={112} className="dc-hero-cover" eager />
+      <span className="dc-hero-txt">
+        <span className="dc-hero-t" lang={langOf(title)}>{title}</span>
+        <span className="dc-hero-a u-muted">{names.artist(al.artist_name)}</span>
+      </span>
+      <Icon name="chevron-right" className="dc-hero-go" />
+    </Link>
+  )
+}
+
+/** Songs to try: rows with the ONE ⋯ menu; a tap plays the song with the rest of the list queued. */
+function TrackSection({ id, title, tracks, loading }: { id: string; title: string; tracks: Track[]; loading?: boolean }) {
+  const { t } = useTranslation()
+  const names = useNames()
+  const { play, track: current, isPlaying } = usePlayer()
+  const menu = useTrackMenu()
+  if (!loading && !tracks.length) return null
+  return (
+    <section className="mu-sec" aria-labelledby={id}>
+      <div className="mu-sec-h">
+        <h2 id={id} className="ui-h2" lang={langOf(title)}>{title}</h2>
+        {!loading && <Button variant="soft" icon="play" onClick={() => play(tracks[0], tracks)} className="dc-play">{t('discover.play_all')}</Button>}
       </div>
+      {loading ? <SkeletonRows count={6} /> : (
+        <div className="dc-rows">
+          {tracks.map((x, i) => (
+            <TrackRow
+              key={x.id + i}
+              trackId={x.id}
+              title={<TrackTitle title={x.title} />}
+              sub={names.artist(x.artist_name)}
+              lead={<Cover src={trackArt(x, 96)} seed={x.album_id || x.id} label={x.title} size={48} />}
+              playLabel={names.playLabel(x)}
+              onPlay={() => play(x, tracks)}
+              onMore={e => menu.open(x, e)}
+              moreLabel={t('music.more_for', { title: names.title(x.title) })}
+              moreOpen={menu.openId === x.id}
+              current={current?.id === x.id}
+              playing={isPlaying}
+            />
+          ))}
+        </div>
+      )}
+      {menu.element}
     </section>
   )
 }
@@ -49,18 +81,18 @@ function TrackList({ title, tracks, onPlay }: { title: string; tracks: Track[]; 
 // "Khám phá" — a discovery landing page. The centrepiece is an algorithmic mix
 // (mostly tracks the listener has NOT been playing, sprinkled with a few
 // familiar ones) plus a song-analysis row from the smart-queue engine — not
-// just a "most played" list.
+// just a "most played" list. Each part shows as soon as its own data arrives.
 export default function DiscoverPage() {
-  const { t } = useTranslation()
-  const { play } = usePlayer()
-  const { data: playStats } = useQuery({ queryKey: ['stats', 'plays', 90], queryFn: () => fetchPlayStats(90), staleTime: 5 * 60_000 })
+  const { t, i18n } = useTranslation()
+  const { data: stats } = useQuery({ queryKey: ['stats'], queryFn: fetchStats, staleTime: 5 * 60_000 })
+  const { data: playStats, isLoading: playsLoading } = useQuery({ queryKey: ['stats', 'plays', 90], queryFn: () => fetchPlayStats(90), staleTime: 5 * 60_000 })
   const { data: allTracks = [], isLoading } = useQuery({ queryKey: ['tracks', 'all'], queryFn: () => fetchTracks(''), staleTime: 5 * 60_000 })
-  const { data: albums = [] } = useQuery({ queryKey: ['albums', 'all'], queryFn: () => fetchAlbums(), staleTime: 5 * 60_000 })
-  const { data: artists = [] } = useQuery({ queryKey: ['artists'], queryFn: fetchArtists, staleTime: 5 * 60_000 })
+  const { data: albums = [], isLoading: albumsLoading } = useQuery({ queryKey: ['albums', 'all'], queryFn: () => fetchAlbums(), staleTime: 5 * 60_000 })
+  const { data: artists = [], isLoading: artistsLoading } = useQuery({ queryKey: ['artists'], queryFn: fetchArtists, staleTime: 5 * 60_000 })
 
   const top = playStats?.top ?? []
   const seed = top[0]
-  const { data: smart = [] } = useQuery({
+  const { data: smart = [], isLoading: smartLoading } = useQuery({
     queryKey: ['smart-queue', seed?.id],
     queryFn: () => fetchSmartQueue(seed!.id),
     enabled: !!seed?.id,
@@ -83,67 +115,51 @@ export default function DiscoverPage() {
     return mix.slice(0, 14)
   }, [allTracks, top])
 
-  if (isLoading) return <div className="loading"><Spinner size={28} label={t('library.loading')} /></div>
-
   const hero = albums.slice(0, 3)
   const shelfAlbums = albums.slice(3, 21)
   const shelfArtists = artists.slice(0, 18)
+  const smartPending = playsLoading || (!!seed && smartLoading)
+  const nf = new Intl.NumberFormat(i18n.language === 'en' ? 'en' : 'vi')
 
   return (
-    <div className="page discover-page">
-      <LibraryStatsBar />
+    <div className="mu-page dc">
+      <PageHeader title={t('nav.discover')} />
+      {/* the library at a glance; each figure opens its full list */}
+      <nav className="dc-stats" aria-label={t('discover.library_links')}>
+        {stats ? <>
+          <Link to={ROUTES.artists} className="dc-stat">{t('discover.n_artists', { n: nf.format(stats.artists) })}</Link>
+          <Link to={ROUTES.albums} className="dc-stat">{t('discover.n_albums', { n: nf.format(stats.albums) })}</Link>
+          <Link to={ROUTES.tracks} className="dc-stat">{t('discover.n_tracks', { n: nf.format(stats.tracks) })}</Link>
+        </> : <><Skeleton width={110} height={44} /><Skeleton width={100} height={44} /><Skeleton width={90} height={44} /></>}
+      </nav>
 
-      {hero.length > 0 && (
-        <div className="discover-hero">
-          {hero.map(al => (
-            <Link key={al.id} to={paths.album(al.id)} className="discover-hero-card">
-              {al.cover_url
-                ? <img src={imgSrc(al.cover_url, 600)} alt={al.title} loading="lazy" />
-                : <div className="discover-hero-nocover">♪</div>}
-              <div className="discover-hero-cap">
-                <div className="discover-hero-title">{al.title}</div>
-                <div className="discover-hero-sub">{al.artist_name}</div>
-              </div>
-            </Link>
-          ))}
-        </div>
+      <div className="dc-hero" aria-label={t('discover.featured')} role="group">
+        {albumsLoading ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} shape="block" className="dc-hero-sk" />)
+          : hero.map(al => <HeroCard key={al.id} al={al} />)}
+      </div>
+
+      <TrackSection id="dc-mix" title={t('discover.for_you')} tracks={discovery} loading={isLoading} />
+
+      {(smartPending || smart.length > 0) && (
+        <TrackSection id="dc-smart" title={seed ? t('discover.from_seed', { title: seed.title }) : t('discover.for_you')} tracks={smart.slice(0, 12)} loading={smartPending} />
       )}
 
-      <TrackList title="Khám phá cho bạn" tracks={discovery} onPlay={tk => play(tk, discovery)} />
-
-      {seed && smart.length > 0 && (
-        <TrackList title={`Gợi ý từ "${seed.title}"`} tracks={smart.slice(0, 12)} onPlay={tk => play(tk, smart)} />
-      )}
-
-      {shelfAlbums.length > 0 && (
-        <section className="discover-section">
-          <h2 className="discover-section-title">{t('search.albums')}</h2>
-          <div className="discover-shelf">
-            {shelfAlbums.map(al => (
-              <Link key={al.id} to={paths.album(al.id)} className="discover-shelf-album">
-                <div className="discover-shelf-cover">
-                  {al.cover_url ? <img src={imgSrc(al.cover_url, 240)} alt={al.title} loading="lazy" /> : <span className="no-cover">♪</span>}
-                </div>
-                <div className="discover-shelf-title">{al.title}</div>
-                <div className="discover-shelf-sub">{al.artist_name}</div>
-              </Link>
-            ))}
+      {(albumsLoading || shelfAlbums.length > 0) && (
+        <section className="mu-sec" aria-labelledby="dc-albums">
+          <SectionHead id="dc-albums" title={t('search.albums')} to={ROUTES.albums} />
+          <div className="mu-hrow">
+            {albumsLoading ? Array.from({ length: 6 }, (_, i) => <TileSkeleton key={i} />) : shelfAlbums.map(al => <AlbumTile key={al.id} al={al} />)}
           </div>
         </section>
       )}
 
-      {shelfArtists.length > 0 && (
-        <section className="discover-section">
-          <h2 className="discover-section-title">{t('nav.artists')}</h2>
-          <div className="discover-shelf">
-            {shelfArtists.map(a => (
-              <Link key={a.id} to={paths.artist(a.id)} className="discover-shelf-artist">
-                <div className="discover-shelf-avatar">
-                  {a.image_url ? <img src={imgSrc(a.image_url, 200)} alt={a.name} loading="lazy" /> : <span>{a.name.charAt(0).toUpperCase()}</span>}
-                </div>
-                <div className="discover-shelf-title discover-shelf-title--center">{a.name}</div>
-              </Link>
-            ))}
+      {(artistsLoading || shelfArtists.length > 0) && (
+        <section className="mu-sec" aria-labelledby="dc-artists">
+          <SectionHead id="dc-artists" title={t('nav.artists')} to={ROUTES.artists} />
+          <div className="mu-art-row">
+            {artistsLoading
+              ? Array.from({ length: 6 }, (_, i) => <span key={i} className="mu-art" aria-hidden="true"><Skeleton shape="circle" className="mu-art-sk" /></span>)
+              : shelfArtists.map(a => <ArtistBubble key={a.id} a={a} />)}
           </div>
         </section>
       )}

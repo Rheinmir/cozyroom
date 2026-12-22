@@ -1,0 +1,42 @@
+/* A GitHub repo card (Xu hướng: grid view, filtered list sheet, hover card on the bubble chart). */
+.tr-card {
+  min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 8px;
+  border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--c-ink); font-size: var(--fs-small); line-height: var(--lh-body);
+}
+.tr-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.tr-card-name { margin: 0; min-width: 0; font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.tr-card-owner { color: var(--c-ink-2); font-weight: var(--fw-medium); }
+.tr-card-stars { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; color: var(--c-ink-2); font-size: var(--fs-caption); white-space: nowrap; }
+.tr-card-delta { color: var(--c-ink); font-weight: var(--fw-bold); }
+.tr-card-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.tr-tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--r-pill);
+  background: var(--c-surface-2); color: var(--c-ink); font-size: var(--fs-micro); font-weight: var(--fw-semibold); line-height: 1.4;
+}
+.tr-tag--topic { color: var(--c-ink-2); font-weight: var(--fw-medium); }
+.tr-tag-score { color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+.tr-tier-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.tr-card-ai { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.tr-card-ai-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+.tr-card-ai-row dt { color: var(--c-ink-2); font-size: var(--fs-caption); font-weight: var(--fw-semibold); }
+.tr-card-ai-row dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.tr-card-pending { color: var(--c-ink-2); font-size: var(--fs-caption); }
+.tr-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.tr-spark-box { flex: none; display: block; }
+.tr-spark { display: block; overflow: visible; }
+.tr-card-link {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); padding: 0 4px 0 10px;
+  border-radius: var(--r-pill); color: var(--c-ink-2); font-size: var(--fs-caption); font-weight: var(--fw-semibold); text-decoration: none;
+}
+.tr-card-link .ui-icon { width: 16px; height: 16px; }
+@media (hover: hover) { .tr-card-link:hover { color: var(--c-ink); background: var(--c-surface-2); } }
+
+/* the #1 repo of the day in the grid: full row, more room for the AI notes */
+.tr-card--hero { padding: 18px 18px 10px; box-shadow: inset 0 0 0 1.5px var(--c-line-3); }
+.tr-card--hero .tr-card-name { font-size: var(--fs-lead); }
+@media (min-width: 900px) {
+  .tr-card--hero { grid-column: 1 / -1; }
+  .tr-card--hero .tr-card-ai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .tr-card--hero .tr-card-ai-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

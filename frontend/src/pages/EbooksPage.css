@@ -1,0 +1,7 @@
+/* Sách (/read/books). Shelf pieces: src/shelf/shelf.css. Prefix bk-. */
+.bk-chip-t { max-width: 16em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bk-sheet-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bk-sheet-head strong { font-size: var(--fs-title); line-height: var(--lh-snug); }
+.bk-sheet-head span { color: var(--c-ink-2); font-size: var(--fs-small); }
+.bk-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-form-book { color: var(--c-ink); font-weight: var(--fw-semibold); }

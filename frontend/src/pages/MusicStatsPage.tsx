@@ -1,22 +1,25 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList } from 'recharts'
-import { imgSrc, fetchPlayStats, fetchLastfmStatus, backfillLastfmPlayCounts, fetchLastfmBackfillStatus, fetchMusicInsight } from '../api'
+import { useTranslation } from 'react-i18next'
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { fetchPlayStats, fetchLastfmStatus, backfillLastfmPlayCounts, fetchLastfmBackfillStatus, fetchMusicInsight } from '../api'
 import type { LastfmBackfillStatus } from '../api'
-import Spinner from '../components/Spinner'
+import { Button, Cover, EmptyState, PageHeader, Skeleton } from '../ui'
+import { AXIS, ChartCard, GRID, TIP_LINE } from '../ui/chart'
+import { langOf, useNames } from '../music/text'
+import { useDesktop } from '../shell/useDesktop'
+import './MusicStatsPage.css'
 
-const ACCENT = 'var(--green)'
-
-function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div style={{ background: 'var(--surface)', borderRadius: 10, padding: '14px 16px' }}>
-      <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.6, marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{title}</div>
-      {children}
-    </div>
-  )
-}
+// Thống kê nghe (/music/stats): "what has the family been listening to lately". One headline number
+// (plays in 30 days), the most-played song told as a fact, the AI note, then the top 10 as a ranked
+// list (real text: Chinese/Vietnamese titles stay readable and screen readers read it) and plays per day.
+const dayLabel = (d: string) => `${+d.slice(8, 10)}/${+d.slice(5, 7)}`
 
 export default function MusicStatsPage() {
+  const { t, i18n } = useTranslation()
+  const names = useNames()
+  const desktop = useDesktop()
+  const nf = new Intl.NumberFormat(i18n.language === 'en' ? 'en' : 'vi')
   // staleTime ngắn (30s) — khác các trang danh sách tĩnh (5 phút) — vì đây là số liệu
   // "lượt nghe" tăng theo thời gian thực khi user đang nghe nhạc; cache dài sẽ làm số liệu
   // bị đứng khi quay lại tab này ngay sau khi vừa nghe xong một bài.
@@ -29,7 +32,7 @@ export default function MusicStatsPage() {
   const insight = insightQuery.isLoading ? null : (insightQuery.data?.insight ?? '')
 
   const [backfill, setBackfill] = useState<LastfmBackfillStatus | null>(null)
-  const [backfillError, setBackfillError] = useState('')
+  const [backfillError, setBackfillError] = useState(false)
 
   // Poll backfill status while a job is running, so progress + final counts update live.
   useEffect(() => {
@@ -44,117 +47,92 @@ export default function MusicStatsPage() {
   }, [backfill?.running])
 
   const handleBackfill = () => {
-    setBackfillError('')
+    setBackfillError(false)
     backfillLastfmPlayCounts()
       .then(() => fetchLastfmBackfillStatus())
       .then(setBackfill)
-      .catch(() => setBackfillError('Không đồng bộ được — kiểm tra đã kết nối Last.fm chưa.'))
+      .catch(() => setBackfillError(true))
   }
 
   const top = stats?.top ?? []
   const daily = stats?.daily ?? []
   const topTrack = top[0]
   const totalRecent = daily.reduce((s, d) => s + d.plays, 0)
+  const maxPlays = Math.max(1, ...top.map(x => x.plays))
+
+  const sync = (
+    <Button
+      icon="lastfm" onClick={handleBackfill} disabled={!lastfmConnected || backfill?.running}
+      title={lastfmConnected ? undefined : t('mstats.lastfm_off')} className="ms-sync"
+    >
+      {backfill?.running ? t('mstats.syncing', { done: backfill.done, total: backfill.total }) : t('mstats.sync')}
+    </Button>
+  )
 
   return (
-    <div className="stats-page-body">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, margin: 0 }}>Số liệu nghe nhạc</h2>
-        <button
-          onClick={handleBackfill}
-          disabled={!lastfmConnected || backfill?.running}
-          title={lastfmConnected ? '' : 'Chưa kết nối Last.fm'}
-          style={{
-            marginLeft: 'auto', padding: '4px 14px', borderRadius: 6, border: 'none', cursor: lastfmConnected ? 'pointer' : 'not-allowed',
-            fontSize: 12, background: ACCENT, color: '#000', fontWeight: 600,
-            opacity: !lastfmConnected || backfill?.running ? 0.5 : 1,
-          }}
-        >
-          {backfill?.running ? `Đang đồng bộ… ${backfill.done}/${backfill.total}` : 'Đồng bộ Last.fm'}
-        </button>
-      </div>
-
-      {backfillError && <p style={{ color: 'var(--chart-fail)', fontSize: 12, marginBottom: 12 }}>{backfillError}</p>}
+    <div className="ms-page">
+      <PageHeader title={t('shell.music_stats')} actions={desktop ? sync : undefined} />
+      {!desktop && <div className="ms-sync-row">{sync}</div>}
+      {!lastfmConnected && lastfmQuery.isFetched && <p className="ms-note">{t('mstats.lastfm_off')}</p>}
+      {backfillError && <p className="ms-err" role="alert">{t('mstats.sync_failed')}</p>}
 
       {statsQuery.isLoading ? (
-        <div style={{ opacity: 0.5, fontSize: 13 }}><Spinner size={18} label="Đang tải…" /></div>
-      ) : top.length === 0 ? (
-        <p style={{ opacity: 0.5, fontSize: 13 }}>
-          Chưa có dữ liệu — nghe vài bài (đủ 30s trở lên) rồi quay lại đây.
-        </p>
+        <div className="ms-top" aria-busy="true">
+          <div className="ms-hero"><Skeleton width={180} /><Skeleton width={120} height={44} style={{ marginTop: 10 }} /></div>
+          <div className="ms-spot"><Skeleton shape="block" width={64} height={64} /><span className="u-grow"><Skeleton width="70%" /><Skeleton width="40%" style={{ marginTop: 8 }} /></span></div>
+        </div>
+      ) : statsQuery.isError || top.length === 0 ? (
+        <EmptyState icon="stats" title={t('mstats.empty')}>{t('mstats.empty_hint')}</EmptyState>
       ) : (
         <>
-          {/* Hero figure — the one headline number this page leads with */}
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontSize: 13, opacity: 0.6, marginBottom: 2 }}>Lượt nghe trong 30 ngày qua</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 48, fontWeight: 700, fontVariantNumeric: 'proportional-nums', lineHeight: 1.1 }}>
-              {totalRecent.toLocaleString('vi-VN')}
+          <div className="ms-top">
+            {/* the one headline number */}
+            <div className="ms-hero">
+              <span className="ui-eyebrow">{t('mstats.plays_30d')}</span>
+              <span className="ms-hero-n">{nf.format(totalRecent)}</span>
             </div>
+            {/* the #1 song, told as a fact rather than buried in the chart */}
+            {topTrack && (
+              <div className="ms-spot">
+                <Cover src={topTrack.cover_url} seed={topTrack.id} label={topTrack.title} size={64} />
+                <span className="ms-spot-txt">
+                  <span className="ui-eyebrow">{t('mstats.top_track')}</span>
+                  <span className="ms-spot-t" lang={langOf(topTrack.title)}>{names.title(topTrack.title)}</span>
+                  <span className="ms-spot-a">{names.artist(topTrack.artist_name)}</span>
+                </span>
+                <span className="ms-spot-n"><b>{nf.format(topTrack.plays)}</b>{t('mstats.plays_unit')}</span>
+              </div>
+            )}
           </div>
 
-          {/* AI-written narrative — a nice-to-have flourish, never load-bearing */}
-          {insight === null ? (
-            <p style={{ opacity: 0.35, fontSize: 13, marginBottom: 20 }}>Đang tạo nhận xét…</p>
-          ) : insight ? (
-            <p style={{
-              fontSize: 14, fontStyle: 'italic', opacity: 0.85, marginBottom: 20,
-              borderLeft: `2px solid ${ACCENT}`, paddingLeft: 12,
-            }}>
-              "{insight}"
-            </p>
-          ) : null}
+          {/* AI-written note: a nice-to-have, never load-bearing */}
+          {insight === null ? <p className="ms-note">{t('mstats.insight_loading')}</p>
+            : insight ? <blockquote className="ms-insight">{insight}</blockquote> : null}
 
-          {/* Spotlight — the #1 track, told as a fact rather than buried in the chart */}
-          {topTrack && (
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 14, background: 'var(--surface)',
-              borderRadius: 10, padding: '14px 16px', marginBottom: 20,
-            }}>
-              {topTrack.cover_url ? (
-                <img src={imgSrc(topTrack.cover_url, 80)} alt={topTrack.album_title}
-                  style={{ width: 56, height: 56, borderRadius: 6, objectFit: 'cover', flexShrink: 0 }} />
-              ) : (
-                <div style={{ width: 56, height: 56, borderRadius: 6, background: 'var(--elevated)', flexShrink: 0 }} />
-              )}
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 11, opacity: 0.6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Bài hát bạn nghe nhiều nhất</div>
-                <div style={{ fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{topTrack.title}</div>
-                <div style={{ fontSize: 13, opacity: 0.6 }}>{topTrack.artist_name}</div>
-              </div>
-              <div style={{ marginLeft: 'auto', textAlign: 'right', flexShrink: 0 }}>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 700, fontVariantNumeric: 'proportional-nums', color: ACCENT }}>{topTrack.plays}</div>
-                <div style={{ fontSize: 11, opacity: 0.6 }}>lượt nghe</div>
-              </div>
-            </div>
-          )}
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(400px, 100%), 1fr))', gap: 14 }}>
-            <ChartCard title="Top 10 bài nghe nhiều nhất">
-              <ResponsiveContainer width="100%" height={Math.max(120, top.length * 32)}>
-                <BarChart data={top} layout="vertical" margin={{ top: 0, right: 28, left: 10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                  <XAxis type="number" hide />
-                  <YAxis type="category" dataKey="title" tick={{ fontSize: 10 }} width={110} />
-                  <Tooltip
-                    cursor={{ fill: 'var(--surface-hover)' }}
-                    contentStyle={{ background: 'var(--elevated)', border: '1px solid var(--border)', color: 'var(--text)', fontSize: 12 }}
-                    formatter={(val, _name, item) => [`${val} lượt`, item.payload.artist_name]}
-                  />
-                  <Bar dataKey="plays" fill="var(--chart-1)" radius={[0, 999, 999, 0]} barSize={14} maxBarSize={24}>
-                    <LabelList dataKey="plays" position="right" style={{ fontSize: 10, fill: 'var(--text)', opacity: 0.7 }} />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+          <div className="viz-grid ms-grid">
+            <ChartCard title={t('mstats.top10')} span={6} id="ms-top10">
+              <ol className="viz-bars">
+                {top.slice(0, 10).map((x, i) => (
+                  <li key={x.id} className="viz-bar">
+                    <span className="viz-bar-n">{i + 1}</span>
+                    <span className="viz-bar-txt">
+                      <span className="viz-bar-name"><span lang={langOf(x.title)}>{names.title(x.title)}</span> <small>· {names.artist(x.artist_name)}</small></span>
+                      <span className="viz-bar-track" aria-hidden="true"><i className="viz-bar-fill" style={{ '--w': `${(x.plays / maxPlays) * 100}%` } as React.CSSProperties} /></span>
+                    </span>
+                    <span className="viz-bar-v" aria-label={t('mstats.plays_n', { n: x.plays })}>{nf.format(x.plays)}</span>
+                  </li>
+                ))}
+              </ol>
             </ChartCard>
 
-            <ChartCard title="Lượt nghe theo ngày (30 ngày, local)">
-              <ResponsiveContainer width="100%" height={200}>
-                <LineChart data={daily} margin={{ top: 0, right: 8, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
-                  <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-                  <Tooltip contentStyle={{ background: 'var(--elevated)', border: '1px solid var(--border)', color: 'var(--text)', fontSize: 12 }} />
-                  <Line type="monotone" dataKey="plays" stroke="var(--chart-1)" dot={false} strokeWidth={2} />
+            <ChartCard title={t('mstats.daily')} sub={t('mstats.daily_sub')} span={6} id="ms-daily">
+              <ResponsiveContainer width="100%" height={desktop ? 380 : 240}>
+                <LineChart data={daily} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <CartesianGrid {...GRID} />
+                  <XAxis dataKey="date" {...AXIS} tickFormatter={dayLabel} interval="preserveStartEnd" minTickGap={24} />
+                  <YAxis {...AXIS} allowDecimals={false} width={44} />
+                  <Tooltip {...TIP_LINE} labelFormatter={l => dayLabel(String(l))} formatter={v => [t('mstats.plays_n', { n: Number(v) }), '']} separator="" />
+                  <Line type="monotone" dataKey="plays" stroke="var(--viz-1)" strokeWidth={2} dot={false} activeDot={{ r: 5, stroke: 'var(--c-surface-1)', strokeWidth: 2 }} />
                 </LineChart>
               </ResponsiveContainer>
             </ChartCard>

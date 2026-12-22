@@ -78,6 +78,12 @@ const GLYPHS = {
   // Last.fm = "scrobble": broadcast waves (not the trademark logo)
   lastfm: g(<><circle cx="12" cy="12" r="1.9" /><path d="M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13" /></>),
   sound: g(<path d="M3.5 9.5c2.1 0 2.1-2 4.25-2s2.1 2 4.25 2 2.1-2 4.25-2 2.1 2 4.25 2M3.5 15.5c2.1 0 2.1-2 4.25-2s2.1 2 4.25 2 2.1-2 4.25-2 2.1 2 4.25 2" />),
+  // chat, notes, system pages (stage 4)
+  send: g(<><path d="M12 19.5V5" /><path d="M6 11l6-6 6 6" /></>),
+  history: g(<><path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3" /><path d="M4.2 4.5v3.4h3.4" /><path d="M12 8.2V12l2.8 1.8" /></>),
+  refresh: g(<><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" /><path d="M19.6 4.4v3.8h-3.8" /></>),
+  logout: g(<><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10" /><path d="M14.5 8l4 4-4 4M18.5 12H9.5" /></>),
+  lock: g(<><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" /><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5" /></>),
 } satisfies Record<string, Glyph>
 
 export type IconName = keyof typeof GLYPHS

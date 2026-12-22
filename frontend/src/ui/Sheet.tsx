@@ -5,7 +5,8 @@ import './Sheet.css'
 
 // While any sheet is open the app behind it is inert: no focus, no clicks, no screen-reader reading.
 let inertCount = 0
-function setAppInert(on: boolean) {
+/** Shared counter with DialogContext's confirm/prompt, so a dialog over a sheet keeps the app inert. */
+export function setAppInert(on: boolean) {
   const root = document.getElementById('root')
   inertCount = Math.max(0, inertCount + (on ? 1 : -1))
   if (root) { if (inertCount) root.setAttribute('inert', ''); else root.removeAttribute('inert') }

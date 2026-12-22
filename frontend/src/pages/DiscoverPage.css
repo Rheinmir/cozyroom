@@ -1,0 +1,56 @@
+/* Khám phá. Uses the music screens' pieces (mu-page gutters, mu-sec, tiles, TrackRow); only its own parts here. */
+
+/* library figures: three 44 px pills, each opens its full list */
+.dc-stats { display: flex; gap: 8px; margin: 0 -16px 16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.dc-stats::-webkit-scrollbar { display: none; }
+.dc-stats > * { flex: none; }
+.dc-stat {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 16px; border-radius: var(--r-pill);
+  background: var(--c-surface-2); color: var(--c-ink) !important; font-size: var(--fs-small); font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast);
+}
+.dc-stat:active { background: var(--c-surface-3); }
+@media (hover: hover) { .dc-stat:hover { background: var(--c-surface-3); } }
+
+/* featured albums: phone = a swipeable row of cards (the next one peeks), desktop = three across */
+.dc-hero {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 0 -16px; padding: 2px 16px 10px;
+}
+.dc-hero::-webkit-scrollbar { display: none; }
+.dc-hero-card, .dc-hero-sk {
+  flex: none; width: 86%; max-width: 360px; min-height: 136px; scroll-snap-align: start; border-radius: var(--r-l) !important;
+}
+.dc-hero-card {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 12px 10px 12px 12px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 18px 36px -20px var(--cc-sh);
+  -webkit-tap-highlight-color: transparent; transition: transform var(--dur-fast) var(--ease-out);
+}
+.dc-hero-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(90% 140% at 0% 0%, var(--cc-g1), transparent 65%), radial-gradient(70% 120% at 100% 100%, var(--cc-g2), transparent 70%);
+}
+.dc-hero-card:active { transform: scale(.98); }
+.dc-hero-cover { border-radius: var(--r-m); box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .6); }
+.dc-hero-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dc-hero-t {
+  font-size: var(--fs-lead); font-weight: var(--fw-bold); line-height: var(--lh-title); letter-spacing: -.01em; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.dc-hero-a { font-size: var(--fs-small); line-height: var(--lh-snug); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dc-hero-go { width: 22px; height: 22px; flex: none; color: var(--cc-mu); }
+
+.dc-play { flex: none; }
+.dc-rows { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+@media (min-width: 900px) {
+  .dc-stats { margin: 0 0 20px; padding: 0; flex-wrap: wrap; overflow: visible; }
+  .dc-hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; overflow: visible; }
+  .dc-hero-card, .dc-hero-sk { width: auto; max-width: none; min-height: 152px; }
+  .dc-hero-card { padding: 16px 14px 16px 16px; }
+  @media (hover: hover) { .dc-hero-card:hover { transform: translateY(-2px); } .dc-hero-card:hover .dc-hero-t { text-decoration: underline; text-underline-offset: 3px; } }
+  .dc-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .dc-rows .ui-row-main { padding-left: 8px; }
+}
+@media (min-width: 1400px) { .dc-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
