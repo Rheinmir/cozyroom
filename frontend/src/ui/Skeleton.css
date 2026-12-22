@@ -1,0 +1,12 @@
+.ui-skel {
+  display: block; flex: none;
+  background: linear-gradient(100deg, var(--c-skel) 30%, var(--c-skel-2) 50%, var(--c-skel) 70%) 0 0 / 300% 100%;
+  animation: ui-skel 1.4s ease-in-out 2 both;   /* two sweeps, then still */
+}
+.ui-skel--line { height: 12px; border-radius: 6px; }
+.ui-skel--block { border-radius: var(--r-s); }
+.ui-skel--circle { border-radius: 50%; }
+.ui-skel-rows { display: flex; flex-direction: column; }
+.ui-skel-row { display: flex; align-items: center; gap: 13px; min-height: 62px; }
+.ui-skel-txt { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+@keyframes ui-skel { from { background-position: 100% 0; } to { background-position: 0 0; } }

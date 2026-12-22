@@ -1,0 +1,12 @@
+.ui-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
+  min-height: var(--tap); padding: 0 17px; border: 0; border-radius: 22px;
+  font: inherit; font-size: var(--fs-body); font-weight: var(--fw-semibold); white-space: nowrap;
+  color: var(--c-ink); background: var(--c-surface-2); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.ui-chip .ui-icon { width: 20px; height: 20px; }
+.ui-chip--round { width: var(--tap); padding: 0; }
+.ui-chip--round .ui-icon { width: 22px; height: 22px; }
+.ui-chip--outline { background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line-2); }
+.ui-chip[aria-pressed="true"] { background: var(--c-ink); color: var(--c-bg); box-shadow: none; }

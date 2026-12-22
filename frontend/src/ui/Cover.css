@@ -1,0 +1,38 @@
+/* Cover: real art gets an edge light; a missing cover is a designed "pressing" (colour field from the
+   id, record grooves, first letter) — never a grey error box or a broken-image icon (FE-D08). */
+.ui-cover {
+  position: relative; display: block; flex: none; overflow: hidden; isolation: isolate;
+  border-radius: var(--r-s); background: var(--c-surface-2);
+}
+.ui-cover--fluid { width: 100%; height: auto; aspect-ratio: 1; }
+.ui-cover--round { border-radius: 50%; }
+.ui-cover--depth { box-shadow: 0 2px 4px rgba(0, 0, 0, .18), 0 20px 36px -18px var(--cc-sh); }
+.ui-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-cover::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--c-tile-ring);
+  background: linear-gradient(150deg, var(--c-gloss), transparent 42%);
+}
+
+.ui-cover--fb {
+  container-type: size; color: #fff;
+  background:
+    radial-gradient(120% 90% at 12% 8%, var(--fb-a), transparent 62%),
+    radial-gradient(110% 100% at 100% 100%, var(--fb-c), transparent 58%),
+    var(--fb-b);
+}
+.ui-cover-grooves {
+  position: absolute; right: -38%; bottom: -38%; width: 100%; height: 100%; border-radius: 50%; z-index: 0; opacity: .34;
+  background:
+    repeating-radial-gradient(circle, rgba(255, 255, 255, .55) 0 .6px, transparent .6px 4.5%),
+    radial-gradient(circle, rgba(0, 0, 0, .35) 0 16%, transparent 16.5%);
+}
+.ui-cover-dash { position: absolute; left: 11cqi; top: 10cqi; z-index: 1; width: 16cqi; height: 2.2cqi; border-radius: 2cqi; background: rgba(255, 255, 255, .7); }
+.ui-cover-glyph {
+  position: absolute; left: 11cqi; bottom: 6cqi; z-index: 1;
+  font-weight: var(--fw-heavy); font-size: 56cqi; line-height: 1; letter-spacing: -.04em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .28);
+}
+.ui-cover-glyph[lang] { font-weight: var(--fw-bold); font-size: 50cqi; bottom: 9cqi; }
+.ui-cover--round .ui-cover-glyph { left: 50%; bottom: 50%; transform: translate(-50%, 50%); font-size: 46cqi; }
+.ui-cover--round .ui-cover-dash { display: none; }

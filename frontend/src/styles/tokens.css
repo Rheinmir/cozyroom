@@ -1,0 +1,197 @@
+/* ==================================================================
+   Design tokens, skin A1 "Bìa" (frontend/prototypes/redesign-2212/a-skins/a1-bia.html).
+   Themes: dark (default, :root) · light · warm (:root[data-theme="light|warm"]).
+   theme.ts and the inline script in index.html set data-theme; keep the 3 names in sync.
+
+   Naming (every new component uses ONLY these; never a literal colour):
+     --c-*    colour roles          --sp-*  spacing (4/8 grid)   --r-*   radii
+     --fs-* / --lh-* / --fw-*      type scale                    --sh-*  elevation
+     --dur-* / --ease-*            motion                        --z-*   layers
+     --safe-*                      iPhone safe areas             --cc-*  cover colour (set at runtime)
+   Contrast (WCAG, checked by src/ui/coverColor.check.ts against this file):
+     ink ≥ 13:1, ink-2 ≥ 6:1, ink-3 ≥ 4.5:1 on every surface level; accent and danger ≥ 4.5:1 as text
+     on every surface; on-accent / on-danger ≥ 4.5:1 on their fill.
+   ================================================================== */
+
+:root {
+  /* ── type ── system font = 0 bytes on iPhone (no download after a deploy, FE-P11) */
+  --font-sans: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", "WenQuanYi Zen Hei";
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-micro: 12px;     /* smallest text anywhere (tab labels, eyebrows) */
+  --fs-caption: 13px;   /* sub-lines on cards, times */
+  --fs-small: 14px;     /* row sub-line, links */
+  --fs-body: 15px;      /* default body */
+  --fs-title: 16px;     /* row title, sheet actions */
+  --fs-input: 17px;     /* inputs: ≥ 16 px or iOS zooms (FE-M01) */
+  --fs-lead: 19px;      /* card title */
+  --fs-h3: 22px;        /* section heading (phone) */
+  --fs-h2: 25px;        /* now-playing title (phone) */
+  --fs-h1: 30px;        /* page title (phone) */
+  --fs-display: 40px;   /* page title (desktop) */
+  --lh-title: 1.25;     /* ≥ 1.25: stacked Vietnamese diacritics (Ể, Ỗ) never clip */
+  --lh-snug: 1.3;
+  --lh-body: 1.45;
+  --lh-loose: 1.55;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800;
+  --ls-tight: -0.02em;  /* big titles */
+  --ls-caps: 0.09em;    /* uppercase eyebrows */
+
+  /* ── spacing: 4/8 grid ── */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+  --tap: 44px;          /* minimum touch target (FE-A05) */
+
+  /* ── radii ── */
+  --r-xs: 6px; --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px;
+
+  /* ── motion: transform/opacity only; durations drop to ~0 with prefers-reduced-motion ── */
+  --dur-fast: 150ms; --dur-base: 250ms; --dur-slow: 400ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.16, 1, .3, 1);
+
+  /* ── layers ── */
+  --z-content: 1; --z-sticky: 2; --z-sidebar: 10; --z-float: 15; --z-dock: 20;
+  --z-now: 40; --z-scrim: 60; --z-sheet: 61; --z-toast: 70;
+
+  /* ── shell sizes + iPhone safe areas (FE-M03) ── */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --tab-h: 60px; --mini-h: 66px; --bar-h: 92px; --side-w: 256px;
+
+  /* ── colour: dark (default) ── */
+  --c-bg: #0b0b0d;            /* page canvas */
+  --c-surface-1: #141417;     /* cards, sheet, menu, sidebar */
+  --c-surface-2: #1e1e23;     /* fields, chips, pressed rows, nested zones */
+  --c-surface-3: #292930;     /* strongest fill: tracks of sliders, selected segment base */
+  --c-ink: #f6f5f2;           /* primary text */
+  --c-ink-2: #c3c1ba;         /* secondary text */
+  --c-ink-3: #9a9892;         /* tertiary text (still AA on surface-3) */
+  --c-line: rgba(255, 255, 255, .085);
+  --c-line-2: rgba(255, 255, 255, .14);
+  --c-line-3: rgba(255, 255, 255, .24);
+  --c-accent: #9fd5c6;        /* default; useCoverAccent() overrides it on <html> from the playing cover */
+  --c-on-accent: #0b0b0d;
+  --c-danger: #ff8b7e;
+  --c-on-danger: #0b0b0d;
+  --c-focus: var(--c-accent);
+  --c-scrim: rgba(0, 0, 0, .6);
+  --c-glass: rgba(14, 14, 17, .86);   /* tab bar / docked search (backdrop-filter behind it) */
+  --c-tile-ring: rgba(255, 255, 255, .09);
+  --c-gloss: rgba(255, 255, 255, .07);
+  --c-skel: #1d1d22; --c-skel-2: #26262c;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .35), 0 18px 40px -12px rgba(0, 0, 0, .7);
+  --amb-wash: linear-gradient(rgba(11, 11, 13, .06), rgba(11, 11, 13, .16));
+
+  /* ── cover colour: defaults until a cover tone is applied (coverToneStyle() sets these inline) ── */
+  --cc-bg: var(--c-surface-2); --cc-fg: var(--c-ink); --cc-mu: var(--c-ink-2);
+  --cc-g1: var(--c-surface-2); --cc-g2: var(--c-surface-2); --cc-sh: rgba(0, 0, 0, .6);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --c-bg: #f6f4f0;
+  --c-surface-1: #ffffff;
+  --c-surface-2: #ece9e3;
+  --c-surface-3: #e1ddd5;
+  --c-ink: #131316;
+  --c-ink-2: #4b4944;
+  --c-ink-3: #625f59;
+  --c-line: rgba(20, 18, 12, .09);
+  --c-line-2: rgba(20, 18, 12, .16);
+  --c-line-3: rgba(20, 18, 12, .28);
+  --c-accent: #1f5a4e;
+  --c-on-accent: #ffffff;
+  --c-danger: #b3261e;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(20, 18, 12, .42);
+  --c-glass: rgba(246, 244, 240, .88);
+  --c-tile-ring: rgba(0, 0, 0, .07);
+  --c-gloss: rgba(255, 255, 255, .16);
+  --c-skel: #e7e3dc; --c-skel-2: #efece6;
+  --sh-1: 0 1px 2px rgba(30, 24, 10, .08);
+  --sh-2: 0 2px 6px rgba(30, 24, 10, .08), 0 18px 40px -14px rgba(30, 24, 10, .28);
+  --amb-wash: linear-gradient(rgba(246, 244, 240, .08), rgba(246, 244, 240, .2));
+  --cc-sh: rgba(30, 24, 10, .28);
+  color-scheme: light;
+}
+
+/* Warm = "evening lamp": the light structure pulled toward amber paper and brown ink.
+   For the family member who reads lyrics at night and finds white paper glaring. */
+:root[data-theme="warm"] {
+  --c-bg: #f4e8d6;
+  --c-surface-1: #fcf5ea;
+  --c-surface-2: #eadcc5;
+  --c-surface-3: #dfcdb2;
+  --c-ink: #24170c;
+  --c-ink-2: #55402b;
+  --c-ink-3: #69523b;
+  --c-line: rgba(90, 55, 20, .12);
+  --c-line-2: rgba(90, 55, 20, .2);
+  --c-line-3: rgba(90, 55, 20, .32);
+  --c-accent: #763a0c;
+  --c-on-accent: #ffffff;
+  --c-danger: #982a18;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(40, 24, 8, .45);
+  --c-glass: rgba(244, 232, 214, .9);
+  --c-tile-ring: rgba(60, 30, 0, .08);
+  --c-gloss: rgba(255, 250, 240, .18);
+  --c-skel: #eadcc6; --c-skel-2: #f1e6d4;
+  --sh-1: 0 1px 2px rgba(60, 35, 10, .1);
+  --sh-2: 0 2px 6px rgba(60, 35, 10, .1), 0 18px 40px -14px rgba(60, 35, 10, .32);
+  --amb-wash: linear-gradient(rgba(244, 232, 214, .1), rgba(244, 232, 214, .22));
+  --cc-sh: rgba(60, 35, 10, .32);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; }
+}
+
+/* ── Legacy bridge (remove in the stage that empties index.css) ──
+   index.css defines its own tokens on :root (and :root:not([data-theme="warm"]) for the B/W kit).
+   Custom properties inherit, so re-declaring them on <body> wins for everything rendered inside the
+   app without touching index.css, and the old pages pick up the A1 palette in all three themes.
+   Only pairs that are safe are bridged: text and surfaces that index.css always uses together.
+   Not bridged on purpose: --green/--purple (buttons hard-code #000 text next to them; dark/light
+   still reach the new ink through --bw-ink), --accent/--accent-rgb (likes, ember spinner),
+   --chart-* (data colours), --radius, --font-display, --warm-acc*. */
+body {
+  --bg: var(--c-bg);
+  --surface: var(--c-surface-1);
+  --elevated: var(--c-surface-2);
+  --surface-hover: var(--c-surface-2);
+  --border: var(--c-line-2);
+  --border-strong: var(--c-line-3);
+  --hairline: var(--c-line);
+  --hairline-strong: var(--c-line-2);
+  --glass-fill: var(--c-surface-1);
+  --glass-fill-2: var(--c-surface-2);
+  --glass-fill-strong: var(--c-surface-3);
+  --text: var(--c-ink);
+  --text-muted: var(--c-ink-2);
+  --text-faint: var(--c-ink-3);
+  --sidebar-glass: var(--c-surface-1);
+  --header-glass: var(--c-bg);
+  --player-glass: var(--c-surface-1);
+  --chrome-glass: var(--c-surface-1);
+  /* B/W kit roles (dark + light) */
+  --bw-bg: var(--c-bg);
+  --bw-surface: var(--c-surface-1);
+  --bw-raised: var(--c-surface-2);
+  --bw-track: var(--c-surface-3);
+  --bw-line: var(--c-line-2);
+  --bw-line-2: var(--c-line-3);
+  --bw-ink: var(--c-ink);
+  --bw-ink-2: var(--c-ink-2);
+  --bw-ink-3: var(--c-ink-2);
+  --bw-ink-4: var(--c-ink-3);
+  --bw-on-ink: var(--c-bg);
+  --bw-font: var(--font-sans);
+  /* warm "music dashboard" sidebar card → the warm surface */
+  --warm-side: var(--c-surface-1);
+  --warm-side-ink: var(--c-ink);
+}

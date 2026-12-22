@@ -238,5 +238,11 @@
   },
   "lang": {
     "switch": "🇬🇧 EN"
+  },
+  "ui": {
+    "back": "Quay lại",
+    "close": "Đóng",
+    "more_options": "Tuỳ chọn khác",
+    "loading": "Đang tải…"
   }
 }

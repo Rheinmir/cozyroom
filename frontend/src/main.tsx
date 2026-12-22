@@ -2,6 +2,9 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
+// A1 "Bìa" design tokens + base first; the old index.css still loads after them until it is emptied
+import './styles/tokens.css'
+import './styles/base.css'
 import './index.css'
 import './i18n/i18n'
 

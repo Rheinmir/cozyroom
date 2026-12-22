@@ -1,0 +1,48 @@
+/* Base layer for the A1 "Bìa" UI: reset, typography, focus ring, reduced motion, utilities.
+   Loaded after tokens.css and BEFORE index.css (main.tsx). Selectors stay low-specificity so the
+   old pages keep their own rules until index.css is emptied; the few `html body` rules are the
+   exceptions noted inline. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--c-bg); }
+/* `html body` beats index.css's `body { font-family: 'Geist' … }` (warm theme), so every theme uses
+   the system font (0 bytes on iPhone); size/line-height stay with the old pages until stage 4. */
+html body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { margin: 0; background: var(--c-bg); color: var(--c-ink); }
+/* Body size/line-height (--fs-body / --lh-body) are NOT set globally yet: index.css lays the old pages
+   out at 14 px / normal. New components set their own type from the scale; the shell (stage 2) sets
+   them on its root. Same for img/svg display and form-control fonts. */
+
+/* Chinese/Japanese titles: a CJK face before the Latin fallbacks, a hair of tracking. */
+:lang(zh), :lang(ja), [lang="zh"], [lang="ja"] { font-family: var(--font-cjk), var(--font-sans); letter-spacing: .01em; }
+
+/* Headings: tight but never below 1.25, so Vietnamese stacked diacritics do not clip on 2-line titles. */
+.ui-h1 { font-size: var(--fs-h1); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: -.028em; }
+.ui-h2 { font-size: var(--fs-h3); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: var(--ls-tight); }
+.ui-eyebrow { font-size: var(--fs-micro); font-weight: var(--fw-heavy); line-height: var(--lh-snug); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-ink-2); }
+@media (min-width: 900px) { .ui-h1 { font-size: var(--fs-display); letter-spacing: -.035em; } .ui-h2 { font-size: 26px; } }
+
+/* Keyboard focus (FE-A03). index.css still forces its own ring with !important on a/button/input;
+   both are visible, and the new ring takes over once index.css is emptied. */
+:focus-visible { outline: 2.5px solid var(--c-focus); outline-offset: 2px; }
+
+/* Reduced motion: no transitions, animations run once and end at once. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ── utilities ── */
+.u-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.u-num { font-variant-numeric: tabular-nums; }
+.u-truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.u-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.u-row { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.u-stack { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.u-grow { flex: 1; min-width: 0; }
+.u-muted { color: var(--c-ink-2); }
+
+/* Text on a cover's colour (mini player, "Nghe tiếp", Now Playing): put coverToneStyle(tone) on the same
+   element. Every pair here is proven ≥ 7:1 / ≥ 4.5:1 by src/ui/coverColor.check.ts. */
+.ui-tone { background-color: var(--cc-bg); color: var(--cc-fg); }
+.ui-tone .u-muted, .ui-tone .ui-row-sub { color: var(--cc-mu); }
+.ui-tone .ui-icon-btn--solid { background: var(--cc-fg); color: var(--cc-bg); }

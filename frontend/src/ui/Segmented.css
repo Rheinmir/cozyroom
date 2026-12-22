@@ -1,0 +1,15 @@
+.ui-seg { display: flex; padding: 3px; gap: 2px; border-radius: var(--r-m); background: var(--c-surface-2); }
+.ui-seg-btn {
+  flex: 1; min-width: 0; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2);
+  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.ui-seg-btn .ui-icon { width: 18px; height: 18px; }
+.ui-seg-btn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-seg-btn[aria-pressed="true"] { background: var(--c-surface-1); color: var(--c-ink); box-shadow: var(--sh-1); }
+/* On a cover-coloured surface (.ui-tone): selected = cover ink pill, like the prototype's Now Playing tabs */
+.ui-tone .ui-seg { background: color-mix(in srgb, var(--cc-fg) 11%, transparent); border-radius: var(--r-xl); padding: 4px; }
+.ui-tone .ui-seg-btn { color: var(--cc-fg); border-radius: 22px; }
+.ui-tone .ui-seg-btn[aria-pressed="true"] { background: var(--cc-fg); color: var(--cc-bg); box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .5); }

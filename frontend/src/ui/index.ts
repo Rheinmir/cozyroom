@@ -1,0 +1,13 @@
+// Shared UI kit for skin A1 "Bìa". Tokens: src/styles/tokens.css · base: src/styles/base.css.
+export { Icon, ICON_NAMES, type IconName, type IconProps } from './Icon'
+export { Cover, coverWidth, type CoverProps } from './Cover'
+export { Button, IconButton, type ButtonProps, type IconButtonProps } from './Button'
+export { Segmented, type SegmentedProps, type SegmentedOption } from './Segmented'
+export { Chip, type ChipProps } from './Chip'
+export { TrackRow, type TrackRowProps } from './TrackRow'
+export { Sheet, Menu, MenuItem, type SheetProps, type MenuItemProps } from './Sheet'
+export { Skeleton, SkeletonRows, type SkeletonProps } from './Skeleton'
+export { EmptyState, type EmptyStateProps } from './EmptyState'
+export { PageHeader, type PageHeaderProps } from './PageHeader'
+export { toneFor, coverToneStyle, fallbackArt, looksLikeId, contrast, type CoverTone, type ThemeName } from './coverColor'
+export { useCoverTone, useCoverAccent, useThemeName, loadCoverCells, cachedCoverCells } from './useCoverColor'

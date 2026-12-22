@@ -1,0 +1,35 @@
+.ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: var(--tap); padding: 0 18px; border: 0; border-radius: var(--r-pill);
+  font: inherit; font-size: var(--fs-body); font-weight: var(--fw-bold); line-height: var(--lh-snug);
+  color: var(--c-ink); background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.ui-btn:active { transform: scale(.96); }
+.ui-btn:disabled { cursor: default; opacity: .55; transform: none; }
+.ui-btn .ui-icon { width: 20px; height: 20px; }
+.ui-btn-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-btn--solid { background: var(--c-accent); color: var(--c-on-accent); }
+.ui-btn--soft { background: color-mix(in srgb, var(--c-ink) 10%, transparent); }
+.ui-btn--ghost { padding: 0 12px; color: var(--c-ink-2); }
+.ui-btn--ghost:hover { color: var(--c-ink); }
+.ui-btn--block { display: flex; width: 100%; }
+@media (min-width: 900px) { .ui-btn { min-height: 48px; padding: 0 24px; font-size: var(--fs-title); } }
+
+.ui-icon-btn {
+  display: grid; place-items: center; flex: none; padding: 0; border: 0; border-radius: 50%;
+  color: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast);
+}
+.ui-icon-btn:active { transform: scale(.92); }
+.ui-icon-btn:disabled { cursor: default; opacity: .45; transform: none; }
+.ui-icon-btn--md { width: 44px; height: 44px; }
+.ui-icon-btn--md .ui-icon { width: 24px; height: 24px; }
+.ui-icon-btn--lg { width: 56px; height: 56px; }
+.ui-icon-btn--lg .ui-icon { width: 28px; height: 28px; }
+.ui-icon-btn--xl { width: 78px; height: 78px; }
+.ui-icon-btn--xl .ui-icon { width: 34px; height: 34px; }
+.ui-icon-btn--soft { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-icon-btn--solid { background: var(--c-ink); color: var(--c-bg); box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .55); }
+.ui-icon-btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 16%, transparent); }
+@media (hover: hover) { .ui-icon-btn--plain:hover { background: color-mix(in srgb, currentColor 8%, transparent); } }
