@@ -22,6 +22,9 @@ spec:
                     operator: NotIn
                     values:
                       - rhein-e2144g-p630-16-256
+                      # 22/12/2026: through this node audio streamed at 54 KB/s and the JS bundle took 25 s,
+                      # so songs stalled mid-track. Frontend runs next to the backend instead.
+                      - rhein-k8s-s2-2698bv3-k620-8-128
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
