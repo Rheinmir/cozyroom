@@ -57,9 +57,9 @@ export default function BackButton({
     let tries = 0
     let retry: ReturnType<typeof setTimeout> | undefined
     const attach = () => {
-      // AppRoutes owns `.main` (the real scroll container); find it from the DOM
+      // AppShell owns `.app-main` (the real scroll container); find it from the DOM
       // rather than a ref so this component stays self-contained.
-      scroller = document.querySelector<HTMLElement>('.main')
+      scroller = document.querySelector<HTMLElement>('.app-main')
       if (!scroller) {
         if (tries++ < 20) retry = setTimeout(attach, 50)
         return

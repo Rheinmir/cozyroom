@@ -1,0 +1,57 @@
+/* Desktop player bar: the playing cover's colour, full width under sidebar + content. */
+.pbar {
+  position: relative; isolation: isolate; z-index: var(--z-dock);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 24px;
+  height: var(--bar-h); padding: 0 24px 0 14px;
+  box-shadow: 0 -1px 0 var(--c-line);
+  font-size: var(--fs-body); line-height: var(--lh-snug);
+}
+.pbar::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 220% at 0% 50%, var(--cc-g1), transparent 70%), radial-gradient(40% 200% at 100% 50%, var(--cc-g2), transparent 70%);
+}
+.pbar-open {
+  min-width: 0; max-width: 380px; height: 74px; display: flex; align-items: center; gap: 14px;
+  padding: 0 8px 0 6px; border: 0; border-radius: var(--r-m); background: none; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+/* hover underlines the title instead of tinting the box: a tint would eat the artist line's contrast margin */
+.pbar-open:hover .pbar-title { text-decoration: underline; text-underline-offset: 3px; }
+.pbar-cover { border-radius: 12px; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .6); }
+.pbar-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pbar-title, .pbar-artist { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.3; }
+.pbar-title { font-size: var(--fs-title); font-weight: var(--fw-bold); color: var(--cc-fg); }
+.pbar-artist { font-size: var(--fs-caption); color: var(--cc-mu); }
+
+.pbar-center { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pbar-ctrls { display: flex; align-items: center; gap: 6px; }
+.pbar .pbar-pp { width: 46px; height: 46px; }
+.pbar .pbar-pp .ui-icon { width: 22px; height: 22px; }
+.pbar-seekrow {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  font-size: var(--fs-micro); font-weight: var(--fw-semibold); color: var(--cc-mu);
+}
+/* seek: a native range drawn as a 4 px track; played part in the cover ink */
+.pbar-seek {
+  flex: 1; min-width: 0; height: 28px; margin: 0; padding: 0; background: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none; color: var(--cc-fg);
+}
+.pbar-seek::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--cc-fg) var(--pct, 0%), color-mix(in srgb, var(--cc-fg) 22%, transparent) var(--pct, 0%));
+}
+.pbar-seek::-moz-range-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--cc-fg) 22%, transparent); }
+.pbar-seek::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--cc-fg); }
+.pbar-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--cc-fg); border: 0; }
+.pbar-seek::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--cc-fg); border: 0; }
+.app-shell .pbar-seek:focus-visible { outline: 2px solid var(--cc-fg) !important; outline-offset: 2px; border-radius: 4px; }
+
+.pbar-extra { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.pbar-x {
+  height: 44px; padding: 0 15px; border: 0; border-radius: 22px; display: inline-flex; align-items: center; gap: 8px;
+  font: inherit; font-weight: var(--fw-bold); font-size: var(--fs-small); color: var(--cc-fg); cursor: pointer; white-space: nowrap;
+  background: color-mix(in srgb, var(--cc-fg) 13%, transparent);
+}
+.pbar-x .ui-icon { width: 18px; height: 18px; }
+.pbar-x[aria-pressed="true"] { background: var(--cc-fg); color: var(--cc-bg); }
+@media (max-width: 1180px) { .pbar-x span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .pbar-x { padding: 0 13px; } }

@@ -3,6 +3,7 @@
 //
 //   node scripts/fe-ui-check.mjs [--dist ../backend/dist] [--shots DIR]
 //   node scripts/fe-ui-check.mjs --self-test    put each bug back on purpose: every check must fail
+//   node scripts/fe-ui-check.mjs --only FE-A07  run only the checks whose name contains the text
 //
 // Exit 0 pass, 1 violation, 2 could not run. Playwright: frontend/node_modules, else $PW_DIR.
 import fs from 'node:fs'
@@ -16,6 +17,7 @@ const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : proc
 const DIST = path.resolve(arg('--dist') ?? path.join(HERE, '../../backend/dist'))
 const SHOTS = arg('--shots')
 const SELF = process.argv.includes('--self-test')
+const ONLY = arg('--only')   // run only the checks whose name contains this text (debugging)
 const die = m => { console.error('fe-ui-check: ' + m); process.exit(2) }
 let chromium
 for (const from of [import.meta.url, path.join(process.env.PW_DIR || '/home/olive/pw973', 'x.js')]) {
@@ -41,6 +43,9 @@ const API = [
   [/^\/playlists$/, () => [{ id: 'p1', name: 'Đi ngủ', track_ids: ['t2'] }, { id: 'p2', name: 'Nấu ăn', track_ids: [] }]],
   [/^\/playlists\/\w+\/tracks$/, () => TRACKS.slice(0, 12)],
   [/^\/lastfm\/status$/, () => ({ connected: false, username: '', configured: false })],
+  // AI stats page: an empty but well-formed answer (a bare [] froze the page; the real API sends this shape)
+  [/^\/ai\/stats$/, () => ({ actions: [], all_models: [], daily: [], failures: [], hourly: [], models: [], providers: [], summary: { total: 0, failed: 0, tokens_in: 0, tokens_out: 0, avg_ms: 0 } })],
+  [/^\/ai\/extremes$/, () => ({})],
   [/^\/lyrics\/detect-language$/, () => ({ lang: 'en', confidence: 0.99 })],
   // The translation answers for OTHER lyrics that share only the last line (the WATCH ME bug).
   [/^\/lyrics\/\w+\/translate$/, () => ({ source: 'lrclib', orig: ['A line of another song', 'One more foreign line', LINES[2]], lines: ['DỊCH NHẦM 1', 'DỊCH NHẦM 2', 'DỊCH ĐÚNG'] })],
@@ -94,6 +99,8 @@ const openNow = async (route, { device = PHONE, theme = 'dark', bug = {}, player
   const p = await ctx.newPage()
   p.setDefaultTimeout(15_000)
   p.api = {}
+  p.errors = []
+  p.on('pageerror', e => p.errors.push(e.message.split('\n')[0]))
   p.on('request', r => { const u = new URL(r.url()); if (/^\/api\//.test(u.pathname) && r.method() === 'GET') p.api[u.pathname] = (p.api[u.pathname] ?? 0) + 1 })
   await p.goto(BASE + route)
   if (bug.css) await p.addStyleTag({ content: bug.css })
@@ -139,23 +146,23 @@ const firstOf = { '/music': '.artist-card' }
 // ── Checks: each returns a list of violations. `bug` puts the original fault back (--self-test). ──
 const CHECKS = {
   'FE-A07 a field draws one outline': {
-    bug: { css: '.mobile-search-island .search-bar{box-shadow:inset 0 0 0 1px #888!important}.mobile-search-island .search-input{border:1px solid #888!important}' },
-    run: async bug => (await Promise.all(['dark', 'light', 'warm'].flatMap(theme => [PHONE, DESKTOP].map(async device => {
+    bug: { css: '.sf{box-shadow:inset 0 0 0 1px #888!important}.sf .sf-input{border:1px solid #888!important}' },
+    run: async bug => (await Promise.all(['dark', 'light', 'warm'].flatMap(theme => [PHONE, DESKTOP].flatMap(device => ['/music/tracks', '/music/search?q=bai'].map(async route => {
       const bad = []
-      const p = await open('/music/tracks', { theme, device, bug })
+      const p = await open(route, { theme, device, bug })
       for (const el of await p.locator(FIELDS).all()) {
         if (!await el.isVisible()) continue
         const rest = await el.evaluate(countEdges)
         await el.focus(); await p.waitForTimeout(250)
         // on focus the ring may be added to the same box that already has the line
         const focus = await el.evaluate(countEdges)
-        for (const [state, e] of [['rest', rest], ['focus', focus]]) if (e.length > 1) bad.push(`${theme} ${device === PHONE ? 'phone' : 'desktop'} ${state}: ${e.join(' | ')}`)
+        for (const [state, e] of [['rest', rest], ['focus', focus]]) if (e.length > 1) bad.push(`${route} ${theme} ${device === PHONE ? 'phone' : 'desktop'} ${state}: ${e.join(' | ')}`)
       }
       await p.context().close(); return bad
-    })))).flat(),
+    }))))).flat(),
   },
   'FE-A08 a phone screen shows one search box': {
-    bug: { css: '.tl-search{display:block!important}' },
+    bug: { css: '.app-side{display:flex!important}' },
     run: async bug => (await Promise.all(ROUTES.map(async r => {
       const p = await open(r, { bug, wait: firstOf[r] })
       const n = await p.locator('input[type=search]').evaluateAll(l => l.filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().width > 0).map(e => e.className))
@@ -182,15 +189,15 @@ const CHECKS = {
     },
   },
   'FE-A11 mini-player text stays readable over the moving progress fill': {
-    bug: { css: '.player-mini .player-mini-artist{color:rgba(128,128,128,.6)!important}' },
+    bug: { css: '.mini .mini-artist{color:rgba(128,128,128,.6)!important}' },
     run: async bug => (await Promise.all(['dark', 'light', 'warm'].map(async theme => {
-      const p = await open('/music/tracks', { theme, bug, player: true, wait: '.player-mini-artist' })
-      await p.addStyleTag({ content: '.player-mini *{--pct:60%!important}' })
+      const p = await open('/music/tracks', { theme, bug, player: true, wait: '.mini-artist' })
+      await p.addStyleTag({ content: '.mini, .mini *{--pct:60%!important}' })
       const bad = []
-      for (const sel of ['.player-mini-track', '.player-mini-artist']) {
+      for (const sel of ['.mini-title', '.mini-artist']) {
         const el = p.locator(sel), color = await el.evaluate(e => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [...d] })
         // What is painted behind the text: same box, text made transparent, at a few moments of the animation
-        const hide = await p.addStyleTag({ content: `.player-mini ${sel}{color:transparent!important;transition:none!important}` })
+        const hide = await p.addStyleTag({ content: `.mini ${sel}{color:transparent!important;transition:none!important}` })
         let worst = 99
         for (let i = 0; i < 4; i++) {
           const box = await el.boundingBox(), d = await pixels(p, await p.screenshot({ clip: box }))
@@ -267,12 +274,89 @@ const CHECKS = {
       await p.context().close(); return n ? [`${r}: ${n} broken images`] : []
     }))).flat(),
   },
+  // ── App shell (A1). Not rule ids yet: they guard the navigation model of the redesign. ──
+  'shell: the phone tab bar has 4 tabs of at least 44 px, each opening its page': {
+    bug: { css: '.app-tab{height:36px!important}' },
+    run: async bug => {
+      const p = await open('/music/albums/al1', { bug })
+      const tabs = await p.locator('.app-tabs .app-tab').evaluateAll(l => l.filter(e => e.checkVisibility()).map(e => { const q = e.getBoundingClientRect(); return [e.dataset.tab, Math.round(q.width), Math.round(q.height)] }))
+      const want = { home: '/', library: '/music', tracks: '/music/tracks', search: '/music/search' }
+      const bad = tabs.length === 4 ? [] : [`${tabs.length} tabs, expected 4`]
+      for (const [k, w, h] of tabs) if (w < 44 || h < 44) bad.push(`tab ${k} is ${w}x${h}px`)
+      for (const [k] of tabs) {
+        await p.locator(`.app-tab[data-tab="${k}"]`).click()
+        await p.waitForTimeout(250)
+        const at = new URL(p.url()).pathname, cur = await p.locator('.app-tab[aria-current="page"]').getAttribute('data-tab', { timeout: 2000 }).catch(() => null)
+        if (at !== want[k]) bad.push(`tab ${k} opened ${at}, expected ${want[k]}`)
+        if (cur !== k) bad.push(`after tapping ${k} the highlighted tab is ${cur}`)
+      }
+      await p.context().close(); return bad
+    },
+  },
+  'shell: every page in routes.ts is reachable by clicking (Trang chủ on the phone, sidebar on desktop) and opens without an error': {
+    bug: { js: "new MutationObserver(() => document.querySelectorAll('a[href=\"/notes\"]').forEach(a => a.remove())).observe(document, { subtree: true, childList: true })" },
+    run: async bug => {
+      // every list page of ROUTES (pages with an :id are reached from their list)
+      const src = fs.readFileSync(path.join(HERE, '../src/routes.ts'), 'utf8')
+      const pages = [...src.slice(src.indexOf('export const ROUTES'), src.indexOf('} as const')).matchAll(/^\s*(\w+):\s*'([^']+)'/gm)].map(m => m[2]).filter(r => !r.includes(':'))
+      const bad = pages.length < 15 ? [`only ${pages.length} routes read from routes.ts`] : []
+      const [phone, desk] = await Promise.all([PHONE, DESKTOP].map(device => open('/', { device, bug, wait: '.home-tile' })))
+      const hrefs = async (p, sel) => new Set(await p.locator(sel).evaluateAll(l => l.map(a => a.getAttribute('href'))))
+      const onPhone = await hrefs(phone, '.app-main a[href], .app-tabs a[href]'), onDesk = await hrefs(desk, '.app-side a[href]')
+      for (const r of pages) {
+        if (!onPhone.has(r)) bad.push(`phone: no link to ${r} on Trang chủ or the tab bar`)
+        // desktop reaches the Search page through the sidebar's search field (tested below), not a link
+        if (!onDesk.has(r) && r !== '/music/search') bad.push(`desktop: no link to ${r} in the sidebar`)
+      }
+      // click every sidebar link in turn: each page must render something and throw nothing
+      for (const r of pages) {
+        const link = desk.locator(`.app-side a[href="${r}"]`).first()
+        if (!await link.count()) continue
+        const before = desk.errors.length
+        await link.click()
+        await desk.waitForTimeout(400)
+        const at = new URL(desk.url()).pathname, kids = await desk.locator('.app-main').evaluate(m => m.childElementCount)
+        if (at !== r) bad.push(`sidebar link ${r} opened ${at}`)
+        if (!kids) bad.push(`${r} rendered nothing`)
+        if (desk.errors.length > before) bad.push(`${r}: ${desk.errors.slice(before).join('; ')}`)
+      }
+      // the one search field drives /music/search?q= on both layouts
+      await phone.locator('.app-tab[data-tab="search"]').click()
+      for (const [p, field, name] of [[phone, '.app-dock input[type=search]', 'phone'], [desk, '.app-side input[type=search]', 'desktop']]) {
+        await p.locator(field).fill('bai'); await p.locator(field).press('Enter'); await p.waitForTimeout(300)
+        const u = new URL(p.url())
+        if (u.pathname !== '/music/search' || u.searchParams.get('q') !== 'bai') bad.push(`${name}: searching "bai" opened ${u.pathname}${u.search}`)
+      }
+      await Promise.all([phone, desk].map(p => p.context().close()))
+      return bad
+    },
+  },
+  'FE-I03 <html lang> follows the language chosen in Cài đặt': {
+    bug: { js: "Object.defineProperty(HTMLElement.prototype, 'lang', { configurable: true, get() { return this.getAttribute('lang') ?? '' }, set() {} })" },
+    run: async bug => {
+      const bad = []
+      const p = await open('/', { bug, wait: '.home-tile' })
+      const lang = () => p.evaluate(() => document.documentElement.lang)
+      if (await lang() !== 'vi') bad.push(`Vietnamese UI, but <html lang="${await lang()}">`)
+      for (const [name, want] of [['English', 'en'], ['Tiếng Việt', 'vi']]) {
+        await p.locator('.home-set [role=group] button', { hasText: name }).click()
+        await p.waitForTimeout(150)
+        if (await lang() !== want) bad.push(`chose ${name}, but <html lang="${await lang()}">`)
+      }
+      await p.context().close()
+      // a saved English choice is applied at load
+      const q = await open('/', { bug, wait: '.home-tile', store: { 'app-language': 'en' } })
+      const l = await q.evaluate(() => document.documentElement.lang)
+      if (l !== 'en') bad.push(`English saved, but the page loads with <html lang="${l}">`)
+      await q.context().close(); return bad
+    },
+  },
 }
 
 // ── Run ──
 const t0 = Date.now()
 let failed = 0
-const results = await Promise.all(Object.entries(CHECKS).map(async ([name, c]) => {
+const results = await Promise.all(Object.entries(CHECKS).filter(([name]) => !ONLY || name.includes(ONLY)).map(async ([name, c]) => {
   if (SELF && !c.bug) return [name, null]
   try { return [name, await c.run(SELF ? c.bug : {})] } catch (e) { return [name, [`could not run: ${e.message.split('\n')[0]}`], true] }
 }))

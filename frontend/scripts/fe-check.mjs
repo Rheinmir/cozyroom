@@ -461,7 +461,7 @@ function topPaths(list) {
 async function npoFlow(page, reqs, vpName) {
   const res = {}
   const before = reqs.length
-  const opener = vpName === 'mobile' ? '.player-mini' : '.player-full .player-left'
+  const opener = vpName === 'mobile' ? '.mini-open' : '.pbar-open'   // shell/MiniPlayer · shell/PlayerBar
   try {
     await page.evaluate(() => { window.__fe.lt.length = 0 })
     // The mobile mini bar has an infinite progress animation, so Playwright never sees it

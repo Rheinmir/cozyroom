@@ -1,0 +1,30 @@
+/* The one search field. The input itself owns the only edge (FE-A07): a transparent border at rest that
+   turns accent on focus; no wrapper ring, no browser outline on top. */
+.sf { position: relative; display: block; margin: 0; min-width: 0; }
+.sf-icon { position: absolute; left: 15px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--c-ink-2); pointer-events: none; }
+.app-shell .sf-input {
+  display: block; width: 100%; height: 50px; margin: 0; padding: 0 48px 0 44px;
+  border: 1.5px solid transparent; border-radius: var(--r-pill); outline: 0;
+  background: var(--c-surface-2); color: var(--c-ink);
+  font: inherit; font-size: var(--fs-input); line-height: 1.3;   /* ≥ 16 px: iOS does not zoom (FE-M01) */
+  -webkit-appearance: none; appearance: none;
+  transition: border-color var(--dur-fast);
+}
+.app-shell .sf-input::placeholder { color: var(--c-ink-2); opacity: 1; }
+.app-shell .sf-input::-webkit-search-cancel-button,
+.app-shell .sf-input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+/* beats index.css's global `input:focus-visible { outline … !important }` (higher specificity) */
+.app-shell .sf .sf-input:focus,
+.app-shell .sf .sf-input:focus-visible { outline: none !important; border-color: var(--c-accent); }
+.sf-clear {
+  position: absolute; right: 3px; top: 50%; width: 44px; height: 44px; margin-top: -22px;
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--c-ink-2); cursor: pointer;
+}
+.sf-clear .ui-icon { width: 20px; height: 20px; }
+.sf-clear:hover { color: var(--c-ink); }
+
+/* desktop sidebar: a little shorter, same look */
+.app-shell .sf--side .sf-input { height: 46px; font-size: 16px; }   /* iPad: still ≥ 16 px */
+/* room for the clear button only once there is text (a short sidebar field keeps its whole placeholder) */
+.app-shell .sf-input:placeholder-shown { padding-right: 14px; }

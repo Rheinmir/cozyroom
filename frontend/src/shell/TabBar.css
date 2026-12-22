@@ -1,0 +1,19 @@
+/* Glass tab bar. --c-glass is ≥ 86 % opaque, so the label contrast holds whatever scrolls behind it
+   (worst case, white or black content under the blur: ink-2 stays ≥ 6:1 in all three themes). */
+.app-tabs {
+  position: relative; z-index: 1; display: flex;
+  padding: 0 var(--safe-r) var(--safe-b) var(--safe-l);
+  background: var(--c-glass); border-top: 1px solid var(--c-line);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+}
+.app-tab {
+  flex: 1; min-width: 0; height: var(--tab-h);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--c-ink-2); text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.app-tab-ic { width: 58px; height: 32px; border-radius: 16px; display: grid; place-items: center; transition: background-color var(--dur-base), color var(--dur-base); }
+.app-tab-ic .ui-icon { width: 24px; height: 24px; }
+.app-tab-label { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-micro); font-weight: var(--fw-semibold); line-height: 1.25; letter-spacing: .01em; }
+.app-tab[aria-current="page"] { color: var(--c-ink); }
+.app-tab[aria-current="page"] .app-tab-ic { background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 6px 16px -8px var(--c-accent); }
+.app-tab:active .app-tab-ic { transform: scale(.94); }

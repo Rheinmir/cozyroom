@@ -8,9 +8,10 @@ import { generatePath, matchPath } from 'react-router-dom'
 //   explore /explore/trending     system  /system/tools, /system/debug
 //   ai      /ai, /ai/stats        notes   /notes
 export const ROUTES = {
-  home:       '/',                       // module hub (for now: redirects to /music)
-  music:      '/music',                  // library home = Artists
+  home:       '/',                       // Trang chủ: Nghe tiếp, every module, Cài đặt
+  music:      '/music',                  // Thư viện (library home; stage 3 rebuilds it, for now = ArtistsPage)
   discover:   '/music/discover',
+  artists:    '/music/artists',          // full Artists list (stage 3 rebuilds it; for now = ArtistsPage)
   artist:     '/music/artists/:id',
   album:      '/music/albums/:id',
   albums:     '/music/albums',

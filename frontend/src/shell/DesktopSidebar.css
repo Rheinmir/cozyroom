@@ -1,0 +1,31 @@
+/* Desktop sidebar: opaque surface (text is never over a blur), scrolls on short windows, footer pinned. */
+.app-side {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  padding: 20px 14px 14px; background: var(--c-surface-1); border-right: 1px solid var(--c-line);
+  font-size: var(--fs-body); line-height: var(--lh-snug);
+}
+.side-brand {
+  display: flex; align-items: center; gap: 11px; padding: 4px 8px 16px; flex: none;
+  font-weight: var(--fw-heavy); font-size: 19px; letter-spacing: -.02em; color: var(--c-ink); text-decoration: none;
+}
+.side-brand-mark {
+  width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 8px 18px -8px var(--c-accent);
+}
+.side-brand-mark .ui-icon { width: 18px; height: 18px; }
+.app-side .sf { flex: none; margin-bottom: 12px; }
+.side-nav { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; margin: 0 -6px; padding: 2px 6px; scrollbar-width: thin; }
+.side-group {
+  margin: 14px 12px 4px; font-size: var(--fs-micro); font-weight: var(--fw-heavy); line-height: var(--lh-snug);
+  letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-ink-2);
+}
+.side-a {
+  flex: none; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: 12px;
+  font-weight: var(--fw-semibold); color: var(--c-ink-2); text-decoration: none; white-space: nowrap;
+}
+.side-a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.side-a .ui-icon { width: 21px; height: 21px; flex: none; }
+.side-a:hover { background: var(--c-surface-2); color: var(--c-ink); }
+.side-a[aria-current="page"] { background: var(--c-surface-2); color: var(--c-ink); }
+.side-a[aria-current="page"] .ui-icon { color: var(--c-accent); }
+.side-foot { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--c-line); }

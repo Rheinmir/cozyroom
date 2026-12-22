@@ -1,0 +1,143 @@
+import { useRef, useState, type CSSProperties } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchLastfmStatus, type LastfmStatus } from '../api'
+import { API } from '../endpoints'
+import { setTheme, type Theme } from '../theme'
+import { setLanguage, type Lang } from '../i18n/i18n'
+import { useBgSounds } from '../BgSoundsContext'
+import { Button, Chip, Icon, Segmented, useThemeName } from '../ui'
+import { useInstallState, promptInstall } from './installPrompt'
+import './Settings.css'
+
+// Everything the old Sidebar/Header/InstallBanner carried, as small pieces: Trang chủ shows them all in
+// its "Cài đặt" section; the desktop sidebar footer shows ThemeSwitch + LanguageSwitch `compact`.
+
+/** Tối · Sáng · Ấm. Same storage key and <html data-theme> as before (theme.ts). */
+export function ThemeSwitch({ compact }: { compact?: boolean }) {
+  const { t } = useTranslation()
+  const theme = useThemeName()
+  return (
+    <Segmented<Theme>
+      label={t('settings.theme')} value={theme} onChange={setTheme} className={compact ? 'set-seg--compact' : undefined}
+      options={[
+        { value: 'dark', label: t('settings.theme_dark'), icon: compact ? undefined : 'moon' },
+        { value: 'light', label: t('settings.theme_light'), icon: compact ? undefined : 'sun' },
+        { value: 'warm', label: t('settings.theme_warm'), icon: compact ? undefined : 'lamp' },
+      ]}
+    />
+  )
+}
+
+/** VI · EN. Also keeps <html lang> in sync (i18n.ts, FE-I03). */
+export function LanguageSwitch({ compact }: { compact?: boolean }) {
+  const { t, i18n } = useTranslation()
+  return (
+    <Segmented<Lang>
+      label={t('settings.language')} value={i18n.language === 'en' ? 'en' : 'vi'} onChange={setLanguage}
+      className={compact ? 'set-seg--compact' : undefined}
+      options={[
+        { value: 'vi', label: compact ? t('settings.lang_vi_short') : t('settings.lang_vi') },
+        { value: 'en', label: compact ? t('settings.lang_en_short') : t('settings.lang_en') },
+      ]}
+    />
+  )
+}
+
+/** Last.fm status / connect / disconnect: same endpoints and flow as the old sidebar. Nothing is written until the user acts. */
+export function LastfmSettings() {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const { data: lfm } = useQuery({ queryKey: ['lastfm-status'], queryFn: fetchLastfmStatus, staleTime: 60_000 })
+  const [form, setForm] = useState(false)
+  const [user, setUser] = useState('')
+  const [pass, setPass] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const passRef = useRef<HTMLInputElement>(null)
+  const update = (p: Partial<LastfmStatus>) => qc.setQueryData<LastfmStatus>(['lastfm-status'], s => s ? { ...s, ...p } : s)
+
+  const login = async () => {
+    if (!user || !pass) return
+    setBusy(true); setErr('')
+    try {
+      const r = await fetch(`${API}/lastfm/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, password: pass }),
+      })
+      if (!r.ok) { setErr(await r.text()); return }
+      const { username } = await r.json()
+      update({ connected: true, username })
+      setForm(false); setUser(''); setPass('')
+    } catch { setErr(t('auth.network_error')) }
+    finally { setBusy(false) }
+  }
+  const disconnect = () => {
+    fetch(`${API}/lastfm/disconnect`, { method: 'DELETE' })
+      .then(() => update({ connected: false, username: '' }))
+      .catch(() => {})
+  }
+
+  if (!lfm) return null
+  if (!lfm.configured) return <p className="set-note">{t('settings.lastfm_off')}</p>
+  if (lfm.connected) {
+    return (
+      <div className="set-line">
+        <span className="set-status"><span className="set-dot" aria-hidden="true" />{t('settings.lastfm_connected', { user: lfm.username })}</span>
+        <Button variant="ghost" onClick={disconnect}>{t('auth.disconnect')}</Button>
+      </div>
+    )
+  }
+  if (!form) return <Button icon="lastfm" onClick={() => setForm(true)}>{t('auth.connect_lastfm')}</Button>
+  return (
+    <form className="set-form" onSubmit={e => { e.preventDefault(); login() }}>
+      <input className="set-input" placeholder={t('auth.username')} aria-label={t('auth.username')} autoComplete="username"
+        value={user} onChange={e => setUser(e.target.value)} autoFocus
+        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); passRef.current?.focus() } }} />
+      <input ref={passRef} className="set-input" type="password" placeholder={t('auth.password')} aria-label={t('auth.password')}
+        autoComplete="current-password" value={pass} onChange={e => setPass(e.target.value)} />
+      {err && <p className="set-err" role="alert">{err}</p>}
+      <div className="set-line">
+        <Button type="submit" variant="solid" disabled={busy}>{busy ? t('ui.loading') : t('auth.login')}</Button>
+        <Button variant="ghost" onClick={() => { setForm(false); setErr('') }}>{t('auth.cancel')}</Button>
+      </div>
+    </form>
+  )
+}
+
+/** Background sounds: one-of-N (or off) + volume. Used inline on Trang chủ and in the desktop bar's sheet. */
+export function BgSoundsList() {
+  const { t } = useTranslation()
+  const { sounds, active, volume, setActive, setVolume } = useBgSounds()
+  return (
+    <div className="set-bg">
+      <div className="set-chips" role="group" aria-label={t('settings.bg')}>
+        <Chip pressed={!active} onClick={() => setActive(null)}>{t('settings.bg_off')}</Chip>
+        {sounds.map(s => (
+          <Chip key={s.name} pressed={active === s.name} onClick={() => setActive(active === s.name ? null : s.name)}>{s.label}</Chip>
+        ))}
+      </div>
+      <label className="set-vol">
+        <Icon name="sound" />
+        <input type="range" min={0} max={1} step={0.01} value={volume} aria-label={t('settings.bg_volume')}
+          style={{ '--pct': `${volume * 100}%` } as CSSProperties} onChange={e => setVolume(parseFloat(e.target.value))} />
+      </label>
+    </div>
+  )
+}
+
+/** "Cài app": the browser's install button where there is one, the Share → Add to Home Screen steps on iPhone. */
+export function InstallHint() {
+  const { t } = useTranslation()
+  const state = useInstallState()
+  if (state === 'none') return null
+  if (state === 'installed') return <p className="set-note">{t('settings.install_done')}</p>
+  if (state === 'ios') return <p className="set-note">{t('settings.install_ios')}</p>
+  return (
+    <div className="set-line">
+      <p className="set-note">{t('install.description')}</p>
+      <Button icon="install" variant="solid" onClick={() => { promptInstall() }}>{t('install.action')}</Button>
+    </div>
+  )
+}

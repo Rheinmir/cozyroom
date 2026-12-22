@@ -1,0 +1,57 @@
+/* ── App frame (A1 "Bìa"). Breakpoint 900 px: phone below, desktop at and above. ──
+   Phone: one scrolling <main>, a fixed bottom dock (search on the Search screen · mini player · tab bar).
+   --dock-h = the dock's current height; .app-main pads by it so the last row clears the dock. */
+.app-shell {
+  --dock-mini: 0px; --dock-sf: 0px;
+  --dock-h: calc(var(--tab-h) + var(--safe-b) + var(--dock-mini) + var(--dock-sf));
+  position: relative; z-index: 1; display: flex; flex-direction: column; height: 100dvh;
+  background: var(--c-bg); color: var(--c-ink);
+}
+.app-shell[data-mini] { --dock-mini: calc(var(--mini-h) + 8px); }
+.app-shell[data-search] { --dock-sf: 64px; }
+
+.app-main {
+  flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: var(--safe-t) var(--safe-r) calc(var(--dock-h) + 16px) var(--safe-l);
+}
+.app-side, .app-shell > .pbar { display: none; }
+
+/* the dock floats over the content: only its own parts take clicks (FE-S01) */
+.app-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-dock); display: flex; flex-direction: column; pointer-events: none; }
+.app-dock > * { pointer-events: auto; }
+.app-dock-search {
+  padding: 8px calc(12px + var(--safe-r)) 6px calc(12px + var(--safe-l));
+  background: var(--c-glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+}
+
+/* sheets opened by the shell */
+.app-sheet-title { margin: 6px 8px 14px; font-size: var(--fs-lead); font-weight: var(--fw-heavy); line-height: var(--lh-title); }
+.app-queue .queue-list { max-height: 60dvh; overflow-y: auto; }
+
+/* playback error: opaque danger slab above the dock / bar */
+.app-toast {
+  position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(var(--dock-h) + 12px); transform: translateX(-50%);
+  width: min(450px, calc(100% - 24px)); display: flex; align-items: center; gap: 8px; padding: 10px 6px 10px 16px;
+  border-radius: var(--r-m); background: var(--c-danger); color: var(--c-on-danger); box-shadow: var(--sh-2);
+  font-size: var(--fs-small); line-height: var(--lh-snug);
+}
+.app-toast-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.app-toast-text strong { font-size: var(--fs-body); }
+
+/* immersive e-book reader (EbookReaderPage adds .reader-active) */
+.app-shell.reader-active .app-side,
+.app-shell.reader-active .app-dock,
+.app-shell.reader-active > .pbar { display: none !important; }
+.app-shell.reader-active .app-main { padding: 0; }
+
+@media (min-width: 900px) {
+  .app-shell {
+    display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .app-side { display: flex; grid-column: 1; grid-row: 1; }
+  .app-main { grid-column: 2; grid-row: 1; padding: 0; }
+  .app-shell > .pbar { display: grid; grid-column: 1 / -1; grid-row: 2; }
+  .app-dock { display: none; }
+  .app-toast { left: calc(50% + var(--side-w) / 2); bottom: calc(var(--bar-h) + 16px); }
+  .app-shell:not([data-bar]) .app-toast { bottom: 24px; }
+}

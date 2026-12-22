@@ -85,7 +85,7 @@ export default function EbookReaderPage() {
     setShowToc(false)
     setPdfPage(1)
     setReadMode((localStorage.getItem(`epub-mode-${id}`) as 'paged' | 'scroll') || 'paged')
-    document.querySelector('.shell')?.classList.add('reader-active')
+    document.querySelector('.app-shell')?.classList.add('reader-active')
 
     fetch(`${API}/ebooks`)
       .then(r => r.json())
@@ -114,7 +114,7 @@ export default function EbookReaderPage() {
       .finally(() => setLoading(false))
 
     return () => {
-      document.querySelector('.shell')?.classList.remove('reader-active')
+      document.querySelector('.app-shell')?.classList.remove('reader-active')
     }
   }, [id])
 
