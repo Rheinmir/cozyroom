@@ -13,6 +13,7 @@
   font: 500 16px/1.46 var(--np-text); font-variant-numeric: lining-nums; overflow-wrap: break-word;
 }
 :root[data-theme="gothic"] .np { --paper-bg: #15100e; --paper-ink: #efe3cf; --np-ink-2: #c4b49c; --np-line: rgba(226, 206, 176, .32); --np-mark: #b7852f; }
+:root[data-theme="noir"] .np { --paper-bg: #14110d; --paper-ink: #eee5d3; --np-ink-2: #c0b59f; --np-line: rgba(238, 229, 211, .3); --np-mark: #4a8ad0; }
 :root[data-theme="victoria"] .np { --paper-bg: #f5ead0; --paper-ink: #24140a; --np-ink-2: #573c20; --np-line: rgba(70, 40, 12, .36); --np-mark: #1f5a9a; }
 .np * { font-variant-numeric: lining-nums; }   /* the faces draw old-style figures otherwise: 385 looked like letters */
 .np h1, .np h2, .np h3 { margin: 0; font-family: var(--np-head); text-wrap: balance; }

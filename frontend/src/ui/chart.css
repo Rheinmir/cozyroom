@@ -2,7 +2,7 @@
    Why: the family reads these on a phone outdoors and on a dim laptop, so every mark must stand out
    from the card it sits on (non-text contrast ≥ 3:1, WCAG 1.4.11) in all three themes, and identity
    must survive colour-blindness (adjacent slots ΔE ≥ 8 deutan/protan/tritan).
-   Validated with the dataviz validator: dark slots vs --c-surface-1 of Tron #07131b and Gothic #171112; light slots vs
+   Validated with the dataviz validator: dark slots vs --c-surface-1 of Tron #07131b, Gothic #171112 and Noir #141417; light slots vs
    Victoria #f8ecd2: lightness band, chroma floor, CVD, normal-vision floor, 3:1.
    Text never wears a series colour: ticks, legends and labels use --c-ink-2 (≥ 6:1). */
 :root {

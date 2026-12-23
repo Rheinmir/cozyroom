@@ -70,7 +70,13 @@
   font-size: var(--fs-caption); font-weight: var(--fw-heavy); letter-spacing: .08em; color: var(--c-ink-2); background: var(--c-bg);
 }
 .mu-shead::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
+.mu-vitem.mu-shead { background: none; }   /* only the one that sticks has to hide the rows under it */
 .mu-sticky { position: sticky; top: 0; z-index: var(--z-sticky); height: 36px; margin-bottom: -36px; }
+/* before anything runs under it there is nothing to hide: no plain band across the backdrop */
+@supports (animation-timeline: scroll()) {
+  .mu-sticky { animation: mu-stick linear both; animation-timeline: scroll(nearest); animation-range: 60px 130px; }
+  @keyframes mu-stick { from { background-color: transparent; } to { background-color: var(--c-bg); } }
+}
 /* lists with the scrubber keep their right edge clear of it */
 .mu-has-scrub .mu-sticky, .mu-has-scrub .mu-vitem { padding-right: 48px; }
 
@@ -94,7 +100,7 @@
   }
   .mu-shead { padding: 12px 10px 4px; height: 40px; }
   .mu-sticky { height: 40px; margin-bottom: -40px; }
-  .mu-has-scrub .mu-sticky, .mu-has-scrub .mu-vitem { padding-right: 64px; }
+  .mu-has-scrub .mu-sticky, .mu-has-scrub .mu-vitem, .mu-has-scrub .ui-ph-row { padding-right: 64px; }
 }
 
 /* a row of album tiles in the windowed grid */

@@ -266,7 +266,7 @@ const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' 
 const CHECKS = {
   'FE-A07 a field draws one outline': {
     bug: { css: '.sf{box-shadow:inset 0 0 0 1px #888!important}.sf .sf-input{border:1px solid #888!important}' },
-    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria'].flatMap(theme => [PHONE, DESKTOP].flatMap(device => ['/music/tracks', '/music/search?q=bai', '/notes', '/ai', '/system/tools'].map(async route => {
+    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria', 'noir'].flatMap(theme => [PHONE, DESKTOP].flatMap(device => ['/music/tracks', '/music/search?q=bai', '/notes', '/ai', '/system/tools'].map(async route => {
       const bad = []
       const p = await open(route, { theme, device, bug, wait: firstOf[route] })
       for (const el of await p.locator(FIELDS).all()) {
@@ -310,7 +310,7 @@ const CHECKS = {
   },
   'FE-A11 mini-player text stays readable over the moving progress fill': {
     bug: { css: '.mini .mini-artist{color:rgba(128,128,128,.6)!important}' },
-    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria'].map(async theme => {
+    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria', 'noir'].map(async theme => {
       const p = await open('/music/tracks', { theme, bug, player: true, wait: '.mini-artist' })
       await p.addStyleTag({ content: '.mini, .mini *{--pct:60%!important}' })
       const bad = []
@@ -394,7 +394,7 @@ const CHECKS = {
     run: async bug => {
       const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
       // one page per theme × device; "next" walks through the covers (light, dark, saturated, neon, half white/black, none)
-      const runs = ['tron', 'gothic', 'victoria'].flatMap(theme => [[theme, PHONE, ['light', 'dark', 'red', 'neon', 'split', 'none']], [theme, DESKTOP, ['light', 'red', 'none']]])
+      const runs = ['tron', 'gothic', 'victoria', 'noir'].flatMap(theme => [[theme, PHONE, ['light', 'dark', 'red', 'neon', 'split', 'none']], [theme, DESKTOP, ['light', 'red', 'none']]])
       return (await Promise.all(runs.map(([theme, device, kinds]) => {
         const q = kinds.map(coverTrack)
         // frozen from the start: a spinning record + blur repainting in software-rendered pages starves the machine
@@ -431,7 +431,7 @@ const CHECKS = {
   },
   'FE-S04 an open row menu hides what is behind it': {
     bug: { css: '[data-sheet]{background:var(--no-such-token)!important}' },
-    run: async bug => (await Promise.all([...['tron', 'gothic', 'victoria'].map(t => [t, PHONE]), ['tron', DESKTOP]].map(async ([theme, device]) => {
+    run: async bug => (await Promise.all([...['tron', 'gothic', 'victoria', 'noir'].map(t => [t, PHONE]), ['tron', DESKTOP]].map(async ([theme, device]) => {
       const p = await open('/music/tracks', { theme, device, bug })
       await p.locator('[data-track-row] [data-row-more]').first().click()
       const menu = p.locator('[data-sheet]').first()
@@ -692,7 +692,7 @@ const CHECKS = {
   'home: all 8 doors fit on one screen with a song loaded (laptop, iPhone), their text is readable in 3 themes, and they still open when the server gives no data': {
     bug: { css: '.home-tile{min-height:270px!important}.hub-line{color:#b99!important}' },
     run: async bug => (await Promise.all([
-      ...[{ viewport: { width: 1366, height: 768 } }, PHONE].flatMap(device => ['tron', 'gothic', 'victoria'].map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
+      ...[{ viewport: { width: 1366, height: 768 } }, PHONE].flatMap(device => ['tron', 'gothic', 'victoria', 'noir'].map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
         const bad = [], doors = [...document.querySelectorAll('.home-tile')], end = Math.min(...[...document.querySelectorAll('.pbar, .mini')].map(e => e.getBoundingClientRect().top).filter(Boolean), innerHeight)
         const lum = s => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, [r, g, b] = s.match(/[\d.]+/g).map(Number); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
         if (doors.length !== 8) bad.push(`${doors.length} doors, expected 8`)
@@ -805,7 +805,7 @@ const CHECKS = {
           await p.waitForSelector('.np-lead .photo.is-live', { timeout: 5000 }).catch(() => null)
           return [...(await p.locator('.np-lead canvas').count() && await moves(p) ? ['the photo moves although the system asks for less motion'] : []), ...(await p.locator('.np-motion').count() ? ['the motion button is shown although nothing moves'] : [])]
         }),
-        ...['tron', 'gothic', 'victoria'].flatMap(theme => ['/explore/news', '/explore/reports'].map((r, n) => withPage(r, { device: n ? DESKTOP : PHONE, theme, bug, wait: '.np-mast' }, async p => (await weak(p)).map(x => `${theme} ${r}: ${x}`)))),
+        ...['tron', 'gothic', 'victoria', 'noir'].flatMap(theme => ['/explore/news', '/explore/reports'].map((r, n) => withPage(r, { device: n ? DESKTOP : PHONE, theme, bug, wait: '.np-mast' }, async p => (await weak(p)).map(x => `${theme} ${r}: ${x}`)))),
       ])).flat()
     },
   },
@@ -815,13 +815,13 @@ const CHECKS = {
     bug: { css: ':root .home-tile::after{border-image:none!important}' },
     run: async bug => {
       const seen = {}, bad = []
-      await Promise.all([['tron'], ['gothic'], ['victoria'], ['dark', 'tron'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
+      await Promise.all([['tron'], ['gothic'], ['victoria'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
         const got = await p.evaluate(async () => {
           await document.fonts.ready
-          const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.svg/)?.[1] ?? 'none', name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
+          const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.svg/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
           return { theme: document.documentElement.dataset.theme ?? 'tron', type: name, loaded: document.fonts.check(`700 20px ${name}`), frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
         })
-        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); return }
+        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
         seen[saved] = got
         if (got.frame === 'none' || got.backdrop === 'none') bad.push(`${saved}: no ${got.frame === 'none' ? 'frame' : 'backdrop'}`)
         if (!got.loaded) bad.push(`${saved}: ${got.type} did not load`)
@@ -830,6 +830,17 @@ const CHECKS = {
       for (const k of ['type', 'frame', 'backdrop']) if (new Set(Object.values(seen).map(s => s[k])).size < 3) bad.push(`the three themes share a ${k}: ${Object.values(seen).map(s => s[k]).join(', ')}`)
       return bad
     },
+  },
+  // 23/12/2026: the letter column lay over the shuffle button and over the number of albums
+  'FE-A18 the A–Z column covers nothing: title, count and buttons of the long lists stay free, on laptop and phone': {
+    bug: { css: '.mu-has-scrub .ui-ph-row{padding-right:0!important}' },
+    run: async bug => (await Promise.all(['/music/tracks', '/music/albums', '/music/artists'].flatMap(route => [DESKTOP, { viewport: { width: 1366, height: 660 } }, PHONE].map(device => withPage(route, { device, bug, wait: '.mu-scrub' }, p => p.evaluate(r => {
+      const q = document.querySelector('.mu-scrub').getBoundingClientRect()
+      return [...document.querySelectorAll('.ui-ph :is(h1, button, a, .ui-ph-count), .mu-page .ui-chip')].flatMap(e => {
+        const b = e.getBoundingClientRect()
+        return b.width && b.right > q.left + 1 && b.left < q.right - 1 && b.bottom > q.top + 1 && b.top < q.bottom - 1 ? [`${innerWidth}x${innerHeight} ${r}: the letters cover "${(e.getAttribute('aria-label') || e.textContent).slice(0, 30)}"`] : []
+      })
+    }, route)))))).flat(),
   },
   // 23/12/2026, "Lag quá": the moving front page redrew 39 times a second for as long as it was open (4.6 MB/s to a remote screen)
   'FE-P10 a page nobody touches comes to rest: 9 s after opening it is redrawn at most twice a second': {
@@ -863,8 +874,8 @@ const CHECKS = {
   'FE-A13 theme and language stay behind "Tùy chỉnh" on Trang chủ; one click shows both, and they work': {
     bug: { css: '.home-sheet{display:none!important}' },
     run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {
-      const bad = [], sw = p.locator('.home-sheet .ui-seg'), btn = p.locator('.home-custom')
-      if (await p.locator('.ui-seg').count()) bad.push('the switches show before anyone asked for them')
+      const bad = [], sw = p.locator('.home-sheet :is(.set-themes, .ui-seg)'), btn = p.locator('.home-custom')
+      if (await p.locator('.ui-seg, .set-themes').count()) bad.push('the switches show before anyone asked for them')
       await btn.click(); await p.waitForTimeout(500)
       const n = await sw.evaluateAll(l => l.filter(e => e.checkVisibility()).length)
       if (n !== 2) return [...bad, `${n} switches visible after opening, expected 2`]

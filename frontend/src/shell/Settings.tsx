@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchLastfmStatus, type LastfmStatus } from '../api'
 import { API } from '../endpoints'
-import { setTheme, type Theme } from '../theme'
+import { setTheme, THEMES } from '../theme'
 import { setLanguage, type Lang } from '../i18n/i18n'
 import { useBgSounds } from '../BgSoundsContext'
 import { Button, Chip, Icon, Segmented, useThemeName } from '../ui'
@@ -12,19 +12,18 @@ import './Settings.css'
 
 // Settings as small pieces: Trang chủ shows them all in the sheet behind "Tùy chỉnh".
 
-/** Tron · Gothic · Victoria (theme.ts). */
+/** Tron · Gothic · Victoria · Noir (theme.ts), each with a small picture of itself. */
 export function ThemeSwitch() {
   const { t } = useTranslation()
   const theme = useThemeName()
   return (
-    <Segmented<Theme>
-      label={t('settings.theme')} value={theme} onChange={setTheme}
-      options={[
-        { value: 'tron', label: 'Tron' },
-        { value: 'gothic', label: 'Gothic' },
-        { value: 'victoria', label: 'Victoria' },
-      ]}
-    />
+    <div role="group" aria-label={t('settings.theme')} className="set-themes">
+      {THEMES.map(n => (
+        <button key={n} type="button" className="set-theme" data-look={n} aria-pressed={n === theme} onClick={() => setTheme(n)}>
+          <i aria-hidden="true" /><span>{n[0].toUpperCase() + n.slice(1)}</span>
+        </button>
+      ))}
+    </div>
   )
 }
 

@@ -60,7 +60,12 @@ function SheetOpen({ onClose, label, header, cancelLabel, anchor, children, clas
     const opener = (anchor ?? document.activeElement) as HTMLElement | null
     setAppInert(true)
     // next frame: a popover is placed (visible) by then
-    const raf = requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>('[autofocus], [role^="menuitem"], ' + FOCUSABLE)?.focus({ preventScroll: true }))
+    const raf = requestAnimationFrame(() => {
+      const first = panel.current?.querySelector<HTMLElement>('[autofocus], [role^="menuitem"], ' + FOCUSABLE)
+      // in a one-of-N group start on the chosen one: a ring around another looks like a second choice
+      const chosen = first?.closest('[role="group"]')?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      ;(chosen ?? first)?.focus({ preventScroll: true })
+    })
     const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close.current() } }
     document.addEventListener('keydown', onKey, true)
     return () => {

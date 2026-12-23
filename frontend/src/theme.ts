@@ -1,10 +1,10 @@
 // App theme: 'tron' is the :root default, the others are :root[data-theme="..."] in styles/tokens.css + worlds.css.
 // The saved choice is applied before first paint by the inline script in index.html (keep both lists in sync).
-export type Theme = 'tron' | 'gothic' | 'victoria'
-export const THEMES: Theme[] = ['tron', 'gothic', 'victoria']
+export type Theme = 'tron' | 'gothic' | 'victoria' | 'noir'
+export const THEMES: Theme[] = ['tron', 'gothic', 'victoria', 'noir']
 const KEY = 'cozyroom-theme'
-/** Choices saved before 23/12/2026: dark became Tron, light and warm became Victoria. */
-const OLD: Record<string, Theme> = { light: 'victoria', warm: 'victoria' }
+/** Choices saved before 23/12/2026: dark lives on as Noir, light and warm became Victoria. */
+const OLD: Record<string, Theme> = { dark: 'noir', light: 'victoria', warm: 'victoria' }
 
 export function getTheme(): Theme {
   try { const v = localStorage.getItem(KEY) ?? ''; return THEMES.find(t => t === v) ?? OLD[v] ?? 'tron' } catch { return 'tron' }

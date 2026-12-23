@@ -1,6 +1,6 @@
 /* ==================================================================
    Design tokens. Structure A1 "Bìa" (prototypes/redesign-2212), looks: prototypes/theme-worlds-2312/1-khung-cham.html.
-   Themes: Tron (default, :root) · Gothic · Victoria (:root[data-theme="gothic|victoria"]). Frames, backdrops and
+   Themes: Tron (default, :root) · Gothic · Victoria · Noir (:root[data-theme="gothic|victoria|noir"]). Frames, backdrops and
    moving parts: worlds.css. theme.ts and the inline script in index.html set data-theme; keep the names in sync.
 
    Naming (every new component uses ONLY these; never a literal colour):
@@ -160,6 +160,45 @@
   --cc-sh: rgba(60, 32, 8, .4);
   --hub-screen: #7a3a22; --hub-screen-2: #41190f; --hub-shelf: #6d5333;
   color-scheme: light;
+}
+
+/* Noir: the first dark look of the app, kept as it was: system type, round corners, no carving; colour comes from the
+   covers (useCoverAccent, the player bar) and from the doors of Trang chủ. Its doors: styles/noir.css. */
+:root[data-theme="noir"] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: var(--ls-tight);
+  --r-xs: 6px; --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px;
+  --c-bg: #0b0b0d;
+  --c-surface-1: #141417;
+  --c-surface-2: #1e1e23;
+  --c-surface-3: #292930;
+  --c-ink: #f6f5f2;
+  --c-ink-2: #c3c1ba;
+  --c-ink-3: #9a9892;
+  --c-line: rgba(255, 255, 255, .085);
+  --c-line-2: rgba(255, 255, 255, .14);
+  --c-line-3: rgba(255, 255, 255, .24);
+  --c-accent: #9fd5c6;
+  --c-on-accent: #0b0b0d;
+  --c-danger: #ff8b7e;
+  --c-on-danger: #0b0b0d;
+  --c-scrim: rgba(0, 0, 0, .6);
+  --c-glass: rgba(14, 14, 17, .86);
+  --c-tile-ring: rgba(255, 255, 255, .09);
+  --c-gloss: rgba(255, 255, 255, .07);
+  --c-skel: #1d1d22;
+  --c-skel-2: #26262c;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .35), 0 18px 40px -12px rgba(0, 0, 0, .7);
+  --amb-wash: linear-gradient(rgba(11, 11, 13, .06), rgba(11, 11, 13, .16));
+  --cc-sh: rgba(0, 0, 0, .6);
+  --hub-music: #e3a94f; --hub-music-ink: #231503;
+  --hub-paper: #f7f3e9; --hub-paper-ink: #1a1814;
+  --hub-films: #10141f; --hub-films-ink: #f1f3f8; --hub-screen: #29406e; --hub-screen-2: #1a2c52; --hub-beam: rgba(93, 139, 226, .5);
+  --hub-books: #d8cdb6; --hub-books-ink: #2a2115; --hub-shelf: #6d5333;
+  --hub-comics: #f2d34b; --hub-comics-ink: #1b1700;
+  --hub-notes: #f4c6b8; --hub-notes-ink: #3a160b;
+  --hub-ai: #bfd9cd; --hub-ai-ink: #0d2b21;
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {

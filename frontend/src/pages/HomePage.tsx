@@ -35,7 +35,7 @@ function useDoors(): Partial<Record<RoomKey, { line?: string; art?: ReactNode }>
   const { data: issues } = useQuery(issuesQuery)
 
   // the covers the family plays most, each album once
-  const covers = [...new Map((plays?.top ?? []).filter(p => p.cover_url).map(p => [p.cover_url, p])).values()].slice(0, 6)
+  const covers = [...new Map((plays?.top ?? []).filter(p => p.cover_url).map(p => [p.cover_url, p])).values()].slice(0, 8)
   const film = videos?.[0]
   // book covers: never one the family marked sensitive, nor a file nobody named the author of (the mark may be missing there)
   const shelf = [...new Map((books ?? []).filter(b => b.cover_url && b.is_nsfw === false && b.format === 'epub' && b.author && !/^unknown/i.test(b.author)).map(b => [b.title, b])).values()].slice(0, 6)
@@ -44,7 +44,7 @@ function useDoors(): Partial<Record<RoomKey, { line?: string; art?: ReactNode }>
   return {
     music: {
       line: stats && t('rooms.music_count', { tracks: n.format(stats.tracks), albums: n.format(stats.albums) }),
-      art: <span className="hub-covers">{covers.map(p => <Cover key={p.cover_url} src={p.cover_url} seed={p.cover_url} label={p.album_title} size={200} className="hub-cover" eager />)}</span>,
+      art: <span className="hub-covers" data-n={covers.length}>{covers.map(p => <Cover key={p.cover_url} src={p.cover_url} seed={p.cover_url} label={p.album_title} size={200} className="hub-cover" eager />)}</span>,
     },
     paper: {
       line: issue && t('rooms.paper_issue', { day: dayOf(issue.date).toLocaleDateString(i18n.language === 'en' ? 'en' : 'vi', { weekday: 'long', day: 'numeric', month: 'numeric' }) }),

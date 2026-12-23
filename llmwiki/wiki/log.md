@@ -1771,3 +1771,10 @@
 
 - [[231226-theme-worlds-fe]] đã lên app cho mọi trang, thay hẳn Tối, Sáng, Ấm. Lựa chọn cũ tự chuyển: Tối thành Tron, Sáng và Ấm thành Victoria. Chỉ đổi giao diện, không đụng dữ liệu. Bản trước giữ ở tag `:rollback` (sha256:a6d59d35).
 - Luật mới FE-A17. `gate.sh` đạt cả phần tự thử bắt lỗi. Sau khi lên: các máy phục vụ trả đủ file, mở thật ba giao diện trên laptop và khổ điện thoại không lỗi. Chưa thử iPhone thật.
+
+## 2026-12-23 — deploy — giao diện Noir và đợt mài thứ hai
+
+- Bản Tối ban đầu trở lại với tên Noir (`src/styles/noir.css`). Lựa chọn cũ "Tối" giờ mở Noir.
+- Vẽ lại khung của Tron, Gothic, Victoria, thêm mấu trang trí giữa cạnh trên. Trang chủ: bìa nhạc hết viền đen, kệ sách không còn cuốn bị xén, nút chọn giao diện có hình.
+- Sửa lỗi: cột chữ A–Z đè lên nút trộn bài và số album (FE-A18, máy canh).
+- `gate.sh` đạt. Bản trước giữ ở tag `:rollback` (sha256:f202c2ee). Chưa thử iPhone thật. Xem [[231226-theme-worlds-fe]].

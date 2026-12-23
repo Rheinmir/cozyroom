@@ -117,6 +117,8 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 - `design-gate.mjs` đạt cho cả ba bố cục ở ba giao diện. Chưa thử: iPhone thật và tốc độ trên điện thoại.
 - Khi làm thật (23/12/2026): Tron, Gothic, Victoria chạy ở mọi trang, luật FE-A17 canh. Bỏ màu nhấn lấy từ bìa ngoài màn hình đang phát, để khung và nút giữ màu của giao diện. Hoa văn nằm ở `frontend/src/styles/worlds/`, vẽ bằng `frontend/scripts/worlds-art.py`. Đĩa lớn cho màn hình đang phát chưa làm, phải có bản mẫu trước.
 
+- Thêm cùng ngày theo lời chủ nhà: giao diện thứ tư **Noir** là bản Tối ban đầu (không khung chạm, màu theo bìa nhạc). FR-001 thành bốn lựa chọn, FR-003 đổi: Tối thành Noir. Khung của ba giao diện kia vẽ lại cho rõ nét, có ánh sáng một phía.
+
 ## Origin
 - **Draft:** `wiki/sources/draft/231226-theme-worlds-fe.md`
 - **Commit:** _(filled by verify-before-commit)_

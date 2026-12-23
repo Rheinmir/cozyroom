@@ -230,10 +230,10 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A04, FE-A05.
 - **Baseline:** < 24 px: comics 6 (nút lọc cao 21 px), ai 3. < 44 px: tracks 29, các trang khác 1–6.
 
-### FE-A06 — FE-A01 phải đạt ở cả ba giao diện (Tron, Gothic, Victoria)
-- **Vì sao:** App có ba giao diện; tới 23/12/2026 là dark, light, warm, nên baseline dưới đây dùng tên cũ. DESIGN.md đã ghi một lỗi thật: `#fff` viết cứng làm Spinner và CozyroomMark biến mất ở theme sáng. Màu phải lấy từ token (`var(--…)`), không viết cứng.
+### FE-A06 — FE-A01 phải đạt ở cả bốn giao diện (Tron, Gothic, Victoria, Noir)
+- **Vì sao:** App có bốn giao diện; tới 23/12/2026 là dark, light, warm, nên baseline dưới đây dùng tên cũ. DESIGN.md đã ghi một lỗi thật: `#fff` viết cứng làm Spinner và CozyroomMark biến mất ở theme sáng. Màu phải lấy từ token (`var(--…)`), không viết cứng.
 - **Đo / ngưỡng:** FE-A01 = 0 khi chạy với `--theme gothic` và `--theme victoria`.
-- **Kiểm:** [máy] `fe-check --theme gothic|victoria`. [cần viết] Lint ratchet: số màu literal trong CSS chỉ được giảm.
+- **Kiểm:** [máy] `fe-check --theme gothic|victoria|noir`. [cần viết] Lint ratchet: số màu literal trong CSS chỉ được giảm.
 - **Baseline** (`frontend/audit/2026-12-20/theme-light/`, `theme-warm/`):
   - Theme sáng: 4–15 lỗi mỗi trang desktop. Có chữ gần như vô hình: tên ô trên trang chủ `.hub-tile-name` 1,0:1, tab đang chọn ở cổng Notes `.notes-gate-tab--active` 1,11:1, badge PDF 1,62:1.
   - Theme ấm: 3–13 lỗi mỗi trang desktop. Ô trang chủ (tên, mô tả, số đếm) 1,26:1, `.smart-badge` 1,34:1, badge playlist 1,12:1.
@@ -301,7 +301,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A17 — Mỗi giao diện là một thế giới riêng, không chỉ đổi màu
 - **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Tron, Gothic, Victoria phải nhận ra ngay từ một ảnh chụp.
-- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Tron, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài.
+- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A18 — Cột chữ A–Z không che thứ gì
+- **Vì sao:** Trên laptop, cột chữ từng nằm đè lên nút trộn bài và số album, nên không bấm được nút.
+- **Đo / ngưỡng:** Ở Bài hát, Album, Nghệ sĩ, cột chữ không chồng lên tên trang, số đếm, nút hay ô lọc, trên laptop, cửa sổ thấp và điện thoại (fail).
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 

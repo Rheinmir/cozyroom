@@ -5,7 +5,7 @@ import { usePlayer } from '../PlayerContext'
 import { useBgSounds } from '../BgSoundsContext'
 import { useScrollRestoration } from '../useScrollRestoration'
 import { ROUTES, isRoute } from '../routes'
-import { Icon, IconButton, Sheet } from '../ui'
+import { Icon, IconButton, Sheet, useCoverAccent } from '../ui'
 import NowPlaying from '../nowplaying/NowPlaying'
 import { NpQueue } from '../nowplaying/NpQueue'
 import { RoomBar, RoomTabs } from './RoomBar'
@@ -39,6 +39,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const onSearch = isRoute(pathname, ROUTES.search)
   const searchRef = useRef<SearchFieldHandle>(null)
   const desktop = useDesktop()
+  useCoverAccent(track?.album_id || null)
   const mini = !!track && !npoOpen && !desktop
   const atHome = isRoute(pathname, ROUTES.home), room = roomFor(pathname)
   const tabs = room?.key === 'music', homeBtn = !atHome && !tabs

@@ -24,3 +24,19 @@
 .set-vol input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--c-ink); }
 .set-vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; border: 0; background: var(--c-ink); }
 .set-vol input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--c-ink); }
+/* themes: a door of each one, drawn from the same frame as the real doors (styles/worlds.css) */
+.set-themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.set-theme { min-width: 0; padding: 0; border: 0; background: none; color: var(--c-ink-2); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-semibold); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.set-theme i { position: relative; display: block; height: 62px; margin-bottom: 5px; border-radius: var(--r-m); }
+.set-theme i::after { content: ""; position: absolute; inset: 7px; border: 18px solid transparent; }
+.set-theme[data-look="tron"] i { background: url(../styles/worlds/t-bg.svg) center 62% / 340px; }
+.set-theme[data-look="tron"] i::after { border-image: url(../styles/worlds/t-frame.svg) 100 / 18px stretch; }
+.set-theme[data-look="gothic"] i { background: url(../styles/worlds/g-bg.svg) center 30% / 250px; }
+.set-theme[data-look="gothic"] i::after { border-image: url(../styles/worlds/g-frame.svg) 100 / 24px round; }
+.set-theme[data-look="victoria"] i { background: url(../styles/worlds/v-wall.svg) center / 46px; }
+.set-theme[data-look="victoria"] i::after { background: #f8ecd2; border-image: url(../styles/worlds/v-frame.svg) 100 / 22px round; }
+.set-theme[data-look="noir"] i { background: #0b0b0d; }
+.set-theme[data-look="noir"] i::after { border: 0; border-radius: 8px; background: linear-gradient(90deg, #e3a94f 0 48%, transparent 0 54%, #f7f3e9 0) 0 0 / 100% 58% no-repeat, linear-gradient(90deg, #d8cdb6 0 30%, transparent 0 36%, #f2d34b 0 64%, transparent 0 70%, #f4c6b8 0) 0 100% / 100% 32% no-repeat; }
+.set-theme[aria-pressed="true"] { color: var(--c-ink); font-weight: var(--fw-heavy); }
+.set-theme[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--c-surface-1), 0 0 0 4px var(--c-accent); }
+@media (hover: hover) { .set-theme:hover { color: var(--c-ink); } }

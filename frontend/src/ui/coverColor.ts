@@ -8,7 +8,7 @@
 //   fg on bg/g1/g2 ≥ 7:1, mu on them ≥ 4.5:1, page ink-2 on the page ambient ≥ 4.5:1.
 // Ported from prototypes/redesign-2212/a-skins/a1-bia.html (toneOf, governed, setAccent, cover()).
 
-export type ThemeName = 'tron' | 'gothic' | 'victoria'
+export type ThemeName = 'tron' | 'gothic' | 'victoria' | 'noir'
 export type Hex = string
 
 export type CoverTone = {
@@ -28,6 +28,7 @@ export const THEMES: Record<ThemeName, {
 }> = {
   tron: { mode: 'dark', bg: '#04070b', surface2: '#0e202b', ink: '#eafaff', ink2: '#a9cfdb', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   gothic: { mode: 'dark', bg: '#0b0809', surface2: '#231a1a', ink: '#f1e7d8', ink2: '#c9b9a6', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  noir: { mode: 'dark', bg: '#0b0b0d', surface2: '#1e1e23', ink: '#f6f5f2', ink2: '#c3c1ba', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   victoria: { mode: 'light', bg: '#f0dfbc', surface2: '#e4cfa4', ink: '#2a160a', ink2: '#553517', toneInk: '#1c1209', toward: '#fff3da', accentToward: '#1c1006', limits: { page: 0.6, npo: 0.5 } },
 }
 
