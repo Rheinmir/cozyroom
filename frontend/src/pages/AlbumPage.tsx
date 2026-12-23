@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { fetchAlbum, fetchTracks } from '../api'
+import { fetchAlbum, fetchTracks, isNotFound } from '../api'
 import { usePlayer } from '../PlayerContext'
 import { paths } from '../routes'
 import { Button, Cover, EmptyState, Icon, Skeleton, SkeletonRows, TrackRow, useCoverTone } from '../ui'
@@ -22,12 +22,15 @@ export default function AlbumPage() {
   const navigate = useNavigate()
   const { play, track: current, isPlaying } = usePlayer()
   const menu = useTrackMenu()
-  const { data: tracks = [], isLoading } = useQuery({ queryKey: ['tracks', id], queryFn: () => fetchTracks(id), staleTime: 5 * 60_000 })
-  const { data: album, isError } = useQuery({ queryKey: ['album', id], queryFn: () => fetchAlbum(id), staleTime: 5 * 60_000 })
+  const { data: tracks = [], isLoading, refetch: refetchTracks } = useQuery({ queryKey: ['tracks', id], queryFn: () => fetchTracks(id), staleTime: 5 * 60_000 })
+  const { data: album, isError, error, refetch } = useQuery({ queryKey: ['album', id], queryFn: () => fetchAlbum(id), staleTime: 5 * 60_000 })
   const tone = useCoverTone(album?.cover_url ? id : null, id)
 
   if (isError && !tracks.length) {
-    return <div className="mu-page"><EmptyState icon="album" title={t('music.not_found')} action={<Button variant="solid" onClick={() => navigate(-1)}>{t('ui.back')}</Button>} /></div>
+    // 404 = the album is gone; anything else (tunnel down, 5xx) is worth a retry, not a "not found"
+    return isNotFound(error)
+      ? <div className="mu-page"><EmptyState icon="album" title={t('music.not_found')} action={<Button variant="solid" onClick={() => navigate(-1)}>{t('ui.back')}</Button>} /></div>
+      : <div className="mu-page"><EmptyState icon="refresh" title={t('music.load_failed')} action={<Button variant="solid" onClick={() => { refetch(); refetchTracks() }}>{t('music.retry')}</Button>} /></div>
   }
   const title = album ? names.album(album.title) : ''
   const secs = tracks.reduce((n, x) => n + (x.duration_s || 0), 0)

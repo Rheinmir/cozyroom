@@ -42,7 +42,8 @@ const LINES = ['Every night I walk alone', 'Under silver city lights', 'Tell me 
 const API = [
   [/^\/stats$/, () => ({ artists: ARTISTS.length, albums: ALBUMS.length, tracks: TRACKS.length })],
   [/^\/tracks$/, u => u.searchParams.get('album_id') ? TRACKS.slice(0, 12) : TRACKS],
-  [/^\/albums$/, u => u.searchParams.get('artist_id') ? ALBUMS.slice(0, 9) : ALBUMS],
+  // the real API answers null (not []) for an artist with no album of their own (Kris, NVD Official)
+  [/^\/albums$/, u => u.searchParams.get('artist_id') === 'ar_solo' ? null : u.searchParams.get('artist_id') ? ALBUMS.slice(0, 9) : ALBUMS],
   [/^\/albums\/\w+$/, () => album(1)],
   [/^\/artists$/, () => ARTISTS],
   [/^\/artists\/\w+$/, () => ({ id: 'ar1', name: 'Nghệ sĩ 1', album_count: 2, track_count: 60, genres: ['Pop'] })],
@@ -516,6 +517,32 @@ const CHECKS = {
       const fb = want ? await p.locator(want).count() : 1
       await p.context().close(); return [n && `${r}: ${n} broken images`, !fb && `${r}: no designed no-cover tile (${want})`].filter(Boolean)
     }))).flat(),
+  },
+  'FE-D03 an artist with no album of their own opens (the API sends null, not [])': {
+    // The fault was in the page code (null albums crashed it), so the old build proves this one.
+    run: async () => {
+      const p = await open('/music/artists/ar_solo', { wait: '.app-main h1, .route-failed, .ui-empty' })
+      await p.waitForTimeout(300)
+      const r = await p.evaluate(() => ({ failed: !!document.querySelector('.route-failed'), h1: !!document.querySelector('.app-main h1') }))
+      await p.context().close()
+      return [...p.errors.map(e => `page error: ${e}`), r.failed && 'the page fell back to "could not open this page"', !r.h1 && !r.failed && 'no artist header'].filter(Boolean)
+    },
+  },
+  'FE-D02 the tunnel is down: music pages say so with a retry, no endless skeleton and no "not found"': {
+    // Every /api/ answer is 502. After react-query's retries (~7 s) each page must show the designed
+    // failed state (ui-empty with a button), not skeletons forever (Thư viện, Khám phá) or "not found"
+    // (album, artist). The fault was in the page code, so the old build proves this one.
+    run: async () => {
+      const down = "{ const f = window.fetch; window.fetch = (u, o) => /\\/api\\//.test(String(u && u.url || u)) ? Promise.resolve(new Response('bad gateway', { status: 502 })) : f(u, o) }"
+      const gone = JSON.parse(fs.readFileSync(path.join(HERE, '../src/i18n/vi.json'), 'utf8')).music.not_found
+      return (await Promise.all(['/music', '/music/discover', '/music/albums/al1', '/music/artists/ar1'].map(async r => {
+        const p = await open(r, { bug: { js: down }, wait: '.app-main' })
+        const ok = await p.locator('.app-main .ui-empty button').first().waitFor({ timeout: 12_000 }).then(() => true, () => false)
+        const r2 = await p.evaluate(() => ({ skel: [...document.querySelectorAll('.app-main .ui-skel')].filter(e => e.checkVisibility()).length, title: document.querySelector('.app-main .ui-empty-title')?.textContent ?? '' }))
+        await p.context().close()
+        return [!ok && `${r}: no failed state with a retry button`, r2.skel && `${r}: ${r2.skel} skeletons still shown`, r2.title === gone && `${r}: says "${gone}" while the server is only unreachable`].filter(Boolean)
+      }))).flat()
+    },
   },
   'FE-P13 long lists are windowed: Tracks to the very end with ≤ 150 rows in the DOM, no task over 200 ms, a tapped row plays; Tracks, Albums, Artists ≤ 3,000 nodes': {
     // the old fault: every row rendered (here: the list believes the screen is a million px tall)

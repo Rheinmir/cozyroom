@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { fetchAlbums, fetchArtists, fetchPlayStats, fetchStats } from '../api'
 import { usePlayer } from '../PlayerContext'
 import { ROUTES } from '../routes'
-import { PageHeader, Skeleton } from '../ui'
+import { Button, EmptyState, PageHeader, Skeleton } from '../ui'
 import { hashString } from '../ui/coverColor'
 import { useDesktop } from '../shell/useDesktop'
 import { usePlaylists } from '../music/playlists'
@@ -26,8 +26,10 @@ export default function LibraryPage() {
   const desktop = useDesktop()
   const { track } = usePlayer()
   const { data: stats } = useQuery({ queryKey: ['stats'], queryFn: fetchStats, staleTime: 5 * 60_000 })
-  const { data: artists } = useQuery({ queryKey: ['artists'], queryFn: fetchArtists, staleTime: 5 * 60_000 })
-  const { data: albums } = useQuery({ queryKey: ['albums', 'all'], queryFn: () => fetchAlbums(), staleTime: 5 * 60_000 })
+  const { data: artists, isError: artistsFailed, refetch: refetchArtists } = useQuery({ queryKey: ['artists'], queryFn: fetchArtists, staleTime: 5 * 60_000 })
+  const { data: albums, isError: albumsFailed, refetch: refetchAlbums } = useQuery({ queryKey: ['albums', 'all'], queryFn: () => fetchAlbums(), staleTime: 5 * 60_000 })
+  // the tunnel is down: a readable message with a retry, never skeletons that wait forever
+  const failed = (artistsFailed && !artists) || (albumsFailed && !albums)
   // same key as Khám phá: one request serves both
   const { data: plays, isLoading: playsLoading } = useQuery({ queryKey: ['stats', 'plays', 90], queryFn: () => fetchPlayStats(90), staleTime: 5 * 60_000 })
   const { all: playlists, isLoading: plLoading } = usePlaylists()
@@ -62,12 +64,16 @@ export default function LibraryPage() {
         sub={stats ? t('home.stats', { artists: nf.format(stats.artists), albums: nf.format(stats.albums), tracks: nf.format(stats.tracks) }) : '\u00a0'}
       />
       {track && <ResumeCard />}
+      {failed && (
+        <EmptyState icon="refresh" title={t('music.load_failed')}
+          action={<Button variant="solid" onClick={() => { refetchArtists(); refetchAlbums() }}>{t('music.retry')}</Button>} />
+      )}
 
       <section className="mu-sec" aria-labelledby="lib-artists">
         <SectionHead id="lib-artists" title={t('nav.artists')} to={ROUTES.artists} />
         <div className="mu-art-row">
           {topArtists.length ? topArtists.map(a => <ArtistBubble key={a.id} a={a} />)
-            : Array.from({ length: 5 }, (_, i) => <span key={i} className="mu-art" aria-hidden="true"><Skeleton shape="circle" className="mu-art-sk" /><span className="mu-art-n"><Skeleton width={60} /></span></span>)}
+            : artistsFailed ? null : Array.from({ length: 5 }, (_, i) => <span key={i} className="mu-art" aria-hidden="true"><Skeleton shape="circle" className="mu-art-sk" /><span className="mu-art-n"><Skeleton width={60} /></span></span>)}
         </div>
       </section>
 
@@ -75,7 +81,7 @@ export default function LibraryPage() {
         <SectionHead id="lib-albums" title={t('search.albums')} to={ROUTES.albums} />
         <div className="mu-grid lib-albums">
           {topAlbums.length ? topAlbums.map(al => <AlbumTile key={al.id} al={al} />)
-            : Array.from({ length: nAlbums }, (_, i) => <TileSkeleton key={i} />)}
+            : albumsFailed ? null : Array.from({ length: nAlbums }, (_, i) => <TileSkeleton key={i} />)}
         </div>
       </section>
 

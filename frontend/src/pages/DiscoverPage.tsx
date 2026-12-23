@@ -6,7 +6,7 @@ import { fetchPlayStats, fetchAlbums, fetchArtists, fetchTracks, fetchSmartQueue
 import type { Album, Track } from '../types'
 import { usePlayer } from '../PlayerContext'
 import { paths, ROUTES } from '../routes'
-import { Button, Cover, Icon, PageHeader, Skeleton, SkeletonRows, TrackRow, coverToneStyle, useCoverTone } from '../ui'
+import { Button, Cover, EmptyState, Icon, PageHeader, Skeleton, SkeletonRows, TrackRow, coverToneStyle, useCoverTone } from '../ui'
 import { AlbumTile, ArtistBubble, SectionHead, TileSkeleton } from '../music/tiles'
 import { TrackTitle, langOf, useNames } from '../music/text'
 import { useTrackMenu } from '../music/TrackMenu'
@@ -84,9 +84,9 @@ function TrackSection({ id, title, tracks, loading }: { id: string; title: strin
 // just a "most played" list. Each part shows as soon as its own data arrives.
 export default function DiscoverPage() {
   const { t, i18n } = useTranslation()
-  const { data: stats } = useQuery({ queryKey: ['stats'], queryFn: fetchStats, staleTime: 5 * 60_000 })
+  const { data: stats, isError: statsFailed } = useQuery({ queryKey: ['stats'], queryFn: fetchStats, staleTime: 5 * 60_000 })
   const { data: playStats, isLoading: playsLoading } = useQuery({ queryKey: ['stats', 'plays', 90], queryFn: () => fetchPlayStats(90), staleTime: 5 * 60_000 })
-  const { data: allTracks = [], isLoading } = useQuery({ queryKey: ['tracks', 'all'], queryFn: () => fetchTracks(''), staleTime: 5 * 60_000 })
+  const { data: allTracks = [], isLoading, isError: tracksFailed, refetch: refetchTracks } = useQuery({ queryKey: ['tracks', 'all'], queryFn: () => fetchTracks(''), staleTime: 5 * 60_000 })
   const { data: albums = [], isLoading: albumsLoading } = useQuery({ queryKey: ['albums', 'all'], queryFn: () => fetchAlbums(), staleTime: 5 * 60_000 })
   const { data: artists = [], isLoading: artistsLoading } = useQuery({ queryKey: ['artists'], queryFn: fetchArtists, staleTime: 5 * 60_000 })
 
@@ -130,7 +130,7 @@ export default function DiscoverPage() {
           <Link to={ROUTES.artists} className="dc-stat">{t('discover.n_artists', { n: nf.format(stats.artists) })}</Link>
           <Link to={ROUTES.albums} className="dc-stat">{t('discover.n_albums', { n: nf.format(stats.albums) })}</Link>
           <Link to={ROUTES.tracks} className="dc-stat">{t('discover.n_tracks', { n: nf.format(stats.tracks) })}</Link>
-        </> : <><Skeleton width={110} height={44} /><Skeleton width={100} height={44} /><Skeleton width={90} height={44} /></>}
+        </> : statsFailed ? null : <><Skeleton width={110} height={44} /><Skeleton width={100} height={44} /><Skeleton width={90} height={44} /></>}
       </nav>
 
       <div className="dc-hero" aria-label={t('discover.featured')} role="group">
@@ -138,6 +138,10 @@ export default function DiscoverPage() {
           : hero.map(al => <HeroCard key={al.id} al={al} />)}
       </div>
 
+      {/* the tunnel is down: say so with a retry instead of an empty page */}
+      {tracksFailed && !allTracks.length && (
+        <EmptyState icon="refresh" title={t('music.load_failed')} action={<Button variant="solid" onClick={() => refetchTracks()}>{t('music.retry')}</Button>} />
+      )}
       <TrackSection id="dc-mix" title={t('discover.for_you')} tracks={discovery} loading={isLoading} />
 
       {(smartPending || smart.length > 0) && (

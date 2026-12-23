@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { fetchAlbums, fetchArtists, fetchTracks } from '../api'
+import { fetchAlbums, fetchArtists, fetchTracks, isNotFound } from '../api'
 import { usePlayer } from '../PlayerContext'
 import { Button, Cover, EmptyState, Skeleton, useCoverTone } from '../ui'
 import { useDesktop } from '../shell/useDesktop'
@@ -22,7 +22,9 @@ export default function ArtistPage() {
   const qc = useQueryClient()
   const { play } = usePlayer()
   const { id = '' } = useParams<{ id: string }>()
-  const { data: albums = [], isLoading, isError } = useQuery({ queryKey: ['albums', id], queryFn: () => fetchAlbums(id), staleTime: 5 * 60_000 })
+  const { data: albumsData, isLoading, isError, error, refetch } = useQuery({ queryKey: ['albums', id], queryFn: () => fetchAlbums(id), staleTime: 5 * 60_000 })
+  // the API answers null, not [], for an artist with no album of their own (e.g. only featured on others' tracks)
+  const albums = albumsData ?? []
   // name/picture when the artist has no album: the artists list, only if it is already cached (no extra GET)
   const { data: artists } = useQuery({ queryKey: ['artists'], queryFn: fetchArtists, enabled: false })
   const known = artists?.find(a => a.id === id)
@@ -40,7 +42,13 @@ export default function ArtistPage() {
     } finally { setBusy(false) }
   }
 
-  if (isError) return <div className="mu-page"><EmptyState icon="artist" title={t('music.not_found')} action={<Button variant="solid" onClick={() => navigate(-1)}>{t('ui.back')}</Button>} /></div>
+  if (isError) return (
+    <div className="mu-page">
+      {isNotFound(error)
+        ? <EmptyState icon="artist" title={t('music.not_found')} action={<Button variant="solid" onClick={() => navigate(-1)}>{t('ui.back')}</Button>} />
+        : <EmptyState icon="refresh" title={t('music.load_failed')} action={<Button variant="solid" onClick={() => refetch()}>{t('music.retry')}</Button>} />}
+    </div>
+  )
 
   return (
     <div className="mu-page">

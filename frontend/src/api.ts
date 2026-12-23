@@ -21,6 +21,9 @@ const get = <T>(url: string): Promise<T> =>
     return r.json() as Promise<T>
   })
 
+/** True when a get() failed because the thing is gone (404), not because the network or server failed. */
+export const isNotFound = (e: unknown) => e instanceof Error && e.message.startsWith('404 ')
+
 // staleTime for personal-library listings (ebooks/videos/etc.) that only
 // change when the user adds files — user explicitly wants at most one
 // loading spinner per day, not a reload every tab switch.
