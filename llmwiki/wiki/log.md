@@ -1695,3 +1695,12 @@
 - Bỏ `max-width` 1.240–1.560 px của 9 nhóm trang, dùng chung `--gutter`. Từ 1.800 px: thêm cột (Khám phá 4, Nghệ sĩ và Tìm kiếm theo bề rộng), ô bìa lớn hơn, danh sách bài trong album và playlist chia 2 cột. Hai nút gập vào "Tùy chỉnh".
 - Thêm luật FE-A12, FE-A13 và check trong `fe-ui-check.mjs`; `--self-test` bắt lại được lỗi cũ (1.240 trên 1.664 px).
 - Image trước bản này ở tag `:rollback`, giao diện cũ trước "Bìa" ở tag `:pre-bia`.
+
+## 2026-12-23 — sửa — trang Xu hướng bỏ chia theo ngôn ngữ
+
+- Bỏ biểu đồ "Ngôn ngữ" và "Đánh giá × Ngôn ngữ". "Đà tăng sao" tô màu theo mức tác động thay vì ngôn ngữ. Thẻ repo vẫn ghi tên ngôn ngữ.
+
+## 2026-12-23 — propose — cổng nhận báo cáo xu hướng
+
+- Draft [[231226-trend-reports-be-fe]], chờ duyệt, chưa code.
+- Phát hiện khi khảo sát: `/mcp` trên địa chỉ công khai không hỏi mã và có công cụ ghi. Chưa sửa, chờ chủ nhà quyết định.
