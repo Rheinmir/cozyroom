@@ -1778,3 +1778,12 @@
 - Vẽ lại khung của Tron, Gothic, Victoria, thêm mấu trang trí giữa cạnh trên. Trang chủ: bìa nhạc hết viền đen, kệ sách không còn cuốn bị xén, nút chọn giao diện có hình.
 - Sửa lỗi: cột chữ A–Z đè lên nút trộn bài và số album (FE-A18, máy canh).
 - `gate.sh` đạt. Bản trước giữ ở tag `:rollback` (sha256:f202c2ee). Chưa thử iPhone thật. Xem [[231226-theme-worlds-fe]].
+
+## 2026-12-23 — deploy — Cyberpunk, bảng lật, hộp thoại ở giữa, màn hình dựng dọc
+
+- Thêm giao diện thứ năm Cyberpunk, hoa văn và phố mưa tự vẽ bằng `frontend/scripts/worlds-art.py`.
+- Tên phòng là bảng lật: rê chuột vào thì thành nút Trang chủ (FE-A19).
+- Hộp thoại luôn ở giữa cửa sổ (FE-A20, `fe-static.mjs` chặn từ lúc đóng gói). Màn hình dựng dọc có bố cục riêng cho Trang chủ và màn hình đang phát (FE-A21).
+- Khung Gothic và Victoria hết vạch trắng: thanh khung kéo giãn, hoa văn lặp nằm ở tấm riêng.
+- Sửa phép kiểm: màu cửa đọc từ `--plate`; FE-A16 và FE-P10 không còn báo sai khi máy nặng tải.
+- `gate.sh` đạt. Bản trước ở tag `:rollback` (sha256:3a4dec5b). Chưa thử iPhone thật. Xem [[231226-theme-worlds-fe]].

@@ -230,7 +230,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A04, FE-A05.
 - **Baseline:** < 24 px: comics 6 (nút lọc cao 21 px), ai 3. < 44 px: tracks 29, các trang khác 1–6.
 
-### FE-A06 — FE-A01 phải đạt ở cả bốn giao diện (Tron, Gothic, Victoria, Noir)
+### FE-A06 — FE-A01 phải đạt ở cả năm giao diện (Tron, Gothic, Victoria, Cyberpunk, Noir)
 - **Vì sao:** App có bốn giao diện; tới 23/12/2026 là dark, light, warm, nên baseline dưới đây dùng tên cũ. DESIGN.md đã ghi một lỗi thật: `#fff` viết cứng làm Spinner và CozyroomMark biến mất ở theme sáng. Màu phải lấy từ token (`var(--…)`), không viết cứng.
 - **Đo / ngưỡng:** FE-A01 = 0 khi chạy với `--theme gothic` và `--theme victoria`.
 - **Kiểm:** [máy] `fe-check --theme gothic|victoria|noir`. [cần viết] Lint ratchet: số màu literal trong CSS chỉ được giảm.
@@ -300,7 +300,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Baseline:** 0 lỗi. Đạt.
 
 ### FE-A17 — Mỗi giao diện là một thế giới riêng, không chỉ đổi màu
-- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Tron, Gothic, Victoria phải nhận ra ngay từ một ảnh chụp.
+- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Tron, Gothic, Victoria, Cyberpunk phải nhận ra ngay từ một ảnh chụp.
 - **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
@@ -308,6 +308,24 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-A18 — Cột chữ A–Z không che thứ gì
 - **Vì sao:** Trên laptop, cột chữ từng nằm đè lên nút trộn bài và số album, nên không bấm được nút.
 - **Đo / ngưỡng:** Ở Bài hát, Album, Nghệ sĩ, cột chữ không chồng lên tên trang, số đếm, nút hay ô lọc, trên laptop, cửa sổ thấp và điện thoại (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A19 — Tên phòng và nút về Trang chủ là một bảng lật
+- **Vì sao:** Hai thứ đứng cạnh nhau tốn chỗ và rối. Chủ nhà muốn bình thường thấy tên phòng, rê chuột vào thì lật thành nút Trang chủ.
+- **Đo / ngưỡng:** Ở cả tám phòng trên máy tính: để yên thì hiện tên phòng, rê chuột hoặc chọn bằng bàn phím thì hiện Trang chủ, bề ngang không đổi, bấm là về (fail). Máy cảm ứng không rê được nên có thêm hình ngôi nhà cạnh tên.
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A20 — Hộp thoại luôn nằm giữa cửa sổ
+- **Vì sao:** Hộp hỏi mật khẩu của phòng Sách từng nằm sát đáy màn hình rộng 2498 px, xa chỗ đang nhìn. Hai trang tự ghi đè vị trí riêng nên sửa một chỗ vẫn sót.
+- **Đo / ngưỡng:** Từ 900 px trở lên, tâm hộp thoại lệch tâm cửa sổ tối đa 2 px và không bị cắt, trên màn rộng, laptop và màn dựng dọc (fail). Chỉ `ui/Sheet.css` được đặt vị trí. Hai ngoại lệ có chủ ý: menu bám vào nút của nó, và bảng chỉnh chữ khi đọc sách (nằm dưới để còn thấy trang sách đổi theo).
+- **Kiểm:** [máy] `fe-static.mjs` chặn từ lúc đóng gói; `fe-ui-check.mjs` đo thật.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A21 — Màn hình dựng dọc có bố cục riêng
+- **Vì sao:** Trên màn 1080x1830, các cửa ở Trang chủ bị kéo thành dải cao và hẹp, lời bài hát chỉ còn một cột nhỏ.
+- **Đo / ngưỡng:** Trang chủ ở 1080x1830, 1200x1920, 1440x2560: đủ tám cửa trong một màn hình, không cửa nào cao quá 1,4 lần bề ngang, không chữ nào bị cắt; màn hình đang phát chừa ít nhất 480 px cho lời (fail). Trong CSS: `(min-width: 900px) and (max-aspect-ratio: 1/1)`.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 

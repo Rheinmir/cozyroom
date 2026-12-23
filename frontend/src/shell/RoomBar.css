@@ -3,11 +3,21 @@
   display: flex; align-items: center; gap: var(--sp-5); min-width: 0; height: var(--room-h); padding: 0 var(--gutter);
   background: var(--c-bg); border-bottom: 1px solid var(--c-line); font-size: var(--fs-body); line-height: var(--lh-snug);
 }
-.room-home {
-  flex: none; display: inline-flex; align-items: center; gap: 9px; height: var(--tap); padding: 0 18px 0 14px; border-radius: var(--r-pill);
+/* The nameplate: both sides lie in one grid cell, so it is as wide as the longer one and turning it moves nothing.
+   The link stands still and only the plate inside turns: the pointer never falls off it halfway. */
+.room-home { flex: none; display: block; height: var(--tap); border-radius: var(--r-pill); perspective: 420px; }
+.room-flip { display: grid; height: 100%; transform-style: preserve-3d; }
+.room-face {
+  grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border-radius: var(--r-pill);
   background: var(--c-surface-2); color: var(--c-ink); font-weight: var(--fw-semibold); white-space: nowrap;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
-.room-home .ui-icon { width: 21px; height: 21px; }
+.room-face .ui-icon { width: 21px; height: 21px; }
+.room-back { padding: 0 18px 0 14px; }
+[data-flip] .room-back { transform: rotateX(180deg); background: var(--c-accent); color: var(--c-on-accent); }
+[data-flip] .room-flip { transition: transform var(--dur-slow) var(--ease-out); }
+[data-flip]:focus-visible .room-flip { transform: rotateX(-180deg); }
+[data-flip]:active .room-flip { transition-duration: var(--dur-fast); }
 .room-name { flex: none; font-size: var(--fs-lead); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); white-space: nowrap; }
 .room-gap { flex: 1; }
 .room-bar .sf { flex: none; width: clamp(200px, 20vw, 320px); }
@@ -21,8 +31,12 @@
 .room-tab[aria-current="page"] { background: var(--c-ink); color: var(--c-bg); }
 .room-tab:focus-visible { outline-offset: -3px; }   /* the row clips sideways: draw the ring inside */
 @media (hover: hover) {
-  .room-home:hover { background: var(--c-surface-3); }
+  [data-flip]:hover .room-flip { transform: rotateX(-180deg); }
+  .room-front .ui-icon { display: none; }   /* a finger cannot turn it over: there the little house stays next to the name */
+  .room-home:not([data-flip]):hover .room-face { background: var(--c-surface-3); }
   .room-tab:not([aria-current="page"]):hover { color: var(--c-ink); background: var(--c-surface-2); }
 }
+/* an upright screen (1080 px): seven music tabs still fit next to the search field */
+@media (min-width: 900px) and (max-width: 1200px) { .room-bar { gap: var(--sp-3); } .room-tab { padding: 0 9px; } }
 /* phone: the row is the first thing in the page and scrolls away with it */
 @media (max-width: 899px) { .room-tabs { padding: 8px 12px 0; font-size: var(--fs-body); } }

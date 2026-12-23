@@ -1,6 +1,6 @@
 /* ==================================================================
    Design tokens. Structure A1 "Bìa" (prototypes/redesign-2212), looks: prototypes/theme-worlds-2312/1-khung-cham.html.
-   Themes: Tron (default, :root) · Gothic · Victoria · Noir (:root[data-theme="gothic|victoria|noir"]). Frames, backdrops and
+   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Noir (:root[data-theme="gothic|victoria|cyberpunk|noir"]). Frames, backdrops and
    moving parts: worlds.css. theme.ts and the inline script in index.html set data-theme; keep the names in sync.
 
    Naming (every new component uses ONLY these; never a literal colour):
@@ -160,6 +160,38 @@
   --cc-sh: rgba(60, 32, 8, .4);
   --hub-screen: #7a3a22; --hub-screen-2: #41190f; --hub-shelf: #6d5333;
   color-scheme: light;
+}
+
+/* Cyberpunk: a wet street at night. Warning yellow on violet black, magenta where Tron has cyan. */
+:root[data-theme="cyberpunk"] {
+  --font-sans: var(--font-system); --font-title: "Chakra Petch", var(--font-system); --title-scale: 1; --title-track: .01em;
+  --r-xs: 0px; --r-s: 0px; --r-m: 0px; --r-l: 0px; --r-xl: 0px; --r-pill: 0px;
+  --c-bg: #0b0910;
+  --c-surface-1: #15111c;
+  --c-surface-2: #221c2c;
+  --c-surface-3: #32293f;
+  --c-ink: #f8f4e3;
+  --c-ink-2: #cdc4d6;
+  --c-ink-3: #a99fb4;
+  --c-line: rgba(247, 225, 30, .15);
+  --c-line-2: rgba(247, 225, 30, .3);
+  --c-line-3: rgba(247, 225, 30, .55);
+  --c-accent: #f7e11e;
+  --c-on-accent: #0b0910;
+  --c-danger: #ff8f7d;
+  --c-on-danger: #0b0910;
+  --c-scrim: rgba(6, 3, 12, .76);
+  --c-glass: rgba(15, 11, 22, .94);
+  --c-tile-ring: rgba(247, 225, 30, .28);
+  --c-gloss: rgba(255, 90, 170, .07);
+  --c-skel: #1d1726;
+  --c-skel-2: #291f35;
+  --sh-1: 0 0 0 1px rgba(247, 225, 30, .2);
+  --sh-2: 0 0 26px -8px rgba(255, 46, 136, .55), 0 18px 40px -12px rgba(0, 0, 0, .85);
+  --amb-wash: linear-gradient(rgba(11, 9, 16, .06), rgba(11, 9, 16, .16));
+  --cc-sh: rgba(0, 0, 0, .7);
+  --hub-screen: #4a1440; --hub-screen-2: #1c0d2b; --hub-shelf: #f7e11e;
+  color-scheme: dark;
 }
 
 /* Noir: the first dark look of the app, kept as it was: system type, round corners, no carving; colour comes from the

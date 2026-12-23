@@ -1,12 +1,12 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','t-crest','g-crest','v-crest','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
 def svg(name,w,h,body,defs='',extra=''):
-    if name.endswith('frame'): extra='width="300" height="300"' # border-image slices need a real size
+    if name.endswith(('frame','orn')): extra='width="300" height="300"' # border-image slices need a real size
     ALL[name]=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" {extra}><defs>{defs}</defs>{body}</svg>'
     if name in USED: (O/f'{name}.svg').write_text(ALL[name])
 def pol(cx,cy,r,a): return cx+r*math.cos(a),cy+r*math.sin(a)
@@ -50,6 +50,8 @@ C,H='#35d6ff','#ff9a3d'
 def mul(col,k): return '#'+''.join(f'{min(255,round(int(col[i:i+2],16)*k)):02x}' for i in (1,3,5))
 # light falls from the upper left: each side of a frame has its own shade, joined by a mitre like a real picture frame
 LIT=(1.12,.8,.6,.98) # top, right, bottom, left
+# The rails and corners (x-frame) are stretched, the small ornaments (x-orn) repeat. Nothing in x-orn touches the edge of
+# its tile: where two tiles met, a hairline ran across the brass on screens with a fractional zoom.
 def framed(corner,edge): return ''.join(f'<g transform="rotate({k*90} 150 150)">{edge(LIT[k])}{corner(LIT[k],LIT[(k+3)%4],k)}</g>' for k in range(4))
 def rails(col,rows,k,x0,x1,mitre=0): # rows: (from, to, brightness)
     return ''.join(f'<path d="M{(y0 if mitre else x0)} {y0}H{x1}V{y1}H{(y1 if mitre else x0)}Z" fill="{mul(col,k*v)}"/>' for y0,y1,v in rows)
@@ -65,26 +67,33 @@ STONE=((0,3,.16),(3,7,1),(7,10,.55),(10,26,.24),(26,30,.6),(30,34,1.05),(34,36,.
 def flower(x,y,r,k): return f'<path d="{"".join(leaf(x,y,math.pi/4+j*math.pi/2,r*1.36,r*.52) for j in range(4))}" fill="{mul(S1,k)}"/><circle cx="{x}" cy="{y}" r="{f(r*.22)}" fill="{mul(S3,.8)}"/>'
 def cusp(x,w,k): # one bay of the hanging arcade
     m=x+w/2; return f'<path d="M{x} 36C{x+2} 52 {f(m-9)} 47 {m} 58C{f(m+9)} 47 {x+w-2} 52 {x+w} 36Z" fill="{mul(S3,.8)}" stroke="{mul(S1,k*.95)}" stroke-width="3"/><path d="{foil(m,43.5,4.6,3,-math.pi/2)}" fill="{mul(S1,k*.6)}"/><circle cx="{m}" cy="59" r="3" fill="{mul(S1,k*1.05)}"/>'
-def edge(k): return rails(S1,STONE,k,99.5,200.5)+flower(125,18,9,k)+flower(175,18,9,k)+cusp(100,50,k)+cusp(150,50,k)
+edge=lambda k:rails(S1,STONE,k,99.5,200.5)
+orn=lambda k:flower(125,18,9,k)+flower(175,18,9,k)+cusp(102,46,k)+cusp(152,46,k)
 def corner(h,v,k):
     m=(h+v)/2
     web=f'<path d="M34 34H100C84 40 74 46 62 62C46 74 40 84 34 100Z" fill="{mul(S3,.8)}" stroke="{mul(S1,m)}" stroke-width="3.4"/><path d="{foil(49,49,11,3,math.pi/4)}" fill="#7d1f26" stroke="{mul(S1,m)}" stroke-width="2.6"/>'+both(f'<path d="{foil(74,40.5,4.4,3,0)}" fill="{mul(S1,m*.6)}"/>')
     return web+arms(S1,STONE,h,v)+flower(75,18,9,h)+f'<g transform="matrix(0 1 1 0 0 0)">{flower(75,18,9,v)}</g><path d="M3 3H40V40H3Z" fill="{mul(S3,.9)}" stroke="{mul(S1,m)}" stroke-width="3"/><path d="{foil(21.5,21.5,14.5,4,math.pi/4)}" fill="#8e2630" stroke="{mul(S1,m)}" stroke-width="2.6"/><circle cx="21.5" cy="21.5" r="4.4" fill="{mul(S1,1.2)}"/>'
-svg('g-frame',300,300,framed(corner,edge))
+svg('g-frame',300,300,framed(corner,edge)); svg('g-orn',300,300,framed(lambda *a:'',orn))
 # Victoria: polished brass in steps with a string of pearls, a riveted wheel on every corner and an acanthus leaf beside it
 B1='#c8923a'
 BRASS=((0,2.5,.3),(2.5,6,1.5),(6,9,1.18),(9,17,.92),(17,19,.5),(19,28,.62),(28,30.5,1.35),(30.5,33,.32))
 def pearl(x,k): return f'<circle cx="{x}" cy="23.5" r="4.6" fill="{mul(B1,.36)}"/><circle cx="{x-.5}" cy="23" r="3.7" fill="{mul("#ecc678",k*.95)}"/><circle cx="{x-1.4}" cy="21.8" r="1.3" fill="#fff4cf"/>'
-def edge(k): return rails(B1,BRASS,k,99.5,200.5)+''.join(pearl(x,k) for x in range(105,200,10))
+edge=lambda k:rails(B1,BRASS,k,99.5,200.5)
+orn=lambda k:''.join(pearl(x,k) for x in range(105,200,10))
 def corner(h,v,k):
     m=(h+v)/2; g=mul(B1,m*1.1); d=mul(B1,.34)
     fan=''.join(leaf(30,30,a,l,w) for a,l,w in ((.09,66,7),(.36,46,8),(math.pi/4,38,9),(math.pi/2-.36,46,8),(math.pi/2-.09,66,7)))
     return f'<path d="{fan}" fill="{g}" stroke="{d}" stroke-width="2"/>'+arms(B1,BRASS,h,v)+''.join(pearl(x,h) for x in range(55,100,10))+f'<g transform="matrix(0 1 1 0 0 0)">{"".join(pearl(x,v) for x in range(55,100,10))}</g>'+f'<g transform="rotate({-90*k} 25 25)">{gear(25,25,25,9,"url(#b)","#4b2c0b",1,.01)}<circle cx="25" cy="25" r="14.5" fill="#7a4c17"/><circle cx="25" cy="25" r="12" fill="url(#b)"/><path d="M18 32L32 18" stroke="#4b2c0b" stroke-width="3.6"/></g>'
-svg('v-frame',300,300,framed(corner,edge),BR)
+svg('v-frame',300,300,framed(corner,edge),BR); svg('v-orn',300,300,framed(lambda *a:'',orn))
+# Cyberpunk: a thin yellow line, two corners cut off, a warning stripe on one of them, magenta on the other
+Y,M,K='#f7e11e','#ff2e88','#0b0910'
+stripes=''.join(f'<path d="M{x} 296L{x+16} 280H{x+25}L{x+9} 296Z" fill="{Y}"/>' for x in range(204,268,18))
+svg('c-frame',300,300,f'<path d="M6 100V6H100M200 6H236L294 64V100M294 200V294H200M100 294H64L6 236V200M99 6H201M99 294H201M6 99V201M294 99V201" fill="none" stroke="{Y}" stroke-width="7"/><path d="M0 0H64V16H16V48H0Z" fill="{Y}"/><path d="M252 4L296 48" stroke="{M}" stroke-width="8"/><path d="M4 252L48 296" stroke="{M}" stroke-width="8"/><path d="M200 276H300V300H200Z" fill="{K}"/>{stripes}<path d="M200 278H294V232" fill="none" stroke="{Y}" stroke-width="4"/>')
 # ── crests: one ornament on the middle of a door's upper edge, 120x60, the edge of the door runs at y=30 ──
 CREST='width="120" height="60"'
 svg('t-crest',120,60,f'<g filter="url(#w)"><path d="M14 34H34L42 27H78L86 34H106" fill="none" stroke="{C}" stroke-width="2.4"/><path d="M47 33H73" stroke="#f2fdff" stroke-width="4.4" stroke-linecap="round"/><path d="M37 41H40M80 41H83" stroke="{H}" stroke-width="3" stroke-linecap="round"/></g>',GLOW.format(2.2),CREST)
 svg('g-crest',120,60,f'<path d="M22 50C38 46 50 34 60 14C70 34 82 46 98 50Z" fill="#1b1613" stroke="{mul(S1,1.1)}" stroke-width="3.2" stroke-linejoin="round"/><path d="{foil(60,37,10,3,-math.pi/2)}" fill="#8e2630" stroke="{S1}" stroke-width="2.2"/><path d="{leaf(60,17,-math.pi/2,16,4.6)}{leaf(60,14,-.35,13,3.8)}{leaf(60,14,math.pi+.35,13,3.8)}{leaf(45,36,-2.2,10,3)}{leaf(75,36,-.94,10,3)}{leaf(33,46,-2.1,9,2.8)}{leaf(87,46,-1.04,9,2.8)}" fill="{mul(S1,1.15)}"/>','',CREST)
+svg('c-crest',120,60,f'<path d="M4 14H104L116 26V46H4Z" fill="{Y}"/>'+''.join(f'<path d="M{x} 20V40" stroke="{K}" stroke-width="{w}"/>' for x,w in ((14,4),(20,2),(26,5),(33,2),(38,2),(44,5),(51,3),(57,2),(63,5),(70,2)))+f'<path d="M80 24H104M80 31H98M80 38H104" stroke="{K}" stroke-width="3"/>','',CREST)
 svg('v-crest',120,60,f'<path d="{leaf(40,33,math.pi+.12,36,8)}{leaf(42,29,math.pi+.5,26,7)}{leaf(42,38,math.pi-.3,24,6)}{leaf(80,33,-.12,36,8)}{leaf(78,29,-.5,26,7)}{leaf(78,38,.3,24,6)}" fill="{B1}" stroke="#4b2c0b" stroke-width="1.8"/><ellipse cx="60" cy="32" rx="25" ry="19" fill="#4b2c0b"/><ellipse cx="60" cy="32" rx="23" ry="17" fill="url(#b)"/><ellipse cx="60" cy="32" rx="16.5" ry="11.5" fill="#7d2418" stroke="#4b2c0b" stroke-width="2"/><path d="M50 27Q60 21 70 27" fill="none" stroke="#f3b79a" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>',BR,CREST)
 # ── arch heads: 200x190, opening left transparent ──
 def head(name,opening,fill,ink,deco,defs=''):
@@ -163,6 +172,26 @@ for s in (0,1):
 svg('g-bg',1920,1080,b,'<radialGradient id="h"><stop stop-color="#d79a54" stop-opacity=".55"/><stop offset="1" stop-color="#d79a54" stop-opacity="0"/></radialGradient><radialGradient id="c"><stop stop-color="#ffb65a" stop-opacity=".42"/><stop offset="1" stop-color="#ffb65a" stop-opacity="0"/></radialGradient><linearGradient id="l" x2="0" y2="1"><stop stop-color="#e2b27a" stop-opacity=".2"/><stop offset="1" stop-color="#8e4a5a" stop-opacity="0"/></linearGradient>','preserveAspectRatio="xMidYMid slice"')
 # Trang chủ covers the middle with doors: there the hall has no windows, or slivers of coloured glass show between the doors
 svg('g-hall',1920,1080,HALL+'<rect width="1920" height="1080" fill="url(#v)"/>','<radialGradient id="h"><stop stop-color="#c98a45" stop-opacity=".2"/><stop offset="1" stop-color="#c98a45" stop-opacity="0"/></radialGradient><radialGradient id="v" cy=".1" r=".95"><stop stop-color="#e2a55e" stop-opacity=".16"/><stop offset=".45" stop-color="#080607" stop-opacity=".1"/><stop offset="1" stop-color="#080607" stop-opacity=".72"/></radialGradient>','preserveAspectRatio="xMidYMid slice"')
+Y,M='#f7e11e','#ff2e88'; random.seed(11); b='<rect width="1920" height="1080" fill="#0b0910"/><rect width="1920" height="760" fill="url(#s)"/>'
+def block(x,w,h,o,far): # a tower with lit windows, cables and a roof line
+    y=760-h; r=f'<path d="M{x} 760V{y}h{w*.4:.0f}v-{random.randint(8,40)}h{w*.25:.0f}v{random.randint(8,30)}h{w*.35:.0f}V760Z" fill="{"#1b1029" if far else "#120c1b"}"/>'
+    for yy in range(y+22,740,16 if far else 21):
+        for xx in range(x+8,x+w-10,13 if far else 17):
+            if random.random()<(.2 if far else .3): r+=f'<path d="M{xx} {yy}h{6 if far else 9}" stroke="{random.choice((Y,Y,"#ffb26b",M,"#5ad8e6"))}" stroke-width="{3 if far else 5}" opacity="{o*random.uniform(.35,1):.2f}"/>'
+    return r
+for i in range(26): b+=block(int(i*76+random.randint(-20,20)),random.randint(60,96),random.randint(260,520),.5,1)
+b+='<rect y="420" width="1920" height="340" fill="url(#f)"/>'
+for i in (0,1,2,3,4,9,10,14,15,20,21,22,23,24): b+=block(int(i*80+random.randint(-14,14)),random.randint(84,124),random.randint(300,660 if i in (0,1,22,23,24) else 420),.9,0)
+def sign(x,y,txt,col,up=0): # a neon sign, written downwards or across
+    n=len(txt); w,h=(62,n*56+22) if up else (n*36+30,66)
+    g=''.join(f'<text x="{x+w/2}" y="{y+56+i*56}" text-anchor="middle">{c}</text>' for i,c in enumerate(txt)) if up else f'<text x="{x+w/2}" y="{y+49}" text-anchor="middle" textLength="{w-26}" lengthAdjust="spacingAndGlyphs">{txt}</text>'
+    return f'<g font-family="Arial,sans-serif" font-weight="700" font-size="46" fill="{col}"><rect x="{x-14}" y="{y-14}" width="{w+28}" height="{h+28}" fill="{col}" opacity=".12"/><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#150b1e" stroke="{col}" stroke-width="4"/>{g}</g>'
+b+=sign(150,250,'PHỞ',Y,1)+sign(1712,190,'NHẠC',M,1)+sign(330,470,'CÀ PHÊ',M)+sign(1400,500,'SÁCH CŨ','#5ad8e6')+sign(820,560,'MỞ CẢ ĐÊM',Y)
+b+=f'<rect y="760" width="1920" height="320" fill="#0e0a15"/><path d="M0 760H1920" stroke="{M}" stroke-width="3" opacity=".7"/>'
+for x,c,w in ((160,Y,50),(1722,M,50),(420,M,170),(1510,'#5ad8e6',190),(960,Y,280)): # the signs lie in the wet street
+    b+=''.join(f'<path d="M{x-w/2+random.randint(-14,14)} {770+j*20}h{w*random.uniform(.5,1.1):.0f}" stroke="{c}" stroke-width="{5+j*.35:.1f}" opacity="{.42*(1-j/15):.2f}"/>' for j in range(14))
+b+='<path d="'+''.join(f'M{x} {y}l-{l*.22:.0f} {l}' for x,y,l in ((random.randint(0,2100),random.randint(-60,1040),random.randint(24,80)) for _ in range(260)))+'" stroke="#d9c9f2" stroke-width="1.2" opacity=".2"/>'
+svg('c-bg',1920,1080,b,'<linearGradient id="s" x2="0" y2="1"><stop stop-color="#0b0910"/><stop offset=".6" stop-color="#2a1038"/><stop offset="1" stop-color="#8a1f5c"/></linearGradient><linearGradient id="f" x2="0" y2="1"><stop stop-color="#8a1f5c" stop-opacity="0"/><stop offset="1" stop-color="#c22a72" stop-opacity=".55"/></linearGradient>','preserveAspectRatio="xMidYMid slice"')
 def motif(cx,cy,k,col):
     s=''
     for m in (1,-1): s+=f'<g transform="translate({cx} {cy}) scale({m*k} {k})">{scroll(4,60,-.95,120,-1,2,"leaf",col,5)}{scroll(4,-10,-1.2,84,1,1,"leaf",col,4)}{scroll(4,66,.7,70,1,1,"leaf",col,4)}</g>'

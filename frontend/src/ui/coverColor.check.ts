@@ -1,5 +1,5 @@
 // Run: node frontend/src/ui/coverColor.check.ts   (Node ≥ 22.6 strips the types)
-// Proves the cover-colour engine keeps text readable for ANY cover in Tron, Gothic, Victoria and Noir (FE-A01/A06),
+// Proves the cover-colour engine keeps text readable for ANY cover in Tron, Gothic, Victoria, Cyberpunk and Noir (FE-A01/A06),
 // and that the theme constants in coverColor.ts match src/styles/tokens.css.
 import { THEMES, toneFor, contrast, mix, fallbackArt, gridFromPixels, hashString, type ThemeName, type Hex } from './coverColor.ts'
 
@@ -19,6 +19,7 @@ const vars = (s: string) => Object.fromEntries([...s.matchAll(/(--c-[\w-]+)\s*:\
 const tok: Record<ThemeName, Record<string, string>> = {
   tron: vars(block(/^:root\s*\{([\s\S]*?)\n\}/m)),
   gothic: vars(block(/:root\[data-theme="gothic"\]\s*\{([\s\S]*?)\n\}/)),
+  cyberpunk: vars(block(/:root\[data-theme="cyberpunk"\]\s*\{([\s\S]*?)\n\}/)),
   noir: vars(block(/:root\[data-theme="noir"\]\s*\{([\s\S]*?)\n\}/)),
   victoria: vars(block(/:root\[data-theme="victoria"\]\s*\{([\s\S]*?)\n\}/)),
 }

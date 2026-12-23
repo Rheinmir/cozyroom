@@ -111,6 +111,7 @@ export default function HomePage() {
       <nav className="hub" aria-label={t('rooms.choose')}>
         {ROOMS.map(r => (
           <Link key={r.key} to={r.pages[0].to} className={`home-tile hub-${r.key}`} data-room={r.key}>
+            <i className="hub-crest" aria-hidden="true" />
             <span className="hub-art" aria-hidden="true">{doors[r.key]?.art}</span>
             <span className="hub-name">{t(r.key === 'paper' ? 'rooms.paper_plate' : r.label)}</span>
             <span className="hub-line">{doors[r.key]?.line || t(r.line)}</span>

@@ -9,6 +9,7 @@
 // FE-I02  vi.json and en.json have the same keys, and every t('key') exists
 // FE-I04  text shown to the user goes through t()  (existing debt: fe-static-known.json, may only shrink)
 // FE-P10  an animation that never ends moves in steps(), so it redraws a few times a second, not 60
+// FE-A20  a dialog is placed by ui/Sheet.css only (the middle of the window); a page never moves its own
 // FE-A16  every issue of Nhật Báo in public/bao can be opened: files there, newest first, a lead photo, links to the source
 // FE-P12  nginx.conf compresses JS and CSS
 import fs from 'node:fs'
@@ -40,6 +41,15 @@ for (const f of css) {
   const s = read(path.join(ROOT, f)).replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '))
   for (const m of s.matchAll(/animation(?:-iteration-count)?\s*:[^;}]*\binfinite\b[^;}]*/g))
     if (!/\bsteps\(/.test(m[0])) fails.push(`FE-P10 ${f}:${lineAt(s, m.index)} endless animation without steps(): give it an end, or steps() when it shows that something is running`)
+}
+
+// ── FE-A20 ── (two pages had pinned "their" sheet to the foot of the window: a password box at the bottom of a 2498 px screen)
+const PLACED = new Set(['.rd-sheet.ui-sheet:not(.rd-toc)'])   // reading settings: the text above must stay visible while it changes
+const sheets = new Set(['ui-sheet', ...code.flatMap(f => [...texts.get(f).matchAll(/<Sheet\b[^>]*?className="([^"]+)"/g)].flatMap(m => m[1].split(' ')))])
+for (const f of css) if (f !== 'src/ui/Sheet.css') for (const m of texts.get(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const own = m[1].split(',').map(s => s.trim()).filter(s => !PLACED.has(s) && !/--pop(?!\))/.test(s) && [...sheets].some(c => new RegExp(`\\.${c}(?![\\w-])[^\\s>+~]*$`).test(s)))
+  const move = m[2].match(/(?:^|[;\s])(top|bottom|left|right|inset|transform|translate)\s*:/)
+  if (own.length && move) fails.push(`FE-A20 ${f}:${lineAt(texts.get(f), m.index + m[1].length)} "${own[0]}" sets ${move[1]}: a dialog stands in the middle of the window, ui/Sheet.css decides that`)
 }
 
 // ── FE-I02 + FE-I04 ──

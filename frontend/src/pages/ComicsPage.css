@@ -89,5 +89,4 @@
   .cm-rd-mode { width: 300px; }
   .cm-rd-prev { left: 24px; } .cm-rd-next { right: 24px; }
   .cm-rd-page { padding: 12px 0; }
-  .cm-rd-sheet.ui-sheet:not(.ui-sheet--pop) { left: 50%; bottom: 24px; }
 }

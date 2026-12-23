@@ -15,6 +15,7 @@
 }
 .home-tile:active { transform: scale(.98); }
 .home-tile:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; }
+.hub-crest { display: none; }   /* the carved themes show it (worlds.css) */
 .hub-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .hub-name { font-size: 18px; font-weight: var(--fw-heavy); line-height: 1.25; letter-spacing: -.01em; }
 .hub-line { font-size: var(--fs-caption); line-height: 1.4; }
@@ -101,9 +102,10 @@
 
   .hub { flex: 1; min-height: 0; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(300px, 1.62fr) minmax(176px, 1fr); }
   .home-tile { min-height: 0; }
-  .hub { --name: clamp(22px, 1.5vw, 30px); --name-xl: clamp(40px, 3.8vw, 66px); }
+  .hub { --name: clamp(16px, 1.62vw, 30px); --name-xl: clamp(40px, 3.8vw, 66px); }
   .hub-name, .hub-notes .hub-name, .hub-ai .hub-name, .hub-system .hub-name { font-size: var(--name); }
-  .hub-line, .hub-notes .hub-line, .hub-ai .hub-line, .hub-system .hub-line { font-size: clamp(14px, .86vw, 17px); }
+  .hub-line, .hub-notes .hub-line, .hub-ai .hub-line, .hub-system .hub-line { font-size: clamp(13px, .9vw, 17px); }
+  .hub-name { white-space: nowrap; }
   .hub-music { --hub-text: calc(var(--name-xl) * 1.15 + 46px); grid-column: span 6; }
   .hub-music .hub-name { font-size: var(--name-xl); }
   .hub-covers:is([data-n="6"], [data-n="7"], [data-n="8"]) { grid-template-rows: repeat(2, minmax(0, 1fr)); }
@@ -116,4 +118,14 @@
   .hub-shelf { padding: 16px 12px 0; gap: 3.5%; }
   .hub-shelf .hub-book { max-width: none; aspect-ratio: .62; }
   .hub-shelf .hub-book:nth-child(even) { aspect-ratio: .67; }
+}
+/* a large screen standing upright (a turned monitor, a tablet held tall): four rows, or every picture becomes a narrow strip */
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) {
+  .hub { --name: clamp(22px, 2.3vw, 34px); --name-xl: clamp(44px, 5.4vw, 78px); grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(230px, 1.4fr) minmax(250px, 1.35fr) minmax(170px, 1fr) minmax(150px, .84fr); }
+  .hub-music { grid-column: 1 / -1; }
+  .hub-paper .hub-name { font-size: clamp(24px, 3vw, 44px); }
+  .hub-lead { font-size: clamp(19px, 2.2vw, 32px); }
+  .hub-line, .hub-notes .hub-line, .hub-ai .hub-line, .hub-system .hub-line { font-size: clamp(14px, 1.5vw, 20px); }
+  .hub-comics, .hub-notes, .hub-ai, .hub-system, .hub-books, .hub-films { --hub-text: calc(var(--name) * 1.25 + 46px); }
+  .hub-shelf .hub-book { max-width: 30%; }
 }

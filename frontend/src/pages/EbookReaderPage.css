@@ -105,7 +105,7 @@
   .rd-pdf--paged { padding: 24px 0; }
   .rd-pdf--scroll { padding: 16px 0; }
   .rd-html { padding: 40px 32px 64px; }
-  /* the reader covers the whole window (no sidebar), so its sheets centre on the window */
-  .rd-sheet.ui-sheet { left: 50%; bottom: 24px; }
+  /* reading settings stay at the foot of the window: the text must be visible while its size and colour change */
+  .rd-sheet.ui-sheet:not(.rd-toc) { top: auto; bottom: 24px; transform: translateX(-50%); }
   .rd-toc.ui-sheet { max-height: min(640px, calc(100dvh - 48px)); }
 }

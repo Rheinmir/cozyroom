@@ -12,7 +12,7 @@ import './Settings.css'
 
 // Settings as small pieces: Trang chủ shows them all in the sheet behind "Tùy chỉnh".
 
-/** Tron · Gothic · Victoria · Noir (theme.ts), each with a small picture of itself. */
+/** Tron · Gothic · Victoria · Cyberpunk · Noir (theme.ts), each with a small picture of itself. */
 export function ThemeSwitch() {
   const { t } = useTranslation()
   const theme = useThemeName()

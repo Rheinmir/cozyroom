@@ -175,6 +175,17 @@
   .npo { grid-template-columns: 320px minmax(0, 1fr) 300px; column-gap: 36px; padding: 20px 28px 26px; }
   .npo-left > .np-sleeve { width: 270px; }
 }
+/* a large screen standing upright: the record and its buttons across the top, lyrics and queue side by side below */
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) {
+  .npo { grid-template-columns: minmax(0, 1fr) minmax(320px, .62fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 36px 40px; padding: 24px 48px 30px; }
+  .npo-top { margin-bottom: 0; }
+  .npo-left { grid-column: 1 / -1; display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 132px; }
+  .npo-left > .np-sleeve { grid-row: 1 / -1; width: 340px; margin: 0; }
+  .npo-left > :not(.np-sleeve) { grid-column: 2; }
+  .npo-left > .npo-hero { align-self: end; }
+  .npo-panel { grid-column: 1; grid-row: 3; }
+  .npo-side { grid-column: 2; grid-row: 3; }
+}
 
 /* the ⋯ sheet (opaque page surface, outside the tone) */
 .np-menu-head { min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: var(--lh-snug); }

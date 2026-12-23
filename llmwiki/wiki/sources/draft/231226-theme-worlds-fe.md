@@ -118,6 +118,7 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 - Khi làm thật (23/12/2026): Tron, Gothic, Victoria chạy ở mọi trang, luật FE-A17 canh. Bỏ màu nhấn lấy từ bìa ngoài màn hình đang phát, để khung và nút giữ màu của giao diện. Hoa văn nằm ở `frontend/src/styles/worlds/`, vẽ bằng `frontend/scripts/worlds-art.py`. Đĩa lớn cho màn hình đang phát chưa làm, phải có bản mẫu trước.
 
 - Thêm cùng ngày theo lời chủ nhà: giao diện thứ tư **Noir** là bản Tối ban đầu (không khung chạm, màu theo bìa nhạc). FR-001 thành bốn lựa chọn, FR-003 đổi: Tối thành Noir. Khung của ba giao diện kia vẽ lại cho rõ nét, có ánh sáng một phía.
+- Thêm cùng ngày theo lời chủ nhà: giao diện thứ năm **Cyberpunk** (vàng cảnh báo trên nền tím đen, phố mưa có bảng hiệu tự vẽ, cửa vát góc). FR-001 thành năm lựa chọn. Màn hình dựng dọc có bố cục riêng (FE-A21), hộp thoại luôn ở giữa (FE-A20), tên phòng là bảng lật về Trang chủ (FE-A19).
 
 ## Origin
 - **Draft:** `wiki/sources/draft/231226-theme-worlds-fe.md`
