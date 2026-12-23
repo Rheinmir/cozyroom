@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { Skeleton } from '../ui'
-import { useDesktop } from '../shell/useDesktop'
+import { useDesktop, useWide } from '../shell/useDesktop'
 import { useWidth, useWindowed } from '../music/useWindowed'
 import './shelf.css'
 
@@ -23,9 +23,10 @@ export function PosterGrid<T>({ sections, itemKey, render, shape = 'book', label
 }) {
   const desktop = useDesktop()
   const [boxRef, boxW] = useWidth<HTMLDivElement>()
+  const big = useWide()
   const wide = shape === 'wide'
   const gapX = desktop ? 22 : 12, gapY = desktop ? 28 : 20
-  const min = wide ? (desktop ? 240 : 150) : (desktop ? 160 : 100)
+  const min = wide ? (big ? 300 : desktop ? 240 : 150) : (big ? 190 : desktop ? 160 : 100)
   const inner = Math.max(200, boxW || 360)
   const cols = Math.max(2, Math.floor((inner + gapX) / (min + gapX)))
   const tileW = (inner - (cols - 1) * gapX) / cols

@@ -302,6 +302,7 @@
     "loading": "Đang tải…"
   },
   "shell": {
+    "appearance": "Tùy chỉnh",
     "brand": "cozyroom",
     "nav_label": "Điều hướng chính",
     "tabs_label": "Các mục chính",

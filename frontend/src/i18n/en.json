@@ -302,6 +302,7 @@
     "loading": "Loading…"
   },
   "shell": {
+    "appearance": "Customize",
     "brand": "cozyroom",
     "nav_label": "Main navigation",
     "tabs_label": "Main sections",

@@ -1688,3 +1688,10 @@
 - Đo trên container riêng: 150 kết nối nghe nhạc tạm dừng chạm trần 128 MB; dưới trần 512 MB thì 150 kết nối dùng 194 MB, 300 kết nối dùng 235 MB. Đặt `sndbuf` cho nginx không giảm đáng kể. Sửa: `k8s/frontend.yaml` lên 512Mi.
 - Kiểm sau deploy: `gate.sh` PASS, `check-pods.sh` PASS, 6 trang trên music.giatbh.io.vn không lỗi JS, phát nhạc 34 s liền không khựng sau lúc bắt đầu.
 - Chưa kiểm: iPhone thật (vùng an toàn, phát nền).
+
+## 2026-12-23 — sửa + deploy — màn hình rộng và nút Tùy chỉnh
+
+- Chủ nhà báo: màn hình lớn trống gần nửa, hai nút đổi giao diện và ngôn ngữ chiếm chỗ ở thanh bên.
+- Bỏ `max-width` 1.240–1.560 px của 9 nhóm trang, dùng chung `--gutter`. Từ 1.800 px: thêm cột (Khám phá 4, Nghệ sĩ và Tìm kiếm theo bề rộng), ô bìa lớn hơn, danh sách bài trong album và playlist chia 2 cột. Hai nút gập vào "Tùy chỉnh".
+- Thêm luật FE-A12, FE-A13 và check trong `fe-ui-check.mjs`; `--self-test` bắt lại được lỗi cũ (1.240 trên 1.664 px).
+- Image trước bản này ở tag `:rollback`, giao diện cũ trước "Bìa" ở tag `:pre-bia`.

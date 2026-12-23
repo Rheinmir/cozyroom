@@ -7,6 +7,7 @@ import type { Album, Track } from '../types'
 import { usePlayer } from '../PlayerContext'
 import { paths, ROUTES } from '../routes'
 import { Button, Cover, EmptyState, Icon, PageHeader, Skeleton, SkeletonRows, TrackRow, coverToneStyle, useCoverTone } from '../ui'
+import { useWide } from '../shell/useDesktop'
 import { AlbumTile, ArtistBubble, SectionHead, TileSkeleton } from '../music/tiles'
 import { TrackTitle, langOf, useNames } from '../music/text'
 import { useTrackMenu } from '../music/TrackMenu'
@@ -112,11 +113,12 @@ export default function DiscoverPage() {
       mix.push(tk)
       if ((i + 1) % 4 === 0 && fi < familiar.length && fi < 3) mix.push(familiar[fi++])
     })
-    return mix.slice(0, 14)
+    return mix.slice(0, 12)   // 12 fills whole rows at 2, 3 and 4 columns
   }, [allTracks, top])
 
-  const hero = albums.slice(0, 3)
-  const shelfAlbums = albums.slice(3, 21)
+  const nHero = useWide() ? 4 : 3   // one row (DiscoverPage.css)
+  const hero = albums.slice(0, nHero)
+  const shelfAlbums = albums.slice(nHero, nHero + 18)
   const shelfArtists = artists.slice(0, 18)
   const smartPending = playsLoading || (!!seed && smartLoading)
   const nf = new Intl.NumberFormat(i18n.language === 'en' ? 'en' : 'vi')
@@ -134,7 +136,7 @@ export default function DiscoverPage() {
       </nav>
 
       <div className="dc-hero" aria-label={t('discover.featured')} role="group">
-        {albumsLoading ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} shape="block" className="dc-hero-sk" />)
+        {albumsLoading ? Array.from({ length: nHero }, (_, i) => <Skeleton key={i} shape="block" className="dc-hero-sk" />)
           : hero.map(al => <HeroCard key={al.id} al={al} />)}
       </div>
 

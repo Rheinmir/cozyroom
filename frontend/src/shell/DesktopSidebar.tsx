@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../ui'
@@ -19,7 +20,21 @@ function SideLink({ m, end }: { m: Pick<Module, 'to' | 'icon' | 'label'>; end?: 
   )
 }
 
-/** Desktop (≥ 900 px) left sidebar: brand, THE search field, every module, compact theme + language. */
+/** Theme + language: set once, rarely touched, so one row that unfolds upward. Starts folded. */
+function SideSettings() {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="side-foot">
+      {open && <div id="side-set" className="side-set"><ThemeSwitch compact /><LanguageSwitch compact /></div>}
+      <button type="button" className="side-a side-set-btn" aria-expanded={open} aria-controls={open ? 'side-set' : undefined} onClick={() => setOpen(o => !o)}>
+        <Icon name="settings" /><span>{t('shell.appearance')}</span><Icon name={open ? 'chevron-down' : 'chevron-up'} className="side-set-chev" />
+      </button>
+    </div>
+  )
+}
+
+/** Desktop (≥ 900 px) left sidebar: brand, THE search field, every module, theme + language (folded). */
 export function DesktopSidebar() {
   const { t } = useTranslation()
   return (
@@ -36,10 +51,7 @@ export function DesktopSidebar() {
         <p className="side-group">{t('shell.group_other')}</p>
         {MODULES.filter(m => m.group === 'other').map(m => <SideLink key={m.key} m={m} end={END.has(m.to)} />)}
       </nav>
-      <div className="side-foot">
-        <ThemeSwitch compact />
-        <LanguageSwitch compact />
-      </div>
+      <SideSettings />
     </aside>
   )
 }

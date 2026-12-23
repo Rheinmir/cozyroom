@@ -35,7 +35,7 @@
 .mu-hero-act .mu-hero-icon-only .ui-btn-label { display: none; }
 
 @media (min-width: 900px) {
-  .mu-hero { margin: -32px -48px 22px; padding: 28px 48px 64px; }
+  .mu-hero { margin: -32px calc(-1 * var(--gutter)) 22px; padding: 28px var(--gutter) 64px; }
   .mu-hero::before { bottom: 64px; }
   .mu-hero { background: linear-gradient(to bottom, var(--cc-bg) 0, var(--cc-bg) calc(100% - 64px), var(--c-bg) 100%); }
   .mu-hero-top { margin-left: -10px; }

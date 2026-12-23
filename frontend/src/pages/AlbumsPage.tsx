@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { fetchAlbums } from '../api'
 import { ROUTES } from '../routes'
 import { Button, EmptyState, PageHeader } from '../ui'
-import { useDesktop } from '../shell/useDesktop'
+import { useDesktop, useWide } from '../shell/useDesktop'
 import { Scrubber } from '../music/Scrubber'
 import { sectioned } from '../music/sections'
 import { fold, langOf, useNames } from '../music/text'
@@ -28,6 +28,7 @@ export default function AlbumsPage() {
   const [params, setParams] = useSearchParams()
   const q = (params.get('q') ?? '').trim()
   const fq = fold(q)
+  const big = useWide()
   const [pageRef, pageW] = useWidth<HTMLDivElement>()
 
   const sec = useMemo(() => {
@@ -36,10 +37,11 @@ export default function AlbumsPage() {
   }, [albums, fq, names])
   const scrub = sec.secs.length > 1
 
-  // columns from the width: phone 2 (3 on a wide phone), desktop as many ≥ 160 px tiles as fit
+  // columns from the width: phone 2 (3 on a wide phone), desktop as many ≥ 160 px (wide: 200 px) tiles as fit
   const gapX = desktop ? 22 : 16, gapY = desktop ? 30 : 22
   const inner = Math.max(200, (pageW || 360) - (scrub ? (desktop ? 64 : 48) : 0))
-  const cols = desktop ? Math.max(3, Math.floor((inner + gapX) / (160 + gapX))) : inner >= 520 ? 3 : 2
+  const min = big ? 200 : 160
+  const cols = desktop ? Math.max(3, Math.floor((inner + gapX) / (min + gapX))) : inner >= 520 ? 3 : 2
   const tileW = (inner - (cols - 1) * gapX) / cols
   const rowH = Math.round(tileW + TEXT_H + gapY)
   const H = desktop ? 40 : 36

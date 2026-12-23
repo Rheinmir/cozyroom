@@ -54,3 +54,4 @@
   .dc-rows .ui-row-main { padding-left: 8px; }
 }
 @media (min-width: 1400px) { .dc-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1800px) { .dc-hero, .dc-rows { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

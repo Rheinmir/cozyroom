@@ -3,4 +3,4 @@
 .route-wait { display: flex; flex-direction: column; gap: var(--sp-4); padding: 12px 16px 24px; }
 .route-wait-title { width: min(260px, 60%); margin: 7px 0 3px; border-radius: var(--r-s); }
 .route-failed { padding: 48px 16px 24px; }
-@media (min-width: 900px) { .route-wait, .route-failed { max-width: 1336px; padding: 32px 48px 48px; } }
+@media (min-width: 900px) { .route-wait, .route-failed { padding: 32px var(--gutter) 48px; } }

@@ -7,7 +7,7 @@
 :root[data-theme="light"] .rl-page { --rl-ok: #1d6b3a; --rl-caution: #765800; --rl-warn: #9a4600; }
 :root[data-theme="warm"] .rl-page { --rl-ok: #2c5c1d; --rl-caution: #6a4f00; --rl-warn: #873c06; }
 .rl-page--gate { max-width: 480px; margin: 0 auto; }
-@media (min-width: 900px) { .rl-page { max-width: 1336px; padding: 32px 48px 48px; } .rl-page--gate { max-width: 560px; margin: 0; } }
+@media (min-width: 900px) { .rl-page { padding: 32px var(--gutter) 48px; } .rl-page--gate { max-width: 560px; margin: 0; } }
 
 .rl-mono { font-family: var(--font-mono); }
 .rl-r { text-align: right; }

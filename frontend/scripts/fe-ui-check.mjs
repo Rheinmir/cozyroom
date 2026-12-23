@@ -152,7 +152,7 @@ const load = async (p, route, bug, wait, theme, device) => {
   if (bug.css) await p.addStyleTag({ content: bug.css })
   await p.locator(wait).first().waitFor({ state: 'attached' })
   // Judge the finished page: on a busy machine a cover that is still loading would hide a fault
-  await p.waitForFunction(() => [...document.images].every(i => i.complete || i.getBoundingClientRect().top > innerHeight))
+  await p.waitForFunction(() => [...document.images].every(i => { const r = i.getBoundingClientRect(); return i.complete || r.top > innerHeight || r.left > innerWidth }))
   await p.waitForTimeout(700)
   if (SHOTS && !SELF) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, `${route.replace(/\W+/g, '_')}-${theme}-${device === PHONE ? 'phone' : 'desktop'}.png`) }) }
   return p
@@ -700,6 +700,36 @@ const CHECKS = {
       })
       return bad
     },
+  },
+  'FE-A12 a wide desktop window is filled: no page keeps its content in a narrow column': {
+    bug: { css: '.app-main > *{max-width:1336px!important}' },
+    run: async bug => {
+      // chat, notes sign-in and film keep a chosen width (line length, form, window height)
+      const routes = ['/', '/music', '/music/discover', '/music/tracks', '/music/albums', '/music/artists', '/music/albums/al1', '/music/playlists', '/music/search?q=bai', '/music/stats', '/video', '/read/books', '/read/comics', '/explore/trending', '/ai/stats', '/system/tools']
+      return (await Promise.all(routes.flatMap(r => [1920, 2560].map(width => withPage(r, { device: { viewport: { width, height: 1240 } }, bug, wait: '.app-main h1' }, async p => {
+        const [main, used, over] = await p.evaluate(() => {
+          const m = document.querySelector('.app-main'), s = getComputedStyle(m.firstElementChild)
+          return [m.clientWidth, m.firstElementChild.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), m.scrollWidth > m.clientWidth]
+        })
+        return [...(used < main - 100 ? [`${r} at ${width}px: content ${Math.round(used)} of ${main}px`] : []), ...(over ? [`${r} at ${width}px scrolls sideways`] : [])]
+      }))))).flat()
+    },
+  },
+  'FE-A13 the sidebar keeps theme and language folded; one click shows both, and they work': {
+    bug: { css: '.side-set{display:none!important}' },
+    run: bug => withPage('/', { device: DESKTOP, bug, wait: '.home-tile' }, async p => {
+      const bad = [], sw = p.locator('.app-side .ui-seg'), btn = p.locator('.side-set-btn')
+      if (await sw.count()) bad.push('the switches show before anyone asked for them')
+      await btn.click()
+      const n = await sw.evaluateAll(l => l.filter(e => e.checkVisibility()).length)
+      if (n !== 2) return [...bad, `${n} switches visible after opening, expected 2`]
+      await sw.first().locator('button').nth(1).click()
+      const theme = await p.evaluate(() => document.documentElement.dataset.theme)
+      if (theme !== 'light') bad.push(`chose Sáng, but the theme is ${theme}`)
+      await btn.click()
+      if (await sw.count()) bad.push('a second click does not fold them')
+      return bad
+    }),
   },
   'FE-I03 <html lang> follows the language chosen in Cài đặt': {
     bug: { js: "Object.defineProperty(HTMLElement.prototype, 'lang', { configurable: true, get() { return this.getAttribute('lang') ?? '' }, set() {} })" },

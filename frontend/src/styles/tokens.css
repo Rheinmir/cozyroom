@@ -58,6 +58,9 @@
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
   --tab-h: 60px; --mini-h: 66px; --bar-h: 92px; --side-w: 256px;
+  /* Desktop side margin of every page. Pages fill the window (more columns, not longer rows: see the
+     1800 px media queries); past 2304 px of content the margin grows, so a very wide screen stays centred. */
+  --gutter: max(48px, calc((100vw - var(--side-w) - 2304px) / 2));
 
   /* ── colour: dark (default) ── */
   --c-bg: #0b0b0d;            /* page canvas */

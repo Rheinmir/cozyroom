@@ -6,9 +6,10 @@ import { usePlayer } from '../PlayerContext'
 import { ROUTES } from '../routes'
 import { Button, EmptyState, PageHeader, Skeleton } from '../ui'
 import { hashString } from '../ui/coverColor'
-import { useDesktop } from '../shell/useDesktop'
+import { useDesktop, useWide } from '../shell/useDesktop'
 import { usePlaylists } from '../music/playlists'
 import { AlbumTile, ArtistBubble, PlaylistTile, SectionHead, TileSkeleton } from '../music/tiles'
+import { useWidth } from '../music/useWindowed'
 import { ResumeCard } from './HomePage'
 import type { Album, Artist } from '../types'
 
@@ -33,7 +34,11 @@ export default function LibraryPage() {
   // same key as Khám phá: one request serves both
   const { data: plays, isLoading: playsLoading } = useQuery({ queryKey: ['stats', 'plays', 90], queryFn: () => fetchPlayStats(90), staleTime: 5 * 60_000 })
   const { all: playlists, isLoading: plLoading } = usePlaylists()
-  const nAlbums = desktop ? 12 : 6
+  const big = useWide()
+  const [gridRef, gridW] = useWidth<HTMLDivElement>()
+  // desktop: two full rows, whatever the width (tile + gap as in music.css .mu-grid)
+  const nAlbums = desktop ? 2 * Math.max(3, Math.floor(((gridW || 1088) + 22) / ((big ? 200 : 160) + 22))) : 6
+  const nArtists = big ? 20 : 14
 
   const topArtists = useMemo<Artist[]>(() => {
     if (!artists || playsLoading) return []   // one fill, not a reshuffle when the play counts arrive
@@ -42,9 +47,9 @@ export default function LibraryPage() {
     for (const p of plays?.top ?? []) {
       for (const n of [p.artist_name, ...(p.artist_name ?? '').split(/,\s*/)]) { const a = byName.get(norm(n)); if (a) { out.set(a.id, a); break } }
     }
-    for (const a of rotate(artists.filter(a => a.image_url))) { if (out.size >= 14) break; out.set(a.id, a) }
+    for (const a of rotate(artists.filter(a => a.image_url))) { if (out.size >= nArtists) break; out.set(a.id, a) }
     return [...out.values()]
-  }, [artists, plays, playsLoading])
+  }, [artists, plays, playsLoading, nArtists])
 
   const topAlbums = useMemo<Album[]>(() => {
     if (!albums || playsLoading) return []
@@ -79,7 +84,7 @@ export default function LibraryPage() {
 
       <section className="mu-sec" aria-labelledby="lib-albums">
         <SectionHead id="lib-albums" title={t('search.albums')} to={ROUTES.albums} />
-        <div className="mu-grid lib-albums">
+        <div className="mu-grid lib-albums" ref={gridRef}>
           {topAlbums.length ? topAlbums.map(al => <AlbumTile key={al.id} al={al} />)
             : albumsFailed ? null : Array.from({ length: nAlbums }, (_, i) => <TileSkeleton key={i} />)}
         </div>

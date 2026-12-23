@@ -1,6 +1,6 @@
 /* Thống kê nghe. Phone: 16 px gutters, one column; desktop: 48 px gutters like the music screens. */
 .ms-page { padding: 12px 16px 24px; color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-body); }
-@media (min-width: 900px) { .ms-page { max-width: 1336px; padding: 32px 48px 48px; } }
+@media (min-width: 900px) { .ms-page { padding: 32px var(--gutter) 48px; } }
 .ms-sync { flex: none; }
 .ms-sync-row { margin: 0 0 8px; }
 .ms-note { margin: 0 0 12px; color: var(--c-ink-2); font-size: var(--fs-small); }

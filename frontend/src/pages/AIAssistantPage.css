@@ -12,8 +12,8 @@
   padding: 32px 0 24px; overscroll-behavior: contain;
 }
 @media (min-width: 900px) {
-  .as-page { min-height: 100%; margin-bottom: 0; padding: 0 48px; }
-  .as-chat { max-width: 860px; padding-top: 32px; }
+  .as-page { min-height: 100%; margin-bottom: 0; padding: 0 var(--gutter); }
+  .as-chat { max-width: 860px; margin: 0 auto; padding-top: 32px; }
 }
 
 .as-hint { margin: 0; color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); }

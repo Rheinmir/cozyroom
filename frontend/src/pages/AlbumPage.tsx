@@ -59,7 +59,7 @@ export default function AlbumPage() {
       {isLoading ? <SkeletonRows count={8} /> : !tracks.length ? (
         <EmptyState icon="music" title={t('playlist.no_tracks')} />
       ) : (
-        <div>
+        <div className="mu-cols">
           {tracks.map((x, i) => (
             <TrackRow
               key={x.id}

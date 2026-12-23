@@ -297,7 +297,7 @@ function ChannelView({ channel, onBack, ...yt }: YtProps & { channel: { url: str
       </form>
       {error && !shown.length && <EmptyState title={t('youtube.load_failed')} action={<Button variant="soft" onClick={() => searching ? doSearch(active) : loadPage(offset)}>{t('music.retry')}</Button>} />}
       {!loading && !error && !shown.length && <EmptyState title={searching ? t('search.none', { q: active }) : t('youtube.no_videos')} />}
-      {shown.map(r => <YouTubeRow key={r.id} r={r} localTracks={[]} {...yt} />)}
+      <div className="sr-sec">{shown.map(r => <YouTubeRow key={r.id} r={r} localTracks={[]} {...yt} />)}</div>
       {loading && <SkeletonRows count={4} />}
       {!searching && !loading && hasMore && videos.length > 0 && <Button variant="soft" block onClick={() => loadPage(offset)} className="sr-more">{t('youtube.load_more')}</Button>}
     </div>

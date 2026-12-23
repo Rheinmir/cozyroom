@@ -262,6 +262,18 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 1,01:1 ở theme tối.
 
+### FE-A12 — Cửa sổ rộng được dùng hết, không khóa nội dung vào một cột hẹp
+- **Vì sao:** Trên màn hình lớn, nội dung bị khóa ở 1.240–1.560 px và dồn sang trái, bỏ trống gần nửa màn hình.
+- **Luật:** Trang dùng `--gutter` cho lề, không đặt `max-width` cho cả trang. Rộng hơn thì thêm cột hoặc ô lớn hơn, không kéo dài dòng. Ngoại lệ: chat AI, form đăng nhập, trang xem phim, trang đọc sách.
+- **Đo / ngưỡng:** Ở 1.920 và 2.560 px, nội dung rộng ≥ vùng chính trừ 100 px, không cuộn ngang (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 1.240 trên 2.304 px ở Khám phá.
+
+### FE-A13 — Thứ hiếm khi đổi thì gập lại
+- **Vì sao:** Nút đổi giao diện và ngôn ngữ chiếm hai hàng cố định ở thanh bên, dù gần như chỉ chọn một lần.
+- **Đo / ngưỡng:** Lúc mở app, thanh bên không hiện hai nút này; bấm "Tùy chỉnh" thì hiện cả hai và dùng được (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+
 ---
 
 ## 5. PWA, iOS và mobile (M)
@@ -446,6 +458,8 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A09 | một nút phụ ≥ 44 px | máy (ui-check) | **fail**, đã sửa |
 | FE-A10 | bài đầu ở 1/4 trên | máy (ui-check) | **fail**, đã sửa |
 | FE-A11 | chữ mini player | máy (ui-check) | **fail**, đã sửa |
+| FE-A12 | dùng hết màn rộng | máy (ui-check) | **fail**, đã sửa |
+| FE-A13 | gập nút hiếm dùng | máy (ui-check) | **fail**, đã sửa |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | tay + cần viết | chưa đo |
@@ -462,4 +476,4 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-R01…R05 | quy trình | tay | — |
 | FE-R06 | cổng trước deploy, kiểm từng pod | máy (gate.sh, check-pods.sh) | **fail**: 1 pod chậm, chưa có gzip |
 
-Tổng: 56 luật (47 luật đầu, cộng 9 luật ngày 22/12: FE-S04, S05, D08, A07–A11, R06). Các luật ngày 22/12 và FE-I04 do `fe-static.mjs`, `fe-ui-check.mjs` và `check-pods.sh` kiểm. 31 luật do `fe-check.mjs` kiểm trực tiếp. Còn cần viết một phần hoặc toàn bộ: FE-S03, FE-D07, FE-M04, FE-M05.
+Tổng: 58 luật (47 luật đầu, cộng 9 luật ngày 22/12: FE-S04, S05, D08, A07–A11, R06, và 2 luật ngày 23/12: FE-A12, A13). Các luật ngày 22–23/12 và FE-I04 do `fe-static.mjs`, `fe-ui-check.mjs` và `check-pods.sh` kiểm. 31 luật do `fe-check.mjs` kiểm trực tiếp. Còn cần viết một phần hoặc toàn bộ: FE-S03, FE-D07, FE-M04, FE-M05.

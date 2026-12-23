@@ -1,4 +1,4 @@
-/* Xem phim (/video/:id). Prefix vp-. Phone: the frame runs edge to edge; desktop: a 1100 px column. */
+/* Xem phim (/video/:id). Prefix vp-. Phone: the frame runs edge to edge; desktop: as large as the window height allows, at least a 1100 px column. */
 .vp-page { padding: 12px 16px 24px; color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-body); }
 .vp-head .ui-ph-title { font-size: var(--fs-h3); }
 .vp-head .ui-ph-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -23,7 +23,7 @@
 .vp-ep--here .sh-tile-s { color: var(--c-accent); font-weight: var(--fw-semibold); }
 
 @media (min-width: 900px) {
-  .vp-page { max-width: 1196px; padding: 32px 48px 48px; }
+  .vp-page { max-width: max(1196px, calc((100dvh - var(--bar-h) - 170px) * 16 / 9 + 96px)); margin: 0 auto; padding: 32px 48px 48px; }
   .vp-head .ui-ph-title { font-size: 30px; }
   .vp-frame { margin: 8px 0 0; border-radius: var(--r-l); box-shadow: var(--sh-2); }
   .vp-frame--fail { aspect-ratio: 16 / 9; }

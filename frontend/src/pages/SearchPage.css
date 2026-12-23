@@ -26,7 +26,10 @@
 .sr-more { margin-top: 12px; }
 
 @media (min-width: 900px) {
-  .sr { max-width: 980px; }
+  /* results in as many columns as fit; the label (and covers, chips) take the whole row */
+  .sr-sec { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); column-gap: 32px; }
+  .sr-sec > :is(.sr-label, .sr-label-row, .sr-chips, .mu-grid, .ui-h2) { grid-column: 1 / -1; }
+  .sr .ui-row-col { display: none; } .sr .ui-row-tail { display: inline; }   /* album column: no room in a half row */
   .sr-sec { margin-top: 26px; }
   .sr-sec .mu-lrow, .sr-sec .ui-row { margin: 0 -10px; }
   .sr-yt { padding: 10px 0; }

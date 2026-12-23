@@ -96,7 +96,7 @@ function PlaylistDetail({ pl }: { pl: AnyPlaylist }) {
       {loading ? <SkeletonRows count={6} /> : !tracks.length ? (
         <EmptyState icon="playlist" title={t('playlist.no_tracks')}>{t('music.playlist_empty_hint')}</EmptyState>
       ) : (
-        <div>
+        <div className="mu-cols">
           {tracks.map(x => (
             <TrackRow
               key={x.id}

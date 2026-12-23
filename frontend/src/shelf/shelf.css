@@ -1,9 +1,9 @@
 /* Shelves of Phim / Sách / Truyện tranh (A1 "Bìa"). Prefix sh-. Pages: VideosPage, EbooksPage, ComicsPage. */
 
-/* page gutters like the music screens: phone 16 px, desktop 48 px in a 1336 px column */
+/* page gutters like the music screens: phone 16 px, desktop --gutter */
 .sh-page { padding: 12px 16px 24px; color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-body); }
 .sh-page a { color: inherit; text-decoration: none; }
-@media (min-width: 900px) { .sh-page { max-width: 1336px; padding: 32px 48px 48px; } }
+@media (min-width: 900px) { .sh-page { padding: 32px var(--gutter) 48px; } }
 
 /* a row of chips under the title (filters); scrolls sideways on a narrow phone instead of wrapping */
 .sh-tools {

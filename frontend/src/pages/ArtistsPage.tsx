@@ -10,11 +10,14 @@ import { Scrubber } from '../music/Scrubber'
 import { sectioned } from '../music/sections'
 import { Hl, fold, langOf, useNames } from '../music/text'
 import { LinkRow } from '../music/tiles'
-import { sectionHeads, stuckHead, useWindowed } from '../music/useWindowed'
+import type { Artist } from '../types'
+import { sectionHeads, stuckHead, useWidth, useWindowed } from '../music/useWindowed'
 
-// Nghệ sĩ (/music/artists): all ~1,000 artists A–Z in one windowed list with the right-edge scrubber.
+// Nghệ sĩ (/music/artists): all ~1,000 artists A–Z in one windowed list with the right-edge scrubber,
+// in as many columns of ≥ 420 px as fit (phone: one).
 // ?q= (from the desktop sidebar search) filters by name.
 const ROW = 62
+type Row = { sec: string } | { items: Artist[] }
 
 export default function ArtistsPage() {
   const { t, i18n } = useTranslation()
@@ -26,16 +29,29 @@ export default function ArtistsPage() {
   const q = (params.get('q') ?? '').trim()
   const fq = fold(q)
 
-  const { rows, secs } = useMemo(() => sectioned(fq ? artists.filter(a => fold(a.name).includes(fq)) : artists, a => names.artist(a.name)), [artists, fq, names])
+  const [pageRef, pageW] = useWidth<HTMLDivElement>()
+  const cols = desktop ? Math.max(1, Math.floor((pageW - 64) / 420)) : 1   // 64 = room for the scrubber
+  const sec = useMemo(() => sectioned(fq ? artists.filter(a => fold(a.name).includes(fq)) : artists, a => names.artist(a.name)), [artists, fq, names])
+  const { secs } = sec
+  const rows = useMemo(() => {
+    const out: Row[] = []
+    for (const r of sec.rows) {
+      const last = out[out.length - 1]
+      if ('sec' in r) out.push(r)
+      else if (last && 'items' in last && last.items.length < cols) last.items.push(r.item)
+      else out.push({ items: [r.item] })
+    }
+    return out
+  }, [sec, cols])
   const H = desktop ? 40 : 36
-  const { listRef, v, margin } = useWindowed({ count: rows.length, size: i => 'sec' in rows[i] ? H : ROW, key: `${fq}|${H}|${rows.length}` })
+  const { listRef, v, margin } = useWindowed({ count: rows.length, size: i => 'sec' in rows[i] ? H : ROW, key: `${fq}|${H}|${cols}|${rows.length}` })
   const heads = useMemo(() => sectionHeads(rows, H, () => ROW), [rows, H])
   const stuck = stuckHead(heads, (v.scrollOffset ?? 0) - margin)
   const nf = new Intl.NumberFormat(i18n.language === 'en' ? 'en' : 'vi')
   const scrub = secs.length > 1
 
   return (
-    <div className={scrub ? 'mu-page mu-has-scrub' : 'mu-page'}>
+    <div ref={pageRef} className={scrub ? 'mu-page mu-has-scrub' : 'mu-page'}>
       <PageHeader title={t('nav.artists')} count={artists.length ? nf.format(artists.length) : undefined} onBack={() => navigate(ROUTES.music)} backLabel={t('shell.library')} />
       {q && (
         <div className="mu-filter">
@@ -55,10 +71,9 @@ export default function ArtistsPage() {
               const r = rows[it.index]
               const style = { height: it.size, transform: `translateY(${it.start - margin}px)` }
               if ('sec' in r) return <h2 key={'s' + r.sec} className="mu-vitem mu-shead" style={style} lang={langOf(r.sec)} data-sec={r.sec}>{r.sec}</h2>
-              const a = r.item, name = names.artist(a.name)
               return (
-                <div key={a.id} className="mu-vitem" style={style}>
-                  <LinkRow to={paths.artist(a.id)} round cover={<Cover src={a.image_url} seed={a.id} label={name} size={48} round />} title={<span lang={langOf(name)}><Hl text={name} q={q} /></span>} />
+                <div key={r.items[0].id} className="mu-vitem ar-row" style={{ ...style, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+                  {r.items.map(a => { const name = names.artist(a.name); return <LinkRow key={a.id} to={paths.artist(a.id)} round cover={<Cover src={a.image_url} seed={a.id} label={name} size={48} round />} title={<span lang={langOf(name)}><Hl text={name} q={q} /></span>} /> })}
                 </div>
               )
             })}
