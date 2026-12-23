@@ -1832,3 +1832,9 @@
 - `frontend/scripts/papers-digest.py` (mới): agy, rồi codex, rồi Claude Sonnet viết "có gì mới" và "dùng vào việc gì". Con số không có trong bản gốc thì bỏ cả mục. Lượt đầu đều do agy đọc. Kết quả ở `frontend/public/bao/papers.json`.
 - Trang mở bằng bản tiếng Việt, bản gốc cách một lần bấm; bài chưa đọc giữ tóm tắt gốc. Luật mới FE-A23. FE-A21 nay chờ các ô của giao diện Microsoft xoay xong rồi mới đo (báo oan khi máy bận).
 - Hiện chạy tay, bài mới của ngày mai chưa tự có tóm tắt. Không đụng database, không khởi động lại backend. Xem [[231226-papers-arxiv-dair-fe]].
+
+## 2026-12-24 — feature — Agent tóm tắt bài mới mỗi sáng
+- Chủ nhà đồng ý đặt lịch. `frontend/scripts/papers-schedule.sh` cài `cozyroom-papers.timer` (9 giờ, chạy bù khi máy bật lại) trên máy này; gỡ bằng `papers-schedule.sh remove`.
+- Tóm tắt mới nằm ở ConfigMap `paper-digests`, gắn vào `bao/live/` của app (`k8s/frontend.yaml`); `nginx.conf` ưu tiên bản này, chưa có thì dùng bản trong image. `gate.sh` thử cả hai trường hợp.
+- Agent dự phòng: Claude Sonnet chạy được ngoài phiên; codex báo hết lượt trả tiền nên hiện bị bỏ qua.
+- Mục nào trông như mã khoá, có link hoặc thẻ thì bị bỏ, vì bản gốc là chữ của người lạ. Không đụng database, không khởi động lại backend. Xem [[231226-papers-arxiv-dair-fe]].

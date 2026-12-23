@@ -67,7 +67,8 @@ Yêu cầu của chủ nhà ngày 23/12/2026: "thêm 1 tab riêng cho các bài 
 - [x] **T2. Tab arXiv** ở `/explore/arxiv`: danh sách mới nhất theo ngày, mười mục công nghệ, nút xem thêm.
 - [x] **T3. Tab Top 10** ở `/explore/top`: 10 bài của tuần mới nhất, chọn được tuần cũ. Sau đó chạy `gate.sh`, đưa lên, kiểm trên app thật.
 
-- [x] **T4. Agent tóm tắt** (24/12/2026, chủ nhà nhắc là thiếu). `frontend/scripts/papers-digest.py` cho agy, rồi codex, rồi Claude Sonnet đọc tóm tắt gốc và viết tiếng Việt: có gì mới, dùng vào việc gì. Kết quả ở `frontend/public/bao/papers.json`. Hiện chạy tay; tự chạy hằng ngày thì chờ chủ nhà đồng ý.
+- [x] **T4. Agent tóm tắt** (24/12/2026, chủ nhà nhắc là thiếu). `frontend/scripts/papers-digest.py` cho agy, rồi codex, rồi Claude Sonnet đọc tóm tắt gốc và viết tiếng Việt: có gì mới, dùng vào việc gì. Kết quả ở `frontend/public/bao/papers.json`. 
+- [x] **T5. Lịch mỗi sáng** (chủ nhà đồng ý 24/12/2026). `frontend/scripts/papers-schedule.sh` đặt lịch 9 giờ trên máy này (arXiv ra bài khoảng 8 giờ); máy tắt thì chạy bù khi bật lại. Tóm tắt mới ghi vào ConfigMap `paper-digests`, app đọc ngay, không dựng lại và không khởi động lại. Giữ 600 bài mới nhất.
 
 ## Requirements (FR)
 - **FR-001**: Hệ thống PHẢI có hai tab riêng "arXiv" và "Top 10" trong Nhật Báo, mở được trên máy tính và điện thoại.
@@ -104,6 +105,7 @@ Bằng chứng ở tầng máy: `feeds.check.ts` chạy trên mẫu thật của
 | T2 | Claude | Dùng chung kiểu dáng Nhật Báo, phải nhìn bằng mắt trên 17 giao diện | done |
 | T3 | Claude | Nối tiếp T2, dùng chung tệp đọc dữ liệu | done |
 | T4 | agy, codex, Claude Sonnet | Thứ tự chủ nhà chọn cho việc tóm tắt | done |
+| T5 | Claude | Đụng cấu hình app đang chạy | done |
 
 Giao cả cho một agent vì ba việc nối nhau và cùng sửa vài tệp chung, tách ra dễ đụng nhau.
 

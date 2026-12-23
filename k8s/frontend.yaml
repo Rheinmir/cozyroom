@@ -48,6 +48,16 @@ spec:
               # Bộ đệm mạng của các kết nối nghe nhạc tính vào trần này: 150 kết nối tạm dừng
               # đã dùng ~194 MB, 300 dùng ~235 MB. Trần 128Mi làm pod bị giết liên tục (23/12/2026).
               memory: 512Mi
+          volumeMounts:
+            - name: paper-digests
+              mountPath: /usr/share/nginx/html/bao/live
+              readOnly: true
+      volumes:
+        # Tóm tắt bài nghiên cứu, agent ghi lại mỗi sáng (frontend/scripts/papers-schedule.sh). Chưa có thì app dùng bản trong image.
+        - name: paper-digests
+          configMap:
+            name: paper-digests
+            optional: true
 ---
 apiVersion: v1
 kind: Service

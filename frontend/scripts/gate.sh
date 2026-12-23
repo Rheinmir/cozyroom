@@ -27,6 +27,10 @@ for want in 200:/ 200:/explore/arxiv 200:/bao/index.json 404:/feeds/arxiv/other/
   got="$(code "${want#*:}")"; [ "$got" = "${want%%:*}" ] || { echo "GATE: nginx.conf answers '${got:-nothing}' for ${want#*:}, expected ${want%%:*}"; docker logs "$W" 2>&1 | tail -3; exit 1; }
 done
 docker exec "$W" sh -c "ps | grep -q '[9]0-feeds-warm'" || { echo "GATE: feeds-warm.sh does not run in the image"; exit 1; }
+papers() { docker exec "$W" wget -q -T 5 -O - http://127.0.0.1/bao/papers.json; }
+papers | grep -q '"by"' || { echo "GATE: /bao/papers.json is not the one of the image"; exit 1; }
+docker exec "$W" sh -c 'mkdir -p /usr/share/nginx/html/bao/live && echo morning > /usr/share/nginx/html/bao/live/papers.json'
+[ "$(papers)" = morning ] || { echo "GATE: the summaries of the morning do not replace those of the image"; exit 1; }
 docker rm -f "$W" > /dev/null
 echo "nginx.conf: starts, addresses PASS, feeds are kept warm"
 node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" > "$TMP/ui" 2>&1 & A=$!
