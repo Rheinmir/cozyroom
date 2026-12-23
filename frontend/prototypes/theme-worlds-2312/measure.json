@@ -2,7 +2,7 @@
  "pass": true,
  "variants": {
   "1-khung-cham.html": {
-   "sha": "e53159e3b9858e73",
+   "sha": "c9fc61034956942d",
    "laptop": {
     "visuals": 8,
     "visualsFirst": 8,
@@ -44,7 +44,7 @@
    }
   },
   "2-hang-cua-vom.html": {
-   "sha": "85e9cfa269c5cda0",
+   "sha": "c1cf3ae8d91357e4",
    "laptop": {
     "visuals": 8,
     "visualsFirst": 8,
@@ -86,7 +86,7 @@
    }
   },
   "3-dia-lon.html": {
-   "sha": "48cbf6dc46a0afc4",
+   "sha": "d091c9a1f523b04e",
    "laptop": {
     "visuals": 8,
     "visualsFirst": 8,

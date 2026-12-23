@@ -7,13 +7,16 @@
 //   eye or lens closes · drift: flows on (clouds; amp = px per second) · smoke: rises · gleam: light runs across
 // A photo without movements still lives: slow camera and old-film light.
 //
-// One WebGL context for the whole page. Nothing is drawn when the photo is out of view, the tab is hidden, the reader
+// One WebGL context for the whole page. A photo moves for a few seconds, then rests (AWAKE). Nothing is drawn when the photo is out of view, the tab is hidden, the reader
 // pressed "Dừng ảnh động", or the system asks for less motion. No WebGL, or any error: the plain <img> stays.
 import type { LiveOp } from './paper'
 import { motion } from './motion'
 
 const KIND: Record<string, number> = { move: 1, turn: 2, glow: 3, wink: 4, drift: 5, smoke: 6, gleam: 7 }
-const MAX = 20, FRAME = 1 / 28
+const MAX = 20, FRAME = 1 / 14
+/** A photo is awake this long after it comes into view, is pointed at or tapped; then it rests. Without this the front
+ *  page redrew 39 times a second for as long as it was open, 4.6 MB/s on a screen seen from afar (FE-P14). */
+const AWAKE = 6000
 const fract = (x: number) => x - Math.floor(x)
 const rnd = (n: number) => fract(Math.sin(n * 127.1) * 43758.5453)
 const bump = (x: number, w: number) => (x < w ? Math.sin(Math.PI * x / w) ** 2 : 0)
@@ -55,7 +58,7 @@ type Inks = { dk: number[]; lt: number[] }
 const lives = new Set<Live>()
 let gl: WebGLRenderingContext | null | undefined, surface: HTMLCanvasElement
 let at: Record<string, WebGLUniformLocation | null> = {}
-let raf = 0, last = 0, clock = 0
+let raf = 0, last = 0, clock = 0, until = 0
 
 function boot(): boolean {
   if (gl !== undefined) return !!gl
@@ -119,7 +122,7 @@ function draw(o: Live) {
   o.out.drawImage(surface, 0, 0)
 }
 
-const moving = () => !motion.still() && !document.hidden && [...lives].some(o => o.seen)
+const moving = () => performance.now() < until && !motion.still() && !document.hidden && [...lives].some(o => o.seen)
 function loop(now: number) {
   raf = 0
   if (!moving()) { last = 0; return }
@@ -130,8 +133,9 @@ function loop(now: number) {
   for (const o of lives) if (o.seen) { o.hot += (o.want - o.hot) * Math.min(1, dt * 7); draw(o) }
 }
 function kick() { if (!raf && moving()) raf = requestAnimationFrame(loop) }
-document.addEventListener('visibilitychange', kick)
-motion.subscribe(kick)
+function rouse() { until = performance.now() + AWAKE; kick() }
+document.addEventListener('visibilitychange', rouse)
+motion.subscribe(rouse)
 new MutationObserver(() => { for (const o of lives) { inks.delete(o); draw(o) } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 
 /** Brings one loaded photo to life inside `box` (which gets .is-live). Returns the clean-up. */
@@ -146,9 +150,9 @@ export function wake(box: HTMLElement, img: HTMLImageElement, canvas: HTMLCanvas
   lives.add(o); box.classList.add('is-live'); draw(o)
   // the mouse on the story brings the colours back
   const host = box.closest<HTMLElement>('a, button') ?? box
-  const enter = () => { o.want = 1 }, leave = () => { o.want = 0 }
+  const enter = () => { o.want = 1; rouse() }, leave = () => { o.want = 0; rouse() }
   host.addEventListener('pointerenter', enter); host.addEventListener('pointerleave', leave)
-  const view = new IntersectionObserver(([e]) => { o.seen = e.isIntersecting; kick() }, { rootMargin: '80px' }); view.observe(box)
+  const view = new IntersectionObserver(([e]) => { o.seen = e.isIntersecting; if (o.seen) rouse() }, { rootMargin: '80px' }); view.observe(box)
   const size = new ResizeObserver(() => draw(o)); size.observe(box)
   return () => {
     view.disconnect(); size.disconnect()
