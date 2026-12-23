@@ -37,7 +37,7 @@ Every UI URL is defined once in `frontend/src/routes.ts`. Scheme: `/<module>/<co
 ## Gotchas
 - nginx `rewrite` runs before `location` matching; the URI passed to the backend is the rewritten, decoded one.
 - nginx `location /mcp` is a prefix match; no new UI prefix may start with `/mcp`, `/api`, `/stream`, `/hls`, `/metrics`, `/feeds`.
-- `/feeds/arxiv/<topic>/<0-9>` and `/feeds/dair/<year>` are answered by nginx itself (it reads arXiv and GitHub, keeps one hour, falls back to the last good answer). Any other `/feeds/` address is 404. The topic list is in `nginx.conf` and `frontend/src/paper/feeds.ts`; `fe-static.mjs` compares them (FE-A22).
+- `/feeds/arxiv/<topic>/<0-9>` and `/feeds/dair/<year>` are answered by nginx itself (it reads arXiv and GitHub, keeps about one hour, falls back to the last good answer; `frontend/scripts/feeds-warm.sh` in the image fetches first pages ahead of readers). Any other `/feeds/` address is 404. The topic list is in `nginx.conf` and `frontend/src/paper/feeds.ts`; `fe-static.mjs` compares them (FE-A22).
 - Prefix checks like `pathname.startsWith('/music/albums')` would also match the detail page. Use `isRoute()`.
 - RadialNav "active" check treats `ROUTES.music` as exact-only (else it is active on every `/music/*` page).
 

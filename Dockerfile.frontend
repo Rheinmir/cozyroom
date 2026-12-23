@@ -11,4 +11,7 @@ RUN npx vite build
 FROM nginx:alpine
 COPY --from=builder /app/backend/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+# keeps the arXiv and Top 10 tabs filled; the sed: a Windows checkout may hold CRLF, which sh cannot run
+COPY frontend/scripts/feeds-warm.sh /docker-entrypoint.d/90-feeds-warm.sh
+RUN sed -i 's/\r$//' /docker-entrypoint.d/90-feeds-warm.sh && chmod +x /docker-entrypoint.d/90-feeds-warm.sh
 EXPOSE 80

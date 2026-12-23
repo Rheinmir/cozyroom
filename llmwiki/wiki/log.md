@@ -1817,4 +1817,5 @@
 
 - Nhật Báo có thêm hai tab tự có bài: `/explore/arxiv` (10 mục công nghệ, mở đầu ở "Có mã nguồn") và `/explore/top` (10 bài mỗi tuần của DAIR.AI). Máy chủ web đọc hộ hai nguồn qua `/feeds/`, giữ 1 giờ, nguồn hỏng thì dùng bản gần nhất.
 - Luật mới FE-A22; `gate.sh` nay mở thử `nginx.conf` thật trước khi cho đưa lên. Lần kiểm đầu bắt được nút chủ đề hẹp dưới 44 px trên điện thoại, đã sửa.
+- Sau khi lên app, mục Robot không hiện bài: arXiv trả lời chậm hơn 20 giây khi bị hỏi dồn. Sửa: `frontend/scripts/feeds-warm.sh` chạy trong image, tự lấy sẵn mọi mục, mỗi lần một mục, cách nhau 15 giây; `gate.sh` kiểm là nó có chạy.
 - Không đụng database, không khởi động lại backend. Chưa thử iPhone thật. Xem [[231226-papers-arxiv-dair-fe]].

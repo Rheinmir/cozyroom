@@ -24,7 +24,7 @@ Yêu cầu của chủ nhà ngày 23/12/2026: "thêm 1 tab riêng cho các bài 
 ## Khác với bản đề xuất đầu
 - arXiv mở rộng từ 4 nhóm AI ra 10 mục công nghệ: Có mã nguồn (mở đầu), Tất cả, AI, Ngôn ngữ, Hình ảnh, Phần mềm, Robot, Bảo mật, Hệ thống, Phần cứng. Bài mà nhóm chính là toán, vật lý, sinh học hoặc lý thuyết thuần thì bỏ.
 - Mở đầu ở "Có mã nguồn" vì đó là những bài dùng được ngay, và chỉ vài bài mỗi ngày thay vì vài trăm. Mỗi bài có nút lấy mã nguồn.
-- Khi bản đọc quá 1 giờ, người mở đầu tiên chờ khoảng 1 đến 4 giây để lấy bản mới, thay vì thấy bản cũ. Nguồn hỏng thì dùng bản cũ, kể cả khi mất hẳn mạng ra ngoài (đã thử bằng cách cắt mạng của một bản thử).
+- arXiv có lúc trả lời chậm hơn 20 giây, nên máy chủ web tự lấy sẵn trang đầu của mọi mục (`feeds-warm.sh`, 20 phút một vòng, chỉ hỏi lại khi bản đọc quá 45 phút). Người đọc không phải chờ; bài cũ nhất khoảng 1 giờ. Chỉ "Xem thêm bài cũ hơn" mới có thể phải chờ. Nguồn hỏng thì dùng bản cũ, kể cả khi mất hẳn mạng ra ngoài (đã thử bằng cách cắt mạng của một bản thử).
 
 ## Context
 - [[UrlPathStandard]]: mọi địa chỉ trang khai ở `frontend/src/routes.ts`, tab của phòng khai ở `frontend/src/shell/rooms.ts`. Không đặt tiền tố trùng `/mcp`, `/api`, `/stream`, `/hls`, `/metrics`. `/explore/*` là Nhật Báo, `/bao/*` là tệp số báo.

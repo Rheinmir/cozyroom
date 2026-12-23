@@ -26,7 +26,9 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do [ "$(code /)" = 200 ] && break; sleep 1; done
 for want in 200:/ 200:/explore/arxiv 200:/bao/index.json 404:/feeds/arxiv/other/0 404:/feeds/arxiv/all/10 404:/feeds/http://example.org; do
   got="$(code "${want#*:}")"; [ "$got" = "${want%%:*}" ] || { echo "GATE: nginx.conf answers '${got:-nothing}' for ${want#*:}, expected ${want%%:*}"; docker logs "$W" 2>&1 | tail -3; exit 1; }
 done
-echo "nginx.conf: starts, addresses PASS"
+docker exec "$W" sh -c "ps | grep -q '[9]0-feeds-warm'" || { echo "GATE: feeds-warm.sh does not run in the image"; exit 1; }
+docker rm -f "$W" > /dev/null
+echo "nginx.conf: starts, addresses PASS, feeds are kept warm"
 node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" > "$TMP/ui" 2>&1 & A=$!
 node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --self-test > "$TMP/self" 2>&1 & B=$!
 R=0; wait $A || R=1; wait $B || R=1
