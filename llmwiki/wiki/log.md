@@ -1819,3 +1819,10 @@
 - Luật mới FE-A22; `gate.sh` nay mở thử `nginx.conf` thật trước khi cho đưa lên. Lần kiểm đầu bắt được nút chủ đề hẹp dưới 44 px trên điện thoại, đã sửa.
 - Sau khi lên app, mục Robot không hiện bài: arXiv trả lời chậm hơn 20 giây khi bị hỏi dồn. Sửa: `frontend/scripts/feeds-warm.sh` chạy trong image, tự lấy sẵn mọi mục, mỗi lần một mục, cách nhau 15 giây; `gate.sh` kiểm là nó có chạy.
 - Không đụng database, không khởi động lại backend. Chưa thử iPhone thật. Xem [[231226-papers-arxiv-dair-fe]].
+
+## 2026-12-24 — fix — Mọi giao diện trên iPhone: tai thỏ, tiêu đề, cột chữ A–Z
+- Đo 17 giao diện × 24 màn hình ở 375, 393 và 430 px (giả lập): không tràn ngang, không nút dưới 44 px, không ô nhập làm trang tự phóng to.
+- Lỗi gốc: `index.html` thiếu `viewport-fit=cover`, nên mọi `env(safe-area-inset-*)` bằng 0 và app cài ra màn hình chính không chừa tai thỏ, thanh dưới. Đã thêm, kèm dải tối sau đồng hồ và lề cho máy xoay ngang.
+- Sửa thêm: tiêu đề dài xuống dòng thay vì "…"; năm sao của GTA 5 không còn nằm dưới nút Tùy chỉnh; cột A–Z không che nút trộn bài và nút "Dài nhất" (trên iPhone SE mỗi chữ thấp hơn 44 px một chút khi có thanh phát); màn Đang phát trên iPhone lớn xoay ngang không còn bị bìa che nút đóng.
+- Kiểm tự động: FE-M03 (mới, giả lập tai thỏ), FE-M02 (375 px, mọi giao diện), FE-A18 (mở rộng). Tự kiểm: cả ba bắt được lỗi cũ.
+- Chưa xem trên iPhone thật. Không đụng database, không khởi động lại backend.

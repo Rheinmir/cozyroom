@@ -1,6 +1,6 @@
 /* One slim bar above a room (desktop), same side margins as the pages below it. */
 .room-bar {
-  display: flex; align-items: center; gap: var(--sp-5); min-width: 0; height: var(--room-h); padding: 0 var(--gutter);
+  display: flex; align-items: center; gap: var(--sp-5); min-width: 0; height: calc(var(--room-h) + var(--safe-t)); padding: var(--safe-t) calc(var(--gutter) + var(--safe-r)) 0 calc(var(--gutter) + var(--safe-l));
   background: var(--c-bg); border-bottom: 1px solid var(--c-line); font-size: var(--fs-body); line-height: var(--lh-snug);
 }
 /* The room's name, words only: no card, no line around it. Both sides lie in one grid cell, so the place is as wide as the

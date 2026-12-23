@@ -119,6 +119,8 @@
   .hub-shelf .hub-book { max-width: none; aspect-ratio: .62; }
   .hub-shelf .hub-book:nth-child(even) { aspect-ratio: .67; }
 }
+/* a small window or a large iPhone on its side: the name of the paper takes two lines */
+@media (min-width: 900px) and (max-width: 1100px) and (min-aspect-ratio: 1/1) { .hub-paper .hub-name { font-size: 18px; white-space: normal; } }
 /* a large screen standing upright (a turned monitor, a tablet held tall): four rows, or every picture becomes a narrow strip */
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) {
   .hub { --name: clamp(22px, 2.3vw, 34px); --name-xl: clamp(44px, 5.4vw, 78px); grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(230px, 1.4fr) minmax(250px, 1.35fr) minmax(170px, 1fr) minmax(150px, .84fr); }

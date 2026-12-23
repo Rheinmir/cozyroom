@@ -890,15 +890,20 @@ const CHECKS = {
     },
   },
   // 23/12/2026: the letter column lay over the shuffle button and over the number of albums
-  'FE-A18 the A–Z column covers nothing: title, count and buttons of the long lists stay free, on laptop and phone': {
+  // 24/12/2026: on an iPhone with a notch, or a small one with the mini player, the column still lay over shuffle and "Dài nhất"
+  'FE-A18 the A–Z column covers nothing: title, count, sort and buttons of the long lists stay free, on laptop and on every iPhone and theme': {
     bug: { css: '.mu-has-scrub .ui-ph-row{padding-right:0!important}' },
-    run: async bug => (await Promise.all(['/music/tracks', '/music/albums', '/music/artists'].flatMap(route => [DESKTOP, { viewport: { width: 1366, height: 660 } }, PHONE].map(device => withPage(route, { device, bug, wait: '.mu-scrub' }, p => p.evaluate(r => {
-      const q = document.querySelector('.mu-scrub').getBoundingClientRect()
-      return [...document.querySelectorAll('.ui-ph :is(h1, button, a, .ui-ph-count), .mu-page .ui-chip')].flatMap(e => {
-        const b = e.getBoundingClientRect()
-        return b.width && b.right > q.left + 1 && b.left < q.right - 1 && b.bottom > q.top + 1 && b.top < q.bottom - 1 ? [`${innerWidth}x${innerHeight} ${r}: the letters cover "${(e.getAttribute('aria-label') || e.textContent).slice(0, 30)}"`] : []
-      })
-    }, route)))))).flat(),
+    run: async bug => {
+      const NOTCH = { ...PHONE, safe: ':root{--safe-t:59px!important;--safe-b:34px!important}' }, SE = { ...PHONE, viewport: { width: 375, height: 667 }, safe: ':root{--safe-t:20px!important}' }
+      const runs = [...['/music/tracks', '/music/albums', '/music/artists'].flatMap(r => [DESKTOP, { viewport: { width: 1366, height: 660 } }, PHONE, NOTCH, SE].map(d => [r, d, 'tron'])), ...LOOKS.slice(1).map(t => ['/music/tracks', SE, t])]
+      return (await Promise.all(runs.map(([route, { safe = '', ...device }, theme]) => withPage(route, { device, theme, player: true, bug: { ...bug, css: safe + (bug.css ?? '') }, wait: '.mu-scrub' }, p => p.evaluate(r => {
+        const q = document.querySelector('.mu-scrub').getBoundingClientRect(), at = `${innerWidth}x${innerHeight} ${r}`
+        return [...document.querySelectorAll('.ui-ph :is(h1, button, a, .ui-ph-count), .mu-page :is(.ui-chip, .ui-seg-btn), .room-tab')].flatMap(e => {
+          const b = e.getBoundingClientRect(), name = (e.getAttribute('aria-label') || e.textContent).slice(0, 30)
+          return [...b.width && b.right > q.left + 1 && b.left < q.right - 1 && b.bottom > q.top + 1 && b.top < q.bottom - 1 ? [`${at}: the letters cover "${name}"`] : [], ...e.matches('.ui-seg-btn') && [e, ...e.querySelectorAll('span')].some(x => x.scrollWidth > x.clientWidth + 1) ? [`${at}: "${name}" does not fit its button`] : []]
+        })
+      }, `${route} ${theme}`))))).flat()
+    },
   },
   // 23/12/2026: "Trang chủ" and the room's name were two things side by side; the owner asked for one plate that turns over
   'FE-A19 the name of a room is plain words on one line with its pages, turns into "Trang chủ" when pointed at or focused, keeps its width, and leads home': {
@@ -1044,6 +1049,53 @@ const CHECKS = {
       const l = await q.evaluate(() => document.documentElement.lang)
       if (l !== 'en') bad.push(`English saved, but the page loads with <html lang="${l}">`)
       await q.context().close(); return bad
+    },
+  },
+  // 24/12/2026: on an iPhone six themes with wide capitals ended the title in "Xu hướng trên…", and the stars of GTA 5 lay under the button
+  'FE-M02 every theme on the narrowest iPhone (375 px): no title of a page is cut, nothing runs off the side, nothing lies under "Tùy chỉnh"': {
+    bug: { css: '.ui-ph-title{display:block!important;white-space:nowrap!important;overflow:hidden!important}' },
+    run: async bug => (await Promise.all(LOOKS.flatMap(theme => ['/', '/explore/trending'].map(route => withPage(route, { device: { ...PHONE, viewport: { width: 375, height: 667 } }, theme, bug, wait: route === '/' ? '.home-tile' : '.ui-ph-title' }, p => p.evaluate(at => {
+      const bad = [], h = document.querySelector('.ui-ph-title, .home-top h1'), m = document.querySelector('.app-main'), b = document.querySelector('.home-custom')
+      if (getComputedStyle(h).overflowX !== 'visible' && (h.scrollWidth > h.clientWidth + 1 || h.scrollHeight > h.clientHeight + 6)) bad.push(`${at}: the title "${h.textContent}" is cut`)
+      if (Math.max(document.documentElement.scrollWidth - innerWidth, /hidden|clip/.test(getComputedStyle(m).overflowX) ? 0 : m.scrollWidth - m.clientWidth) > 1) bad.push(`${at}: the page runs off the side`)
+      if (b) { const s = getComputedStyle(h, '::after'), r = h.getBoundingClientRect(), q = b.getBoundingClientRect(); if (s.content !== 'none' && s.position === 'absolute' && r.left + parseFloat(s.left) + parseFloat(s.width) > q.left && parseFloat(s.top) + r.top < q.bottom && parseFloat(s.top) + parseFloat(s.height) + r.top > q.top) bad.push(`${at}: the ornament of the greeting lies under "Tùy chỉnh"`) }
+      return bad
+    }, `${theme} ${route}`)))))).flat(),
+  },
+  // 24/12/2026: index.html had no viewport-fit=cover, so iOS answered 0 for every env(safe-area-inset-*) and the installed app reserved nothing
+  'FE-M03 iPhone notch and home line: with their real sizes nothing to press or read lies under them, upright and on its side, and the clock has its strip': {
+    bug: { css: '.app-shell,.app-main,.npo,.app-dock-row,.app-tabs{padding:0!important}' },
+    run: async bug => {
+      const bad = /name="viewport"[^>]*viewport-fit=cover/.test(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')) ? [] : ['index.html: no viewport-fit=cover, iOS reserves nothing']
+      const SIT = [[393, 852, 59, 0, 34, 0], [852, 393, 0, 59, 21, 59], [932, 430, 0, 59, 21, 59]]   // width, height, top, right, bottom, left
+      const under = ([w, h, t, r, b, l]) => {
+        const out = [], shown = e => { for (let q = e; q; q = q.parentElement) { const c = getComputedStyle(q); if (c.visibility === 'hidden' || c.opacity === '0' || q.inert || q.getAttribute('aria-hidden') === 'true') return false } return true }
+        // page content may run under the home line while it scrolls; what is pinned there may not
+        const pinned = e => { for (let q = e; q && q !== document.body; q = q.parentElement) { const c = getComputedStyle(q); if (/auto|scroll/.test(c.overflowY) && q.scrollHeight > q.clientHeight + 1) return false; if (c.position === 'fixed') return true } return false }
+        const sideways = e => { for (let q = e.parentElement; q && !q.matches('.app-main'); q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowX) && q.scrollWidth > q.clientWidth + 1) return true; return false }
+        const box = (e, q, what) => {
+          if (q.width < 2 || q.height < 2 || q.bottom <= 0 || q.top >= h || q.right <= 0 || q.left >= w || !shown(e)) return
+          const at = document.elementFromPoint(Math.min(w - 1, Math.max(0, q.left + q.width / 2)), Math.min(h - 1, Math.max(0, q.top + q.height / 2)))
+          if (!at || !(e.contains(at) || at.contains(e))) return
+          const side = q.top < t - 1 ? 'the clock' : !sideways(e) && (q.left < l - 1 || q.right > w - r + 1) ? 'the notch side' : pinned(e) && q.bottom > h - b + 1 ? 'the home line' : ''
+          if (side) out.push(`${side} covers "${what.trim().slice(0, 30)}"`)
+        }
+        for (const e of document.querySelectorAll('button,a[href],input:not([type=hidden]),select')) box(e, e.getBoundingClientRect(), e.getAttribute('aria-label') || e.textContent || e.className)
+        const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+        while (tw.nextNode()) { const n = tw.currentNode; if (!n.textContent.trim() || !n.parentElement) continue; const g = document.createRange(); g.selectNodeContents(n); const a = g.getBoundingClientRect(), c = n.parentElement.getBoundingClientRect(), cut = getComputedStyle(n.parentElement).overflowX !== 'visible'; box(n.parentElement, cut ? { left: Math.max(a.left, c.left), right: Math.min(a.right, c.right), top: a.top, bottom: a.bottom, width: Math.min(a.width, c.width), height: a.height } : a, n.textContent) }
+        const strip = getComputedStyle(document.body, '::after'); if (t && (strip.position !== 'fixed' || parseFloat(strip.height) < t)) out.push('no dark strip behind the clock')
+        return [...new Set(out)]
+      }
+      await Promise.all(SIT.flatMap(sit => {
+        const [width, height, t, r, b, l] = sit, device = { ...PHONE, viewport: { width, height } }, css = `:root{--safe-t:${t}px!important;--safe-r:${r}px!important;--safe-b:${b}px!important;--safe-l:${l}px!important}${bug.css ?? ''}`
+        const at = async (p, where) => { await p.evaluate(() => document.querySelector('.app-main')?.scrollTo({ top: 0, behavior: 'instant' })); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `m03-${width}-${where.replace(/\W+/g, '_')}.png`) }); for (const x of (await p.evaluate(under, sit)).slice(0, 4)) bad.push(`${width}x${height} ${where}: ${x}`) }
+        return [
+          ...['/', '/music', '/music/tracks', '/music/albums/al1', '/music/search?q=bai', '/video', '/read/books', '/read/comics', '/notes', '/ai', '/explore/news', '/explore/trending', '/explore/arxiv', '/system/tools'].map(route => withPage(route, { device, player: true, bug: { css }, wait: '.app-main' }, p => at(p, route))),
+          withPage('/', { device, player: true, bug: STILL({ css }), wait: '.home-tile' }, async p => { await p.locator('.home-custom').click(); await p.waitForTimeout(500); await at(p, 'Tùy chỉnh') }),
+          withPage('/', { device, player: true, bug: STILL({ css }), wait: '.home-tile' }, async p => { await p.locator('.mini-open, .pbar-open').filter({ visible: true }).first().click(); await p.locator('.npo').waitFor(); await p.waitForTimeout(800); await at(p, 'Đang phát') }),
+        ]
+      }))
+      return bad
     },
   },
   // ── Deploys (FE-M04): lazy route chunks of an old build are gone after a new deploy ──

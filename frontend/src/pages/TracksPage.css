@@ -1,7 +1,7 @@
 /* Bài hát. The list itself uses music/music.css (.mu-vlist, .mu-shead, .mu-sticky) and ui/TrackRow. */
 /* one order at a time = one switch, not four loose pills */
 .tl-sort { max-width: 460px; margin-bottom: 2px; }   /* the list opens with its own letter line, which is air enough (FE-A10) */
-@media (max-width: 899px) { .tl-sort .ui-seg-btn { padding: 0 4px; } }
+@media (max-width: 899px) { .tl-sort .ui-seg-btn { flex: 1 1 auto; padding: 0 4px; } }   /* as wide as its word: four words fit beside the letters */
 @media (min-width: 900px) {
   .tl-sort { margin-bottom: 12px; }
 }

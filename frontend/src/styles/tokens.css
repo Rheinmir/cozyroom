@@ -58,6 +58,7 @@
 
   /* ── shell sizes + iPhone safe areas (FE-M03) ── */
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --c-clock: rgba(0, 0, 0, .6);   /* behind the iPhone clock, which is always white (black-translucent) */
   --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
   --tab-h: 60px; --mini-h: 66px; --bar-h: 92px; --room-h: 64px;
   /* Desktop side margin of every page. Pages fill the window (more columns, not longer rows: see the

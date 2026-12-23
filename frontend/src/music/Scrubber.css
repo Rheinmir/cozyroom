@@ -18,8 +18,13 @@
   display: grid; place-items: center; background: var(--c-accent); color: var(--c-on-accent);
   font-size: 26px; font-weight: var(--fw-heavy); box-shadow: var(--sh-2); pointer-events: none;
 }
-/* short phones: the buckets still fit between the top and the dock */
-@media (max-height: 700px) and (max-width: 899px) { .mu-scrub { bottom: calc(var(--dock-h, 60px) + 6px); } }
+/* short phones (iPhone SE with the mini player): the letters end below the links of the room, a little lower than 44 px each */
+@media (max-width: 899px) {
+  .mu-scrub button { height: clamp(34px, calc((100dvh - var(--dock-h, 60px) - var(--safe-t) - 76px) / 11), 44px); }
+  @media (max-height: 700px) { .mu-scrub { bottom: calc(var(--dock-h, 60px) + 6px); } }
+}
+/* a phone on its side is lower than the nine letters: the list scrolls by hand there */
+@media (max-height: 480px) { .mu-scrub { display: none; } }
 @media (min-width: 900px) {
   .mu-scrub { right: 24px; bottom: auto; top: calc(50% + (var(--room-h) - var(--bar-h)) / 2); transform: translateY(-50%); }
   .mu-scrub-bubble { right: 86px; }

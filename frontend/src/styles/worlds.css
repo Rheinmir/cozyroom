@@ -111,6 +111,7 @@
 :root[data-theme="gta5"] .home::before { content: none; }
 :root[data-theme="gta5"] .home-top h1 { position: relative; flex: 0 1 auto; margin-right: auto; }
 :root[data-theme="gta5"] .home-top h1::after { content: ""; position: absolute; left: calc(100% + 18px); top: 50%; width: 120px; height: 24px; margin-top: -12px; background: url(./worlds/s-star.svg) 0 / contain no-repeat; opacity: 0; pointer-events: none; animation: w-wanted 3s steps(1); }
+@media (max-width: 899px) { :root[data-theme="gta5"] .home-top h1::after { left: 0; top: 100%; width: 70px; height: 14px; margin-top: -3px; } }   /* no room beside the button: under the greeting */
 @keyframes w-wanted { 0%, 34%, 68% { opacity: 1; } 17%, 51%, 90%, 100% { opacity: 0; } }
 /* Gothic: the light from the rose window sways once */
 :root[data-theme="gothic"] .home::before { top: 18%; left: 28%; width: 44%; height: 82%; opacity: .7; background: linear-gradient(rgba(226, 178, 122, .22), transparent 75%); box-shadow: none; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: w-sway 5s ease-in-out both; }

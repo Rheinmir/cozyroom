@@ -16,6 +16,8 @@
   padding: var(--safe-t) var(--safe-r) calc(var(--dock-h) + 16px) var(--safe-l);
 }
 .app-shell > .pbar { display: none; }
+/* installed on an iPhone the page runs under the clock: a dark strip keeps the clock readable on every theme (no height elsewhere) */
+body::after { content: ""; position: fixed; z-index: calc(var(--z-toast) + 1); top: 0; left: 0; right: 0; height: var(--safe-t); background: var(--c-clock); pointer-events: none; }
 
 /* the dock floats over the content: only its own parts take clicks (FE-S01) */
 .app-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-dock); display: flex; flex-direction: column; pointer-events: none; }
@@ -61,7 +63,8 @@
     display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .room-bar { grid-row: 1; }
-  .app-main { grid-row: 2; padding: 0; }
+  .app-main { grid-row: 2; padding: 0 var(--safe-r) var(--safe-b) var(--safe-l); }   /* a large iPhone or an iPad on its side */
+  .app-shell:not(:has(> .room-bar)) .app-main { padding-top: var(--safe-t); }
   .app-shell > .pbar { display: grid; grid-row: 3; }
   .app-dock { display: none; }
   .app-toast { bottom: calc(var(--bar-h) + 16px); }

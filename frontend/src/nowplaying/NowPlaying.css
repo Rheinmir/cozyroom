@@ -149,7 +149,7 @@
 
 /* ── desktop: cover + transport left · lyrics centre · queue right ── */
 @media (min-width: 900px) {
-  .npo { grid-template-columns: 400px minmax(0, 1fr) 360px; grid-template-rows: auto minmax(0, 1fr); column-gap: 52px; padding: 20px 44px 30px; }
+  .npo { grid-template-columns: 400px minmax(0, 1fr) 360px; grid-template-rows: auto minmax(0, 1fr); column-gap: 52px; padding: calc(20px + var(--safe-t)) calc(44px + var(--safe-r)) calc(30px + var(--safe-b)) calc(44px + var(--safe-l)); }
   .npo-top { grid-column: 1 / -1; margin: 0 0 10px -6px; gap: 12px; }
   .npo-handle { display: none; }
   .npo-src { text-align: left; }
@@ -172,12 +172,18 @@
   .npl-line:hover { color: var(--cc-fg); }
 }
 @media (min-width: 900px) and (max-width: 1180px) {
-  .npo { grid-template-columns: 320px minmax(0, 1fr) 300px; column-gap: 36px; padding: 20px 28px 26px; }
+  .npo { grid-template-columns: 320px minmax(0, 1fr) 300px; column-gap: 36px; padding: calc(20px + var(--safe-t)) calc(28px + var(--safe-r)) calc(26px + var(--safe-b)) calc(28px + var(--safe-l)); }
   .npo-left > .np-sleeve { width: 270px; }
+}
+/* a large iPhone on its side: too low for the cover, too narrow for three columns (the queue has its own button in the bar) */
+@media (min-width: 900px) and (max-height: 560px) {
+  .npo { grid-template-columns: 340px minmax(0, 1fr); padding-top: calc(8px + var(--safe-t)); padding-bottom: calc(8px + var(--safe-b)); }
+  .npo-left > .np-sleeve, .npo-side { display: none; }
+  .npl-o { font-size: 24px; }
 }
 /* a large screen standing upright: the record and its buttons across the top, lyrics and queue side by side below */
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) {
-  .npo { grid-template-columns: minmax(0, 1fr) minmax(320px, .62fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 36px 40px; padding: 24px 48px 30px; }
+  .npo { grid-template-columns: minmax(0, 1fr) minmax(320px, .62fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 36px 40px; padding: calc(24px + var(--safe-t)) calc(48px + var(--safe-r)) calc(30px + var(--safe-b)) calc(48px + var(--safe-l)); }
   .npo-top { margin-bottom: 0; }
   .npo-left { grid-column: 1 / -1; display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 132px; }
   .npo-left > .np-sleeve { grid-row: 1 / -1; width: 340px; margin: 0; }

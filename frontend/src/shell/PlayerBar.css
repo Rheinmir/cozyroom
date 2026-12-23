@@ -2,7 +2,7 @@
 .pbar {
   position: relative; isolation: isolate; z-index: var(--z-dock);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 24px;
-  height: var(--bar-h); padding: 0 24px 0 14px;
+  height: calc(var(--bar-h) + var(--safe-b)); padding: 0 calc(24px + var(--safe-r)) var(--safe-b) calc(14px + var(--safe-l));
   box-shadow: 0 -1px 0 var(--c-line);
   font-size: var(--fs-body); line-height: var(--lh-snug);
 }

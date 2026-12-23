@@ -78,7 +78,8 @@
   @keyframes mu-stick { from { background-color: transparent; } to { background-color: var(--c-bg); } }
 }
 /* lists with the scrubber keep their right edge clear of it */
-.mu-has-scrub .mu-sticky, .mu-has-scrub .mu-vitem { padding-right: 48px; }
+.mu-has-scrub .mu-sticky, .mu-has-scrub .mu-vitem, .mu-has-scrub .ui-ph-row { padding-right: 48px; }
+@media (max-width: 899px) and (min-height: 481px) { .mu-has-scrub .tl-sort { margin-right: 48px; } }
 
 /* a filter coming from the desktop search field (?q=): shown, and one tap clears it */
 .mu-filter { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--c-ink-2); font-size: var(--fs-small); }

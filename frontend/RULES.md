@@ -348,13 +348,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-M02 — Trang không bị tràn ngang trên khổ 390 px
 - **Vì sao:** Nếu tràn ngang, lúc vuốt dọc trang sẽ trượt sang bên.
 - **Đo / ngưỡng:** `overflowX` = 0 px (fail).
-- **Kiểm:** [máy] FE-M02. [cần viết] Thêm khổ 320 px (iPhone SE).
+- **Kiểm:** [máy] FE-M02 (390 px), và `fe-ui-check` FE-M02 ở 375 px (iPhone SE) cho mọi giao diện: tiêu đề trang không bị cắt, trang không tràn ngang, hoa văn không nằm dưới nút Tùy chỉnh. [cần viết] Khổ 320 px.
 - **Baseline:** 0. Đạt.
 
 ### FE-M03 — Thanh cố định ở mép màn hình chừa vùng an toàn của iPhone
 - **Vì sao:** Nếu không chừa, home indicator hoặc tai thỏ sẽ che nút player và thanh nav.
-- **Đo / ngưỡng:** Mọi phần tử `position: fixed` nằm sát mép dưới hoặc trên phải dùng `env(safe-area-inset-*)`.
-- **Kiểm:** [tay] Chromium emulation không giả lập được safe-area, nên phải chụp màn hình trên iPhone thật ở chế độ PWA standalone. [cần viết] Grep CSS: selector có `position: fixed` + `bottom: 0` mà không có `safe-area-inset` thì báo.
+- **Đo / ngưỡng:** Mọi phần tử `position: fixed` nằm sát mép dưới hoặc trên phải dùng `env(safe-area-inset-*)` (biến `--safe-t/-r/-b/-l`), và `index.html` phải có `viewport-fit=cover`: thiếu nó thì iOS trả về 0 và không chừa gì (lỗi tới 24/12/2026).
+- **Kiểm:** [máy] `fe-ui-check` FE-M03: đặt số đo thật của tai thỏ và thanh dưới vào bốn biến, mở 16 màn hình ở máy dọc, máy ngang và máy ngang cỡ lớn, không chữ hay nút nào nằm dưới. [tay] Xem trên iPhone thật: chưa làm.
 
 ### FE-M04 — Deploy bản mới không làm PWA trắng trang
 - **Vì sao:** Đã từng có sự cố này (wiki `SW blank page postmortem`): service worker giữ `index.html` cũ trỏ tới bundle không còn tồn tại.
@@ -528,7 +528,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A13 | gập nút hiếm dùng | máy (ui-check) | **fail**, đã sửa |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
-| FE-M03 | safe-area | tay + cần viết | chưa đo |
+| FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |
 | FE-M04 | deploy không trắng trang | một phần + cần viết | header đạt |
 | FE-M05 | SW chỉ cache GET đọc | cần viết | đọc tay: đạt |
 | FE-M06 | nhạc nền iOS | tay | chưa đo |
