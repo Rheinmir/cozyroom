@@ -1704,3 +1704,7 @@
 
 - Draft [[231226-trend-reports-be-fe]], chờ duyệt, chưa code.
 - Phát hiện khi khảo sát: `/mcp` trên địa chỉ công khai không hỏi mã và có công cụ ghi. Chưa sửa, chờ chủ nhà quyết định.
+
+## 2026-12-23 — propose (sửa) — mẩu tin xu hướng theo khuôn
+
+- [[231226-trend-reports-be-fe]]: bỏ Markdown tự do, chuyển sang khuôn cố định (tin, trích dẫn, con số), trích dẫn X đối chiếu qua oEmbed. Bản xem thử ở `frontend/prototypes/trend-clips-2312/`. Vẫn chờ duyệt.
