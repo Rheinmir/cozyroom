@@ -1,0 +1,406 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kệ báo</title><script>const q=new URLSearchParams(location.search).get('theme');if(q)document.documentElement.dataset.theme=q</script><style>/* ==================================================================
+   Design tokens, skin A1 "Bìa" (frontend/prototypes/redesign-2212/a-skins/a1-bia.html).
+   Themes: dark (default, :root) · light · warm (:root[data-theme="light|warm"]).
+   theme.ts and the inline script in index.html set data-theme; keep the 3 names in sync.
+
+   Naming (every new component uses ONLY these; never a literal colour):
+     --c-*    colour roles          --sp-*  spacing (4/8 grid)   --r-*   radii
+     --fs-* / --lh-* / --fw-*      type scale                    --sh-*  elevation
+     --dur-* / --ease-*            motion                        --z-*   layers
+     --safe-*                      iPhone safe areas             --cc-*  cover colour (set at runtime)
+   Contrast (WCAG, checked by src/ui/coverColor.check.ts against this file):
+     ink ≥ 13:1, ink-2 ≥ 6:1, ink-3 ≥ 4.5:1 on every surface level; accent and danger ≥ 4.5:1 as text
+     on every surface; on-accent / on-danger ≥ 4.5:1 on their fill.
+   ================================================================== */
+
+:root {
+  /* ── type ── system font = 0 bytes on iPhone (no download after a deploy, FE-P11) */
+  --font-sans: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", "WenQuanYi Zen Hei";
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-micro: 12px;     /* smallest text anywhere (tab labels, eyebrows) */
+  --fs-caption: 13px;   /* sub-lines on cards, times */
+  --fs-small: 14px;     /* row sub-line, links */
+  --fs-body: 15px;      /* default body */
+  --fs-title: 16px;     /* row title, sheet actions */
+  --fs-input: 17px;     /* inputs: ≥ 16 px or iOS zooms (FE-M01) */
+  --fs-lead: 19px;      /* card title */
+  --fs-h3: 22px;        /* section heading (phone) */
+  --fs-h2: 25px;        /* now-playing title (phone) */
+  --fs-h1: 30px;        /* page title (phone) */
+  --fs-display: 40px;   /* page title (desktop) */
+  --lh-title: 1.25;     /* ≥ 1.25: stacked Vietnamese diacritics (Ể, Ỗ) never clip */
+  --lh-snug: 1.3;
+  --lh-body: 1.45;
+  --lh-loose: 1.55;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800;
+  --ls-tight: -0.02em;  /* big titles */
+  --ls-caps: 0.09em;    /* uppercase eyebrows */
+
+  /* ── spacing: 4/8 grid ── */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+  --tap: 44px;          /* minimum touch target (FE-A05) */
+
+  /* ── radii ── */
+  --r-xs: 6px; --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px;
+
+  /* ── motion: transform/opacity only; durations drop to ~0 with prefers-reduced-motion ── */
+  --dur-fast: 150ms; --dur-base: 250ms; --dur-slow: 400ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.16, 1, .3, 1);
+
+  /* ── layers ── */
+  --z-content: 1; --z-sticky: 2; --z-sidebar: 10; --z-float: 15; --z-dock: 20;
+  --z-now: 40; --z-scrim: 60; --z-sheet: 61; --z-toast: 70;
+
+  /* ── shell sizes + iPhone safe areas (FE-M03) ── */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --tab-h: 60px; --mini-h: 66px; --bar-h: 92px; --side-w: 256px;
+  /* Desktop side margin of every page. Pages fill the window (more columns, not longer rows: see the
+     1800 px media queries); past 2304 px of content the margin grows, so a very wide screen stays centred. */
+  --gutter: max(48px, calc((100vw - var(--side-w) - 2304px) / 2));
+
+  /* ── colour: dark (default) ── */
+  --c-bg: #0b0b0d;            /* page canvas */
+  --c-surface-1: #141417;     /* cards, sheet, menu, sidebar */
+  --c-surface-2: #1e1e23;     /* fields, chips, pressed rows, nested zones */
+  --c-surface-3: #292930;     /* strongest fill: tracks of sliders, selected segment base */
+  --c-ink: #f6f5f2;           /* primary text */
+  --c-ink-2: #c3c1ba;         /* secondary text */
+  --c-ink-3: #9a9892;         /* tertiary text (still AA on surface-3) */
+  --c-line: rgba(255, 255, 255, .085);
+  --c-line-2: rgba(255, 255, 255, .14);
+  --c-line-3: rgba(255, 255, 255, .24);
+  --c-accent: #9fd5c6;        /* default; useCoverAccent() overrides it on <html> from the playing cover */
+  --c-on-accent: #0b0b0d;
+  --c-danger: #ff8b7e;
+  --c-on-danger: #0b0b0d;
+  --c-focus: var(--c-accent);
+  --c-scrim: rgba(0, 0, 0, .6);
+  --c-glass: rgba(14, 14, 17, .86);   /* tab bar / docked search (backdrop-filter behind it) */
+  --c-tile-ring: rgba(255, 255, 255, .09);
+  --c-gloss: rgba(255, 255, 255, .07);
+  --c-skel: #1d1d22; --c-skel-2: #26262c;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .35), 0 18px 40px -12px rgba(0, 0, 0, .7);
+  --amb-wash: linear-gradient(rgba(11, 11, 13, .06), rgba(11, 11, 13, .16));
+
+  /* ── cover colour: defaults until a cover tone is applied (coverToneStyle() sets these inline) ── */
+  --cc-bg: var(--c-surface-2); --cc-fg: var(--c-ink); --cc-mu: var(--c-ink-2);
+  --cc-g1: var(--c-surface-2); --cc-g2: var(--c-surface-2); --cc-sh: rgba(0, 0, 0, .6);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --c-bg: #f6f4f0;
+  --c-surface-1: #ffffff;
+  --c-surface-2: #ece9e3;
+  --c-surface-3: #e1ddd5;
+  --c-ink: #131316;
+  --c-ink-2: #4b4944;
+  --c-ink-3: #625f59;
+  --c-line: rgba(20, 18, 12, .09);
+  --c-line-2: rgba(20, 18, 12, .16);
+  --c-line-3: rgba(20, 18, 12, .28);
+  --c-accent: #1f5a4e;
+  --c-on-accent: #ffffff;
+  --c-danger: #b3261e;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(20, 18, 12, .42);
+  --c-glass: rgba(246, 244, 240, .88);
+  --c-tile-ring: rgba(0, 0, 0, .07);
+  --c-gloss: rgba(255, 255, 255, .16);
+  --c-skel: #e7e3dc; --c-skel-2: #efece6;
+  --sh-1: 0 1px 2px rgba(30, 24, 10, .08);
+  --sh-2: 0 2px 6px rgba(30, 24, 10, .08), 0 18px 40px -14px rgba(30, 24, 10, .28);
+  --amb-wash: linear-gradient(rgba(246, 244, 240, .08), rgba(246, 244, 240, .2));
+  --cc-sh: rgba(30, 24, 10, .28);
+  color-scheme: light;
+}
+
+/* Warm = "evening lamp": the light structure pulled toward amber paper and brown ink.
+   For the family member who reads lyrics at night and finds white paper glaring. */
+:root[data-theme="warm"] {
+  --c-bg: #f4e8d6;
+  --c-surface-1: #fcf5ea;
+  --c-surface-2: #eadcc5;
+  --c-surface-3: #dfcdb2;
+  --c-ink: #24170c;
+  --c-ink-2: #55402b;
+  --c-ink-3: #69523b;
+  --c-line: rgba(90, 55, 20, .12);
+  --c-line-2: rgba(90, 55, 20, .2);
+  --c-line-3: rgba(90, 55, 20, .32);
+  --c-accent: #763a0c;
+  --c-on-accent: #ffffff;
+  --c-danger: #982a18;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(40, 24, 8, .45);
+  --c-glass: rgba(244, 232, 214, .9);
+  --c-tile-ring: rgba(60, 30, 0, .08);
+  --c-gloss: rgba(255, 250, 240, .18);
+  --c-skel: #eadcc6; --c-skel-2: #f1e6d4;
+  --sh-1: 0 1px 2px rgba(60, 35, 10, .1);
+  --sh-2: 0 2px 6px rgba(60, 35, 10, .1), 0 18px 40px -14px rgba(60, 35, 10, .32);
+  --amb-wash: linear-gradient(rgba(244, 232, 214, .1), rgba(244, 232, 214, .22));
+  --cc-sh: rgba(60, 35, 10, .32);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; }
+}
+
+/* Base layer for the A1 "Bìa" UI: reset, typography, focus ring, reduced motion, utilities.
+   Loaded after tokens.css (main.tsx). The old global index.css is gone; its few genuinely global rules
+   (reset, link/button reset, hidden scrollbars, iOS tap + input-zoom fixes) live here, unchanged. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--c-bg); }
+/* System font in every theme (0 bytes on iPhone). The page itself never scrolls: .app-main does.
+   14 px is only the inherited fallback: every page, the shell and the ui kit set their own size from the scale. */
+body {
+  background: var(--c-bg); color: var(--c-ink); font-family: var(--font-sans); font-size: 14px; overflow: hidden;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; color: inherit; font: inherit; }
+/* iOS: no ~300 ms double-tap-zoom wait on controls (two quick taps = two clicks, never a zoom); pinch-zoom stays. */
+button, a, [role="button"], input, select, textarea { touch-action: manipulation; }
+/* iOS zooms into any field under 16 px when it gets focus (FE-M01). */
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em) !important; } }
+/* No scrollbars: lists scroll by touch/trackpad; the A–Z scrubber and windowed lists carry the position. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; }
+
+/* Chinese/Japanese titles: a CJK face before the Latin fallbacks, a hair of tracking. */
+:lang(zh), :lang(ja), [lang="zh"], [lang="ja"] { font-family: var(--font-cjk), var(--font-sans); letter-spacing: .01em; }
+
+/* Headings: tight but never below 1.25, so Vietnamese stacked diacritics do not clip on 2-line titles. */
+.ui-h1 { font-size: var(--fs-h1); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: -.028em; }
+.ui-h2 { font-size: var(--fs-h3); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: var(--ls-tight); }
+.ui-eyebrow { font-size: var(--fs-micro); font-weight: var(--fw-heavy); line-height: var(--lh-snug); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-ink-2); }
+@media (min-width: 900px) { .ui-h1 { font-size: var(--fs-display); letter-spacing: -.035em; } .ui-h2 { font-size: 26px; } }
+
+/* Keyboard focus (FE-A03): one ring for the whole app, in the accent of the playing cover. */
+:focus-visible { outline: 2.5px solid var(--c-focus); outline-offset: 2px; }
+
+/* Reduced motion: no transitions, animations run once and end at once. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ── utilities ── */
+.u-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.u-num { font-variant-numeric: tabular-nums; }
+.u-truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.u-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.u-row { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.u-stack { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.u-grow { flex: 1; min-width: 0; }
+.u-muted { color: var(--c-ink-2); }
+
+/* Text on a cover's colour (mini player, "Nghe tiếp", Now Playing): put coverToneStyle(tone) on the same
+   element. Every pair here is proven ≥ 7:1 / ≥ 4.5:1 by src/ui/coverColor.check.ts. */
+.ui-tone { background-color: var(--cc-bg); color: var(--cc-fg); }
+.ui-tone .u-muted, .ui-tone .ui-row-sub { color: var(--cc-mu); }
+.ui-tone .ui-icon-btn--solid { background: var(--cc-fg); color: var(--cc-bg); }
+
+/* Chart colours + chart card for the A1 skin (Thống kê nghe, Xu hướng, Thống kê AI).
+   Why: the family reads these on a phone outdoors and on a dim laptop, so every mark must stand out
+   from the card it sits on (non-text contrast ≥ 3:1, WCAG 1.4.11) in all three themes, and identity
+   must survive colour-blindness (adjacent slots ΔE ≥ 8 deutan/protan/tritan).
+   Validated with the dataviz validator: dark slots vs --c-surface-1 #141417; light slots vs #ffffff
+   (light) and #fcf5ea / #eadcc5 (warm): lightness band, chroma floor, CVD, normal-vision floor, 3:1.
+   Fixed slot order, never cycled by rank: a series keeps its colour when a filter removes others.
+   Text never wears a series colour: ticks, legends and labels use --c-ink-2 (≥ 6:1). */
+:root {
+  --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05;
+  --viz-5: #e24d8b; --viz-6: #0aac23; --viz-7: #9887ef; --viz-8: #eb6263;
+  /* ordinal ramp (impact tiers): one hue, strongest = most important, every step ≥ 3:1 on the card */
+  --viz-o1: #9dc8f7; --viz-o2: #6aabf1; --viz-o3: #338ced; --viz-o4: #2370cd;
+  /* heat cells mix --viz-1 into the card up to 70 % at most: ink stays ≥ 5:1 on every cell */
+  --viz-heat: #338ced;
+  --viz-ok: #0aac23;           /* status "thành công" (always next to a label) */
+  --viz-bad: var(--c-danger);  /* status "thất bại" */
+  --viz-grid: var(--c-line);
+  --viz-axis: var(--c-line-3);
+  --viz-cursor: color-mix(in srgb, var(--c-ink) 7%, transparent);
+}
+:root[data-theme="light"], :root[data-theme="warm"] {
+  --viz-1: #2370cd; --viz-2: #c4510f; --viz-3: #00806a; --viz-4: #946800;
+  --viz-5: #c2306f; --viz-6: #2f7d1f; --viz-7: #6a4ce2; --viz-8: #c93a3b;
+  --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced;
+  --viz-heat: #2370cd;
+  --viz-ok: #2f7d1f;
+}
+
+/* ── chart card ── */
+.viz-card {
+  min-width: 0; padding: 14px 14px 10px; border-radius: var(--r-l);
+  background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-ink);
+}
+.viz-card-h { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; margin: 0 0 10px; }
+.viz-card-t { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: var(--lh-title); letter-spacing: -.005em; }
+.viz-card-sub { margin: -6px 0 10px; color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+.viz-empty { display: grid; place-items: center; min-height: 160px; padding: 16px; color: var(--c-ink-2); font-size: var(--fs-small); text-align: center; }
+/* recharts: no focus box around the whole svg on click; the hover tooltip is our own panel */
+.viz-card svg:focus, .viz-card svg *:focus { outline: none; }
+.viz-card .recharts-legend-item-text { color: var(--c-ink-2) !important; }
+.viz-tip {
+  padding: 8px 12px; border-radius: var(--r-s); background: var(--c-surface-1); color: var(--c-ink);
+  box-shadow: var(--sh-2), inset 0 0 0 1px var(--c-line-2); font-size: var(--fs-caption); line-height: var(--lh-snug);
+}
+.viz-tip-t { margin-bottom: 2px; font-weight: var(--fw-bold); }
+.viz-tip-row { display: flex; align-items: center; gap: 6px; color: var(--c-ink-2); }
+.viz-tip-row b { color: var(--c-ink); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.viz-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+/* legend as HTML (colour + name, so identity is never colour alone) */
+.viz-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 2px; padding: 0; list-style: none; color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+.viz-legend li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.viz-legend span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* HTML bar list (ranked lists: readable names in any script, real text for screen readers) */
+.viz-bars { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.viz-bar { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 44px; padding: 4px 0; }
+.viz-bar-n { color: var(--c-ink-2); font-size: var(--fs-caption); font-weight: var(--fw-bold); text-align: right; font-variant-numeric: tabular-nums; }
+.viz-bar-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.viz-bar-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-small); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.viz-bar-name small { color: var(--c-ink-2); font-size: var(--fs-caption); font-weight: var(--fw-regular); }
+.viz-bar-track { display: block; height: 8px; border-radius: 4px; background: var(--c-surface-2); overflow: hidden; }
+.viz-bar-fill { display: block; height: 100%; width: var(--w, 0%); min-width: 4px; border-radius: 4px; background: var(--viz-1); }
+.viz-bar-v { color: var(--c-ink); font-size: var(--fs-small); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+
+/* bento grid of chart cards: one column on the phone, 12 columns on desktop */
+.viz-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) {
+  .viz-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: dense; gap: 16px; }
+  .viz-span-4 { grid-column: span 4; } .viz-span-6 { grid-column: span 6; }
+  .viz-span-8 { grid-column: span 8; } .viz-span-12 { grid-column: span 12; }
+  .viz-card { padding: 18px 20px 14px; }
+}
+/* between 900 and 1400 px a third of the column is too narrow for a chart: halves and full rows */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .viz-span-4 { grid-column: span 6; } .viz-span-8 { grid-column: span 12; }
+}
+
+.ui-seg { display: flex; padding: 3px; gap: 2px; border-radius: var(--r-m); background: var(--c-surface-2); }
+.ui-seg-btn {
+  flex: 1; min-width: 0; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2);
+  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.ui-seg-btn .ui-icon { width: 18px; height: 18px; }
+.ui-seg-btn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-seg-btn[aria-pressed="true"] { background: var(--c-surface-1); color: var(--c-ink); box-shadow: var(--sh-1); }
+/* On a cover-coloured surface (.ui-tone): selected = cover ink pill, like the prototype's Now Playing tabs */
+.ui-tone .ui-seg { background: color-mix(in srgb, var(--cc-fg) 11%, transparent); border-radius: var(--r-xl); padding: 4px; }
+.ui-tone .ui-seg-btn { color: var(--cc-fg); border-radius: 22px; }
+.ui-tone .ui-seg-btn[aria-pressed="true"] { background: var(--cc-fg); color: var(--cc-bg); box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .5); }
+
+.ui-ph { margin-bottom: var(--sp-2); }
+.ui-ph-row { display: flex; align-items: center; gap: var(--sp-2); min-height: 52px; }
+.ui-ph-title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-ink); }
+.ui-ph-count { flex: none; color: var(--c-ink-2); font-size: var(--fs-small); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-ph-back { margin-left: -6px; }
+.ui-ph-sub { margin: -2px 0 var(--sp-2); color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { .ui-ph-row { min-height: 60px; } .ui-ph-sub { font-size: var(--fs-body); } }
+
+/* Xu hướng. Phone: 16 px gutters; desktop: 48 px like the music screens. Chart cards: ui/chart.css. */
+.tr-page { padding: 12px 16px 24px; color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-body); }
+@media (min-width: 900px) { .tr-page { padding: 32px var(--gutter) 48px; } }
+
+/* view · day · refresh: one row on desktop, wraps on the phone */
+.tr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.tr-mode { flex: 1 1 220px; max-width: 320px; }
+.tr-date { position: relative; flex: 1 1 160px; min-width: 0; max-width: 260px; }
+.tr-date select {
+  width: 100%; min-height: var(--tap); padding: 0 36px 0 14px; border: 0; border-radius: var(--r-m);
+  appearance: none; -webkit-appearance: none; background: var(--c-surface-2); color: var(--c-ink);
+  font: inherit; font-size: var(--fs-input); font-weight: var(--fw-semibold); cursor: pointer;
+  text-overflow: ellipsis;
+}
+.tr-date::after {
+  content: ""; position: absolute; right: 15px; top: 50%; width: 8px; height: 8px; margin-top: -6px; pointer-events: none;
+  border-right: 2px solid var(--c-ink-2); border-bottom: 2px solid var(--c-ink-2); transform: rotate(45deg);
+}
+.tr-refresh { flex: none; }
+@media (min-width: 900px) { .tr-date select { font-size: var(--fs-body); } }
+
+/* impact-tier shortcuts (open the filtered list) */
+.tr-tiers { display: flex; align-items: center; gap: 8px; margin: 0 -16px 6px; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
+.tr-tiers::-webkit-scrollbar { display: none; }
+.tr-tiers > * { flex: none; }
+.tr-tiers + .tr-note { margin-bottom: 16px; }
+@media (min-width: 900px) { .tr-tiers { margin: 0 0 6px; padding: 0; flex-wrap: wrap; overflow: visible; } }
+.tr-tier { gap: 8px; padding: 0 14px; font-size: var(--fs-small); }
+.tr-tier:disabled { cursor: default; color: var(--c-ink-2); background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line); }
+.tr-tier-n { color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+.tr-tier-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tr-note { margin: 0; color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+
+.tr-loading { margin-top: 4px; }
+.tr-sk { height: 300px; border-radius: var(--r-l) !important; }
+
+/* grid view */
+.tr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .tr-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; } }
+
+/* filtered list / one repo: the A1 sheet (opaque, Esc closes, focus returns) */
+.tr-sheet .tr-card { box-shadow: inset 0 0 0 1px var(--c-line-2); }
+.tr-sheet-h { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tr-sheet-h b { font-size: var(--fs-lead); line-height: var(--lh-title); overflow-wrap: anywhere; }
+.tr-sheet-h span { color: var(--c-ink-2); font-size: var(--fs-small); }
+.tr-sheet-list { display: flex; flex-direction: column; gap: 8px; }
+.tr-sheet-note { padding: 10px 6px 0; }
+@media (min-width: 900px) { .tr-sheet:not(.ui-sheet--pop) { width: 520px; max-height: calc(100dvh - var(--bar-h) - 48px); } }
+
+/* ── chart mode ── */
+.tc-expand { min-height: var(--tap); padding: 0 8px 0 10px; font-size: var(--fs-caption); }
+@media (max-width: 899px) { .tc-expand { display: none; } }
+.tc-hovercard { width: 320px; pointer-events: none; }
+.tc-hovercard .tr-card { box-shadow: var(--sh-2), inset 0 0 0 1px var(--c-line-2); }
+.tc-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 640px) { .tc-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tc-fig { margin: 0; min-width: 0; }
+.tc-fig figcaption { color: var(--c-ink-2); font-size: var(--fs-caption); text-align: center; }
+.tc-fig .viz-legend { justify-content: center; }
+/* treemap: the two lines swap on hover (transform/opacity only) */
+.tc-flip-text { transform-box: fill-box; transform-origin: center center; transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
+
+body{overflow:auto}.side{position:fixed;inset:0 auto 0 0;width:var(--side-w);padding:24px 14px;background:var(--c-surface-1);border-right:1px solid var(--c-line);font-size:15px;font-weight:600;color:var(--c-ink-2)}
+.side b{display:block;padding:0 10px 18px;font-size:19px;color:var(--c-ink)}.side span{display:block;padding:10px;border-radius:12px}.side .on{background:var(--c-surface-2);color:var(--c-ink)}
+@media(max-width:899px){.side{display:none}}@media(min-width:900px){main{margin-left:var(--side-w)}}
+.tr-mode{max-width:420px;flex-basis:300px}.day{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-m);background:var(--c-surface-2);font-weight:600}.tr-controls{margin-bottom:26px}
+.ic{width:14px;height:14px;flex:none}.mk{width:20px;height:20px;margin-top:2px;color:var(--c-ink-2)}
+.sh{position:relative;break-inside:avoid;padding-top:12px;margin-bottom:20px}.sh .pin{position:absolute;z-index:2;left:22px;top:0;width:22px;height:48px;color:var(--c-ink-3)}
+.pp{container-type:inline-size;padding:16px 20px 6px;border-radius:var(--r-m);background:var(--c-surface-1);box-shadow:inset 0 0 0 1px var(--c-line-2),var(--sh-1)}
+.tp{display:flex;padding-left:36px;color:var(--c-ink-2);font-size:13px;font-weight:600}.tp span{margin-left:auto;font-weight:500}
+h2{margin-top:12px;font-size:23px;font-weight:var(--fw-heavy);line-height:var(--lh-title);letter-spacing:var(--ls-tight);text-wrap:pretty}.td{margin-top:3px;color:var(--c-ink-2);font-size:var(--fs-small)}
+.es{margin-top:10px}.ev{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 12px;padding:9px 0;min-height:44px;border-top:1px solid var(--c-line)}.ev .ft{grid-column:2}
+.rt{min-width:0}.tx,.q{display:block;font-size:var(--fs-body);font-weight:600;line-height:1.4}.val{font-size:21px;font-weight:var(--fw-heavy);letter-spacing:-.035em;line-height:1;margin-right:2px}.vi{display:block;font-size:var(--fs-small);color:var(--c-ink-2);line-height:1.4}
+.ft{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--c-ink-2);font-size:var(--fs-caption);line-height:1.4}.ft b{display:inline-flex;align-items:center;gap:3px;font-weight:600}.ok{display:inline-flex;align-items:center;gap:3px;color:var(--c-accent);font-weight:600}
+@media(hover:hover){.ev:hover .tx,.ev:hover .q{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}}
+.vs{margin:14px 0 4px;min-width:0}.im{display:block;width:100%;padding:0;border-radius:var(--r-s);overflow:hidden;background:var(--c-surface-2);cursor:zoom-in}.im img{display:block;width:100%;height:auto;max-height:300px;object-fit:cover;object-position:50% 62%}
+figcaption{margin-top:6px;color:var(--c-ink-2);font-size:var(--fs-caption);line-height:1.4}
+.br{list-style:none;padding:12px 14px;border-radius:var(--r-s);background:var(--c-surface-2)}.br li{display:grid;grid-template-columns:76px minmax(0,1fr) 38px;align-items:center;gap:10px;min-height:24px;font-size:var(--fs-caption);color:var(--c-ink-2)}.br i{display:block;height:12px}.br i b{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--viz-1)}.br em{font-style:normal;font-weight:700;color:var(--c-ink);font-variant-numeric:tabular-nums;text-align:right}
+@media(hover:hover){.br li:hover{color:var(--c-ink)}.br li:hover i b{filter:brightness(1.15)}}
+dialog{margin:auto;max-width:min(1100px,94vw);padding:0;border:0;border-radius:var(--r-m);background:var(--c-surface-1);color:var(--c-ink)}dialog::backdrop{background:var(--c-scrim)}dialog img{display:block;max-width:100%;height:auto}dialog p{padding:12px 16px}
+.two{columns:2;column-gap:24px}@media(max-width:1199px){.two{columns:1}}
+@media(max-width:899px){.tr-controls{margin-bottom:14px}.pp{padding:14px 16px 6px}.sh{margin-bottom:12px}.sh .pin{left:14px}h2{font-size:20px;margin-top:10px}}
+.ln{padding:12px 14px;border-radius:var(--r-s);background:var(--c-surface-2)}.ln p{display:flex;justify-content:space-between;font-size:var(--fs-small);font-weight:600}.ln small{color:var(--c-ink-2);font-weight:500}.ln svg{display:block;width:100%;height:84px;margin-top:6px}
+.br.w li{grid-template-columns:112px minmax(0,1fr) 50px}
+.tr-mode{max-width:440px}.dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:34px 0 14px;padding-top:14px;border-top:2px solid var(--c-ink)}.dh h3{font-size:26px;font-weight:var(--fw-heavy);letter-spacing:var(--ls-tight);line-height:1.2}.dh span{color:var(--c-ink-2);font-size:var(--fs-small)}.dh:first-child{margin-top:0}
+.pp{padding-top:14px}.tp{padding-left:0}.art{min-width:0}.art .pp{height:100%}.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.days a,.days button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:var(--c-surface-2);font-size:14px;font-weight:600}.days [aria-current]{background:var(--c-ink);color:var(--c-bg)}[id^=d]{scroll-margin-top:12px}
+.kb{display:grid;gap:18px}@media(min-width:900px){.kb{grid-template-columns:260px minmax(0,1fr)}.is{columns:2;column-gap:16px}.is .art{break-inside:avoid;margin-bottom:16px}}.is .pp{height:auto}.is[hidden]{display:none}.is .art{margin-bottom:14px}.sf{display:grid;gap:8px;align-content:start}.sf button{min-height:44px;padding:12px 14px;border-radius:var(--r-s);text-align:left;background:var(--c-surface-1);box-shadow:inset 0 0 0 1px var(--c-line)}.sf button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c-ink)}.sf b,.sf span{display:block}.sf span{font-size:13px;color:var(--c-ink-2);line-height:1.4}</style></head><body>
+<div class="side"><b>cozyroom</b><span>Trang chủ</span><span>Thư viện</span><span>Phim</span><span>Sách</span><span class="on">Xu hướng</span></div>
+<main class="tr-page"><div class="ui-ph"><div class="ui-ph-row"><h1 class="ui-ph-title ui-h1">Xu hướng</h1></div></div>
+<div class="tr-controls"><div class="ui-seg tr-mode"><button class="ui-seg-btn" aria-pressed="true"><span>Tin mỗi ngày</span></button><button class="ui-seg-btn" aria-pressed="false" onclick="location.href='../trend-bi-2312/3-ba-cot.html'+location.search"><span>Phân tích</span></button></div></div>
+<div class="kb"><div class="sf"><button aria-pressed="true"><b>Thứ Tư, 23/12</b><span>Mã độc bắt đầu nhắm thẳng vào trợ lý lập trình AI</span></button><button aria-pressed="false"><b>Thứ Ba, 22/12</b><span>Claude Opus 5.6 làm tốt hơn, giá niêm yết giữ nguyên</span></button><button aria-pressed="false"><b>Thứ Hai, 21/12</b><span>Giao tiền cho AI vẫn cần người duyệt từng lần</span></button></div><div><div class="is"><article class="art " data-claim="n1"><div class="pp"><p class="tp">Bảo mật<span>3 nguồn</span></p><h2>Mã độc bắt đầu nhắm thẳng vào trợ lý lập trình AI</h2><p class="td">Xem file cấu hình và bộ kỹ năng lạ trước khi cho trợ lý AI dùng.</p><figure class="vs vs-image" data-visual="n1"><button class="im" aria-label="Phóng to: Từ file cấu hình bị gài tới mật khẩu bị lấy"><img src="img/hulud.webp" width="960" height="338" alt="Sơ đồ 4 bước: file cấu hình bị gài vào kho mã, trợ lý nạp kho mã, mã độc chạy, mật khẩu và khóa bị lấy"></button><figcaption>Từ file cấu hình bị gài tới mật khẩu bị lấy · air.security</figcaption></figure><div class="es"><a class="ev" data-ev="n1" href="https://www.air.security/blog-posts/ai-hulud" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 4 7.500 20M16.500 4l-2 16M5 9h15M4 15h15"/></svg><span class="rt"><span class="tx"><b class="val">~385</b> kho mã GitHub chứa file gài bẫy của AI Hulud</span></span><span class="ft"><b>air.security<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>10/12</time></span></a><a class="ev" data-ev="n1" href="https://x.com/JFrogSecurity/status/2134977174453014851" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6.500C6.500 8 5 10.300 5 13.500V17h5v-5H7.300M18.500 6.500C15.500 8 14 10.300 14 13.500V17h5v-5h-2.700"/></svg><span class="rt"><span class="q" lang="en">“4,000+ malicious AI agent skills”</span><span class="vi">Hơn 4.000 bộ kỹ năng độc hại cho trợ lý AI</span></span><span class="ft"><b>@JFrogSecurity<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>21/12</time><span class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>Khớp bản gốc</span></span></a><a class="ev" data-ev="n1" href="https://techcrunch.com/2026/12/15/a-new-kind-of-cyberattack-is-targeting-coding-agents/" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Một kiểu tấn công mới nhắm vào trợ lý lập trình</span></span><span class="ft"><b>techcrunch.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>15/12</time></span></a></div></div></article><article class="art " data-claim="n2"><div class="pp"><p class="tp">Bảo mật<span>1 nguồn</span></p><h2>Ivanti tắt cả dịch vụ hỗ trợ IT vì vụ tấn công bằng AI</h2><p class="td">Công ty có dùng Ivanti thì đổi ngay mật khẩu và khóa đã giao cho họ.</p><div class="es"><a class="ev" data-ev="n2" href="https://www.theregister.com/security/2026/12/22/ivanti-down-and-out-pulls-it-service-management-cloud-offline-after-ai-powered-attack/5318108" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Kẻ tấn công vào được kho mật khẩu khách hàng gửi ở Ivanti</span></span><span class="ft"><b>theregister.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>22/12</time></span></a></div></div></article><article class="art " data-claim="n3"><div class="pp"><p class="tp">Nghiên cứu<span>3 nguồn</span></p><h2>AI đã làm phần lớn việc phân tích, quyết định vẫn là người</h2><p class="td">Giao việc rõ ràng cho AI trước, giữ phần chọn hướng cho mình.</p><figure class="vs vs-bars" data-visual="n3"><ul class="br"><li><span>Phân tích</span><i><b style="width:78.0%"></b></i><em>78%</em></li><li><span>Xây dựng</span><i><b style="width:74.0%"></b></i><em>74%</em></li><li><span>Trao đổi</span><i><b style="width:70.0%"></b></i><em>70%</em></li><li><span>Chạy thử</span><i><b style="width:64.0%"></b></i><em>64%</em></li><li><span>Thiết kế</span><i><b style="width:32.0%"></b></i><em>32%</em></li><li><span>Quyết định</span><i><b style="width:14.000000000000002%"></b></i><em>14%</em></li></ul><figcaption>Phần việc AI làm là chính, người giám sát. Anthropic tự đo, tháng 10/2026 · anthropic.com</figcaption></figure><div class="es"><a class="ev" data-ev="n3" href="https://www.anthropic.com/research/ai-changing-ai-research" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 4 7.500 20M16.500 4l-2 16M5 9h15M4 15h15"/></svg><span class="rt"><span class="tx"><b class="val">~50%</b> việc nghiên cứu AI ở Anthropic đã theo cách này, tháng 2 là dưới 1%</span></span><span class="ft"><b>anthropic.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>22/12</time></span></a><a class="ev" data-ev="n3" href="https://x.com/jbrukh/status/2135115373766943115" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 6.500C6.500 8 5 10.300 5 13.500V17h5v-5H7.300M18.500 6.500C15.500 8 14 10.300 14 13.500V17h5v-5h-2.700"/></svg><span class="rt"><span class="q" lang="en">“A swarm of AI agents produced a 100M-parameter model”</span><span class="vi">Một bầy trợ lý AI đã tạo ra mô hình 100 triệu tham số</span></span><span class="ft"><b>@jbrukh<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>21/12</time><span class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>Khớp bản gốc</span></span></a><a class="ev" data-ev="n3" href="https://pequalnp.com/pnp" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Hàng trăm trợ lý AI cùng tìm lời giải bài toán P = NP, phát trực tiếp</span></span><span class="ft"><b>pequalnp.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>29/11</time></span></a></div></div></article><article class="art " data-claim="n4"><div class="pp"><p class="tp">Sản phẩm<span>1 nguồn</span></p><h2>Dây chuyền AI Friend đổi hướng, giá lên 999 đô mỗi tháng</h2><p class="td">Cho thấy một trợ lý AI chạy suốt ngày vẫn rất tốn tiền.</p><figure class="vs vs-image" data-visual="n4"><button class="im" aria-label="Phóng to: Quảng cáo của Friend trong ga tàu New York"><img src="img/friend.webp" width="850" height="694" alt="Tấm quảng cáo Friend trong ga tàu, vẽ dây chuyền có mặt tròn"></button><figcaption>Quảng cáo của Friend trong ga tàu New York · techcrunch.com</figcaption></figure><div class="es"><a class="ev" data-ev="n4" href="https://techcrunch.com/2026/12/22/friends-ai-pendant-now-does-errands-for-a-whopping-999-a-month/" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 4 7.500 20M16.500 4l-2 16M5 9h15M4 15h15"/></svg><span class="rt"><span class="tx"><b class="val">$199</b> mỗi tháng nếu chỉ dùng phần mềm, không kèm dây chuyền</span></span><span class="ft"><b>techcrunch.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>22/12</time></span></a></div></div></article><article class="art " data-claim="n5"><div class="pp"><p class="tp">Dự án<span>1 nguồn</span></p><h2>VoiceStudio vá lỗi tự gửi thông tin sử dụng ra ngoài</h2><p class="td">Đang dùng bản 0.5.1 đến 0.6.1 trên macOS hoặc Linux thì nên cập nhật.</p><figure class="vs" data-visual="n5"><div class="ln"><p><span>13k<small> ngày 1/9</small></span><span><b>134k</b><small> ngày 22/12</small></span></p><svg viewBox="0 0 400 112" preserveAspectRatio="none" role="img" aria-label="Số sao từ 13460 lên 133585"><path d="M4.0 104.0L7.5 103.4L11.0 102.2L14.5 101.2L18.0 100.6L46.0 95.2L49.5 93.2L53.0 91.7L56.5 91.2L102.0 79.6L105.5 77.3L109.0 76.9L154.5 66.1L158.0 64.0L161.5 62.4L165.0 60.8L168.5 59.4L172.0 58.5L193.0 50.9L196.5 49.3L200.0 48.4L340.0 22.8L389.0 17.8L392.5 16.5L396.0 16.0" fill="none" stroke="var(--viz-1)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div><figcaption>Số sao trên GitHub, cozyroom tự đo</figcaption></figure><div class="es"><a class="ev" data-ev="n5" href="https://github.com/debpalash/VoiceStudio/releases" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Bản 0.6.3 beta, cozyroom xếp là đổi lớn</span></span><span class="ft"><b>github.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>23/12</time></span></a></div></div></article></div><div class="is" hidden><article class="art " data-claim="n6"><div class="pp"><p class="tp">Công cụ AI<span>2 nguồn</span></p><h2>Claude Opus 5.6 làm tốt hơn, giá niêm yết giữ nguyên</h2><p class="td">Việc viết code nên thử mức thấp trước, rẻ hơn nhiều.</p><figure class="vs vs-bars" data-visual="n6"><ul class="br w"><li><span>Fable 5.2 max</span><i><b style="width:98.87878787878789%"></b></i><em>$32,63</em></li><li><span>Opus 5.5 max</span><i><b style="width:37.03030303030303%"></b></i><em>$12,22</em></li><li><span>Opus 5.6 xhigh</span><i><b style="width:10.151515151515152%"></b></i><em>$3,35</em></li><li><span>Sonnet 5.6 xhigh</span><i><b style="width:8.484848484848484%"></b></i><em>$2,80</em></li><li><span>Opus 5.6 low</span><i><b style="width:4.303030303030303%"></b></i><em>$1,42</em></li></ul><figcaption>Tiền cho mỗi việc trong bài đo Intelligence Index · artificialanalysis.ai</figcaption></figure><div class="es"><a class="ev" data-ev="n6" href="https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 4 7.500 20M16.500 4l-2 16M5 9h15M4 15h15"/></svg><span class="rt"><span class="tx"><b class="val">65</b> điểm, đứng đầu bảng. Nhưng việc văn phòng dài hơi lại kém bản 5.5 một chút</span></span><span class="ft"><b>artificialanalysis.ai<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>21/12</time></span></a><a class="ev" data-ev="n6" href="https://techcrunch.com/2026/12/21/anthropic-releases-new-sonnet-and-opus-models-with-enhanced-3d-skills/" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Có thêm 3D Build: tạo vật thể 3D sửa được, xuất ra để in</span></span><span class="ft"><b>techcrunch.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>21/12</time></span></a></div></div></article><article class="art " data-claim="n7"><div class="pp"><p class="tp">Sản phẩm<span>1 nguồn</span></p><h2>Trợ lý Muse của nhiều người có thể tự hẹn lịch với nhau</h2><p class="td">Xem kỹ phần được chia sẻ trước khi nối với người khác.</p><figure class="vs vs-image" data-visual="n7"><button class="im" aria-label="Phóng to: Hình giới thiệu Muse Network"><img src="img/muse.webp" width="960" height="540" alt="Hai nhân vật Muse ngồi chung bàn, một bên dùng máy tính, một bên ghi chép"></button><figcaption>Hình giới thiệu Muse Network · about.fb.com</figcaption></figure><div class="es"><a class="ev" data-ev="n7" href="https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Người dùng chọn nối với ai, chia sẻ gì và duyệt việc trợ lý làm</span></span><span class="ft"><b>about.fb.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>21/12</time></span></a></div></div></article><article class="art " data-claim="n8"><div class="pp"><p class="tp">Sản phẩm<span>1 nguồn</span></p><h2>X giấu số lượt xem khỏi dòng tin chính</h2><p class="td">Muốn xem số thì bấm vào từng bài. Sắp tới sẽ giấu cả lượt thích.</p><div class="es"><a class="ev" data-ev="n8" href="https://www.hollywoodreporter.com/business/digital/x-elon-musk-hiding-engagement-numbers-1236781636/" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Người dùng sẽ có nút để bật lại các con số</span></span><span class="ft"><b>hollywoodreporter.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>21/12</time></span></a></div></div></article></div><div class="is" hidden><article class="art " data-claim="n9"><div class="pp"><p class="tp">Sản phẩm<span>1 nguồn</span></p><h2>Giao tiền cho AI vẫn cần người duyệt từng lần</h2><p class="td">Một mẫu tốt để tham khảo: có hạn mức, và người luôn bấm xác nhận.</p><figure class="vs vs-image" data-visual="n9"><button class="im" aria-label="Phóng to: AI xin trả tiền, chủ tài khoản duyệt trong app"><img src="img/nubank.webp" width="960" height="314" alt="Ba màn hình Nubank: nhờ AI tìm tai nghe, app báo AI xin trả 249,90 real, chủ tài khoản đã duyệt"></button><figcaption>AI xin trả tiền, chủ tài khoản duyệt trong app · nubank.com.br</figcaption></figure><div class="es"><a class="ev" data-ev="n9" href="https://nu-mcp.nubank.com.br/?lang=en" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Nubank mở dần việc cho trợ lý AI trả tiền, đặt được hạn mức theo ngày và theo lần</span></span><span class="ft"><b>nubank.com.br<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>15/12</time></span></a></div></div></article><article class="art " data-claim="n10"><div class="pp"><p class="tp">Nghiên cứu<span>1 nguồn</span></p><h2>Claude sẽ chặn việc nghiên cứu huấn luyện nền mô hình ngôn ngữ</h2><p class="td">Việc máy học khác vẫn làm được. Bị chặn thì chuyển về bản Claude cũ.</p><div class="es"><a class="ev" data-ev="n10" href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Anthropic nói bộ lọc chưa hoàn hảo, có thể chặn nhầm</span></span><span class="ft"><b>anthropic.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>18/12</time></span></a></div></div></article><article class="art " data-claim="n11"><div class="pp"><p class="tp">Dự án<span>1 nguồn</span></p><h2>pi 1.11 dùng được mô hình ra quyết định và mô hình tạo ảnh</h2><p class="td">Chân màn hình giờ cho biết đang dùng gói tháng hay trả theo lượt.</p><figure class="vs" data-visual="n11"><div class="ln"><p><span>105k<small> ngày 15/9</small></span><span><b>128k</b><small> ngày 22/12</small></span></p><svg viewBox="0 0 400 112" preserveAspectRatio="none" role="img" aria-label="Số sao từ 105424 lên 128455"><path d="M4.0 104.0L8.0 103.0L68.0 82.8L72.0 81.7L76.0 78.9L80.0 78.2L396.0 16.0" fill="none" stroke="var(--viz-1)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div><figcaption>Số sao trên GitHub, cozyroom tự đo</figcaption></figure><div class="es"><a class="ev" data-ev="n11" href="https://github.com/earendil-works/pi/releases" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Bản 1.11.0, cozyroom xếp là đổi lớn</span></span><span class="ft"><b>github.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>21/12</time></span></a></div></div></article></div></div></div></main><dialog id="z"><img alt=""><p></p></dialog><script>
+document.querySelectorAll('.im').forEach(b=>b.onclick=()=>{const i=b.querySelector('img');z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.querySelector('p').textContent=b.nextElementSibling.textContent;z.showModal()});z.onclick=()=>z.close();const B=[...document.querySelectorAll('.sf button')],S=[...document.querySelectorAll('.is')];B.forEach((b,i)=>b.onclick=()=>{B.forEach((x,j)=>x.setAttribute('aria-pressed',i===j));S.forEach((s,j)=>s.hidden=i!==j)})</script></body></html>

@@ -4,6 +4,9 @@
   "1-bang-ghim.html": {
    "sha": "63b4da345770de0a",
    "laptop": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -14,6 +17,9 @@
     "overflow": 0
    },
    "wide": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -24,6 +30,9 @@
     "overflow": 0
    },
    "phone": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -37,6 +46,9 @@
   "2-dong-tin.html": {
    "sha": "aa741b7f56d07582",
    "laptop": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -47,6 +59,9 @@
     "overflow": 0
    },
    "wide": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -57,6 +72,9 @@
     "overflow": 0
    },
    "phone": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 2,
@@ -70,6 +88,9 @@
   "3-mot-y-mot-kep.html": {
    "sha": "dbe3547533558e40",
    "laptop": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 3,
@@ -80,6 +101,9 @@
     "overflow": 0
    },
    "wide": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -90,6 +114,9 @@
     "overflow": 0
    },
    "phone": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 1,
@@ -103,6 +130,9 @@
   "4-mo-tung-kep.html": {
    "sha": "9292009f88776e26",
    "laptop": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -113,6 +143,9 @@
     "overflow": 0
    },
    "wide": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -123,6 +156,9 @@
     "overflow": 0
    },
    "phone": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 1,
@@ -136,6 +172,9 @@
   "5-kep-gon.html": {
    "sha": "4b4686923547397a",
    "laptop": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -146,6 +185,9 @@
     "overflow": 0
    },
    "wide": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 4,
@@ -156,6 +198,9 @@
     "overflow": 0
    },
    "phone": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
     "claims": 4,
     "evidence": 11,
     "claimsFirst": 2,

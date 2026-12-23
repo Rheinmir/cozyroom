@@ -1714,3 +1714,9 @@
 - Lỗi: bản đầu tiên của mẩu tin Xu hướng được đưa đi xin duyệt như thể là bản tốt nhất.
 - Rào: `frontend/scripts/design-gate.mjs` (FE-R07) và hook Stop `design_options_gate.py` trên máy chủ nhà. Chạy lại trên lượt trả lời cũ thì chặn, trên 5 bản đã đo thì qua.
 - [[231226-trend-reports-be-fe]] đổi sang bản "Kẹp gọn": mỗi kẹp một ý kèm bằng chứng. Vẫn chờ duyệt.
+
+## 2026-12-23 — propose (sửa) — trang báo mỗi ngày và hướng dẫn scout
+
+- [[231226-trend-reports-be-fe]]: bài chỉ thêm, không thay cả ngày; thêm bảng Phân tích, luật chỉ đọc lại khi dự án đổi, hình và biểu đồ. Bản xem thử `trend-news-2312/`, `trend-bi-2312/`, `trend-media-2312/`, mỗi thư mục 3 bố cục.
+- [[231226-trend-scout-guide]]: cách kết nối, scout và đăng bài. Đã scout tay 3 số báo.
+- Phát hiện: lấy GitHub trending lỗi thì không thử lại, đã mất 8 trên 198 ngày. Chưa sửa, chờ duyệt.

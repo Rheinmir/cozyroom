@@ -52,7 +52,12 @@ const probe = phone => {
   // text wider than its own box: it runs over its neighbour ("~50%" over the next column, 23/12/2026)
   const spill = [...document.querySelectorAll('main *')].filter(e => vis(e) && !e.closest('svg') && e.textContent.trim() && getComputedStyle(e).display !== 'inline' && getComputedStyle(e).overflowX === 'visible' && e.scrollWidth > e.clientWidth + 1).map(e => `"${e.textContent.trim().slice(0, 24)}" ${e.scrollWidth}px in ${e.clientWidth}px`)
   const small = phone ? [...document.querySelectorAll('main a, main button, main summary')].filter(vis).filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5 }).map(e => `${e.className || e.tagName} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`) : []
+  // pictures and charts (data-visual="<claim id>"): a claim needs its proof to be SEEN, not only read (23/12/2026)
+  const visuals = [...document.querySelectorAll('[data-visual]')]
+  const vdist = claims.map(c => { const h = head(c).getBoundingClientRect(), v = visuals.find(x => x.dataset.visual === c.dataset.claim); if (!v) return null; const r = v.getBoundingClientRect(); return Math.hypot(Math.max(0, r.left - h.right, h.left - r.right), Math.max(0, r.top - h.bottom, h.top - r.bottom)) }).filter(d => d !== null)
+  const badImg = [...document.querySelectorAll('main img')].filter(i => !i.naturalWidth || !i.alt.trim() || i.getBoundingClientRect().width > i.naturalWidth * 1.35).map(i => i.getAttribute('src'))
   return {
+    visuals: visuals.length, visualsFirst: visuals.filter(inFirst).length, visualGap: vdist.length ? Math.round(vdist.reduce((a, b) => a + b, 0) / vdist.length) : null, badImg,
     claims: claims.length, evidence: evs.length, text: [...new Set(evs.map(e => e.getAttribute('href')))].sort().join(' '),
     claimsFirst: claims.filter(c => inFirst(head(c))).length, evidenceFirst: evs.filter(inFirst).length, hidden: evs.filter(e => !vis(e)).length,
     screens: +(document.documentElement.scrollHeight / innerHeight).toFixed(1),
@@ -70,6 +75,7 @@ await Promise.all(files.map(async f => {
     await p.goto(url); const m = row[name] = await p.evaluate(probe, name === 'phone')
     if (m.overflow > 0) fails.push(`${f} ${name}: scrolls sideways by ${m.overflow}px`)
     if (m.spill.length) fails.push(`${f} ${name}: text runs out of its box (${m.spill[0]})`)
+    if (m.badImg.length) fails.push(`${f} ${name}: picture missing, blurred or without alt text (${m.badImg[0]})`)
     if (m.small.length) fails.push(`${f}: ${m.small.length} phone targets under 44px (${m.small.slice(0, 3).join(', ')})`)
     if (!m.claims || !m.evidence) fails.push(`${f}: no data-claim / data-ev marks, nothing to compare`)
     await p.close()
@@ -87,9 +93,9 @@ for (let i = 0; i < files.length; i++) for (let j = i + 1; j < files.length; j++
   if (same > .7) fails.push(`${files[i]} and ${files[j]}: ${Math.round(same * 100)}% of the boxes sit in the same place. That is one layout in two paints, not two designs`)
 }
 const pad = (s, n) => String(s).padEnd(n)
-console.log(pad('variant', 24) + ['laptop', 'wide', 'phone'].map(s => pad(`${s}: claims·evidence on screen 1`, 40)).join('') + 'pages L/P  hidden  claim→evidence px')
-for (const f of files) { const r = out[f]; console.log(pad(f, 24) + ['laptop', 'wide', 'phone'].map(s => pad(`${r[s].claimsFirst}/${r[s].claims} · ${r[s].evidenceFirst}/${r[s].evidence}`, 40)).join('') + pad(`${r.laptop.screens}/${r.phone.screens}`, 11) + pad(r.laptop.hidden, 8) + (r.laptop.gap ?? 'hidden')) }
-for (const r of Object.values(out)) for (const s of Object.keys(SIZES)) { delete r[s].layout; delete r[s].text; delete r[s].low; delete r[s].small; delete r[s].spill }
+console.log(pad('variant', 24) + ['laptop', 'wide', 'phone'].map(s => pad(`${s}: claims·evidence on screen 1`, 40)).join('') + 'pages L/P  hidden  claim→evidence px  pictures on screen 1 L/W/P  claim→picture px')
+for (const f of files) { const r = out[f]; console.log(pad(f, 24) + ['laptop', 'wide', 'phone'].map(s => pad(`${r[s].claimsFirst}/${r[s].claims} · ${r[s].evidenceFirst}/${r[s].evidence}`, 40)).join('') + pad(`${r.laptop.screens}/${r.phone.screens}`, 11) + pad(r.laptop.hidden, 8) + pad(r.laptop.gap ?? 'hidden', 19) + (r.laptop.visuals ? pad(`${r.laptop.visualsFirst}/${r.wide.visualsFirst}/${r.phone.visualsFirst} of ${r.laptop.visuals}`, 28) + r.laptop.visualGap : 'none')) }
+for (const r of Object.values(out)) for (const s of Object.keys(SIZES)) { delete r[s].layout; delete r[s].text; delete r[s].low; delete r[s].small; delete r[s].spill; delete r[s].badImg }
 fs.writeFileSync(path.join(dir, 'measure.json'), JSON.stringify({ pass: !fails.length, variants: out }, null, 1) + '\n')
 fails.forEach(f => console.log('FAIL  ' + f))
 console.log(fails.length ? `design-gate: FAIL (${fails.length})` : `design-gate: PASS, ${files.length} variants compared`)
