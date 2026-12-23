@@ -195,6 +195,12 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `fe-ui-check.mjs`, dữ liệu giả có 1/3 số bài thiếu bìa.
 - **Baseline:** 0. Lỗi này xuất hiện lúc sửa giao diện và được chặn trước khi deploy.
 
+### FE-D09 — Dữ liệu của ngày cũ phải nói rõ là cũ và cho lấy lại
+- **Vì sao:** 23/12/2026 máy chủ đọc GitHub đúng lúc mất mạng nên cả ngày không có danh sách. Trang vẫn hiện danh sách hôm qua như không có gì, và nút "Làm mới" chỉ nhìn lại sau 8 giây trong khi máy chủ cần một đến hai phút.
+- **Đo / ngưỡng:** Danh sách mới nhất không phải của hôm nay thì có dòng báo và nút lấy; bấm một lần gửi đúng một lệnh, danh sách mới tự hiện (fail). Mở trang không tự gửi lệnh (FE-D04).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
 ---
 
 ## 4. Truy cập (A)
@@ -278,6 +284,18 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Thanh bên chiếm 256 px ở mọi trang và lặp lại Trang chủ. Bỏ nó đi thì Trang chủ là lối duy nhất sang phòng khác, nên một trang bị quên ở đó là mất hẳn với cả nhà.
 - **Đo / ngưỡng:** Mọi trang trong `routes.ts` vào được từ Trang chủ rồi menu của phòng; menu của một phòng không dẫn sang phòng khác; nút Trang chủ ≥ 44 px nằm góc trên bên trái (máy tính) hoặc góc dưới bên trái (điện thoại); tám ô vừa một màn hình ở 1.366×768 và iPhone khi đang có bài (fail).
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A15 — Mỗi ô ở Trang chủ là một bức hình
+- **Vì sao:** Bản đầu có ô đầy hình, có ô chỉ là mảng màu với hai chữ, đứng cạnh nhau trông như chưa làm xong. Hình cũng giúp nhận ra phòng nhanh hơn đọc chữ.
+- **Đo / ngưỡng:** Hình tải được chiếm ≥ 25% diện tích ô, đủ tám ô, ở điện thoại, laptop và 1.920 px (fail). Dữ liệu thật trước (bìa đĩa, bìa sách, cảnh phim, ảnh trang nhất). Không có thì dùng hình tự vẽ (`scripts/hub-art.py`). Bìa sách bị đánh dấu nhạy cảm hoặc không rõ tác giả thì không đưa ra Trang chủ.
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A16 — Nhật Báo luôn mở ra một số báo có ảnh, và người đọc tắt được chuyển động
+- **Vì sao:** Ô ngoài ghi "Nhật Báo" mà bên trong chỉ có bảng GitHub thì cả nhà tưởng hỏng. Ảnh cử động là chủ nhà muốn (kiểu báo phù thủy), nhưng ai chóng mặt hay sợ tốn pin phải dừng được.
+- **Đo / ngưỡng:** `/explore/news` mở số mới nhất, tin đầu có ảnh và ảnh cử động; một nút dừng hết; máy đặt "giảm chuyển động" thì đứng yên; chữ ≥ 4.5:1 ở ba giao diện; ảnh ngoài màn hình hoặc tab ẩn thì không vẽ (ngoại lệ có chủ ý của FE-P10). Mỗi số trong `public/bao` đủ file, đúng thứ tự ngày, tin nào cũng có link nguồn, ảnh ≤ 80 KB (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`; `fe-static.mjs` chặn từ lúc đóng gói.
 - **Baseline:** 0 lỗi. Đạt.
 
 ---

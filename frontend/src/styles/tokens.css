@@ -92,9 +92,9 @@
   --hub-paper: #f7f3e9; --hub-paper-ink: #1a1814;
   --hub-films: #10141f; --hub-films-ink: #f1f3f8; --hub-screen: #29406e; --hub-screen-2: #1a2c52; --hub-beam: rgba(93, 139, 226, .5);
   --hub-books: #d8cdb6; --hub-books-ink: #2a2115; --hub-shelf: #6d5333;
-  --hub-comics: #f2d34b; --hub-comics-ink: #1b1700; --hub-red: #e4572e; --hub-blue: #2c7da0; --hub-orange: #f0a202;
-  --hub-notes: #f4c6b8; --hub-notes-ink: #3a160b; --hub-sheet: #fff8f4; --hub-rule: #e9b9aa;
-  --hub-ai: #bfd9cd; --hub-ai-ink: #0d2b21; --hub-bubble: #0f3a2d; --hub-bubble-ink: #eefaf4;
+  --hub-comics: #f2d34b; --hub-comics-ink: #1b1700;
+  --hub-notes: #f4c6b8; --hub-notes-ink: #3a160b;
+  --hub-ai: #bfd9cd; --hub-ai-ink: #0d2b21;
 
   /* ── cover colour: defaults until a cover tone is applied (coverToneStyle() sets these inline) ── */
   --cc-bg: var(--c-surface-2); --cc-fg: var(--c-ink); --cc-mu: var(--c-ink-2);

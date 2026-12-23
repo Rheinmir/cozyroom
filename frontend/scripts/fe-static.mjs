@@ -8,6 +8,7 @@
 // FE-S05  every var(--x) without a fallback is defined somewhere
 // FE-I02  vi.json and en.json have the same keys, and every t('key') exists
 // FE-I04  text shown to the user goes through t()  (existing debt: fe-static-known.json, may only shrink)
+// FE-A16  every issue of Nhật Báo in public/bao can be opened: files there, newest first, a lead photo, links to the source
 // FE-P12  nginx.conf compresses JS and CSS
 import fs from 'node:fs'
 import path from 'node:path'
@@ -96,6 +97,31 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
     if (list.length > max) fails.push(`${rule} ${f}: ${list.length} ${why}, allowed ${max}\n${list.map(s => `         ${f}:${s}`).join('\n')}`)
   }
   cap += Object.values(limits[k] ?? {}).reduce((a, b) => a + b, 0)
+}
+
+// ── FE-A16 ── (an issue that is half there would show as an empty paper, or as a story without its photo)
+{
+  const BAO = path.join(ROOT, 'public/bao'), json = f => { try { return JSON.parse(read(path.join(BAO, f))) } catch { return null } }
+  const bad = m => fails.push(`FE-A16 public/bao: ${m}`)
+  const photo = (p, where) => {
+    const f = path.join(BAO, 'img', p.src)
+    if (!fs.existsSync(f)) bad(`${where}: photo ${p.src} is missing`)
+    else if (fs.statSync(f).size > 80_000) bad(`${where}: photo ${p.src} is ${Math.round(fs.statSync(f).size / 1024)} KB, allowed 80`)
+    if (!p.w || !p.h || !p.alt) bad(`${where}: photo ${p.src} has no size or no description`)
+  }
+  const index = json('index.json') ?? []
+  if (!index.length) bad('no issue in index.json')
+  index.forEach((i, n) => {
+    if (n && i.date >= index[n - 1].date) bad(`${i.date} is not in order (newest first, each day once)`)
+    const issue = json(`${i.date}.json`)
+    if (!issue?.news?.length || issue.date !== i.date) return bad(`${i.date}.json is missing or has no news`)
+    if (!fs.existsSync(path.join(BAO, `${i.date}.md`))) bad(`${i.date}.md (for agents) is missing`)
+    if (n === 0 && !i.lead?.photo) bad(`${i.date}: the newest issue has no lead photo, so the paper opens without a picture`)
+    if (i.lead?.photo) photo(i.lead.photo, i.date)
+    for (const s of [...issue.news, ...issue.reports.flatMap(r => r.ev)]) if (!/^https:\/\//.test(s.url ?? '')) bad(`${i.date}: "${s.title ?? s.text}" has no link to its source`)
+    for (const s of issue.news) { if (!s.title || !s.sum || !s.src) bad(`${i.date}: story ${s.id} is not complete`); if (s.photo) photo(s.photo, i.date) }
+    for (const r of issue.reports) { if (!r.ev.length) bad(`${i.date}: report "${r.text}" has no source`); if (r.visual?.photo) photo(r.visual.photo, i.date) }
+  })
 }
 
 // ── FE-P12 ── (nginx.conf sits next to frontend/)

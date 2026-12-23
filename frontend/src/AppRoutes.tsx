@@ -24,6 +24,8 @@ import { RouteBoundary, RouteFallback } from './shell/RouteFallback'
 const DiscoverPage = lazyPage(() => import('./pages/DiscoverPage'))
 const VideosPage = lazyPage(() => import('./pages/VideosPage'))
 const VideoPlayerPage = lazyPage(() => import('./pages/VideoPlayerPage'))
+const PaperNewsPage = lazyPage(() => import('./pages/PaperNewsPage'))
+const PaperReportsPage = lazyPage(() => import('./pages/PaperReportsPage'))
 const TrendingPage = lazyPage(() => import('./pages/TrendingPage'))
 const EbooksPage = lazyPage(() => import('./pages/EbooksPage'))
 const EbookReaderPage = lazyPage(() => import('./pages/EbookReaderPage'))
@@ -67,6 +69,8 @@ export default function AppRoutes() {
           <Route path={ROUTES.search}      element={<SearchPage />} />
           <Route path={ROUTES.videos}      element={<VideosPage />} />
           <Route path={ROUTES.video}   element={<VideoPlayerPage />} />
+          <Route path={ROUTES.news}        element={<PaperNewsPage />} />
+          <Route path={ROUTES.reports}     element={<PaperReportsPage />} />
           <Route path={ROUTES.trending}    element={<TrendingPage />} />
           <Route path={ROUTES.ebooks}      element={<EbooksPage />} />
           <Route path={ROUTES.ebook}   element={<EbookReaderPage />} />

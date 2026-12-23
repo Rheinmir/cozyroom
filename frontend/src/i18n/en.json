@@ -64,7 +64,10 @@
       "significant": "Significant",
       "incremental": "Incremental",
       "niche": "Niche"
-    }
+    },
+    "behind": "The newest list is from {{day}}.",
+    "behind_get": "Get today's list",
+    "behind_loading": "Getting today's list, this takes a minute or two."
   },
   "charts": {
     "momentum": "Star momentum",
@@ -340,7 +343,7 @@
     "music_count": "{{tracks}} songs, {{albums}} albums",
     "paper": "Daily Paper",
     "paper_plate": "Cozyroom Daily",
-    "paper_line": "Rising on GitHub",
+    "paper_line": "Good stories, quick to read",
     "films_line": "Films and videos",
     "films_count": "{{n}} episodes here",
     "books_line": "E-books",
@@ -349,9 +352,37 @@
     "notes_line": "Quick notes",
     "ai_line": "Ask anything",
     "ai_chat": "Chat",
-    "ai_hello": "What shall we play?",
     "system": "System",
-    "system_line": "For the server"
+    "system_line": "For the server",
+    "paper_issue": "{{day}} issue",
+    "paper_news": "News",
+    "paper_reports": "Reports",
+    "paper_github": "GitHub"
+  },
+  "paper": {
+    "still": "Stop the pictures",
+    "move": "Let the pictures move",
+    "copy": "Copy job for an agent",
+    "copied": "Copied, paste it to an agent",
+    "copy_failed": "Could not copy",
+    "by": "From {{src}}",
+    "unfold": "Read summaries",
+    "fold": "Show less",
+    "news_line": "Tech and science, a few lines each",
+    "news_count": "{{n}} stories, about {{min}} min",
+    "reports_line": "Longer pieces with pictures, numbers and sources",
+    "reports_count": "{{n}} pieces in this issue",
+    "jobs": "Jobs for an agent",
+    "jobs_hint": "Copy a job and paste it to Claude, agy or codex. Each sheet has the checks, the steps, the sources and what needs your OK first.",
+    "older": "Earlier issues",
+    "pick_issue": "Choose an issue",
+    "failed": "This issue could not be opened. Check the network and try again.",
+    "loading": "Opening the paper…",
+    "no_reports": "No reports in this issue.",
+    "zoom": "Enlarge: {{what}}",
+    "on_day": "on {{day}}",
+    "checked": "Checked against the original",
+    "sources": "{{n}} sources"
   },
   "home": {
     "stats": "{{artists}} artists · {{albums}} albums · {{tracks}} songs",

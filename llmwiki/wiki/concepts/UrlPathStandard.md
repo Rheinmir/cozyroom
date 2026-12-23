@@ -16,7 +16,7 @@ Every UI URL is defined once in `frontend/src/routes.ts`. Scheme: `/<module>/<co
 | music | `/music` (Artists), `/music/artists/:id`, `/music/albums`, `/music/albums/:id`, `/music/tracks`, `/music/playlists`, `/music/discover`, `/music/search?q=`, `/music/stats` |
 | video | `/video`, `/video/:id` |
 | read | `/read/books`, `/read/books/:id`, `/read/comics` |
-| explore | `/explore/trending` |
+| explore (Nhật Báo) | `/explore/news` (`?so=YYYY-MM-DD` opens one issue), `/explore/reports`, `/explore/trending` (GitHub). Files, not pages: `/bao.md`, `/bao/index.json`, `/bao/<date>.json`, `/bao/<date>.md` |
 | ai / notes | `/ai`, `/ai/stats`, `/notes` |
 | system | `/system/tools`, `/system/debug` |
 | root | `/` = home hub (`pages/HomePage.tsx`): greeting, eight doors (rooms), "Tùy chỉnh" |

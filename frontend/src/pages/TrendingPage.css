@@ -19,6 +19,10 @@
 .tr-refresh { flex: none; }
 @media (min-width: 900px) { .tr-date select { font-size: var(--fs-body); } }
 
+/* the list on screen is an older day's */
+.tr-behind { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-bottom: 12px; padding: 4px 16px; border-radius: var(--r-m); background: var(--c-surface-2); }
+.tr-behind button { min-height: var(--tap); font: inherit; font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 4px; }
+
 /* impact-tier shortcuts (open the filtered list) */
 .tr-tiers { display: flex; align-items: center; gap: 8px; margin: 0 -16px 6px; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
 .tr-tiers::-webkit-scrollbar { display: none; }

@@ -28,7 +28,11 @@ export const ROOMS: Room[] = [
     { to: ROUTES.discover,   icon: 'sparkle',  label: 'shell.discover' },
     { to: ROUTES.musicStats, icon: 'stats',    label: 'shell.music_stats' },
   ] },
-  { key: 'paper',  base: '/explore',      label: 'rooms.paper', line: 'rooms.paper_line', named: true, pages: [{ to: ROUTES.trending, icon: 'trending', label: 'rooms.paper' }] },
+  { key: 'paper',  base: '/explore',      label: 'rooms.paper', line: 'rooms.paper_line', named: true, pages: [
+    { to: ROUTES.news,     icon: 'notes',    label: 'rooms.paper_news' },
+    { to: ROUTES.reports,  icon: 'stats',    label: 'rooms.paper_reports' },
+    { to: ROUTES.trending, icon: 'trending', label: 'rooms.paper_github' },
+  ] },
   { key: 'films',  base: ROUTES.videos,   label: 'shell.films',  line: 'rooms.films_line', search: true, pages: [{ to: ROUTES.videos, icon: 'video', label: 'shell.films' }] },
   { key: 'books',  base: ROUTES.ebooks,   label: 'shell.books',  line: 'rooms.books_line', search: true, pages: [{ to: ROUTES.ebooks, icon: 'book', label: 'shell.books' }] },
   { key: 'comics', base: ROUTES.comics,   label: 'shell.comics', line: 'rooms.comics_line', pages: [{ to: ROUTES.comics, icon: 'comic', label: 'shell.comics' }] },

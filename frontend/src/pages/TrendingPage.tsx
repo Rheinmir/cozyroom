@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { fetchTrending, fetchTrendingDates, triggerTrendingRefresh } from '../api'
@@ -19,6 +19,7 @@ export default function TrendingPage() {
   const queryClient = useQueryClient()
   const [selectedDate, setSelectedDate] = useState('')
   const [refreshing, setRefreshing] = useState(false)
+  const busy = useRef(false)
   const [mode, setMode] = useState<Mode>(() => (localStorage.getItem('trending-view-mode') as Mode) ?? 'chart')
   const [list, setList] = useState<{ title: string; repos: TrendingRepo[] } | null>(null)
 
@@ -51,19 +52,31 @@ export default function TrendingPage() {
     localStorage.setItem('trending-view-mode', m)
   }
 
-  const handleRefresh = () => {
-    if (refreshing) return
-    setRefreshing(true)
-    triggerTrendingRefresh()
-      .then(() => setTimeout(async () => {
-        setRefreshing(false)
-        await queryClient.invalidateQueries({ queryKey: ['trending-dates'] })
-        const newDates = queryClient.getQueryData<string[]>(['trending-dates'])
-        if (newDates && newDates.length > 0) setSelectedDate(newDates[0])
-        queryClient.invalidateQueries({ queryKey: ['trending-repos'] })
-      }, 8000))
-      .catch(() => setRefreshing(false))
-  }
+  // The server needs one to two minutes to read GitHub and says nothing when it is done, so we look every 6 s
+  // until the list is a different one (it used to look once after 8 s and show yesterday's list again).
+  const refresh = useCallback(async () => {
+    if (busy.current) return
+    busy.current = true; setRefreshing(true)
+    try {
+      await triggerTrendingRefresh()
+      const old = await Promise.all([fetchTrendingDates(), fetchTrending()])
+      for (let i = 0; i < 25 && busy.current; i++) {
+        await new Promise(r => setTimeout(r, 6000))
+        const now = await Promise.all([fetchTrendingDates(), fetchTrending()])
+        if (JSON.stringify(now) === JSON.stringify(old)) continue
+        queryClient.setQueryData(['trending-dates'], now[0])
+        await queryClient.invalidateQueries({ queryKey: ['trending-repos'] })
+        setSelectedDate('')
+        break
+      }
+    } catch { /* offline or refused: the list on screen stays */ }
+    busy.current = false; setRefreshing(false)
+  }, [queryClient])
+  useEffect(() => () => { busy.current = false }, [])
+
+  // The server reads GitHub twice a day and skips the turn when the network is down (23/12/2026). The page then says
+  // so and offers the day's list; it never asks by itself (FE-D04). Days are UTC, like the server's.
+  const behind = !!dates[0] && date === dates[0] && dates[0] < new Date().toISOString().slice(0, 10)
 
   const tierCounts = useMemo(() => {
     const c = { transformative: 0, significant: 0, incremental: 0, niche: 0 }
@@ -100,10 +113,17 @@ export default function TrendingPage() {
             </select>
           </label>
         )}
-        <Button onClick={handleRefresh} disabled={refreshing} className="tr-refresh" aria-live="polite">
+        <Button onClick={refresh} disabled={refreshing} className="tr-refresh" aria-live="polite">
           {refreshing ? t('trending.refreshing') : t('trending.refresh')}
         </Button>
       </div>
+
+      {behind && (
+        <p className="tr-behind">
+          {refreshing ? t('trending.behind_loading') : t('trending.behind', { day: fmtDate(dates[0]) })}
+          {!refreshing && <button type="button" onClick={refresh}>{t('trending.behind_get')}</button>}
+        </p>
+      )}
 
       {repos.length > 0 && (
         <div className="tr-tiers" role="group" aria-label={t('trending.by_tier')}>

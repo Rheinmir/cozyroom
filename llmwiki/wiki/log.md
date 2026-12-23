@@ -1750,3 +1750,14 @@
 
 - [[231226-home-hub-no-sidebar-fe]]: đã lên app. Chỉ đổi giao diện, không đụng dữ liệu. Ảnh chạy trước đó giữ ở tag `:rollback` (sha256:441a1d07).
 - Luật mới FE-A14, `fe-ui-check.mjs` canh: đủ tám phòng vừa một màn hình, mọi trang tới được từ Trang chủ, mỗi phòng chỉ có menu của mình, nút về nhà ở chỗ cố định. `gate.sh` đạt cả phần tự thử bắt lỗi. Sau khi lên: 3 máy phục vụ đều trả đủ file, mở thật trên laptop và điện thoại không lỗi. Chưa thử iPhone thật.
+
+## 2026-12-23 — deploy — Nhật Báo thật và Trang chủ có hình ở mọi ô
+
+- Đã lên app, chỉ đổi giao diện, không đụng dữ liệu. Ảnh chạy trước đó giữ ở tag `:rollback` (sha256:11c60411).
+- Tám ô Trang chủ đều có hình (FE-A15). Nhật Báo mở ra số mới nhất, ảnh trang nhất cử động, có nút dừng (FE-A16). Danh sách GitHub cũ thì trang nói rõ và có nút lấy mới (FE-D09).
+- Vì sao thiếu danh sách GitHub ngày 23/12: máy chủ đọc GitHub lúc 13:57, đúng lúc mất mạng, và không thử lại. Đã lấy bù. Mã thử lại (`backend/internal/enricher/retry.go`) viết xong, có bài kiểm, chưa lên vì cần khởi động lại máy chủ.
+- Xem [[231226-trend-reports-be-fe]], [[231226-home-hub-no-sidebar-fe]].
+
+## 2026-12-23 — propose — ba giao diện Tron, Gothic, Victoria
+
+- [[231226-theme-worlds-fe]]: thay cho Tối, Sáng, Ấm. Bản mẫu `theme-worlds-2312/`, 3 bố cục, mỗi bố cục đủ ba giao diện. Chờ duyệt.

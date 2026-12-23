@@ -2,16 +2,29 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { LIBRARY_STALE_TIME, fetchEbooks, fetchPlayStats, fetchStats, fetchTrending, fetchTrendingDates, fetchVideos } from '../api'
+import { LIBRARY_STALE_TIME, fetchEbooks, fetchPlayStats, fetchStats, fetchVideos } from '../api'
+import { MEDIA } from '../endpoints'
 import { Cover, Icon, Sheet, type IconName } from '../ui'
+import { LivePhoto } from '../paper/LivePhoto'
+import { dayOf, issuesQuery } from '../paper/paper'
 import { ROOMS, type RoomKey } from '../shell/rooms'
 import { ThemeSwitch, LanguageSwitch, LastfmSettings, BgSoundsList, InstallHint } from '../shell/Settings'
 import { useInstallState } from '../shell/installPrompt'
+import comicsPic from './hub/comics.svg'
+import notesPic from './hub/notes.svg'
+import aiPic from './hub/ai.svg'
+import systemPic from './hub/system.svg'
+import paperPic from './hub/paper.svg'
 import './HomePage.css'
 
 const FIVE_MIN = 5 * 60_000
+/** Shown until the covers arrive, or when there are none to show. */
+const SPINES = Array.from({ length: 11 }, (_, i) => <i key={i} />)
 
-/** What each door shows. Same query keys as the rooms themselves, so opening a room does not ask again (FE-D01). */
+/** One of our own drawings (scripts/hub-art.py), filling the top of its door. */
+const Pic = ({ src }: { src: string }) => <img className="hub-pic" src={src} alt="" decoding="async" />
+
+/** What each door shows. Every door has a picture (FE-A15). Same query keys as the rooms themselves, so opening a room does not ask again (FE-D01). */
 function useDoors(): Partial<Record<RoomKey, { line?: string; art?: ReactNode }>> {
   const { t, i18n } = useTranslation()
   const n = new Intl.NumberFormat(i18n.language === 'en' ? 'en' : 'vi')
@@ -19,15 +32,14 @@ function useDoors(): Partial<Record<RoomKey, { line?: string; art?: ReactNode }>
   const { data: plays } = useQuery({ queryKey: ['stats', 'plays', 90], queryFn: () => fetchPlayStats(90), staleTime: FIVE_MIN })
   const { data: videos } = useQuery({ queryKey: ['videos'], queryFn: fetchVideos, staleTime: LIBRARY_STALE_TIME })
   const { data: books } = useQuery({ queryKey: ['ebooks'], queryFn: fetchEbooks, staleTime: LIBRARY_STALE_TIME })
-  const { data: dates } = useQuery({ queryKey: ['trending-dates'], queryFn: fetchTrendingDates, staleTime: FIVE_MIN })
-  const day = dates?.[0]
-  const { data: repos } = useQuery({ queryKey: ['trending-repos', day], queryFn: () => fetchTrending(day), enabled: !!day, staleTime: FIVE_MIN })
+  const { data: issues } = useQuery(issuesQuery)
 
   // the covers the family plays most, each album once
   const covers = [...new Map((plays?.top ?? []).filter(p => p.cover_url).map(p => [p.cover_url, p])).values()].slice(0, 6)
-  const series = videos?.find(v => v.group_name)?.group_name
-  const news = repos?.filter(r => r.problem_solved).slice(0, 4) ?? []
-  const short = (name: string) => name.split('/').pop()
+  const film = videos?.[0]
+  // book covers: never one the family marked sensitive, nor a file nobody named the author of (the mark may be missing there)
+  const shelf = [...new Map((books ?? []).filter(b => b.cover_url && b.is_nsfw === false && b.format === 'epub' && b.author && !/^unknown/i.test(b.author)).map(b => [b.title, b])).values()].slice(0, 6)
+  const issue = issues?.[0]
 
   return {
     music: {
@@ -35,24 +47,27 @@ function useDoors(): Partial<Record<RoomKey, { line?: string; art?: ReactNode }>
       art: <span className="hub-covers">{covers.map(p => <Cover key={p.cover_url} src={p.cover_url} seed={p.cover_url} label={p.album_title} size={200} className="hub-cover" eager />)}</span>,
     },
     paper: {
-      art: news.length > 0 && (
-        <span className="hub-news" lang="vi">
-          <span className="hub-lead">{news[0].problem_solved}</span>
-          <span className="hub-by">{short(news[0].name)}</span>
-          {news.slice(1).map(r => <span key={r.id} className="hub-item"><b>{short(r.name)}</b> {r.problem_solved}</span>)}
-        </span>
+      line: issue && t('rooms.paper_issue', { day: dayOf(issue.date).toLocaleDateString(i18n.language === 'en' ? 'en' : 'vi', { weekday: 'long', day: 'numeric', month: 'numeric' }) }),
+      art: (
+        <>
+          {issue && <span className="hub-lead" lang="vi">{issue.lead.title}</span>}
+          {issue?.lead.photo ? <LivePhoto photo={issue.lead.photo} className="hub-photo" decorative /> : <Pic src={paperPic} />}
+        </>
       ),
     },
     films: {
       line: videos?.length ? t('rooms.films_count', { n: n.format(videos.length) }) : undefined,
-      art: <span className="hub-screen">{series && <span>{series}</span>}</span>,
+      // a still from the newest film; when it cannot load, the lit blue screen behind it stays
+      art: <span className="hub-screen">{film && <img key={film.id} src={film.poster_url || `${MEDIA}/video-posters/${film.id}`} alt="" decoding="async" onError={e => { e.currentTarget.hidden = true }} />}</span>,
     },
-    // spines, never titles: some books in the library are marked sensitive
-    books: { line: books?.length ? t('rooms.books_count', { n: n.format(books.length) }) : undefined, art: <span className="hub-shelf">{Array.from({ length: 11 }, (_, i) => <i key={i} />)}</span> },
-    comics: { art: <span className="hub-panels"><i /><i /><i /></span> },
-    notes: { art: <span className="hub-sheet" /> },
-    ai: { art: <span className="hub-bubble">{t('rooms.ai_hello')}</span> },
-    system: { art: <Icon name="tools" className="hub-tool" /> },
+    books: {
+      line: books?.length ? t('rooms.books_count', { n: n.format(books.length) }) : undefined,
+      art: <span className="hub-shelf">{shelf.length ? shelf.map(b => <Cover key={b.id} src={b.cover_url} seed={b.id} label={b.title} size={150} className="hub-book" eager />) : SPINES}</span>,
+    },
+    comics: { art: <Pic src={comicsPic} /> },
+    notes: { art: <Pic src={notesPic} /> },
+    ai: { art: <Pic src={aiPic} /> },
+    system: { art: <Pic src={systemPic} /> },
   }
 }
 

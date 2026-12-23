@@ -5,7 +5,7 @@ import { generatePath, matchPath } from 'react-router-dom'
 //
 // Scheme: /<module>/<collection>/<id>, plural collections.
 //   music   /music ...            video   /video ...        read    /read/books, /read/comics
-//   explore /explore/trending     system  /system/tools, /system/debug
+//   explore /explore/news, /explore/reports, /explore/trending     system  /system/tools, /system/debug
 //   ai      /ai, /ai/stats        notes   /notes
 export const ROUTES = {
   home:       '/',                       // Trang chủ: the rooms (shell/rooms.ts), Tùy chỉnh
@@ -24,7 +24,9 @@ export const ROUTES = {
   ebooks:     '/read/books',
   ebook:      '/read/books/:id',
   comics:     '/read/comics',
-  trending:   '/explore/trending',
+  news:       '/explore/news',           // Nhật Báo: Điểm tin; ?so=YYYY-MM-DD opens an older issue
+  reports:    '/explore/reports',        // Nhật Báo: Báo cáo, same ?so=
+  trending:   '/explore/trending',       // Nhật Báo: GitHub
   notes:      '/notes',
   ai:         '/ai',
   aiStats:    '/ai/stats',

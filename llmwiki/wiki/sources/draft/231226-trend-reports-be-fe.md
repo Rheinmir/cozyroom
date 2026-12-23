@@ -17,6 +17,9 @@ task:
 **Hướng dẫn cho người đi scout:** [[231226-trend-scout-guide]]
 **Sequence diagram:** chưa render. Luồng nằm ở `## Render brief`.
 
+## Đã lên app (23/12/2026)
+Trang Điểm tin (`/explore/news`) và Báo cáo (`/explore/reports`) đã chạy với số 21, 22, 23/12. Các số báo là tệp có sẵn trong frontend (`frontend/public/bao/`), chưa có máy chủ nhận bài. Phần máy chủ, chìa khóa đăng bài và lịch 6:30 sáng vẫn chờ duyệt, nên số mới chưa tự ra.
+
 ## What
 Trang Xu hướng có ba phần:
 1. **Điểm tin** (mở đầu tiên): mỗi ngày khoảng 8 tin, mỗi tin một dòng tiêu đề, một hai câu tóm tắt và link gốc. Đọc hết trong khoảng 2 phút. Các ngày trước nằm ngay bên cạnh và không bao giờ bị thay.

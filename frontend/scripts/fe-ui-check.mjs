@@ -104,7 +104,7 @@ const server = http.createServer((q, s) => {
     if (kind) return COVERS[kind] ? send(200, 'image/png', COVERS[kind]) : send(404, 'text/plain', '')
     const cover = u.pathname.match(/\/track-covers\/t(\d+)/)
     if (cover) return cover[1] % 3 ? send(200, 'image/svg+xml', COVER) : send(404, 'text/plain', '')
-    if (/\/(covers|artist-images)\//.test(u.pathname)) return send(200, 'image/svg+xml', COVER)
+    if (/\/(covers|artist-images|video-posters|ebook-covers)\//.test(u.pathname)) return send(200, 'image/svg+xml', COVER)
     if (u.pathname.startsWith('/media/audio/')) return send(200, 'audio/wav', u.pathname.includes('tc_') ? WAV_LONG : WAV)
     if (u.pathname.startsWith('/media/')) return send(404, 'text/plain', '')
     const p = u.pathname.replace(/^\/api(\/v1)?/, '')
@@ -117,7 +117,7 @@ const server = http.createServer((q, s) => {
 })
 await new Promise(r => server.listen(0, '127.0.0.1', r))
 const BASE = `http://127.0.0.1:${server.address().port}`
-const browser = await chromium.launch().catch(e => die(e.message))
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })   // the moving photos (FE-A16) need WebGL.catch(e => die(e.message))
 
 // ── Page helpers ──
 const PHONE = { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true }, DESKTOP = { viewport: { width: 1440, height: 900 } }
@@ -747,7 +747,7 @@ const CHECKS = {
     bug: { css: '.app-main > *{max-width:1336px!important}' },
     run: async bug => {
       // chat, notes sign-in and film keep a chosen width (line length, form, window height)
-      const routes = ['/', '/music', '/music/discover', '/music/tracks', '/music/albums', '/music/artists', '/music/albums/al1', '/music/playlists', '/music/search?q=bai', '/music/stats', '/video', '/read/books', '/read/comics', '/explore/trending', '/ai/stats', '/system/tools']
+      const routes = ['/', '/music', '/music/discover', '/music/tracks', '/music/albums', '/music/artists', '/music/albums/al1', '/music/playlists', '/music/search?q=bai', '/music/stats', '/video', '/read/books', '/read/comics', '/explore/news', '/explore/reports', '/explore/trending', '/ai/stats', '/system/tools']
       return (await Promise.all(routes.flatMap(r => [1920, 2560].map(width => withPage(r, { device: { viewport: { width, height: 1240 } }, bug, wait: '.app-main h1' }, async p => {
         const [main, used, over] = await p.evaluate(() => {
           const m = document.querySelector('.app-main'), s = getComputedStyle(m.firstElementChild)
@@ -755,6 +755,77 @@ const CHECKS = {
         })
         return [...(used < main - 100 ? [`${r} at ${width}px: content ${Math.round(used)} of ${main}px`] : []), ...(over ? [`${r} at ${width}px scrolls sideways`] : [])]
       }))))).flat()
+    },
+  },
+  // 23/12/2026: half of the doors were a flat colour with two words, next to doors with pictures ("trông xấu quá")
+  'FE-A15 every door on Trang chủ is a picture: loaded, and at least a quarter of the door': {
+    bug: { css: '.hub-ai .hub-pic{display:none!important}' },
+    run: async bug => (await Promise.all([PHONE, DESKTOP, { viewport: { width: 1920, height: 1080 } }].map(device => withPage('/', { device, bug, wait: '.home-tile' }, p => p.evaluate(() => [...document.querySelectorAll('.home-tile')].flatMap(d => {
+      const q = d.getBoundingClientRect(); let area = 0
+      for (const i of d.querySelectorAll('img')) {
+        const b = i.getBoundingClientRect(); if (!i.naturalWidth) continue
+        area += Math.max(0, Math.min(b.right, q.right) - Math.max(b.left, q.left)) * Math.max(0, Math.min(b.bottom, q.bottom) - Math.max(b.top, q.top))
+      }
+      const part = area / (q.width * q.height)
+      return part < .25 ? [`${innerWidth}px: the "${d.dataset.room}" door is ${Math.round(part * 100)} % picture`] : []
+    })))))).flat(),
+  },
+  // 23/12/2026: the door said "Nhật Báo", behind it was only the GitHub list
+  'FE-A16 Nhật Báo opens on the newest issue: lead story with a photo that moves, one button (or the system setting) stops it, readable in 3 themes': {
+    bug: { js: "const f = window.fetch; window.fetch = (u, o) => String(u).endsWith('/bao/index.json') ? Promise.resolve(new Response('[]', { headers: { 'content-type': 'application/json' } })) : f(u, o)" },
+    run: async bug => {
+      const newest = JSON.parse(fs.readFileSync(path.join(DIST, 'bao/index.json'), 'utf8'))[0]
+      const moves = async p => { const shot = () => p.locator('.np-lead .photo canvas').evaluate(c => c.toDataURL()); const a = await shot(); await p.waitForTimeout(700); return a !== await shot() }
+      const weak = p => p.evaluate(() => {
+        const lum = s => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, [r, g, b] = s.match(/[\d.]+/g).map(Number); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
+        const out = [], walk = document.createTreeWalker(document.querySelector('.np'), NodeFilter.SHOW_TEXT)
+        while (walk.nextNode()) {
+          const e = walk.currentNode.parentElement, r = e.getBoundingClientRect(); if (!walk.currentNode.textContent.trim() || !r.width) continue
+          let b = e, bg; do { bg = getComputedStyle(b).backgroundColor; b = b.parentElement } while (b && /, 0\)$/.test(bg))
+          const x = lum(getComputedStyle(e).color), y = lum(bg), c = (Math.max(x, y) + .05) / (Math.min(x, y) + .05)
+          if (c < 4.5) out.push(`"${walk.currentNode.textContent.trim().slice(0, 30)}" ${c.toFixed(2)}:1`)
+        }
+        for (const e of innerWidth < 900 ? document.querySelectorAll('.np :is(a, button)') : []) { const r = e.getBoundingClientRect(); if (r.width && (r.height < 43.5 || r.width < 43.5)) out.push(`"${e.textContent.slice(0, 30)}" is ${Math.round(r.width)}x${Math.round(r.height)} px`) }
+        const m = document.querySelector('.app-main'); if (m.scrollWidth > m.clientWidth) out.push('scrolls sideways')
+        return out.slice(0, 4)
+      })
+      return (await Promise.all([
+        ...[PHONE, DESKTOP].map(device => withPage('/explore/news', { device, bug, wait: '.np-mast' }, async p => {
+          const at = devName(device), bad = [], lead = p.locator('.np-lead')
+          if (!await lead.count()) return [`${at}: the paper opens without a story`]
+          const title = await lead.locator('h2').textContent()
+          if (title !== newest.lead.title) bad.push(`${at}: opens on "${title}", the newest issue leads with "${newest.lead.title}"`)
+          if (!await p.waitForSelector('.np-lead .photo.is-live', { timeout: 5000 }).catch(() => null)) return [...bad, `${at}: the lead photo never came alive`]
+          if (!await moves(p)) bad.push(`${at}: the lead photo stands still`)
+          await p.locator('.np-motion').click(); await p.waitForTimeout(200)
+          if (await moves(p)) bad.push(`${at}: the photo still moves after "Dừng ảnh động"`)
+          return bad
+        })),
+        withPage('/explore/news', { device: { ...DESKTOP, reducedMotion: 'reduce' }, bug, wait: '.np-mast' }, async p => {
+          await p.waitForSelector('.np-lead .photo.is-live', { timeout: 5000 }).catch(() => null)
+          return [...(await p.locator('.np-lead canvas').count() && await moves(p) ? ['the photo moves although the system asks for less motion'] : []), ...(await p.locator('.np-motion').count() ? ['the motion button is shown although nothing moves'] : [])]
+        }),
+        ...['dark', 'light', 'warm'].flatMap(theme => ['/explore/news', '/explore/reports'].map((r, n) => withPage(r, { device: n ? DESKTOP : PHONE, theme, bug, wait: '.np-mast' }, async p => (await weak(p)).map(x => `${theme} ${r}: ${x}`)))),
+      ])).flat()
+    },
+  },
+  // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
+  'FE-D09 a GitHub list from an earlier day says so; one tap fetches the new one and it appears without a reload': {
+    bug: { css: '.tr-behind{display:none!important}' },
+    run: async bug => {
+      const today = new Date().toISOString().slice(0, 10)
+      const js = `let asked = 0, looks = 0; const f = window.fetch; window.fetch = (u, o) => { const s = String(u), J = x => Promise.resolve(new Response(JSON.stringify(x), { headers: { 'content-type': 'application/json' } }))
+        if (s.endsWith('/trending/refresh')) { asked = window.__asked = (window.__asked ?? 0) + 1; return J({ status: 'started' }) }
+        if (s.endsWith('/trending/dates')) return J(asked && looks++ > 0 ? ['${today}', '2026-12-01'] : ['2026-12-01'])
+        return f(u, o) }`
+      return withPage('/explore/trending', { device: DESKTOP, bug: { ...bug, js }, wait: '.tr-date select' }, async p => {
+        if (await p.evaluate(() => window.__asked ?? 0)) return ['opening the page already asked the server (FE-D04)']
+        if (!await p.locator('.tr-behind button').isVisible()) return ['nothing says that the list is from an earlier day']
+        await p.locator('.tr-behind button').click()
+        const ok = await p.waitForFunction(d => document.querySelector('.tr-date select')?.value === d, today, { timeout: 14_000 }).catch(() => null)
+        const n = await p.evaluate(() => window.__asked ?? 0)
+        return [...(n === 1 ? [] : [`the page asked the server ${n} times, expected 1`]), ...(ok ? [] : ["today's list did not appear"])]
+      })
     },
   },
   'FE-A13 theme and language stay behind "Tùy chỉnh" on Trang chủ; one click shows both, and they work': {

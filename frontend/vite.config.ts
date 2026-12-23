@@ -13,6 +13,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         skipWaiting: true,
         clientsClaim: true,
+        navigateFallbackDenylist: [/^\/bao(\/|\.md$)/],   // /bao.md is a file an agent or a person opens, not a page of the app
         runtimeCaching: [
           {
             // Cover images — cache aggressively, but fall back to network if cache miss

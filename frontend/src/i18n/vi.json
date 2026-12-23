@@ -64,7 +64,10 @@
       "significant": "Đáng kể",
       "incremental": "Cải tiến",
       "niche": "Ngách"
-    }
+    },
+    "behind": "Danh sách mới nhất là của {{day}}.",
+    "behind_get": "Lấy danh sách hôm nay",
+    "behind_loading": "Đang lấy danh sách hôm nay, mất một đến hai phút."
   },
   "charts": {
     "momentum": "Đà tăng sao",
@@ -340,7 +343,7 @@
     "music_count": "{{tracks}} bài, {{albums}} album",
     "paper": "Nhật Báo",
     "paper_plate": "Cozyroom Nhật Báo",
-    "paper_line": "GitHub có gì mới",
+    "paper_line": "Tin hay, đọc nhanh",
     "films_line": "Phim và video",
     "films_count": "{{n}} tập đang có",
     "books_line": "Sách điện tử",
@@ -349,9 +352,37 @@
     "notes_line": "Ghi nhanh",
     "ai_line": "Hỏi là đáp",
     "ai_chat": "Trò chuyện",
-    "ai_hello": "Tối nay nghe gì?",
     "system": "Hệ thống",
-    "system_line": "Cho máy chủ"
+    "system_line": "Cho máy chủ",
+    "paper_issue": "Số {{day}}",
+    "paper_news": "Điểm tin",
+    "paper_reports": "Báo cáo",
+    "paper_github": "GitHub"
+  },
+  "paper": {
+    "still": "Dừng ảnh động",
+    "move": "Cho ảnh động",
+    "copy": "Chép việc cho agent",
+    "copied": "Đã chép, dán cho agent",
+    "copy_failed": "Chưa chép được",
+    "by": "Theo {{src}}",
+    "unfold": "Đọc tóm tắt",
+    "fold": "Thu gọn",
+    "news_line": "Tin công nghệ và khoa học, mỗi tin vài dòng",
+    "news_count": "{{n}} tin, đọc khoảng {{min}} phút",
+    "reports_line": "Bài sâu, có hình, số liệu và nguồn",
+    "reports_count": "{{n}} bài trong số này",
+    "jobs": "Rao việc cho agent",
+    "jobs_hint": "Chép một việc, dán cho Claude, agy hay codex là làm được ngay. Phiếu có sẵn cách kiểm, các bước, link nguồn và chỗ phải hỏi bạn trước.",
+    "older": "Các số báo trước",
+    "pick_issue": "Chọn số báo",
+    "failed": "Chưa mở được số báo này. Kiểm mạng rồi thử lại.",
+    "loading": "Đang mở báo…",
+    "no_reports": "Số này không có báo cáo.",
+    "zoom": "Phóng to: {{what}}",
+    "on_day": "ngày {{day}}",
+    "checked": "Đã đối chiếu bản gốc",
+    "sources": "{{n}} nguồn"
   },
   "home": {
     "stats": "{{artists}} nghệ sĩ · {{albums}} album · {{tracks}} bài",

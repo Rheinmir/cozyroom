@@ -2,7 +2,7 @@
  "pass": true,
  "variants": {
   "1-luoi-bieu-do.html": {
-   "sha": "40c4d97b2c09bd13",
+   "sha": "4d31825245a3cb81",
    "laptop": {
     "visuals": 6,
     "visualsFirst": 2,
@@ -22,7 +22,7 @@
     "visualGap": 8,
     "claims": 6,
     "evidence": 6,
-    "claimsFirst": 5,
+    "claimsFirst": 4,
     "evidenceFirst": 4,
     "hidden": 0,
     "screens": 2.4,
@@ -31,20 +31,20 @@
    },
    "phone": {
     "visuals": 6,
-    "visualsFirst": 1,
+    "visualsFirst": 0,
     "visualGap": 8,
     "claims": 6,
     "evidence": 6,
     "claimsFirst": 1,
-    "evidenceFirst": 1,
+    "evidenceFirst": 0,
     "hidden": 0,
-    "screens": 3.9,
+    "screens": 4.1,
     "gap": 8,
     "overflow": 0
    }
   },
   "2-bang-va-ho-so.html": {
-   "sha": "4cfaf61fca5fe18c",
+   "sha": "8928131c89509edb",
    "laptop": {
     "visuals": 5,
     "visualsFirst": 0,
@@ -80,13 +80,13 @@
     "claimsFirst": 1,
     "evidenceFirst": 0,
     "hidden": 0,
-    "screens": 3.6,
+    "screens": 3.7,
     "gap": 8,
     "overflow": 0
    }
   },
   "3-ba-cot.html": {
-   "sha": "b7178d58a5c5e336",
+   "sha": "2ed511ac3d863e75",
    "laptop": {
     "visuals": 6,
     "visualsFirst": 2,
@@ -122,7 +122,7 @@
     "claimsFirst": 1,
     "evidenceFirst": 0,
     "hidden": 0,
-    "screens": 3.9,
+    "screens": 4.1,
     "gap": 8,
     "overflow": 0
    }
