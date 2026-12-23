@@ -80,6 +80,8 @@ const arxivFeed = (topic, page) => `<?xml version="1.0" encoding="UTF-8"?><feed 
   entry(3, 3, '&lt;img src=x onerror="window.hacked=1"&gt; in a title', 'cs.CR'), ...Array.from({ length: 24 }, (_, i) => entry(10 + i, 20 + i * 2, `${topic} paper ${i} with a title that runs over two lines on a phone`, 'cs.AI'))].join('')}</feed>`
 const weekRows = w => Array.from({ length: 10 }, (_, i) => `| ${i + 1}) **${w} paper ${i + 1}** - What the paper asks and what it found, in two plain sentences. It is short.${i < 7 ? ' <br>● Results: 40% cheaper.  <br>● Why it matters: Less waiting. ' : ''} | [Paper](https://academy.dair.ai/papers/p-2612.0000${i}), [Tweet](https://x.com/a/status/${i}) |`).join('\n')
 const DAIR = ['December 14 - December 20', 'December 7 - December 13'].map((d, i) => `## Top AI Papers of the Week (${d}) - ${YEAR - 1}\n| **Paper**  | **Links** |\n| --- | --- |\n${weekRows(['New', 'Old'][i])}\n`).join('\n')
+// What an agent wrote about two of those papers (scripts/papers-digest.py): the first on arXiv, the first of the week
+const DIGESTS = Object.fromEntries(['2612.00001', '2612.00000'].map(id => [id, { s: 'Nhóm tác giả làm ra một hệ thống chạy được trên máy thật và rẻ hơn trước. <b>Chữ lạ</b>', u: 'Hợp với đội phần mềm nhỏ muốn giảm chi phí.', by: 'agy' }]))
 const COVER = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#c84"/></svg>'
 // Real PNG covers that stress the cover-colour engine (album c_<kind>, track tc_<kind>); c_none has no cover at all.
 const png = (w, h, px) => {
@@ -121,6 +123,7 @@ const server = http.createServer((q, s) => {
   }
   const feed = u.pathname.match(/^\/feeds\/(?:arxiv\/(\w+)\/(\d)|dair\/(\d+))$/)
   if (feed) return feed[1] ? send(200, 'application/atom+xml', arxivFeed(feed[1], +feed[2])) : +feed[3] === YEAR - 1 ? send(200, 'text/plain; charset=utf-8', DAIR) : send(404, 'text/plain', '')
+  if (u.pathname === '/bao/papers.json') return send(200, 'application/json', JSON.stringify(DIGESTS))
   let f = path.join(DIST, decodeURIComponent(u.pathname))
   if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, 'index.html')
   send(200, TYPES[path.extname(f)] ?? 'application/octet-stream', fs.readFileSync(f))
@@ -866,6 +869,21 @@ const CHECKS = {
       }),
     ]))).flat(),
   },
+  // 24/12/2026: both tabs only passed on the English abstracts; the owner had asked for papers an agent has read and summed up
+  'FE-A23 a paper an agent has read opens with its Vietnamese summary, what it is good for and who wrote that; the original is one tap away; the others keep their abstract': {
+    bug: { js: "const f = window.fetch; window.fetch = (u, o) => String(u).endsWith('/bao/papers.json') ? Promise.resolve(new Response('', { status: 404 })) : f(u, o)" },
+    run: async bug => (await Promise.all([PHONE, DESKTOP].flatMap(device => [['/explore/arxiv', '.np-paper'], ['/explore/top', '.np-rank']].map(([route, row]) => withPage(route, { device, bug, wait: row }, async p => {
+      const at = `${devName(device)} ${route}`, one = p.locator(row).first(), two = p.locator(row).nth(2), bad = []
+      const got = await one.locator('.np-digest').innerText().catch(() => '') , en = one.locator('p[lang=en]')
+      if (!got.includes('Nhóm tác giả') || !got.includes('Dùng vào việc gì: Hợp với') || !got.includes('agy tóm tắt')) return [`${at}: no summary by an agent`]
+      if (!got.includes('<b>Chữ lạ</b>')) bad.push(`${at}: markup in a summary is not shown as plain text`)
+      if (await en.count()) bad.push(`${at}: the English abstract shows before anyone asks for it`)
+      await one.getByRole('button', { name: 'Đọc bản gốc tiếng Anh' }).click()
+      if (await en.count() !== 1) bad.push(`${at}: "Đọc bản gốc" does not open the abstract`)
+      if (await two.locator('.np-digest').count() || await two.locator('p[lang=en]').count() !== 1) bad.push(`${at}: a paper no agent has read does not show its abstract`)
+      return bad
+    }))))).flat(),
+  },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
   // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own
   'FE-A17 the themes that are a place (all but Neomorphism, Noir and the three desktops) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
@@ -949,7 +967,7 @@ const CHECKS = {
   },
   'FE-A21 an upright monitor is not a narrow laptop: no door taller than 1.4 of its width, nothing cut off, Now Playing keeps room for the lyrics': {
     bug: { css: '@media(min-width:900px){.hub{grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:1fr 1fr!important}.hub-music{grid-column:span 6!important}.hub-paper,.hub-films,.hub-books,.hub-comics{grid-column:span 3!important}.hub-notes,.hub-ai,.hub-system{grid-column:span 2!important}}' },
-    run: async bug => (await Promise.all([...LOOKS.map(t => [t, 1080, 1830]), ['tron', 1200, 1920], ['noir', 1440, 2560]].map(([theme, width, height]) => withPage('/', { device: { viewport: { width, height } }, theme, bug, wait: '.home-tile' }, p => p.evaluate(at => {
+    run: async bug => (await Promise.all([...LOOKS.map(t => [t, 1080, 1830]), ['tron', 1200, 1920], ['noir', 1440, 2560]].map(([theme, width, height]) => withPage('/', { device: { viewport: { width, height } }, theme, bug, wait: '.home-tile' }, async p => (await p.evaluate(() => { for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish() }), p.evaluate(at => {
       const doors = [...document.querySelectorAll('.home-tile')], bad = doors.length === 8 ? [] : [`${at}: ${doors.length} doors`]
       for (const d of doors) {
         const r = d.getBoundingClientRect(), n = d.dataset.room
@@ -958,7 +976,7 @@ const CHECKS = {
         for (const e of d.querySelectorAll('.hub-name, .hub-line')) if (e.scrollWidth > e.clientWidth + 1) bad.push(`${at}: "${e.textContent}" is cut off`)
       }
       return bad
-    }, `${theme} ${width}x${height}`))))).flat().concat(await withPage('/music/tracks', { device: { viewport: { width: 1080, height: 1830 } }, player: true, bug }, async p => {
+    }, `${theme} ${width}x${height}`)))))).flat().concat(await withPage('/music/tracks', { device: { viewport: { width: 1080, height: 1830 } }, player: true, bug }, async p => {
       await p.locator('.pbar-open').click(); await p.waitForSelector('.npo-panel')
       const w = await p.locator('.npo-panel').evaluate(e => Math.round(e.getBoundingClientRect().width))
       return w < 480 ? [`Now Playing 1080x1830: the lyrics have ${w} px`] : []

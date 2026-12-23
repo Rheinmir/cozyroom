@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ROUTES } from '../routes'
 import { Mast, useStill } from '../paper/Mast'
+import { DigestText, useDigest } from '../paper/Digest'
 import { dayOf } from '../paper/paper'
 import { TOPICS, papersQuery, topicOf, type Paper, type Topic } from '../paper/feeds'
 
@@ -12,6 +13,7 @@ const localDay = (at: string) => { const d = new Date(at); return `${d.getFullYe
 function Entry({ p }: { p: Paper }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const digest = useDigest(p.id)
   const topic = topicOf(p.cat), more = p.authors.length - 3
   return (
     <article className="np-paper">
@@ -20,9 +22,10 @@ function Entry({ p }: { p: Paper }) {
         <h3 lang="en">{p.title}</h3>
       </a>
       <p className="np-by">{p.authors.slice(0, 3).join(', ')}{more > 0 && ` ${t('paper.more_authors', { n: more })}`}</p>
-      <p className={open ? undefined : 'np-clip'} lang="en">{p.sum}</p>
+      {digest && <DigestText d={digest} />}
+      {(!digest || open) && <p className={open ? undefined : 'np-clip'} lang="en">{p.sum}</p>}
       <div className="np-acts">
-        <button type="button" className="np-more" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? 'paper.fold' : 'paper.read_abstract')}</button>
+        <button type="button" className="np-more" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? 'paper.fold' : digest ? 'paper.read_source' : 'paper.read_abstract')}</button>
         {p.code && <a className="np-more" href={p.code} target="_blank" rel="noreferrer noopener">{t('paper.get_code')}</a>}
       </div>
     </article>

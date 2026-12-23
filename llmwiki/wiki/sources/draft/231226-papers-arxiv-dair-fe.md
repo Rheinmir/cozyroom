@@ -67,6 +67,8 @@ Yêu cầu của chủ nhà ngày 23/12/2026: "thêm 1 tab riêng cho các bài 
 - [x] **T2. Tab arXiv** ở `/explore/arxiv`: danh sách mới nhất theo ngày, mười mục công nghệ, nút xem thêm.
 - [x] **T3. Tab Top 10** ở `/explore/top`: 10 bài của tuần mới nhất, chọn được tuần cũ. Sau đó chạy `gate.sh`, đưa lên, kiểm trên app thật.
 
+- [x] **T4. Agent tóm tắt** (24/12/2026, chủ nhà nhắc là thiếu). `frontend/scripts/papers-digest.py` cho agy, rồi codex, rồi Claude Sonnet đọc tóm tắt gốc và viết tiếng Việt: có gì mới, dùng vào việc gì. Kết quả ở `frontend/public/bao/papers.json`. Hiện chạy tay; tự chạy hằng ngày thì chờ chủ nhà đồng ý.
+
 ## Requirements (FR)
 - **FR-001**: Hệ thống PHẢI có hai tab riêng "arXiv" và "Top 10" trong Nhật Báo, mở được trên máy tính và điện thoại.
 - **FR-002**: Tab arXiv PHẢI xếp bài mới nhất lên đầu và chia theo ngày. Mỗi bài có tên, tác giả (3 người đầu, còn lại ghi số), chủ đề, giờ gửi và phần tóm tắt thu gọn.
@@ -76,6 +78,7 @@ Yêu cầu của chủ nhà ngày 23/12/2026: "thêm 1 tab riêng cho các bài 
 - **FR-006**: Mỗi bài PHẢI có link tới bản gốc. Mỗi trang PHẢI ghi nguồn: arXiv, hoặc DAIR.AI kèm link repo.
 - **FR-007**: Khi nguồn hỏng, trang PHẢI hiện bản đọc gần nhất. Khi chưa từng đọc được, trang PHẢI nói rõ và có nút thử lại.
 - **FR-008**: Địa chỉ `/feeds/` PHẢI chỉ nhận đúng các nhóm, số trang và năm đã khai; mọi thứ khác trả 404.
+- **FR-009**: Bài agent đã đọc PHẢI hiện tóm tắt tiếng Việt, dùng vào việc gì và tên agent; bản gốc cách một lần bấm. Con số không có trong bản gốc thì bỏ mục đó.
 
 ## Success criteria (SC)
 - **SC-001**: Từ Trang chủ, người đọc tới danh sách arXiv hoặc Top 10 sau 2 lần bấm.
@@ -89,7 +92,7 @@ Bằng chứng ở tầng máy: `feeds.check.ts` chạy trên mẫu thật của
 ## Assumptions
 - (default) Hai tab riêng, tên "arXiv" và "Top 10".
 - (default) Mở đầu ở mục "Có mã nguồn".
-- (default) Nội dung giữ nguyên tiếng Anh, nút và nhãn theo ngôn ngữ của app.
+- (default) Tên bài giữ nguyên tiếng Anh, tóm tắt có bản tiếng Việt do agent viết, nút và nhãn theo ngôn ngữ của app.
 - (default) Giữ bản đọc 1 giờ. Tuần của DAIR.AI cũng 1 giờ.
 - (default) Kiểu dáng theo tờ Nhật Báo đang có và 17 giao diện hiện tại: phông, nét kẻ, đầu báo dùng lại. arXiv là một cột danh sách có mốc ngày; Top 10 là bảng xếp hạng đánh số lớn, bài số 1 rộng nhất.
 - (default) DAIR.AI không ghi giấy phép nên app hiện chữ kèm nguồn và link, không chép ảnh và không lưu thành bản riêng lâu dài.
@@ -100,6 +103,7 @@ Bằng chứng ở tầng máy: `feeds.check.ts` chạy trên mẫu thật của
 | T1 | Claude | Sửa tệp mà cả app phụ thuộc để mở được | done |
 | T2 | Claude | Dùng chung kiểu dáng Nhật Báo, phải nhìn bằng mắt trên 17 giao diện | done |
 | T3 | Claude | Nối tiếp T2, dùng chung tệp đọc dữ liệu | done |
+| T4 | agy, codex, Claude Sonnet | Thứ tự chủ nhà chọn cho việc tóm tắt | done |
 
 Giao cả cho một agent vì ba việc nối nhau và cùng sửa vài tệp chung, tách ra dễ đụng nhau.
 

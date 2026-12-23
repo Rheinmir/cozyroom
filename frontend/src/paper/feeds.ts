@@ -91,6 +91,10 @@ export async function loadWeeks(year = new Date().getFullYear()): Promise<TopWee
 }
 
 const HOUR = 60 * 60_000
+/** `s` what is new, `u` what it is good for, `by` which agent. Written by scripts/papers-digest.py; key = arXiv id, or "top:<week>:<rank>". */
+export type Digest = { s: string; u: string; by: string }
+/** A paper no agent has read yet simply keeps its own abstract, and so does every paper when this file is missing. */
+export const digestsQuery = { queryKey: ['paper-digests'], queryFn: async (): Promise<Record<string, Digest>> => JSON.parse(await readFeed('/bao/papers.json')), staleTime: HOUR / 2, retry: 1 }
 export const papersQuery = (topic: Topic) => ({
   queryKey: ['arxiv', topic], queryFn: ({ pageParam }: { pageParam: number }) => loadPapers(topic, pageParam), initialPageParam: 0, staleTime: HOUR / 2, retry: 1,
   getNextPageParam: (last: Paper[], all: Paper[][]) => last.length && all.length <= LAST_PAGE ? all.length : undefined,

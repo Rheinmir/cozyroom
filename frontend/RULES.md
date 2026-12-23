@@ -335,6 +335,12 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `feeds.check.ts`, `fe-static.mjs`, `fe-ui-check.mjs`; `gate.sh` mở thử `nginx.conf` thật.
 - **Baseline:** 0 lỗi. Đạt.
 
+### FE-A23 — Bài nghiên cứu có phần agent tóm tắt bằng tiếng Việt
+- **Vì sao:** Chủ nhà muốn đọc bài đã được agent tổng hợp, không phải tự đọc tóm tắt gốc tiếng Anh.
+- **Đo / ngưỡng:** Bài agent đã đọc mở đầu bằng "có gì mới", "Dùng vào việc gì" và tên agent; bản gốc cách một lần bấm; chữ của agent chỉ hiện dạng chữ. Bài chưa đọc giữ tóm tắt gốc (fail). Con số không có trong bản gốc thì `papers-digest.py` bỏ cả mục.
+- **Kiểm:** [máy] `fe-ui-check` FE-A23.
+- **Baseline:** 0 lỗi. Đạt.
+
 ---
 
 ## 5. PWA, iOS và mobile (M)

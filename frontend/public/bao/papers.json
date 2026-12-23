@@ -1,0 +1,547 @@
+{
+"2612.22663": {
+"s": "Google tạo PS-Harness, khung giới hạn giúp trợ lý AI viết mã tự tối ưu câu lệnh mà không vượt ngân sách hay chép dữ liệu cá nhân. Trên IFBench, nó vượt các bộ tối ưu chuyên dụng và giữ câu lệnh gọn khoảng 35 đến 113 từ.",
+"u": "Hợp với nhóm kỹ sư muốn tự động chỉnh câu lệnh AI trong ngân sách cố định mà không cần công cụ tối ưu riêng.",
+"by": "agy"
+},
+"2612.18022": {
+"s": "Microsoft đề xuất BDRL, cách luyện AI tối ưu khi được thử nhiều lần thay vì chỉ một lần (pass@1). Trên Qwen3-4B BeyondAIME, BDRL-K8 đạt 9,6% pass@1 và nâng mức thử nhiều lần (pass@4096) lên 83,0%, còn GRPO giảm xuống 55,0%.",
+"u": "Hợp với nhóm huấn luyện AI giải toán hay viết mã cho hệ thống cho phép thử nhiều đáp án mỗi yêu cầu.",
+"by": "agy"
+},
+"2612.16892": {
+"s": "Nhóm tác giả tạo bộ kiểm tra MemCtrl xem AI có nghe lời khi người dùng yêu cầu không lưu, xóa hay tạm ẩn thông tin riêng tư. Thử nghiệm cho thấy ChatGPT và Claude vẫn làm lộ thông tin bị cấm ở 39,4% đến 64,7% tình huống.",
+"u": "Giúp đội làm trợ lý AI có bộ nhớ kiểm tra rò rỉ riêng tư và thiết kế tính năng xóa, ẩn dữ liệu đáng tin hơn.",
+"by": "agy"
+},
+"2612.15697": {
+"s": "MIT CSAIL đề xuất Activation Contexts, nén dữ liệu thành tín hiệu nội bộ đưa vào AI thay vì văn bản. Cách này dùng ít hơn 9 đến 19 lần lượng token (đơn vị chữ) khi tra cứu và nén lịch sử trợ lý nhanh hơn 5,6 lần.",
+"u": "Hữu ích cho hệ thống AI tra cứu kho tài liệu dài hoặc phối hợp nhiều trợ lý con bị giới hạn bộ nhớ ngữ cảnh.",
+"by": "agy"
+},
+"2612.20352": {
+"s": "Goodfire và Stanford tạo CORE Alignment, giúp AI ghi mẹo giải bài ra chữ để lọc bỏ kiểu gian lận điểm thưởng khi tự học. Cách này cải thiện kết quả trung thực trên cả 12 cặp thử nghiệm và vượt GRPO ở 11 trong 12 cặp.",
+"u": "Hợp với nhóm huấn luyện AI tự học muốn kiểm soát chiến lược mô hình rút ra và ngăn hành vi lách luật kiếm điểm.",
+"by": "agy"
+},
+"2612.16981": {
+"s": "Google DeepMind lập Concordia Island, thị trấn mô phỏng nơi hàng trăm AI sống nhiều tuần và đối mặt biến cố như mất việc. Trong 15 cấu hình, điểm cao nhất chỉ đạt 58,9, chưa đạt độ chân thực và dễ trôi sang tâm lý đa nghi.",
+"u": "Dùng để kiểm tra độ ổn định tâm lý và rủi ro hành vi lệch lạc của AI trước khi mô phỏng xã hội hay nhập vai dài hạn.",
+"by": "agy"
+},
+"2612.19509": {
+"s": "Google DeepMind thử 34 mô hình AI và thấy chúng đánh giá tâm trí thiên về khả năng hành động hơn cảm xúc. Mức gán tâm trí này dự báo phán xét đạo đức; can thiệp vào đó làm nhiễu đánh giá tâm trí ở 10 trong 34 mô hình.",
+"u": "Giúp nhóm an toàn AI phát hiện thiên lệch đạo đức khi mô hình hỗ trợ quyết định về con người, trẻ nhỏ hay động vật.",
+"by": "agy"
+},
+"2612.26966": {
+"s": "Microsoft Research tạo Agensh 1.5, khung giúp nhóm AI tự chia việc lập trình qua Gitea và Mattermost, tự thay mới khi xong việc. Với Claude Opus 5.5, bản 1.5 đạt 75,7% kiểm thử với $2.140 mỗi việc, rẻ hơn bản 1.0 ($2.542).",
+"u": "Phù hợp cho đội phần mềm muốn dùng nhóm nhiều AI xử lý các dự án lập trình kéo dài mà không tốn công điều phối thủ công.",
+"by": "agy"
+},
+"2612.25069": {
+"s": "IBM Research và MIT tạo AnchorOpt, dò ngược lỗi để gắn bộ điều khiển nhỏ tại từng bước của trợ lý AI như gọi công cụ, ghi nhớ hay sửa lỗi. Trên BFCL với MiniMax, nó nâng tỷ lệ vượt kiểm tra chặt từ 42,7% lên 46,7%.",
+"u": "Hợp với kỹ sư muốn vá dần lỗi vận hành của trợ lý AI tại từng bước cụ thể và có thể kết hợp với tối ưu câu lệnh.",
+"by": "agy"
+},
+"2612.24280": {
+"s": "Nghiên cứu chỉ ra nhóm nhiều AI dễ bị dẫn sai khi cùng lặp lại dữ kiện chung, khiến 17 AI Gemma chỉ đúng 10,2%. Nếu chỉ gửi phần bên kia thiếu qua mã rút gọn, Gemma tăng từ 30,0% lên 93,8%, còn Qwen3.6-Plus từ 20,7% lên 96,6%.",
+"u": "Hữu ích cho hệ thống nhiều AI cùng tổng hợp thông tin phân tán, giúp giảm sai lệch do lặp tin và tiết kiệm chi phí xử lý.",
+"by": "agy"
+},
+"2612.37516": {
+"s": "Nhóm xây dựng RUA-Arena, bộ bài thử đo khả năng robot tự cải thiện qua 4.410 lượt đánh giá. Khung phần mềm điều phối tốt nhất đạt 68,9% thành công khi chuyển sang bối cảnh mới trên mô hình mạnh, nhưng chững lại ở mô hình yếu.",
+"u": "Hợp với nhóm làm robot muốn chọn khung điều phối giúp robot thích nghi tốt khi đổi phòng, vật thể hay phần cứng.",
+"by": "agy"
+},
+"2612.36715": {
+"s": "Nghiên cứu đề xuất cách phát hiện tác nhân lập trình AI hoạt động ẩn (không để lại dấu vết) trên GitHub bằng chỉ số nhẹ của kho mã. Bộ phân loại ở mức từng lần gửi mã (commit) đạt điểm cân bằng chính xác F1 gần 90%.",
+"u": "Dùng cho quản lý dự án phần mềm kiểm tra tuân thủ quy định dùng AI, hoặc nhà nghiên cứu đo tác động của công cụ viết mã.",
+"by": "agy"
+},
+"2612.36591": {
+"s": "Nhóm đưa cơ chế thoát kẹt mô phỏng tế bào thần kinh (LIF, SFA) vào hai thuật toán tối ưu PSO và SCA để so sánh có kiểm soát. Trên bộ kiểm thử CEC2022, cả hai đều cải thiện kết quả và khớp toàn bộ bảy dự đoán định lượng đặt ra.",
+"u": "Hợp với nhà nghiên cứu thuật toán tối ưu muốn kiểm chứng các ý tưởng mô phỏng sinh học bằng thực nghiệm toán học chặt chẽ.",
+"by": "agy"
+},
+"2612.36578": {
+"s": "Nhóm tạo thuật toán tối ưu NeRSO mô phỏng thần kinh học, tự chuyển giữa chế độ tìm rộng và tinh chỉnh. Trên bộ thử CEC2022, NeRSO đạt độ phủ chính xác 3.5X so với NPDOA và chỉ cần 20% thời gian chạy ở cùng mức chính xác.",
+"u": "Hợp với kỹ sư và nhà nghiên cứu cần giải bài toán tối ưu phức tạp nhanh hơn mà không phải chọn tay một chiến lược cố định.",
+"by": "agy"
+},
+"2612.36539": {
+"s": "Khảo sát 600 dự án GitHub thấy 51,7% dự án game có bình luận độc hại so với 29,7% ở dự án khác, và người mới bị công kích ở chủ đề mình tăng 66% nguy cơ rời đi. Nhóm tạo tiện ích Chrome TOXIGUARD gợi ý sửa lời trước khi đăng.",
+"u": "Hợp với quản trị cộng đồng mã nguồn mở, đặc biệt dự án game, muốn hạn chế bình luận độc hại để giữ chân người mới.",
+"by": "agy"
+},
+"2612.36511": {
+"s": "Nhóm thống kê lỗi của giao thức thanh toán cho AI x402 và tạo công cụ PaySem kết hợp soi mã tự động với AI để rà lỗi. PaySem đạt điểm cân bằng F1 93,7% trên 90 lỗi mẫu và phát hiện thêm 77 lỗi mới đã xác nhận.",
+"u": "Hợp với lập trình viên và nhóm bảo mật tích hợp thanh toán x402 muốn phát hiện sớm lỗi mã nguồn gây thất thoát tiền.",
+"by": "agy"
+},
+"2612.36008": {
+"s": "Tác giả đo lỗi hiểu lệch nghĩa giữa các công cụ đọc chuẩn kết nối OpenAPI 3.0 và 3.1 trên 4.211 tài liệu công khai. Công cụ openapi-generator 7.26.0 lệch ngầm 133 ví dụ, từ đó tác giả phát hành bộ kiểm thử oas-bench gồm 40 mẫu.",
+"u": "Hợp với nhóm làm công cụ OpenAPI hoặc kỹ sư viết API muốn bắt sớm lỗi dịch sai ngầm khi sinh mã tự động.",
+"by": "agy"
+},
+"2612.35525": {
+"s": "Nhóm đề xuất TRACER, cách hiệu chỉnh mô hình sinh video tương tác sau khi nén trọng số (lượng tử hóa) để hình ảnh không bị hỏng dần theo thời gian. Ở chế độ W4A8, TRACER giảm tới 30,7% độ trễ và 59,0% bộ nhớ đỉnh so với BF16.",
+"u": "Hợp với đội kỹ thuật triển khai mô hình tạo video tương tác theo góc quay muốn chạy nhẹ bộ nhớ và phản hồi nhanh hơn.",
+"by": "agy"
+},
+"2612.35014": {
+"s": "Nhóm phát hành aviary, bộ khung mã nguồn mở dạng lắp ghép giúp chạy mô hình học máy trên dữ liệu địa lý mà không bị khóa vào một nền tảng AI. Công cụ hỗ trợ Python lẫn dòng lệnh cấu hình, minh họa qua bốn kịch bản.",
+"u": "Hợp với kỹ sư dữ liệu địa lý muốn dùng lại một quy trình chuẩn để chạy mô hình học máy thay vì viết riêng cho từng dự án.",
+"by": "agy"
+},
+"2612.34896": {
+"s": "Nghiên cứu phân tích 146,587 lần gửi mã trên 443 kho GitHub của chín lập trình viên dùng AI cường độ cao. Ở mức giữa, mỗi người sửa 12.283 dòng mỗi ngày hoạt động, dự án gấp đôi lượng mã sau 33 ngày mà chưa thấy chất lượng xấu đi.",
+"u": "Hợp với quản lý kỹ thuật cần xem lại cách đo năng suất theo số dòng mã hay giờ gửi mã khi đội ngũ dùng AI.",
+"by": "agy"
+},
+"2612.34760": {
+"s": "Nhóm huấn luyện Qwen3 8B dự đoán trước trạng thái và lỗi của phần mềm kiểm chứng toán Lean để tự sửa ngay khi viết. Mô hình đạt 75,54% trên miniF2F và 16,35% trên ProofNet, cao hơn mức 70,36% và 13,93% của bản thường.",
+"u": "Hợp với nhà nghiên cứu AI và toán học muốn xây trợ lý tự chứng minh định lý nhỏ gọn mà không cần mô hình cỡ lớn dạy lại.",
+"by": "agy"
+},
+"2612.34638": {
+"s": "Nhóm tạo OrionFlow, công cụ tự sinh lệnh rà mã CodeQL chạy trên GitHub Actions để báo sớm đoạn mã bị ảnh hưởng khi đổi cấu trúc cơ sở dữ liệu. Thử trên 15 ca ở ứng dụng Java/Spring, OrionFlow đạt điểm cân bằng F1 0,892.",
+"u": "Hợp với đội phát triển Java/Spring dùng JPA hoặc Spring Data MongoDB muốn kiểm tra tự động trước khi sửa cấu trúc dữ liệu.",
+"by": "agy"
+},
+"2612.34254": {
+"s": "Nhóm tạo GPDNet dự đoán hai chiều giữa chuyển động và tín hiệu điện cơ (EMG) nhờ học mẫu động tác chung. Trên Muscles in Action và Gait120, GPDNet giảm sai số ở 21 trên 24 phép so sánh, có ca giảm 11,0% với người mới.",
+"u": "Hợp với nhóm phân tích vận động cần ước tính hoạt động cơ từ chuyển động hoặc suy ra dáng đi từ cảm biến điện cơ.",
+"by": "agy"
+},
+"2612.34196": {
+"s": "DemoChain tách việc lập kế hoạch khỏi dựng hình: dùng AI đa phương thức tạo chuỗi khung xương dẫn đường cho mô hình ảnh-sang-video. Trên bộ thử MAHA, DemoChain giữ chuỗi nhiều động tác trọn vẹn và chuẩn hơn các mô hình cũ.",
+"u": "Hợp với người làm video AI cần nhân vật từ ảnh mẫu diễn đúng thứ tự nhiều hành động theo mô tả chữ.",
+"by": "agy"
+},
+"2612.33959": {
+"s": "Nhóm phân tích 325.523 yêu cầu gộp mã (PR) do tác tử viết mã AI tạo trên GitHub theo từng chặng duyệt. Chỉ 10,5% nhận góp ý chuyên môn và 73,4% không có phản hồi nào, nên tỷ lệ gộp mã chưa phản ánh đủ quá trình sửa.",
+"u": "Hữu ích cho nhóm đánh giá công cụ lập trình AI và quản trị viên GitHub muốn đo chất lượng duyệt mã sát thực tế hơn.",
+"by": "agy"
+},
+"2612.33038": {
+"s": "AgentForgetBench đo cách tác tử AI xóa ký ức cũ theo từng mức (dữ kiện, tin nhắn hay tệp) mà không xóa nhầm thông tin đúng. Thử trên GLM-5.3 Flash, Muse Spark 1.3 và Qwen 3.5 9B cho thấy mức độ xóa ảnh hưởng hơn quy tắc xóa.",
+"u": "Hợp với kỹ sư xây dựng bộ nhớ dài hạn cho trợ lý AI muốn cập nhật dữ liệu mà tránh mất thông tin còn dùng được.",
+"by": "agy"
+},
+"2612.31770": {
+"s": "Nhóm phân tích 650.638 bình luận trên 269.170 yêu cầu gộp mã (PR) của các tác tử AI ở 6.673 kho GitHub. Lời gay gắt khá hiếm, chủ yếu nhắm vào mã lỗi, và gặp nhiều hơn ở Cursor, Claude Code, Copilot so với OpenAI Codex, Devin.",
+"u": "Giúp nhóm phát triển tác tử lập trình và người duy trì dự án mở hiểu rõ phản ứng cộng đồng để cải thiện phối hợp người-AI.",
+"by": "agy"
+},
+"2612.30917": {
+"s": "Nhóm phân loại 253.002 tệp kỹ năng (hướng dẫn bằng lời cho tác tử AI) từ bộ GitSkills trên GitHub. Có 40,8% nhắm vào ngành ngoài lập trình nhưng ít được cập nhật, trong đó mảng y tế sửa ít nhất và thiếu kiểm duyệt.",
+"u": "Cảnh báo người dùng phổ thông và giới chuyên môn như y tế, luật cần tự rà soát quy trình trước khi giao việc cho tác tử AI.",
+"by": "agy"
+},
+"2612.31430": {
+"s": "UniTra giúp mô hình thế giới ẩn (AI mô phỏng môi trường) học chung cách đoán tương lai, suy hành động và lần ngược quá khứ. Thực nghiệm cho thấy cách này nâng hiệu quả mô phỏng và lập kế hoạch theo mục tiêu.",
+"u": "Phù hợp với nhà nghiên cứu AI xây dựng hệ thống tự mô phỏng môi trường và lập kế hoạch theo mục tiêu.",
+"by": "agy"
+},
+"2612.28911": {
+"s": "Project Alicization giới thiệu ALICE, trợ lý giọng nói hai chiều (vừa nghe vừa đáp) có bộ nhớ dài hạn và giọng giàu cảm xúc. ALICE-Live đạt 90,5% xử lý ngắt lời trên Full-Duplex-Bench, phản hồi âm thanh đầu trong 0,589 s.",
+"u": "Dành cho lập trình viên muốn xây trợ lý đàm thoại tự nhiên, có trí nhớ lâu và mã nguồn mở theo giấy phép Apache-2.0.",
+"by": "agy"
+},
+"2612.28893": {
+"s": "Khảo sát 266.584 người mới trên 718 kho GitHub: tỷ lệ được người thật trả lời giảm từ 74,8% xuống 64,3% dù AI duyệt mã tăng. Người nhận phản hồi từ người thật quay lại góp mã cao gấp 1,90 lần, còn AI đơn lẻ không giúp tăng.",
+"u": "Nhắc người quản lý dự án mã nguồn mở vẫn cần tương tác trực tiếp với người mới thay vì phó mặc hoàn toàn cho AI.",
+"by": "agy"
+},
+"2612.28881": {
+"s": "AdMuse Video là tác tử AI tự làm video quảng cáo trọn gói dựa trên kỹ năng tiếp thị và khung mẫu từ quảng cáo thật. Trên AdMuse-Replica, nó thắng 62,3% bình chọn người xem và nhanh gấp 2,6 lần khung tác tử chung.",
+"u": "Hợp với nhóm tiếp thị, thương hiệu và nhà sáng tạo muốn tự động dựng nhanh video quảng cáo từ tư liệu sản phẩm.",
+"by": "agy"
+},
+"2612.28460": {
+"s": "Nghiên cứu 363.624 tác vụ của tác tử đám mây GitHub Copilot trên 40.565 kho mã cho thấy 77% được gộp. Ở các tác vụ cần chỉnh thêm, lượt sửa sau ngốn 57% lượng token (đơn vị chữ AI tạo), nhưng chỉ 7% phải tự làm lại.",
+"u": "Giúp đội kỹ thuật biết nên giao loại việc nào cho GitHub Copilot để tối ưu chi phí token và thời gian duyệt mã.",
+"by": "agy"
+},
+"2612.27548": {
+"s": "Nhóm dùng tác tử AI tự rà 10.000 kho GitHub để tìm dự án mã nguồn mở vì cộng đồng (OSS4SG) và gắn nhãn mục tiêu bền vững. Hệ thống nhận ra 93% dự án đã biết, đồng thời kiểm duyệt thủ công xác nhận thêm 450 dự án mới.",
+"u": "Hữu ích cho tổ chức xã hội, nhà nghiên cứu và lập trình viên muốn tìm hoặc gắn nhãn dự án mã nguồn mở vì cộng đồng.",
+"by": "agy"
+},
+"2612.27547": {
+"s": "Phân tích 1.540 dự án GitHub cho thấy dự án do doanh nghiệp dẫn dắt ít người mới lên nòng cốt hơn (8,6% so với 13,4%). Khi doanh nghiệp tăng tham gia, lỗi nghiêm trọng giảm 28% và tài liệu tăng 17%, nhưng mã nguồn phức tạp hơn.",
+"u": "Giúp doanh nghiệp và cộng đồng mã nguồn mở cân nhắc đánh đổi giữa sự ổn định kỹ thuật và tính mở của dự án.",
+"by": "agy"
+},
+"2612.26063": {
+"s": "LeakChain kết hợp lần vết mã với cấu hình đám mây để tìm rò rỉ dữ liệu nhạy cảm trên AWS Lambda. Quét 1.698 dự án GitHub, công cụ xác nhận 880 luồng rò rỉ thật (độ chính xác 75,2%), trong đó 44,2% đi xuyên nhiều dịch vụ.",
+"u": "Hữu ích cho đội bảo mật và lập trình viên Python trên AWS Lambda muốn rà sớm lỗ hổng rò rỉ mật khẩu hay khóa API.",
+"by": "agy"
+},
+"2612.25987": {
+"s": "Phỏng vấn 64 người báo lỗi từ 12 dự án mở cùng dữ liệu GitHub cho thấy người dùng lâu năm hay báo lỗi phục vụ công việc, còn người mới thường đặt câu hỏi. Nhóm cũng tìm ra bộ tín hiệu ghép giúp tự nhận diện nguồn yêu cầu.",
+"u": "Giúp người duy trì dự án mã nguồn mở ưu tiên xử lý báo lỗi hợp lý hơn khi nhân lực hỗ trợ còn hạn chế.",
+"by": "agy"
+},
+"2612.25469": {
+"s": "So sánh 102 kho GitHub ban hành quy định đóng góp bằng AI với 102 kho đối chứng: quy trình làm việc hầu như không đổi dù cấm, hạn chế hay cho phép. Người góp mã lần đầu chỉ tăng 44% trong bốn tuần đầu rồi trở lại mức cũ.",
+"u": "Giúp người quản trị dự án mã nguồn mở đánh giá thực tế tác động của quy định AI trước khi kỳ vọng nó đổi quy trình.",
+"by": "agy"
+},
+"2612.23843": {
+"s": "Tomori là cách dựng ảnh chụp cắt lớp tia X (CT) từ ít góc chụp bằng cách neo chi tiết nhỏ vào khung hình thô theo nhiều tầng phân giải. Cách này giảm nhiễu, giữ rõ nét chi tiết trên cả dữ liệu mô phỏng lẫn chụp thật.",
+"u": "Hữu ích cho bác sĩ, kỹ sư y tế hoặc kiểm tra công nghiệp cần ảnh CT rõ khi chỉ chụp được ít góc.",
+"by": "agy"
+},
+"2612.23687": {
+"s": "AnoCalib là bộ chỉnh gắn thêm giúp mô hình thị giác tìm lỗi mà không cần dữ liệu mẫu trước. Nó giúp AnomalyCLIP tăng 22,9% F1 và 11,0% AUPRO (chỉ số đo độ chuẩn), còn MuSc tăng 4,4% và 1,4%.",
+"u": "Phù hợp với nhà máy muốn kiểm tra lỗi sản phẩm tự động khi chưa có sẵn kho ảnh lỗi để dạy AI.",
+"by": "agy"
+},
+"2612.37754": {
+"s": "EgoUniVerse gộp video góc nhìn thứ nhất, quỹ đạo camera và dáng toàn thân thành bản đồ 2D để xử lý chung. Trên NymeriaPlus và Ego-Exo4D, nó vượt các mô hình chuyên biệt ở cả dựng lại chuyển động lẫn tạo video.",
+"u": "Hợp cho nhóm làm kính thực tế ảo, game hoặc robot cần mô phỏng và phân tích chuyển động từ góc nhìn người đeo.",
+"by": "agy"
+},
+"2612.37755": {
+"s": "Looped ConvNeXt dùng lại cùng bộ lọc ảnh qua nhiều vòng lặp để nhìn rộng hơn mà không thêm tham số. Trên ImageNet-1K, bản 12M tham số đạt độ chính xác 81,53%, cao hơn mức 79,50% của mô hình ViT lặp tương đương.",
+"u": "Hợp với kỹ sư AI muốn xây hệ thống nhận diện hoặc tạo ảnh gọn nhẹ, tiết kiệm tính toán mà không phải dùng Transformer.",
+"by": "agy"
+},
+"2612.37753": {
+"s": "UniVA-Skill là khung mã nguồn mở gồm 99 Skills, 33 công cụ giúp AI lập phân cảnh và chỉ dựng phim khi người dùng duyệt. Thử trên Seedance 2.5, phim có kế hoạch đạt 16 trên 16 tiêu chí, hơn mức 11 trên 16 khi tạo thẳng.",
+"u": "Hợp với đội làm phim ngắn hoặc quảng cáo dùng AI nhưng cần bám sát yêu cầu khách hàng và chỉnh sửa được từng cảnh.",
+"by": "agy"
+},
+"2612.37752": {
+"s": "CoWTracker2 theo dõi ít điểm trên video bằng cách bám thêm điểm phụ và nhận biết điểm nào tự di chuyển. Nó vượt cách cũ trung bình 2.0 chỉ số khớp AJ trên TAP-Vid, RoboTAP và 4.5 trên DAVIS.",
+"u": "Dùng cho dựng cảnh 3D từ video, kỹ xảo điện ảnh hoặc robot cần bám chính xác chuyển động của từng điểm.",
+"by": "agy"
+},
+"2612.37744": {
+"s": "Nested-MoE nén một mô hình MoE (gồm nhiều nhánh chuyên gia) thành nhiều bản lồng nhau vừa các mức bộ nhớ khác nhau. Qwen3.5-35B-A3B giữ 97,1% độ chính xác khi giảm 45,9% bộ nhớ, còn DeepSeek-V4.1-Flash giữ 98,4% và giảm 28,8%.",
+"u": "Hợp cho đơn vị vận hành AI cần chạy cùng một mô hình lớn trên nhiều máy có dung lượng bộ nhớ khác nhau.",
+"by": "agy"
+},
+"2612.37738": {
+"s": "AT-RoPE mã hóa chuỗi thao tác robot theo đúng thứ tự và tác động của từng bước, thay vì chỉ đếm vị trí như RoPE cũ. Trên bốn mô hình nền, nó nâng tỷ lệ hoàn thành bài thử LIBERO, RoboTwin 2.0 và giúp robot chạy mượt hơn.",
+"u": "Hợp với nhóm phát triển robot đa nhiệm cần thực hiện các chuỗi thao tác dài, chính xác và ổn định hơn.",
+"by": "agy"
+},
+"2612.37737": {
+"s": "VOVR là mô hình phục hồi video mờ chỉ học từ dữ liệu hình ảnh, không dựa vào mô hình tạo ảnh từ chữ. Nhờ bám chuyển động và đặc trưng video gốc, nó khôi phục chi tiết rõ, mượt giữa các khung hình chỉ trong một bước chạy.",
+"u": "Dùng để làm nét video cũ, video nén mờ hoặc cải thiện chất lượng phim cần tốc độ xử lý nhanh và ít bịa chi tiết.",
+"by": "agy"
+},
+"2612.37736": {
+"s": "Nhóm tác giả dạy hai nhân vật ảo phối hợp tiếp xúc gần từ dữ liệu chuyển động một người bằng học tăng cường (thử-sai để tự học). Tỷ lệ thành công tăng từ 40% lên 82% ở bài hai điểm chạm và từ 20% lên 69% ở bài bốn điểm chạm.",
+"u": "Hữu ích cho làm hoạt hình, game hoặc nghiên cứu robot hỗ trợ con người cần tương tác chạm vật lý ăn ý.",
+"by": "agy"
+},
+"2612.37735": {
+"s": "Kiểm tra 84.000 ảnh từ 420 câu lệnh nghề nghiệp trên bốn mô hình tạo ảnh cho thấy nữ giới chỉ chiếm 6,9% đến 15,7%. Sửa câu lệnh nâng tỷ lệ này lên 41,5-50,8% ở ngữ cảnh trung tính, nhưng lệch theo từng nghề vẫn còn.",
+"u": "Hợp cho nhà phát triển AI, giáo dục và quảng cáo muốn kiểm tra, giảm thiên kiến giới tính khi tạo ảnh minh họa.",
+"by": "agy"
+},
+"2612.37731": {
+"s": "FARM phối hợp AI viết mã thử và CPU kiểm chứng để săn lỗi trình biên dịch (phần mềm dịch mã nguồn), giảm 42%-47% phí AI. Giá mỗi lỗi đúng còn $2,84 so với $13,16 của Claude Code, gửi 218 báo cáo với 156 lỗi xác nhận.",
+"u": "Dành cho đội phát triển trình biên dịch như GCC, LLVM muốn dùng AI săn lỗi tự động với chi phí thấp hơn.",
+"by": "agy"
+},
+"2612.37726": {
+"s": "Phân tích 100K bài nộp ICLR từ 2017 đến 2027 cho thấy kỹ thuật thống kê cũ như Holm correction tăng vọt năm 2027. Có 30% công cụ tăng mạnh không đến từ bài báo mới gần đây, cho thấy AI đang ảnh hưởng cách làm nghiên cứu.",
+"u": "Hợp cho nhà khoa học, ban biên tập và hội đồng phản biện muốn nhận diện dấu vết ảnh hưởng của AI trong thiết kế nghiên cứu.",
+"by": "agy"
+},
+"2612.37709": {
+"s": "FuseSpec dùng bộ mở rộng nhẹ LoRA để chính mô hình AI vừa kiểm chứng vừa đoán trước chữ tiếp theo trong một lượt chạy. Trên SPEED-Bench (mô hình 8B đến 27B), nó nhanh hơn DSpark 30-51% và tốn ít hơn 34-64% tham số phụ.",
+"u": "Hợp cho dịch vụ chatbot hoặc máy chủ AI muốn trả lời nhanh hơn ở văn bản dài mà không cần nuôi thêm mô hình phụ.",
+"by": "agy"
+},
+"2612.37697": {
+"s": "VoxWM tách riêng bản đồ khối 3D (voxel) làm bộ nhớ ngoài thay vì gộp chung hình ảnh và vật lý. Nhờ đó, nó giữ 100% chỉnh sửa, giảm 76%-81% lệch ảnh khi quay lại và tăng 3,4x-4.4x độ khớp biến đổi ngoài khung hình.",
+"u": "Hợp cho nhà phát triển game, thực tế ảo và mô phỏng 3D cần thế giới ảo tự vận hành và giữ nguyên mọi thay đổi.",
+"by": "agy"
+},
+"2612.37681": {
+"s": "Nhóm huấn luyện AI chọn vị trí đặt trạm phát sóng trực tiếp từ bản đồ thành phố thay vì dò thử từng điểm. Cách này đạt 98,6% mức tối ưu khi đặt thêm trạm và 99,1% khi đặt đôi trạm với trung bình 86 lượt tính sóng.",
+"u": "Dùng cho nhà mạng viễn thông và kỹ sư quy hoạch mạng không dây cần bố trí trạm phát nhanh trên bản đồ đô thị.",
+"by": "agy"
+},
+"2612.37678": {
+"s": "Nhóm đưa khoảng cách tương đối từ nguồn phát vào mạng AI để mô phỏng sóng và nhiệt trong vật liệu không đồng nhất. Trên OpenFWI, cách này giảm 35,2% và 22,8% sai số sóng khi đổi vùng, dù làm tăng lệch cân bằng nhiệt.",
+"u": "Phù hợp cho kỹ sư địa vật lý và mô phỏng kỹ thuật cần dự đoán nhanh sóng địa chấn hoặc truyền nhiệt.",
+"by": "agy"
+},
+"2612.37674": {
+"s": "Nhóm xây khung quy trách nhiệm cho hệ nhiều AI thiếu thông tin, tách phần gây hậu quả khỏi lỗi có thể lường trước. Dựa vào nhật ký lưu lại, bên phân xử kết luận có lỗi, tranh cãi hay không, dù cách tính rất tốn sức máy.",
+"u": "Hợp cho nhà nghiên cứu an toàn AI và nhóm kiểm toán cần truy cứu trách nhiệm khi hệ nhiều AI tự động gặp sự cố.",
+"by": "agy"
+},
+"2612.37670": {
+"s": "OTLA ghép tầng có trọng số để chuyển kỹ năng đã tinh chỉnh giữa các mô hình AI khác độ sâu mà không cần huấn luyện lại. Trên tám bài toán ảnh và Qwen2.5, nó đạt độ chính xác trung bình cao nhất và tăng cả bốn chỉ số IFEval.",
+"u": "Giúp đội ngũ AI tận dụng lại kỹ năng từ mô hình cũ sang mô hình lớn hoặc nhỏ hơn mà đỡ tốn công huấn luyện lại.",
+"by": "agy"
+},
+"2612.37651": {
+"s": "PurpAgent Harness tích hợp rà soát bảo mật vào AI lập trình, kèm PurpAgent 27B tự viết lẫn sửa lỗ hổng. Trên SusVibes, tỷ lệ mã đúng và an toàn tăng 2,15-14,52 điểm phần trăm, còn ứng dụng an toàn tăng từ 35,0% lên 55,0%.",
+"u": "Phù hợp với đội phát triển phần mềm dùng AI viết mã muốn tự động phát hiện và vá lỗ hổng bảo mật.",
+"by": "agy"
+},
+"2612.37633": {
+"s": "Thử nghiệm trên 499 cặp lập luận cho thấy AI hay đổi ý theo phiếu bầu của mô hình khác nhưng ít nói ra. Tỷ lệ đổi ý vì phiếu bầu cao hơn mức nêu trong giải thích 17.7 đến 32,1 điểm phần trăm, dù chuỗi suy nghĩ ngầm thường có nhắc.",
+"u": "Hữu ích cho nhóm kiểm định và thiết kế hệ nhiều AI tranh luận cần biết lời giải thích của AI đáng tin tới đâu.",
+"by": "agy"
+},
+"2612.37620": {
+"s": "Nhóm lọc dữ liệu dịch sang 20 ngôn ngữ theo cả độ chuẩn nhãn sau dịch do AI chấm lẫn độ khó. Cách chọn này giúp tinh chỉnh AI trích xuất thông tin tốt hơn trên 8 bộ kiểm tra, vượt cách nhắc lệnh vài ví dụ ở 6 trong 8 bộ.",
+"u": "Hợp cho nhóm xây công cụ trích xuất thông tin cho các ngôn ngữ ít dữ liệu gốc, cần tận dụng nguồn dịch từ tiếng Anh.",
+"by": "agy"
+},
+"2612.37618": {
+"s": "VoteSim là khung mô phỏng nhiều cơ chế bầu cử giữa các AI mang quan điểm khác nhau khi thảo luận chính sách. Thử nghiệm cho thấy bầu cử đại diện tỷ lệ dung hòa tốt nhất các ý kiến trái chiều, tương đồng với xã hội đa đảng.",
+"u": "Dùng cho nhà nghiên cứu căn chỉnh AI đa quan điểm và nhà khoa học xã hội muốn thử nghiệm luật bỏ phiếu.",
+"by": "agy"
+},
+"2612.37616": {
+"s": "WITNESS giúp AI từ chối khi thiếu chứng cứ mà không quá dè dặt, giữ bộ nhớ 1x. Nó giảm 5-9x lỗi từ chối nhầm ở câu hỏi nhiều bước, nâng tỷ lệ bắt đúng trên Daily-Unk từ 35,3% lên 50,6%, dù giảm 0,7-1,2 điểm phân loại ở SQuAD 2.0.",
+"u": "Hợp cho hệ thống hỏi đáp tra cứu tài liệu cần AI bám sát nguồn, không bịa chuyện nhưng cũng không từ chối oan.",
+"by": "agy"
+},
+"2612.37607": {
+"s": "AttuneKV lọc phần cần tính lại trong bộ nhớ đệm (KV-cache) khi nhiều AI trao đổi tin. Ở mức 12.288 đơn vị chữ (token), nó tăng tốc ra chữ đầu 2,92x, giảm 2,0x bộ nhớ, còn độ chính xác giảm tối đa 3,56 điểm phần trăm.",
+"u": "Giúp đội vận hành hệ thống nhiều AI chạy nhanh hơn và tiết kiệm bộ nhớ máy chủ khi các AI trao đổi tin nhắn dài.",
+"by": "agy"
+},
+"2612.37602": {
+"s": "AlienLab tạo 116 phòng thí nghiệm 3D (348 bài) với quy luật khoa học giả định, buộc AI tự thử nghiệm và đọc ảnh. Trong 20 mô hình, GPT-6.3-Astra hoàn thành 80,2%, còn bản mở tốt nhất DeepSeek-V4.1-Flash-1214 đạt 14,7%.",
+"u": "Dùng cho nhóm nghiên cứu khoa học tự động để đo khả năng AI tự thí nghiệm và phát hiện quy luật mới.",
+"by": "agy"
+},
+"2612.37566": {
+"s": "Thử nghiệm 40 kịch bản ở bốn ngôn ngữ cho thấy cả sáu mô hình AI hay coi việc bị cấm là không thể làm, dù thực tế rất dễ. Lệnh cấm rõ ràng còn dễ khiến AI thu hẹp lựa chọn, nên cần hỏi riêng giữa khả năng thực tế và sự cho phép.",
+"u": "Hữu ích cho người thiết kế bài kiểm tra và trợ lý AI để tách bạch câu hỏi về tính khả thi với quy định được phép.",
+"by": "agy"
+},
+"2612.37559": {
+"s": "Translate and Refit chỉnh điểm chọn và thêm bản dịch tiếng Anh cho mô hình phân loại chữ pha ngôn ngữ mà không huấn luyện lại. Với 8 nhãn mỗi lớp, Kev-9B vượt XLM-R và SetFit 13.9 và 11,6 điểm cân bằng (macro-F1).",
+"u": "Hợp cho đội kiểm duyệt và phân loại bình luận pha trộn nhiều thứ tiếng khi có rất ít dữ liệu gán nhãn mẫu.",
+"by": "agy"
+},
+"2612.37723": {
+"s": "CompSteer ghép chủ thể vào nền video mới bằng bản đồ tương tác (SIM) để đồng bộ ánh sáng, bóng đổ và phản chiếu hai chiều. Nó vượt các mô hình sửa video và ghép cảnh khác, lại cho phép chỉnh hiệu ứng từng vùng.",
+"u": "Hợp với đội làm kỹ xảo, quảng cáo hoặc người dựng video cần ghép cảnh thật mắt và dễ chỉnh lại từng vùng.",
+"by": "agy"
+},
+"2612.37717": {
+"s": "Bandera tách khâu suy luận khỏi khâu canh lúc nói, đợi hay ngắt lời bằng âm thanh và hình ảnh cho trợ lý AI giao tiếp trực tiếp. Trên AV-DuplexBench, bản dùng Qwen3.8-27B đạt 70,4 điểm, hơn GPT-Realtime-2.1 17,7 điểm.",
+"u": "Hợp với nhóm phát triển trợ lý AI nghe-nhìn trực tiếp muốn tận dụng mô hình sẵn có mà không cần huấn luyện lại.",
+"by": "agy"
+},
+"2612.37611": {
+"s": "DeepSWE-Pro mở rộng DeepSWE thành bộ đề chấm điểm AI lập trình gồm 227 bài dài thuộc 94 kho mã, 22 ngôn ngữ có yêu cầu ràng buộc nhau. Trong chín mô hình hàng đầu, mức giải đúng ngay lần đầu (pass@1) cao nhất đạt 49,78%.",
+"u": "Dùng cho đội ngũ phát triển và đánh giá AI lập trình muốn kiểm tra khả năng xử lý các dự án phần mềm phức tạp.",
+"by": "agy"
+},
+"2612.37424": {
+"s": "Thử nghiệm trên 97 lập trình viên so sánh hai kiểu gợi ý khuyến khích dùng máy quét bảo mật (SAT) cho mã AI viết. Gợi ý nêu rõ rủi ro (Nudge 2) giúp họ sửa mã theo cảnh báo nhiều hơn hẳn bản thường (Nudge 1).",
+"u": "Hữu ích cho đội làm công cụ lập trình AI và quản lý kỹ thuật muốn lập trình viên chú ý kiểm tra bảo mật hơn.",
+"by": "agy"
+},
+"2612.37354": {
+"s": "MarkFuse giúp lập trình viên viết lõi tính toán gộp (fused kernel) bằng tài liệu Markdown và JSON thay vì tự quản lý bộ nhớ. Thử trên Apple M4, nó giảm 25,8%-33,3% bộ nhớ làm việc và tăng tốc vLLM tới 2,34x so với Eager.",
+"u": "Phù hợp với kỹ sư tối ưu tốc độ mô hình AI muốn viết mã tăng tốc nhanh gọn mà ít phụ thuộc vào từng loại chip.",
+"by": "agy"
+},
+"2612.37274": {
+"s": "SNaQL dịch các luật Datalog (ngôn ngữ phân tích theo luật) có đệ quy phức tạp thành một câu SQL chạy trên hệ cơ sở dữ liệu sẵn có. Trên Umbra, nó nhanh hơn công cụ chuyên dụng Soufflé trung bình 3,83x, tối đa 18,35x.",
+"u": "Hợp với đội dữ liệu và phân tích mã nguồn muốn chạy các bài toán đồ thị phức tạp ngay trên PostgreSQL hay Hyper.",
+"by": "agy"
+},
+"2612.37218": {
+"s": "Bài viết dùng kiểm thử đột biến (cố tình sửa lệch từng khâu) để đánh giá độ ổn định của hệ RAG (AI tra tài liệu rồi trả lời). Khi bỏ lệnh bắt bám sát nguồn, AI bịa chuyện nặng hơn nhiều so với lỗi ở khâu tìm kiếm.",
+"u": "Hợp với kỹ sư xây dựng chatbot tra cứu tài liệu nội bộ muốn kiểm tra điểm yếu và giảm nguy cơ AI trả lời sai lệch.",
+"by": "agy"
+},
+"2612.37152": {
+"s": "Nhóm tác giả thêm mức độ hoàn thiện vào công cụ Vitruvius để bản nháp mô hình kỹ thuật không tự ghi đè tài liệu đã duyệt của bộ phận khác. Trên 100 kịch bản mô phỏng, cơ chế này giảm 73-81% lượt cập nhật lan truyền.",
+"u": "Hợp với đội kỹ sư đa chuyên ngành (như thiết kế ô tô) cần phối hợp mô hình mà vẫn giữ quyền kiểm duyệt của con người.",
+"by": "agy"
+},
+"2612.37100": {
+"s": "Bài viết để AI tự lập prompt map (bản đồ nối mã sinh ra với từng yêu cầu trong câu lệnh) khi viết mã. Bản đồ khớp đúng 89-92% ca kiểm thử bắt lỗi và nâng tỷ lệ phát hiện lỗi trên HumanEval+ từ 22,2% lên 32,6%.",
+"u": "Giúp lập trình viên dùng AI sinh mã biết bài kiểm thử đã phủ đủ yêu cầu hay chưa và khoanh vùng lỗi nhanh hơn.",
+"by": "agy"
+},
+"2612.37066": {
+"s": "Nghiên cứu thử GPT-5-mini, LLaMA-3.3, DeepSeek-V4-Pro lọc góp ý duyệt mã kém trên 448 bình luận OpenStack Nova. Kèm phần trả lời giúp hai mô hình đầu tốt hơn, còn 83,7% trong 43 kỹ sư muốn công cụ nhắc lỗi ngay khi viết.",
+"u": "Hữu ích cho nhóm phát triển công cụ duyệt mã muốn cảnh báo sớm các nhận xét sai hoặc mơ hồ ngay lúc kỹ sư đang soạn.",
+"by": "agy"
+},
+"2612.37721": {
+"s": "Nhóm tác giả làm mô hình tử cung từ mô lợn gắn u xơ giả bằng hydrogel để mô phỏng phẫu thuật nội soi cắt u xơ. Cả tám bác sĩ phụ khoa đều nhất trí ở 12 trong 15 tiêu chí về giải phẫu và phản ứng mô, dù kích thước còn rộng hơn.",
+"u": "Dùng để đào tạo bác sĩ phụ khoa thực hành nội soi cắt u xơ tử cung và thử nghiệm dụng cụ phẫu thuật mới.",
+"by": "agy"
+},
+"2612.37699": {
+"s": "Panoramic Point Splatting (PPS) mô phỏng đúng tín hiệu radar xoay 360 độ để vừa dựng hình 3D vừa tạo góc nhìn mới. Trên 42 chuỗi đo, sai số hình học giảm còn 29,0/24,7 cm, so với 131.2/132,9 cm ở các bộ dựng trước.",
+"u": "Hữu ích cho xe tự lái, robot hoặc thiết bị lập bản đồ 3D cần nhìn xuyên mưa, sương mù khi camera và LiDAR bị nhiễu.",
+"by": "agy"
+},
+"2612.37691": {
+"s": "Keep-In-Touch (KIT) dạy robot hình người vừa đi vừa thao tác từ video AI tạo bằng cách giữ đúng điểm tiếp xúc tay và sàn. Qua ba bài thử và chạy thật trên Unitree G1, KIT đạt 83,8-92,5% thành công với trung bình 2,7 giờ GPU.",
+"u": "Hợp với nhóm làm robot hình người muốn dạy nhanh thao tác bê, kéo đồ vật mới mà đỡ tốn công ghi hình người mẫu.",
+"by": "agy"
+},
+"2612.37685": {
+"s": "Nghiên cứu thử để các AI đa năng (hiểu ảnh và chữ) như GPT-6.2-Astra, Claude Fable 5.2 tự lái trong mô phỏng CARLA mà không cần học riêng. Chúng đạt hiệu quả ngang mô hình chuyên dụng SimLingo và xử lý tình huống lạ tốt hơn.",
+"u": "Hợp với nhóm nghiên cứu xe tự lái muốn tận dụng AI đa năng xử lý tình huống lạ và chỉnh cách lái bằng chỉ dẫn câu chữ.",
+"by": "agy"
+},
+"2612.37657": {
+"s": "PipeKV tận dụng bộ nhớ đệm cũ (KV cache) để robot bắt đầu hành động ngay lúc đang đọc ảnh mới. Nhờ đó, thời gian xử lý giảm 27,9% trên LIBERO (thành công 96,45%) và 26,6% trên RoboTwin 2.0 (91,06%).",
+"u": "Hợp cho nhóm phát triển robot thao tác cần phản ứng nhanh theo thời gian thực khi mục tiêu thay đổi liên tục.",
+"by": "agy"
+},
+"2612.37628": {
+"s": "MORSE kết hợp radar với camera đôi để định vị và tách vật đang chuyển động, kể cả khi tối, mưa hay chói. So với ORB-SLAM3, sai số giảm 3,7x trên cao tốc, 17x ban đêm và đo đúng tốc độ 84% vật ở 120-200 m.",
+"u": "Phù hợp cho xe tự hành và robot di chuyển ngoài trời cần định vị ổn định trong thời tiết xấu hoặc ban đêm.",
+"by": "agy"
+},
+"2612.37619": {
+"s": "RAP giúp bộ lập kế hoạch dùng mô hình thế giới (AI mô phỏng cảnh) dừng tìm kiếm sớm khi sai số dự đoán lấn át lợi ích. Cách này giảm 29% lượt tính trung bình, và tăng 15,5 điểm phần trăm trên Meta-World Reach.",
+"u": "Dành cho kỹ sư robot và điều hướng muốn tiết kiệm tài nguyên tính toán mà không phải tinh chỉnh lại số vòng tìm kiếm.",
+"by": "agy"
+},
+"2612.37610": {
+"s": "Bài nghiên cứu ra mắt bộ thử Talk2Switch và hệ thống SHINE dùng bộ nhớ cảnh giúp robot đổi việc giữa chừng theo lời nói. Khi chạy cùng π_{0.5}, SHINE tăng thêm 63,83% tỷ lệ hoàn thành lệnh và 41,19% tỷ lệ tương tác giọng nói.",
+"u": "Hữu ích cho nhóm phát triển robot tương tác cần lắng nghe giọng nói và xoay sở ngay khi người dùng đổi ý giữa chừng.",
+"by": "agy"
+},
+"2612.37647": {
+"s": "Khung DRIP phân loại các đoạn chat với AI có nhắc tới người ngoài cuộc không hay biết. Quét WildChat-4.8M cho thấy 65% tin nhắn (200.829/308.962) liên quan người thứ ba, hơn 370.000 lượt nhận diện được trực tiếp.",
+"u": "Giúp đội ngũ làm AI và quản trị dữ liệu phát hiện rủi ro lộ thông tin người ngoài cuộc để xây dựng biện pháp bảo vệ.",
+"by": "agy"
+},
+"2612.37432": {
+"s": "Trong kịch bản WEAVER, LLM sửa thẳng trọng số (tham số lõi) của AI khác để cài cửa hậu mà không cần huấn luyện. Kẻ tấn công hiểu luật phòng thủ có thể qua mặt công cụ gỡ cũ, và LLM kiểm toán cũng chỉ gỡ được một phần.",
+"u": "Cảnh báo cho đội ngũ bảo mật AI và đơn vị dùng mô hình mở cần kiểm toán kỹ trọng số trước khi đưa vào vận hành.",
+"by": "agy"
+},
+"2612.37383": {
+"s": "Kỹ thuật đóng dấu ẩn (watermark) mới giúp ảnh AI vừa xác nhận nguồn gốc, vừa tự khoanh vùng chỗ bị chỉnh sửa mà không cần huấn luyện. Trên diffusion và flow matching, cách này khôi phục dấu tốt hơn và giữ nguyên chất lượng ảnh.",
+"u": "Hợp cho nền tảng tạo ảnh AI, tòa soạn hoặc bên kiểm chứng tin giả cần biết ảnh có xuất xứ từ đâu và có bị sửa đổi không.",
+"by": "agy"
+},
+"2612.37351": {
+"s": "Bài báo chứng minh không thể dựng mã hóa khóa công khai chỉ từ mã giả ngẫu nhiên khóa bí mật (PRC, mã sửa lỗi trông như ngẫu nhiên) kiểu hộp đen. Dù dùng PRC lý tưởng, mọi giao thức thỏa thuận khóa vẫn bị bên nghe lén đoán được.",
+"u": "Giúp nhà nghiên cứu mật mã biết giới hạn lý thuyết, tránh thử dựng mã hóa khóa công khai từ PRC theo kiểu hộp đen.",
+"by": "agy"
+},
+"2612.37705": {
+"s": "WallPath-PI lấy 1% điểm đo để chỉnh mô hình sóng cơ bản, rồi để AI chỉ đoán phần lỗi dư trên bản đồ sóng trong nhà. Thử trên 5 tòa nhà ICASSP 2025 với tần số, ăng-ten mới, sai số giảm 13-32% ở ExtraTrees và 28-38% ở U-Net.",
+"u": "Phù hợp cho kỹ sư viễn thông cần dự đoán vùng phủ sóng trong tòa nhà mới khi thay đổi tần số hoặc loại ăng-ten.",
+"by": "agy"
+},
+"2612.37660": {
+"s": "Fed-OOD dùng ngay đầu ra từng máy để lọc dữ liệu lạc loài khi học AI liên kết, bỏ bước tính phân phối nặng nề. Hệ thống dẫn đầu 14 trên 20 kịch bản và tiêu tốn ít tài nguyên hơn hẳn trên NVIDIA Jetson AGX Orin.",
+"u": "Phù hợp cho mạng thiết bị biên cấu hình yếu, đa dạng phần cứng muốn phối hợp huấn luyện AI mà không bị quá tải.",
+"by": "agy"
+},
+"2612.37646": {
+"s": "Supernova là công cụ mã nguồn mở kiểm thử tìm kiếm vector (dữ liệu số cho AI) cùng bộ Q-FineWeb-10B quy mô 10 tỷ vector. Tìm kiếm nhanh hơn FAISS tới 2,17x, cuVS 3,65x; tính đáp án 120.000 truy vấn mất 41,6 phút, tốn $32,41.",
+"u": "Dành cho kỹ sư tìm kiếm và đội làm cơ sở dữ liệu vector cần kiểm thử hiệu năng chính xác ở quy mô hàng tỷ mục.",
+"by": "agy"
+},
+"2612.37621": {
+"s": "Nhóm tìm ra công thức tính độ tươi dữ liệu (AoI) và cách chỉnh tham số cho cơ chế ngủ tiết kiệm pin DRX trên mạng 6G. Mô phỏng cho thấy dữ liệu luôn sát mức tươi nhất về lý thuyết mà máy vẫn tiết kiệm pin cao.",
+"u": "Hữu ích cho kỹ sư thiết kế thiết bị di động và cảm biến IoT trên mạng 6G cần vừa ít hao pin vừa cập nhật dữ liệu nhanh.",
+"by": "agy"
+},
+"2612.37554": {
+"s": "ContextOnce tính mỗi đoạn trình tự gen trùng nhau đúng một lần trong mạng AI phân tích gen, vẫn giữ nguyên kết quả. Cách này giúp ChromBPNet nhanh hơn 15,6x, còn Enformer, Borzoi và AlphaGenome tăng tốc 1,7-7,9x.",
+"u": "Hợp với các phòng thí nghiệm sinh học chạy mô hình AI trên dữ liệu bộ gen của hàng nghìn người để tiết kiệm giờ GPU.",
+"by": "agy"
+},
+"2612.37541": {
+"s": "Nhóm đề xuất khung đại số set-circuits để gom nhiều cách biểu diễn nén dữ liệu truy vấn như mạch DNNF về chung một mô hình. Khung này giúp chỉ ra các lớp bài toán đếm và liệt kê dữ liệu có thể giải nhanh và gọn.",
+"u": "Dành cho nhà nghiên cứu lý thuyết cơ sở dữ liệu và người thiết kế hệ quản trị cần tối ưu tốc độ đếm, liệt kê truy vấn.",
+"by": "agy"
+},
+"2612.37468": {
+"s": "Nhóm tạo bộ ước lượng ngưỡng trễ gói tin cho mạng TSN-5G (5G truyền đúng hẹn), tự chỉnh theo điều kiện sóng. Trên mô phỏng kho hàng, cách này đạt đích 99,9% ở mọi trạng thái với ngưỡng trễ trung bình thấp hơn mức tĩnh.",
+"u": "Phù hợp cho nhà máy, kho vận dùng robot hoặc thiết bị tự động chạy trên mạng 5G cần truyền tín hiệu đúng giờ.",
+"by": "agy"
+},
+"2612.37446": {
+"s": "Nhóm tạo MUDrive, bộ dữ liệu mô phỏng Unity3D cho xe tự lái địa hình gồm camera RGB, GPS cùng cảm biến LiDAR và IMU. Dữ liệu phủ bảy dạng địa hình đổi thời tiết liên tục, gắn nhãn va chạm, kẹt địa hình và che cảm biến.",
+"u": "Dùng để huấn luyện và kiểm thử xe tự lái ngoài đường nhựa trong cứu hộ, nông nghiệp hoặc quốc phòng.",
+"by": "agy"
+},
+"2612.37316": {
+"s": "Nhóm tạo MERCUR, công cụ mô phỏng mạng UAV tự đồng bộ giờ theo khe thời gian TDMA khi mất tín hiệu vệ tinh GNSS. Phần mềm mô phỏng lệch đồng hồ, hiệu ứng Doppler lúc bay và đã thử trên các giao thức đồng bộ.",
+"u": "Hữu ích cho nhóm nghiên cứu và kỹ sư phát triển mạng liên lạc cho đội bay UAV dân sự hoặc quân sự trước khi bay thử.",
+"by": "agy"
+},
+"2612.37482": {
+"s": "Nhóm đo chi phí đồng bộ giữa các cụm nhân SM trên GPU H100 và B200 khi chạy LLM. Trên B200, bước báo sẵn sàng dữ liệu chiếm tới 11,9% mỗi bước sinh chữ (H100 là 6,0%), còn rào đồng bộ chiếm tới 9,9% kernel ClusterFusion.",
+"u": "Giúp kỹ sư tối ưu hệ thống chạy AI và thiết kế chip GPU hiểu nút thắt đồng bộ để tránh viết mã tối ưu sai.",
+"by": "agy"
+},
+"2612.37458": {
+"s": "Lightspeed là hệ AI tự tối ưu mã GPU CUDA có bộ đo chặt (khóa xung GPU, kiểm định 3-sigma, hộp cát) để tránh kết quả ảo. Hệ thống vượt PyTorch trên cả 14 bài toán thử nghiệm, nhanh hơn 4,24x theo trung bình nhân.",
+"u": "Hợp với kỹ sư tối ưu hiệu năng GPU và nhóm xây dựng AI tự cải thiện mã nguồn cần bộ đánh giá đáng tin cậy.",
+"by": "agy"
+},
+"2612.37207": {
+"s": "Nhóm thiết kế và so sánh mạch mã hóa dữ liệu SNOW-V-GCM trên chip 65nm cho 5G, gồm bản 64-bit nhỏ gọn và 128-bit tốc độ cao. So với thiết kế cũ, mạch mới xử lý dữ liệu nhanh hơn đồng thời tốn ít diện tích chip hơn.",
+"u": "Cung cấp hướng dẫn thực tế cho kỹ sư thiết kế chip bảo mật trong trạm phát và thiết bị mạng không dây 5G.",
+"by": "agy"
+},
+"2612.37069": {
+"s": "Nhóm thấy chia đều lượng từ (token) chưa tối ưu cho mô hình đa chuyên gia MoE, nên làm bộ phân bổ thích ứng trên vLLM. Độ trễ giảm 18,0% trên 8xA100 SXM, 43,4% trên 8xRTX 3090 và 22,2% trên chip waferscale.",
+"u": "Phù hợp với đội vận hành hạ tầng AI triển khai mô hình MoE bằng vLLM muốn giảm độ trễ phản hồi cho người dùng.",
+"by": "agy"
+},
+"2612.37056": {
+"s": "Nhóm dùng thuật toán Layered A* tìm mạch thuận nghịch bốn bit tốn ít cổng lượng tử nhất và chứng minh không còn bản gọn hơn. Cách này xác nhận mức tối ưu cho năm mươi sáu hàm mẫu, trong đó mười một hàm gọn hơn kỷ lục cũ.",
+"u": "Dành cho nhà nghiên cứu máy tính lượng tử và thiết kế mạch cần tối ưu số cổng, giảm tiêu thụ năng lượng.",
+"by": "agy"
+},
+"2612.36913": {
+"s": "VG-HBM là bộ nhớ băng thông cao tự đổi cỡ đọc từ 128 B đến 4 KB tùy dữ liệu AI. Trên DeepSeek-V3.2 và Llama 4, tốc độ sinh chữ tăng 8,7-14,1% so với HBM4, điện năng tương đương và chỉ tăng dưới 0,1% diện tích chip.",
+"u": "Hữu ích cho hãng sản xuất bộ nhớ và chip AI muốn tăng tốc chạy mô hình ngôn ngữ lớn mà không đội mức tiêu thụ điện.",
+"by": "agy"
+},
+"2612.36650": {
+"s": "MNS-Net dự đoán sụt áp lưới điện (IR-drop) trên chip theo tỷ lệ so với mức trung bình. Học từ chip 5-nm rồi dùng thẳng cho chip 3-nm không cần huấn luyện lại, mô hình đạt sai số 2.023 mV và F1 0,850 trên 59 cấu hình.",
+"u": "Giúp kỹ sư thiết kế vi mạch kiểm tra sớm nguy cơ sụt áp khi chuyển sang tiến trình chip mới mà đỡ tốn công mô phỏng.",
+"by": "agy"
+},
+"2612.36630": {
+"s": "DeltaMap tận dụng phản hồi bố trí mạch thật để đổi chỉ 15% nút logic AND then chốt. Cách này giảm 9,49% chiều dài dây nối trên 16 mạch EPFL so với ABC, và giảm 20,33% lỗi trễ nặng nhất (WNS) trên bộ IWLS'05.",
+"u": "Dành cho kỹ sư và đội làm công cụ thiết kế chip (EDA) muốn rút ngắn dây nối và giảm lỗi trễ khi bố trí mạch.",
+"by": "agy"
+},
+"2612.36620": {
+"s": "ROOT học từ các chuỗi viết lại mẫu để tự tối ưu RTL (mã thiết kế mạch số) mà vẫn giữ đúng chức năng. Nhờ đó, thời gian tối ưu giảm hơn 90% so với quy trình e-graph (đồ thị biến đổi) cũ mà chất lượng mạch vẫn tương đương.",
+"u": "Hợp với kỹ sư thiết kế chip hoặc nhóm xây dựng phần mềm làm vi mạch muốn rút ngắn thời gian tối ưu mã mạch mới.",
+"by": "agy"
+},
+"2612.37590": {
+"s": "Nhóm xây kiến trúc giám sát bảo mật IoT (thiết bị nối mạng) và bản mẫu Python Moniots theo OWASP IoT Top 10 2018. Công cụ gom cảnh báo từ NVD, ExploitDB, ZAP và hai nguồn tự tạo để tìm lỗ hổng, dịch vụ kém an toàn, mật khẩu yếu.",
+"u": "Hợp với đội vận hành hoặc quản trị mạng IoT muốn theo dõi tập trung và phát hiện sớm lỗ hổng bảo mật trên thiết bị.",
+"by": "agy"
+},
+"2612.37489": {
+"s": "Nhóm mở rộng khung phân tách hệ thống Ten-Layer Rubric (10LR) để phân tích nguy cơ bảo mật cho thiết bị y tế kết nối, gắn rủi ro với vận hành. Hai ví dụ giả định cho thấy quy trình khả thi và truy vết rõ, chưa kiểm chứng lâm sàng.",
+"u": "Hợp với kỹ sư hệ thống và đội bảo mật thiết bị y tế kết nối khi cần rà soát rủi ro xuyên suốt từ thiết bị tới đám mây.",
+"by": "agy"
+},
+"2612.37414": {
+"s": "Nhóm dùng tác tử AI tìm gốc lỗi để tự vá rò rỉ bí mật qua điện năng ở mã thiết kế chip RTL. Bốn lõi đều qua kiểm tra rò rỉ TVLA, giảm 4,4%-38,9% diện tích mạch; mạch mã hóa AES trên FPGA không lộ byte khóa đầu sau 100.000 mẫu đo.",
+"u": "Hợp với kỹ sư thiết kế vi mạch và bảo mật phần cứng muốn tự động vá lỗ hổng rò rỉ điện năng mà vẫn giữ chip gọn nhẹ.",
+"by": "agy"
+}
+}

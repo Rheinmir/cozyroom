@@ -1826,3 +1826,9 @@
 - Sửa thêm: tiêu đề dài xuống dòng thay vì "…"; năm sao của GTA 5 không còn nằm dưới nút Tùy chỉnh; cột A–Z không che nút trộn bài và nút "Dài nhất" (trên iPhone SE mỗi chữ thấp hơn 44 px một chút khi có thanh phát); màn Đang phát trên iPhone lớn xoay ngang không còn bị bìa che nút đóng.
 - Kiểm tự động: FE-M03 (mới, giả lập tai thỏ), FE-M02 (375 px, mọi giao diện), FE-A18 (mở rộng). Tự kiểm: cả ba bắt được lỗi cũ.
 - Chưa xem trên iPhone thật. Không đụng database, không khởi động lại backend.
+
+## 2026-12-24 — fix — Agent tóm tắt bài ở tab arXiv và Top 10
+- Chủ nhà nhắc hai tab thiếu phần agent tóm tắt: trước đó chỉ có tóm tắt gốc tiếng Anh, dù đã được dặn "tổng hợp".
+- `frontend/scripts/papers-digest.py` (mới): agy, rồi codex, rồi Claude Sonnet viết "có gì mới" và "dùng vào việc gì". Con số không có trong bản gốc thì bỏ cả mục. Lượt đầu đều do agy đọc. Kết quả ở `frontend/public/bao/papers.json`.
+- Trang mở bằng bản tiếng Việt, bản gốc cách một lần bấm; bài chưa đọc giữ tóm tắt gốc. Luật mới FE-A23. FE-A21 nay chờ các ô của giao diện Microsoft xoay xong rồi mới đo (báo oan khi máy bận).
+- Hiện chạy tay, bài mới của ngày mai chưa tự có tóm tắt. Không đụng database, không khởi động lại backend. Xem [[231226-papers-arxiv-dair-fe]].

@@ -150,6 +150,11 @@
 .np-paper h3 { font-size: 19px; font-weight: 700; line-height: 1.28; text-wrap: pretty; }
 .np-paper .np-by { margin-top: 5px; }
 .np-paper > p:not(.np-by) { margin-top: 6px; font-size: 15px; }
+/* an agent read the paper: what is new, what it is good for, and who says so */
+.np-digest { display: grid; gap: 6px; margin-top: 6px; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.np-digest b { font-weight: 700; }
+.np-digest small { font-size: 13px; line-height: 1.4; color: var(--np-ink-2); }
+.np-rank .np-digest { font-size: 16px; }
 .np-paper:only-child { grid-column: 1 / -1; }
 .np-clip { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .np-acts { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: auto; }
@@ -182,6 +187,6 @@
   .np-rank:first-child { grid-column: 1 / -1; grid-template-columns: 150px minmax(0, 1fr); gap: 0 24px; padding: 4px 0 20px; }
   .np-rank:first-child .np-no { font-size: 168px; line-height: .8; }
   .np-rank:first-child h2 { font-size: clamp(30px, 3.1vw, 58px); line-height: 1.15; }
-  .np-rank:first-child > div > p { max-width: 62em; font-size: 18px; line-height: 1.5; }
+  .np-rank:first-child > div > :is(p, .np-digest) { max-width: 62em; font-size: 18px; line-height: 1.5; }
 }
 @media (min-width: 1500px) { .np-top { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
