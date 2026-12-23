@@ -390,6 +390,7 @@
   },
   "settings": {
     "theme": "Giao diện",
+    "theme_all": "Xem cả {{n}} giao diện",
     "language": "Ngôn ngữ",
     "lang_vi": "Tiếng Việt",
     "lang_en": "English",

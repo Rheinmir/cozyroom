@@ -266,7 +266,7 @@ const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' 
 const CHECKS = {
   'FE-A07 a field draws one outline': {
     bug: { css: '.sf{box-shadow:inset 0 0 0 1px #888!important}.sf .sf-input{border:1px solid #888!important}' },
-    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria', 'cyberpunk', 'noir'].flatMap(theme => [PHONE, DESKTOP].flatMap(device => ['/music/tracks', '/music/search?q=bai', '/notes', '/ai', '/system/tools'].map(async route => {
+    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'noir'].flatMap(theme => [PHONE, DESKTOP].flatMap(device => ['/music/tracks', '/music/search?q=bai', '/notes', '/ai', '/system/tools'].map(async route => {
       const bad = []
       const p = await open(route, { theme, device, bug, wait: firstOf[route] })
       for (const el of await p.locator(FIELDS).all()) {
@@ -301,7 +301,7 @@ const CHECKS = {
     }))).flat(),
   },
   'FE-A10 on a phone the first song starts in the top quarter of the screen': {
-    bug: { css: '.tl-chips{padding-bottom:120px!important}' },
+    bug: { css: '.tl-sort{margin-bottom:120px!important}' },
     run: async bug => {
       const p = await open('/music/tracks', { bug })
       const y = await p.locator('[data-track-row]').first().evaluate(e => Math.round(e.getBoundingClientRect().top))
@@ -310,7 +310,7 @@ const CHECKS = {
   },
   'FE-A11 mini-player text stays readable over the moving progress fill': {
     bug: { css: '.mini .mini-artist{color:rgba(128,128,128,.6)!important}' },
-    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria', 'cyberpunk', 'noir'].map(async theme => {
+    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'noir'].map(async theme => {
       const p = await open('/music/tracks', { theme, bug, player: true, wait: '.mini-artist' })
       await p.addStyleTag({ content: '.mini, .mini *{--pct:60%!important}' })
       const bad = []
@@ -394,7 +394,7 @@ const CHECKS = {
     run: async bug => {
       const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
       // one page per theme × device; "next" walks through the covers (light, dark, saturated, neon, half white/black, none)
-      const runs = ['tron', 'gothic', 'victoria', 'cyberpunk', 'noir'].flatMap(theme => [[theme, PHONE, ['light', 'dark', 'red', 'neon', 'split', 'none']], [theme, DESKTOP, ['light', 'red', 'none']]])
+      const runs = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'noir'].flatMap(theme => [[theme, PHONE, ['light', 'dark', 'red', 'neon', 'split', 'none']], [theme, DESKTOP, ['light', 'red', 'none']]])
       return (await Promise.all(runs.map(([theme, device, kinds]) => {
         const q = kinds.map(coverTrack)
         // frozen from the start: a spinning record + blur repainting in software-rendered pages starves the machine
@@ -431,7 +431,7 @@ const CHECKS = {
   },
   'FE-S04 an open row menu hides what is behind it': {
     bug: { css: '[data-sheet]{background:var(--no-such-token)!important}' },
-    run: async bug => (await Promise.all([...['tron', 'gothic', 'victoria', 'cyberpunk', 'noir'].map(t => [t, PHONE]), ['tron', DESKTOP]].map(async ([theme, device]) => {
+    run: async bug => (await Promise.all([...['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'noir'].map(t => [t, PHONE]), ['tron', DESKTOP]].map(async ([theme, device]) => {
       const p = await open('/music/tracks', { theme, device, bug })
       await p.locator('[data-track-row] [data-row-more]').first().click()
       const menu = p.locator('[data-sheet]').first()
@@ -692,7 +692,7 @@ const CHECKS = {
   'home: all 8 doors fit on one screen with a song loaded (laptop, iPhone), their text is readable in 3 themes, and they still open when the server gives no data': {
     bug: { css: '.home-tile{min-height:270px!important}.hub-line{color:#b99!important}' },
     run: async bug => (await Promise.all([
-      ...[{ viewport: { width: 1366, height: 768 } }, PHONE].flatMap(device => ['tron', 'gothic', 'victoria', 'cyberpunk', 'noir'].map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
+      ...[{ viewport: { width: 1366, height: 768 } }, PHONE].flatMap(device => ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'noir'].map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
         const bad = [], doors = [...document.querySelectorAll('.home-tile')], end = Math.min(...[...document.querySelectorAll('.pbar, .mini')].map(e => e.getBoundingClientRect().top).filter(Boolean), innerHeight)
         const lum = s => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, [r, g, b] = s.match(/[\d.]+/g).map(Number); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
         if (doors.length !== 8) bad.push(`${doors.length} doors, expected 8`)
@@ -810,29 +810,29 @@ const CHECKS = {
           await p.waitForSelector('.np-lead .photo.is-live', { timeout: 5000 }).catch(() => null)
           return [...(await p.locator('.np-lead canvas').count() && await moves(p) ? ['the photo moves although the system asks for less motion'] : []), ...(await p.locator('.np-motion').count() ? ['the motion button is shown although nothing moves'] : [])]
         }),
-        ...['tron', 'gothic', 'victoria', 'cyberpunk', 'noir'].flatMap(theme => ['/explore/news', '/explore/reports'].map((r, n) => withPage(r, { device: n ? DESKTOP : PHONE, theme, bug, wait: '.np-mast' }, async p => (await weak(p)).map(x => `${theme} ${r}: ${x}`)))),
+        ...['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'noir'].flatMap(theme => ['/explore/news', '/explore/reports'].map((r, n) => withPage(r, { device: n ? DESKTOP : PHONE, theme, bug, wait: '.np-mast' }, async p => (await weak(p)).map(x => `${theme} ${r}: ${x}`)))),
       ])).flat()
     },
   },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
   // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own
-  'FE-A17 Tron, Gothic, Victoria, Cyberpunk differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
+  'FE-A17 Tron, Gothic, Victoria, Cyberpunk, Dune, Wuxia differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
     bug: { css: ':root .home-tile::after{border-image:none!important}' },
     run: async bug => {
       const seen = {}, bad = []
-      await Promise.all([['tron'], ['gothic'], ['victoria'], ['cyberpunk'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
+      await Promise.all([['tron'], ['gothic'], ['victoria'], ['cyberpunk'], ['dune'], ['wuxia'], ['neomorphism', 'neomorphism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
         const got = await p.evaluate(async () => {
           await document.fonts.ready
           const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.svg/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
-          return { theme: document.documentElement.dataset.theme ?? 'tron', type: `${name} ${cs('.hub-music .hub-name').textTransform}`, loaded: document.fonts.check(`700 20px ${name}`), frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
+          return { theme: document.documentElement.dataset.theme ?? 'tron', type: `${name} ${cs('.hub-music .hub-name').textTransform}`, loaded: document.fonts.check(`700 20px ${name}`), soft: cs('.home-tile', 'x').boxShadow, frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
         })
-        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
+        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
         seen[saved] = got
         if (got.frame === 'none' || got.backdrop === 'none') bad.push(`${saved}: no ${got.frame === 'none' ? 'frame' : 'backdrop'}`)
         if (!got.loaded) bad.push(`${saved}: ${got.type} did not load`)
         if (got.clicks !== 'none') bad.push(`${saved}: the frame takes the clicks`)
       })))
-      for (const k of ['type', 'frame', 'backdrop']) if (new Set(Object.values(seen).map(s => s[k])).size < 4) bad.push(`two of the four themes share a ${k}: ${Object.values(seen).map(s => s[k]).join(', ')}`)
+      for (const k of ['type', 'frame', 'backdrop']) if (new Set(Object.values(seen).map(s => s[k])).size < 6) bad.push(`two of the six themes share a ${k}: ${Object.values(seen).map(s => s[k]).join(', ')}`)
       return bad
     },
   },
@@ -848,12 +848,19 @@ const CHECKS = {
     }, route)))))).flat(),
   },
   // 23/12/2026: "Trang chủ" and the room's name were two things side by side; the owner asked for one plate that turns over
-  'FE-A19 the nameplate of a room shows its name, turns into "Trang chủ" when pointed at or focused, keeps its width, and leads home': {
+  'FE-A19 the name of a room is plain words on one line with its pages, turns into "Trang chủ" when pointed at or focused, keeps its width, and leads home': {
     bug: { css: '.room-flip{transform:none!important}' },
     run: async bug => (await Promise.all(['/music/albums', '/explore/news', '/video', '/read/books', '/read/comics', '/notes', '/ai', '/system/tools'].map(route => withPage(route, { device: DESKTOP, bug, wait: '.room-home' }, async p => {
       const bad = [], plate = p.locator('.room-home')
       const side = () => plate.evaluate(e => { const r = e.getBoundingClientRect(), f = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.room-face'); return { text: f?.textContent ?? '', back: !!f?.matches('.room-back'), w: Math.round(r.width) } })
       const rest = await side()
+      const line = await p.evaluate(() => {
+        const base = e => { const n = document.createRange(), c = document.createElement('canvas').getContext('2d'), s = getComputedStyle(e); n.selectNodeContents(e); c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const r = n.getBoundingClientRect(), m = c.measureText('x'); return r.bottom - r.height * m.fontBoundingBoxDescent / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) }
+        const name = document.querySelector('.room-front .room-name'), tab = document.querySelector('.room-tab'), face = getComputedStyle(name.parentElement)
+        return { off: tab ? base(name) - base(tab) : 0, card: !/, 0\)$/.test(face.backgroundColor) || face.boxShadow !== 'none' }
+      })
+      if (Math.abs(line.off) > 1) bad.push(`${route}: the name stands ${line.off.toFixed(1)} px off the line of its pages`)
+      if (line.card) bad.push(`${route}: the name sits on a card`)
       if (rest.back || !rest.text) bad.push(`${route}: at rest the plate says "${rest.text}", not the name of the room`)
       await plate.hover(); await p.waitForTimeout(550)
       const on = await side()
@@ -884,7 +891,7 @@ const CHECKS = {
   },
   'FE-A21 an upright monitor is not a narrow laptop: no door taller than 1.4 of its width, nothing cut off, Now Playing keeps room for the lyrics': {
     bug: { css: '@media(min-width:900px){.hub{grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:1fr 1fr!important}.hub-music{grid-column:span 6!important}.hub-paper,.hub-films,.hub-books,.hub-comics{grid-column:span 3!important}.hub-notes,.hub-ai,.hub-system{grid-column:span 2!important}}' },
-    run: async bug => (await Promise.all([...['tron', 'gothic', 'victoria', 'cyberpunk', 'noir'].map(t => [t, 1080, 1830]), ['tron', 1200, 1920], ['noir', 1440, 2560]].map(([theme, width, height]) => withPage('/', { device: { viewport: { width, height } }, theme, bug, wait: '.home-tile' }, p => p.evaluate(at => {
+    run: async bug => (await Promise.all([...['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'noir'].map(t => [t, 1080, 1830]), ['tron', 1200, 1920], ['noir', 1440, 2560]].map(([theme, width, height]) => withPage('/', { device: { viewport: { width, height } }, theme, bug, wait: '.home-tile' }, p => p.evaluate(at => {
       const doors = [...document.querySelectorAll('.home-tile')], bad = doors.length === 8 ? [] : [`${at}: ${doors.length} doors`]
       for (const d of doors) {
         const r = d.getBoundingClientRect(), n = d.dataset.room
@@ -943,6 +950,23 @@ const CHECKS = {
       await sw.first().locator('button').nth(1).click()
       const theme = await p.evaluate(() => document.documentElement.dataset.theme)
       if (theme !== 'gothic') bad.push(`chose Gothic, but the theme is ${theme}`)
+      // six looks here, all of them in a window of their own; the last one can be chosen there and is then among the six
+      const few = await sw.first().locator('button').count()
+      if (few > 6) bad.push(`${few} looks in the short list, allowed 6`)
+      await p.locator('.set-all').click(); await p.waitForTimeout(400)
+      const all = p.locator('.theme-sheet .set-theme'), names = await all.evaluateAll(l => l.map(e => e.dataset.look))
+      if (names.length <= few) bad.push(`the full window shows ${names.length} looks`)
+      else {
+        const wide = await all.evaluateAll(l => l.filter(e => { const s = e.querySelector('span'), g = document.createRange(); g.selectNodeContents(s); return g.getBoundingClientRect().width > e.getBoundingClientRect().width + 1 }).map(e => e.dataset.look))
+        if (wide.length) bad.push(`names wider than their card: ${wide}`)
+        await all.last().click()
+        const last = await p.evaluate(() => document.documentElement.dataset.theme)
+        if (last !== names.at(-1)) bad.push(`chose ${names.at(-1)} in the full window, but the theme is ${last}`)
+      }
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200)
+      if (await p.locator('.theme-sheet').count()) bad.push('Esc does not close the full window')
+      await btn.click(); await p.waitForTimeout(400)
+      if (await p.locator('.home-sheet .set-theme[aria-pressed="true"]').count() !== 1) bad.push('the look in use is missing from the short list')
       await p.keyboard.press('Escape'); await p.waitForTimeout(200)
       if (await sw.count()) bad.push('Esc does not close them')
       return bad

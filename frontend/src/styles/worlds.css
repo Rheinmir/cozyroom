@@ -26,7 +26,9 @@
 :root[data-theme="victoria"] { --frame: url(./worlds/v-frame.svg); --frame-w: 40px; --frame-in: 12px; --orn: url(./worlds/v-orn.svg); --crest: url(./worlds/v-crest.svg); --crest-w: 80px; --crest-y: 6px; --fine: inset 0 0 0 1px #4b2c0b, inset 0 0 0 4px #c8923a, inset 0 0 0 5px #4b2c0b;
   --bar-edge: radial-gradient(circle at 50% 50%, #fbe5ae 0 2.4px, #5f3a10 2.9px 3.5px, transparent 4px) 0 0 / 44px 100%, linear-gradient(#4b2c0b 1px, #ecc678 1px 3px, #b9853a 3px 8px, #805019 8px 10px, #4b2c0b 10px); --bar-edge-h: 11px; }
 :root[data-theme="cyberpunk"] { --frame: url(./worlds/c-frame.svg); --frame-w: 34px; --frame-in: 4px; --crest: url(./worlds/c-crest.svg); --crest-w: 62px; --crest-y: 2px; --crest-x: 24%; --fine: inset 0 0 0 1px rgba(247, 225, 30, .6); --bar-edge: repeating-linear-gradient(-45deg, #f7e11e 0 9px, #0b0910 9px 18px); --bar-edge-h: 6px; }
-@media (max-width: 899px) { :root { --frame-w: 20px; --frame-in: 4px; --crest-w: 52px; --crest-y: 2px; } :root[data-theme="gothic"] { --frame-w: 27px; --frame-in: 9px; --crest-w: 52px; --crest-y: 3px; } :root[data-theme="victoria"] { --frame-w: 26px; --frame-in: 8px; --crest-w: 52px; --crest-y: 4px; } :root[data-theme="cyberpunk"] { --frame-w: 26px; --frame-in: 3px; --crest-w: 46px; } }
+:root[data-theme="dune"] { --frame: url(./worlds/d-frame.svg); --frame-w: 40px; --frame-in: 10px; --orn: url(./worlds/d-orn.svg); --crest: url(./worlds/d-crest.svg); --crest-w: 76px; --crest-y: 5px; --fine: inset 0 0 0 1px #5a3115, inset 0 0 0 3px #c48a4c; --bar-edge: repeating-linear-gradient(90deg, #5a3115 0 2px, transparent 2px 46px), linear-gradient(#e9b877 1px, #b87c40 1px 5px, #5a3115 5px); --bar-edge-h: 7px; }
+:root[data-theme="wuxia"] { --frame: url(./worlds/w-frame.svg); --frame-w: 40px; --frame-in: 14px; --paper-top: 18px; --crest: url(./worlds/w-crest.svg); --crest-w: 96px; --crest-x: 86%; --crest-y: 8px; --fine: inset 0 0 0 1px rgba(18, 52, 49, .55); --bar-edge: linear-gradient(#2c6a6b 3px, #d9c07a 3px 4px, transparent 4px); --bar-edge-h: 4px; }
+@media (max-width: 899px) { :root { --frame-w: 20px; --frame-in: 4px; --crest-w: 52px; --crest-y: 2px; } :root[data-theme="gothic"] { --frame-w: 27px; --frame-in: 9px; --crest-w: 52px; --crest-y: 3px; } :root[data-theme="victoria"] { --frame-w: 26px; --frame-in: 8px; --crest-w: 52px; --crest-y: 4px; } :root[data-theme="cyberpunk"] { --frame-w: 26px; --frame-in: 3px; --crest-w: 46px; } :root[data-theme="dune"] { --frame-w: 27px; --frame-in: 7px; --crest-w: 50px; --crest-y: 3px; --title-track: .07em; } :root[data-theme="wuxia"] { --frame-w: 27px; --frame-in: 9px; --paper-top: 13px; --crest-w: 64px; --crest-y: 5px; } }
 
 /* sheets and dialogs scroll inside, so their frame is a real border */
 :root:not([data-theme="noir"]) :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: calc(var(--frame-in) + 3px) solid transparent; border-image: var(--frame) 100 / var(--frame-w) stretch; border-radius: 0; background-clip: border-box; }
@@ -40,10 +42,14 @@
 :root[data-theme="gothic"] .app-shell::before { background: linear-gradient(rgba(11, 8, 9, .78), rgba(11, 8, 9, .78)), url(./worlds/g-bg.svg) center / cover; }
 :root[data-theme="victoria"] .app-shell::before { background: url(./worlds/v-paper.svg) center top / 200px; }
 :root[data-theme="cyberpunk"] .app-shell::before { background: linear-gradient(rgba(11, 9, 16, .93), rgba(11, 9, 16, .93)), url(./worlds/c-bg.svg) center / cover; }
+:root[data-theme="dune"] .app-shell::before { background: linear-gradient(rgba(230, 191, 138, .88), rgba(230, 191, 138, .88)), url(./worlds/d-bg.svg) center / cover; }
+:root[data-theme="wuxia"] .app-shell::before { background: linear-gradient(rgba(221, 231, 223, .92), rgba(221, 231, 223, .94)), url(./worlds/w-bg.svg) center / cover; }
 :root:not([data-theme="noir"]) .app-shell[data-home]::before { background: url(./worlds/t-bg.svg) center / cover; }
 :root[data-theme="gothic"] .app-shell[data-home]::before { background: url(./worlds/g-hall.svg) center / cover; }
 :root[data-theme="victoria"] .app-shell[data-home]::before { background: radial-gradient(90% 70% at 50% 0, rgba(255, 178, 92, .26), transparent 70%), radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(24, 6, 2, .6)), url(./worlds/v-wall.svg) center top / 200px; }
 :root[data-theme="cyberpunk"] .app-shell[data-home]::before { background: repeating-linear-gradient(rgba(11, 9, 16, .28) 0 1px, transparent 1px 3px), url(./worlds/c-bg.svg) center / cover; }
+:root[data-theme="dune"] .app-shell[data-home]::before { background: url(./worlds/d-bg.svg) center / cover; }
+:root[data-theme="wuxia"] .app-shell[data-home]::before { background: radial-gradient(420px 110px at 130px 34px, rgba(233, 240, 230, .97) 35%, rgba(233, 240, 230, 0)), url(./worlds/w-bg.svg) center / cover; }
 :root:not([data-theme="noir"]) .mu-hero { background: linear-gradient(to bottom, var(--cc-bg) 0, var(--cc-bg) calc(100% - 40px), transparent 100%); }
 
 /* ── bars ── room bar, player and phone dock belong to the theme, not to the cover that plays */
@@ -64,11 +70,12 @@
 
 /* ── controls ── one shape per theme */
 :root:not([data-theme="noir"]) :is(.ui-chip:not(.ui-chip--round), .ui-seg, .ui-tone .ui-seg, .ui-seg-btn, .ui-tone .ui-seg-btn, .pbar-x, .mu-hero-chip, .app-tab-ic, .pbar-cover, .mini-cover) { border-radius: var(--r-m); }
-:root:not([data-theme="noir"]) :is(.ui-chip, .room-face, .home-custom, .ui-btn--soft, .pbar-x, .ui-seg) { box-shadow: inset 0 0 0 1px var(--c-line-2); }
+:root:not([data-theme="noir"]) :is(.ui-chip, .home-custom, .ui-btn--soft, .pbar-x, .ui-seg) { box-shadow: inset 0 0 0 1px var(--c-line-2); }
 :root:not([data-theme="noir"]) .ui-chip[aria-pressed="true"], :root:not([data-theme="noir"]) .pbar-x[aria-pressed="true"] { box-shadow: none; }
 
-:root[data-theme="cyberpunk"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+:root:is([data-theme="cyberpunk"], [data-theme="dune"], [data-theme="wuxia"]) :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
 /* no round control on this street: one corner is cut off instead (discs, dots and portraits stay round) */
+:root[data-theme="dune"] :is(.ui-icon-btn, .as-react-btn, .as-field-box, .as-input, .as-ghost, .pbar-x, .ui-row-more, .npo-fav, .np-chip, .fav-pill, .ui-empty-ill, .nt-gate-ill, .rl-gate-ill, .ui-seg-btn) { border-radius: var(--r-m); }   /* cut stone */
 :root[data-theme="cyberpunk"] :is(.ui-icon-btn, .as-react-btn, .as-field-box, .as-input, .as-ghost, .pbar-x, .ui-row-more, .npo-fav, .np-chip, .fav-pill, .ui-empty-ill, .nt-gate-ill, .rl-gate-ill, .ui-seg-btn) { border-radius: 0; }
 :root[data-theme="cyberpunk"] .ui-btn--solid { background: linear-gradient(225deg, transparent 8px, var(--c-accent) 0); }   /* a background, not clip-path: clip-path would cut the focus ring off */
 :root[data-theme="cyberpunk"] .ui-icon-btn--solid { background: linear-gradient(225deg, transparent 9px, var(--c-ink) 0); }
@@ -88,6 +95,14 @@
 :root[data-theme="cyberpunk"] .home::before { content: none; }
 :root[data-theme="cyberpunk"] .home-top h1 { animation: w-flicker .9s steps(1) both; }
 @keyframes w-flicker { 0% { opacity: 0; } 12% { opacity: 1; transform: translateX(5px) skewX(-14deg); text-shadow: -4px 0 #ff2e88, 4px 0 #5ad8e6; } 22% { opacity: .2; } 34% { opacity: 1; transform: translateX(-3px); text-shadow: 3px 0 #ff2e88, -3px 0 #5ad8e6; } 46% { transform: none; text-shadow: none; } 62% { opacity: .35; } 70%, 100% { opacity: 1; } }
+/* Dune: one gust of sand crosses the desert behind the doors */
+:root[data-theme="dune"] .home::before { top: -10%; left: -100%; width: 100%; height: 120%; opacity: 1; box-shadow: none; background: repeating-linear-gradient(172deg, transparent 0 7px, rgba(255, 236, 200, .34) 7px 8px, transparent 8px 19px, rgba(122, 58, 18, .2) 19px 20px), linear-gradient(90deg, transparent, rgba(244, 208, 152, .8) 45%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, transparent); mask-image: linear-gradient(90deg, transparent, #000 45%, transparent); animation: w-sand 3.4s cubic-bezier(.4, 0, .5, 1) both; }
+@keyframes w-sand { from { transform: none; } 99% { opacity: 1; } to { transform: translateX(200%); opacity: 0; } }
+/* Wuxia: one stroke of the brush under the greeting, drawn once */
+:root[data-theme="wuxia"] .home::before { content: none; }
+:root[data-theme="wuxia"] .home-top h1 { position: relative; isolation: isolate; flex: 0 1 auto; margin-right: auto; }
+:root[data-theme="wuxia"] .home-top h1::after { content: ""; position: absolute; z-index: -1; left: -8px; right: -34px; bottom: -.16em; height: .42em; background: url(./worlds/w-stroke.svg) 0 / 100% 100% no-repeat; pointer-events: none; animation: w-brush .9s .25s cubic-bezier(.6, 0, .2, 1) backwards; }
+@keyframes w-brush { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 /* Gothic: the light from the rose window sways once */
 :root[data-theme="gothic"] .home::before { top: 18%; left: 28%; width: 44%; height: 82%; opacity: .7; background: linear-gradient(rgba(226, 178, 122, .22), transparent 75%); box-shadow: none; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: w-sway 5s ease-in-out both; }
 @keyframes w-sway { 0% { transform: rotate(-9deg); } 60% { transform: rotate(6deg); } 100% { transform: none; } }
@@ -117,6 +132,20 @@
 :root[data-theme="cyberpunk"] .hub-music .hub-name { color: #0b0910; }
 :root[data-theme="cyberpunk"] .hub-paper .hub-name { font-family: "Chakra Petch", var(--font-system); }
 :root[data-theme="cyberpunk"] .home-top h1 { color: #f7e11e; }
+:root[data-theme="dune"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { text-transform: uppercase; font-weight: 400; }
+:root[data-theme="dune"] .home-tile { background: linear-gradient(170deg, rgba(255, 246, 224, .55), transparent 45%), var(--plate); }
+:root[data-theme="dune"] .home-tile.hub-paper .hub-name { --title-track: .05em; font-family: var(--font-title); font-size: clamp(15px, 1.36vw, 27px); }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="dune"] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.7vw, 40px); } }
+/* the scroll: paper between two rollers whose ends stand out past it, so the paper keeps clear of the edge */
+:root[data-theme="wuxia"] .home-tile { background: linear-gradient(var(--plate), var(--plate)) center / calc(100% - var(--frame-w) * .4) calc(100% - var(--frame-w) * .4) no-repeat; filter: drop-shadow(0 10px 12px rgba(12, 40, 36, .34)); }
+:root[data-theme="wuxia"] .home-tile:not(.hub-paper) .hub-art { inset: calc(var(--frame-w) * .7) var(--d-in) calc(var(--d-in) + var(--hub-text)); }
+:root[data-theme="wuxia"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 800; }
+:root[data-theme="wuxia"] .home-tile.hub-paper .hub-name { font-family: var(--font-title); }
+:root[data-theme="wuxia"] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { background-clip: padding-box; }   /* no strip of paper outside the silk */
+:root[data-theme="wuxia"] .hub-paper .hub-crest { display: none; }   /* the tassel would hang over the paper's name */
+@media (max-width: 899px) { :root[data-theme="wuxia"] .home-tile.hub-paper .hub-name { font-size: min(15.5px, 4vw); letter-spacing: -.02em; white-space: nowrap; } }
+@media (max-width: 899px) { :root[data-theme="dune"] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; } :root[data-theme="dune"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+:root[data-theme="dune"] .hub-name { margin-right: calc(var(--title-track) * -1); }   /* the space after the last letter pushed the word off centre */
 :root:not([data-theme]) .home-tile { --cut: calc(var(--frame-w) * .72); background: linear-gradient(135deg, transparent var(--cut), var(--plate) 0) 0 0 / 51% 51% no-repeat, linear-gradient(225deg, transparent var(--cut), var(--plate) 0) 100% 0 / 51% 51% no-repeat, linear-gradient(45deg, transparent var(--cut), var(--plate) 0) 0 100% / 51% 51% no-repeat, linear-gradient(315deg, transparent var(--cut), var(--plate) 0) 100% 100% / 51% 51% no-repeat; }
 :root:not([data-theme="noir"]) .home-tile::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: var(--frame-w) solid transparent; border-image: var(--frame) 100 / var(--frame-w) stretch; }
 :root:not([data-theme="noir"]) .home-tile:not(.hub-paper) .hub-art { inset: var(--d-in) var(--d-in) calc(var(--d-in) + var(--hub-text)); overflow: hidden; }
@@ -139,6 +168,14 @@
 :root[data-theme="cyberpunk"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.75) contrast(.85); }
 :root[data-theme="cyberpunk"] .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #ff2e88, #7a2fd0); mix-blend-mode: color; }
 :root[data-theme="cyberpunk"] .hub-screen img { filter: saturate(1.1) contrast(1.08); }
+:root[data-theme="dune"] .hub-pic { filter: grayscale(1) brightness(.92) contrast(1.12); }
+:root[data-theme="dune"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.86); }
+:root[data-theme="dune"] .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(170deg, #eda45a, #c4601f); mix-blend-mode: color; }
+:root[data-theme="wuxia"] .hub-pic { filter: grayscale(1) brightness(.9) contrast(1.08); }
+:root[data-theme="wuxia"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.75) contrast(.84); }
+:root[data-theme="wuxia"] .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(170deg, #8a9f92, #45635d); mix-blend-mode: color; }
+:root[data-theme="wuxia"] .hub-screen img { filter: saturate(.86); }
+:root[data-theme="dune"] .hub-screen img { filter: sepia(.28) saturate(1.05); }
 /* pointing at a door: its frame lights up and the picture comes a little closer */
 @media (hover: hover) {
   :root:not([data-theme="noir"]) .home-tile::after { transition: filter var(--dur-base) var(--ease-out); }

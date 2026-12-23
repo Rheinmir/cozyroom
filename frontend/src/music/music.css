@@ -98,6 +98,8 @@
     .mu-alb:hover .ui-cover { transform: translateY(-3px); }
     .mu-alb:hover .mu-alb-t, .mu-art:hover .mu-art-n { text-decoration: underline; text-underline-offset: 3px; }
   }
+  /* a row carries 10 px of its own for the hover colour: hang that outside, so covers and letters stand under the title */
+  .mu-page > :is(.mu-vlist, .mu-sticky) { margin-left: -10px; width: calc(100% + 10px); }
   .mu-shead { padding: 12px 10px 4px; height: 40px; }
   .mu-sticky { height: 40px; margin-bottom: -40px; }
   .mu-has-scrub .mu-sticky, .mu-has-scrub .mu-vitem, .mu-has-scrub .ui-ph-row { padding-right: 64px; }

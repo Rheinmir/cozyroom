@@ -3,29 +3,28 @@
   display: flex; align-items: center; gap: var(--sp-5); min-width: 0; height: var(--room-h); padding: 0 var(--gutter);
   background: var(--c-bg); border-bottom: 1px solid var(--c-line); font-size: var(--fs-body); line-height: var(--lh-snug);
 }
-/* The nameplate: both sides lie in one grid cell, so it is as wide as the longer one and turning it moves nothing.
-   The link stands still and only the plate inside turns: the pointer never falls off it halfway. */
-.room-home { flex: none; display: block; height: var(--tap); border-radius: var(--r-pill); perspective: 420px; }
+/* The room's name, words only: no card, no line around it. Both sides lie in one grid cell, so the place is as wide as the
+   longer one and turning it moves nothing. The link stands still and only the words turn: the pointer never falls off halfway. */
+.room-home { flex: none; display: block; height: var(--tap); perspective: 420px; }
+.room-home:focus-visible { outline-offset: 4px; }
 .room-flip { display: grid; height: 100%; transform-style: preserve-3d; }
-.room-face {
-  grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border-radius: var(--r-pill);
-  background: var(--c-surface-2); color: var(--c-ink); font-weight: var(--fw-semibold); white-space: nowrap;
-  -webkit-backface-visibility: hidden; backface-visibility: hidden;
-}
-.room-face .ui-icon { width: 21px; height: 21px; }
-.room-back { padding: 0 18px 0 14px; }
-[data-flip] .room-back { transform: rotateX(180deg); background: var(--c-accent); color: var(--c-on-accent); }
+.room-face { grid-area: 1 / 1; display: flex; align-items: baseline; color: var(--c-ink); white-space: nowrap; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+/* an empty letter in the size of the page links: the name, whatever its face and size, stands on the same line as they do */
+.room-face::before { content: "\200b"; width: 0; line-height: var(--tap); }
+.room-face .ui-icon { align-self: center; width: 21px; height: 21px; margin-right: 8px; }
+.room-back { color: var(--c-accent); }
+[data-flip] .room-back { transform: rotateX(180deg); }
 [data-flip] .room-flip { transition: transform var(--dur-slow) var(--ease-out); }
 [data-flip]:focus-visible .room-flip { transform: rotateX(-180deg); }
 [data-flip]:active .room-flip { transition-duration: var(--dur-fast); }
-.room-name { flex: none; font-size: var(--fs-lead); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); white-space: nowrap; }
+.room-name { flex: none; font-size: var(--fs-lead); font-weight: var(--fw-heavy); line-height: 1; letter-spacing: var(--ls-tight); white-space: nowrap; }
 .room-gap { flex: 1; }
 .room-bar .sf { flex: none; width: clamp(200px, 20vw, 320px); }
 
 /* the row is its own offset parent: RoomTabs reads offsetLeft to centre the current page */
 .room-tabs { position: relative; flex: 1; min-width: 0; display: flex; gap: var(--sp-1); overflow-x: auto; overscroll-behavior-x: contain; }
 .room-tab {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); height: var(--tap); padding: 0 14px;
+  flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); height: var(--tap); line-height: var(--tap); padding: 0 14px;
   border-radius: var(--r-pill); color: var(--c-ink-2); font-weight: var(--fw-semibold); white-space: nowrap; -webkit-tap-highlight-color: transparent;
 }
 .room-tab[aria-current="page"] { background: var(--c-ink); color: var(--c-bg); }
@@ -33,7 +32,6 @@
 @media (hover: hover) {
   [data-flip]:hover .room-flip { transform: rotateX(-180deg); }
   .room-front .ui-icon { display: none; }   /* a finger cannot turn it over: there the little house stays next to the name */
-  .room-home:not([data-flip]):hover .room-face { background: var(--c-surface-3); }
   .room-tab:not([aria-current="page"]):hover { color: var(--c-ink); background: var(--c-surface-2); }
 }
 /* an upright screen (1080 px): seven music tabs still fit next to the search field */

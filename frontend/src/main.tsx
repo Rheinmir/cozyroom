@@ -7,6 +7,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/worlds.css'
 import './styles/noir.css'
+import './styles/neomorphism.css'
 import './i18n/i18n'
 
 const queryClient = new QueryClient()

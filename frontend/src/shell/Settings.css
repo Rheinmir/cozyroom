@@ -37,8 +37,25 @@
 .set-theme[data-look="victoria"] i::after { background: #f8ecd2; border-image: url(../styles/worlds/v-frame.svg) 100 / 22px stretch; }
 .set-theme[data-look="cyberpunk"] i { background: url(../styles/worlds/c-bg.svg) 12% 40% / 300px; }
 .set-theme[data-look="cyberpunk"] i::after { border-image: url(../styles/worlds/c-frame.svg) 100 / 20px stretch; }
+.set-theme[data-look="dune"] i { background: url(../styles/worlds/d-bg.svg) 62% 30% / 230px; }
+.set-theme[data-look="dune"] i::after { border-image: url(../styles/worlds/d-frame.svg) 100 / 20px stretch; }
+.set-theme[data-look="neomorphism"] i { background: #e4e9f1; }
+.set-theme[data-look="neomorphism"] i::after { inset: 13px 16px; border: 0; border-radius: 12px; background: #e4e9f1; box-shadow: 4px 4px 9px #aab7cb, -4px -4px 9px #fff; }
+.home-sheet .set-theme[data-look="neomorphism"] span { display: block; font-size: 11.5px; letter-spacing: -.03em; white-space: nowrap; }
+.set-theme[data-look="wuxia"] i { background: url(../styles/worlds/w-bg.svg) 92% 0 / 190px; }
+.set-theme[data-look="wuxia"] i::after { border-image: url(../styles/worlds/w-frame.svg) 100 / 20px stretch; }
 .set-theme[data-look="noir"] i { background: #0b0b0d; }
 .set-theme[data-look="noir"] i::after { border: 0; border-radius: 8px; background: linear-gradient(90deg, #e3a94f 0 48%, transparent 0 54%, #f7f3e9 0) 0 0 / 100% 58% no-repeat, linear-gradient(90deg, #d8cdb6 0 30%, transparent 0 36%, #f2d34b 0 64%, transparent 0 70%, #f4c6b8 0) 0 100% / 100% 32% no-repeat; }
 .set-theme[aria-pressed="true"] { color: var(--c-ink); font-weight: var(--fw-heavy); }
 .set-theme[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--c-surface-1), 0 0 0 4px var(--c-accent); }
+.set-all { width: 100%; margin-top: 12px; }
+/* all looks: the same cards, larger */
+.theme-sheet .set-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 8px 10px 10px; }
+.theme-sheet .set-theme { font-size: var(--fs-body); }
+.theme-sheet .set-theme i { height: 104px; margin-bottom: 8px; }
+.theme-sheet .ui-sheet-cancel { position: sticky; bottom: 0; }
+@media (min-width: 900px) {
+  .ui-sheet.theme-sheet { width: min(860px, 100vw - 48px); }
+  .theme-sheet .set-themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (hover: hover) { .set-theme:hover { color: var(--c-ink); } }

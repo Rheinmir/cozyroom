@@ -8,7 +8,7 @@ import { Cover, Icon, Sheet, type IconName } from '../ui'
 import { LivePhoto } from '../paper/LivePhoto'
 import { dayOf, issuesQuery } from '../paper/paper'
 import { ROOMS, type RoomKey } from '../shell/rooms'
-import { ThemeSwitch, LanguageSwitch, LastfmSettings, BgSoundsList, InstallHint } from '../shell/Settings'
+import { ThemeGrid, ThemeSwitch, LanguageSwitch, LastfmSettings, BgSoundsList, InstallHint } from '../shell/Settings'
 import { useInstallState } from '../shell/installPrompt'
 import comicsPic from './hub/comics.svg'
 import notesPic from './hub/notes.svg'
@@ -95,7 +95,7 @@ export default function HomePage() {
   const { t } = useTranslation()
   const doors = useDoors()
   const install = useInstallState()
-  const [settings, setSettings] = useState(false)
+  const [sheet, setSheet] = useState<'' | 'settings' | 'themes'>('')
   const btn = useRef<HTMLButtonElement>(null)
   const h = new Date().getHours()
   const greeting = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
@@ -104,7 +104,7 @@ export default function HomePage() {
     <div className="home">
       <header className="home-top">
         <h1>{t(`hub.greeting_${greeting}`)}</h1>
-        <button type="button" ref={btn} className="home-custom" aria-label={t('shell.appearance')} aria-haspopup="dialog" aria-expanded={settings} onClick={() => setSettings(true)}>
+        <button type="button" ref={btn} className="home-custom" aria-label={t('shell.appearance')} aria-haspopup="dialog" aria-expanded={sheet !== ''} onClick={() => setSheet('settings')}>
           <Icon name="settings" /><span>{t('shell.appearance')}</span>
         </button>
       </header>
@@ -118,13 +118,14 @@ export default function HomePage() {
           </Link>
         ))}
       </nav>
-      <Sheet open={settings} onClose={() => setSettings(false)} label={t('shell.appearance')} cancelLabel={t('ui.close')} anchor={btn.current} className="home-sheet">
-        <SettingRow icon="sun" title={t('settings.theme')}><ThemeSwitch /></SettingRow>
+      <Sheet open={sheet === 'settings'} onClose={() => setSheet('')} label={t('shell.appearance')} cancelLabel={t('ui.close')} anchor={btn.current} className="home-sheet">
+        <SettingRow icon="sun" title={t('settings.theme')}><ThemeSwitch onAll={() => setSheet('themes')} /></SettingRow>
         <SettingRow icon="language" title={t('settings.language')}><LanguageSwitch /></SettingRow>
         <SettingRow icon="lastfm" title={t('settings.lastfm')} hint={t('settings.lastfm_hint')}><LastfmSettings /></SettingRow>
         <SettingRow icon="sound" title={t('settings.bg')} hint={t('settings.bg_hint')}><BgSoundsList /></SettingRow>
         {install !== 'none' && <SettingRow icon="install" title={t('settings.install')}><InstallHint /></SettingRow>}
       </Sheet>
+      <Sheet open={sheet === 'themes'} onClose={() => setSheet('')} label={t('settings.theme')} header={<h2>{t('settings.theme')}</h2>} cancelLabel={t('ui.close')} className="theme-sheet"><ThemeGrid /></Sheet>
     </div>
   )
 }

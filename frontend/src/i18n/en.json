@@ -390,6 +390,7 @@
   },
   "settings": {
     "theme": "Appearance",
+    "theme_all": "See all {{n}} looks",
     "language": "Language",
     "lang_vi": "Tiếng Việt",
     "lang_en": "English",

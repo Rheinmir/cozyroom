@@ -1,0 +1,77 @@
+/* Neomorphism: no frame, no picture behind the page. A thing you can press stands out of the sheet, a thing that is chosen, or
+   that you write in, lies in it. The letters keep full contrast (tokens.css); shadows never carry the meaning alone:
+   what is chosen also wears the accent colour. Loaded after worlds.css, whose door layout it uses. */
+:root[data-theme="neomorphism"] {
+  --lo: #b3bfd2; --hi: #ffffff;
+  --up: 8px 8px 18px var(--lo), -8px -8px 18px var(--hi); --up-s: 3px 3px 8px var(--lo), -3px -3px 8px var(--hi);
+  --down: inset 4px 4px 9px var(--lo), inset -4px -4px 9px var(--hi); --down-s: inset 2px 2px 5px var(--lo), inset -2px -2px 5px var(--hi);
+  --frame: none; --orn: none; --crest: none; --frame-in: 12px; --fine: 0 0 #0000; --bar-edge: none; --bar-edge-h: 2px; --plate: var(--c-bg);
+}
+@media (max-width: 899px) { :root[data-theme="neomorphism"] { --frame-in: 7px; } }
+:root[data-theme="neomorphism"] .app-shell::before { content: none; }
+
+/* bars, sheets, cards */
+:root[data-theme="neomorphism"] .room-bar { box-shadow: 0 7px 16px -9px var(--lo); z-index: 2; }
+:root[data-theme="neomorphism"] .pbar { box-shadow: 0 -7px 16px -9px var(--lo); }
+:root[data-theme="neomorphism"] .app-tabs { border-top-color: transparent; box-shadow: 0 -7px 16px -9px var(--lo); }
+:root[data-theme="neomorphism"] .mini { box-shadow: var(--up-s); }
+:root[data-theme="neomorphism"] .app-home-btn { background: var(--c-bg); color: var(--c-accent); border-color: transparent; box-shadow: var(--up-s), 0 8px 20px rgba(52, 66, 96, .3); }
+:root[data-theme="neomorphism"] :is(.ui-sheet, .ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), inset 1px 1px 0 var(--hi); }
+:root[data-theme="neomorphism"] :is(.viz-card, .mcp-card, .tr-card, .rl-card, .rl-stat, .rl-gate, .nt-gate, .nt-admin, .ms-spot, .aist-tile, .as-card, .as-lb, .aist-log, .cm-form) { box-shadow: var(--up-s); border-radius: var(--r-l); }
+:root[data-theme="neomorphism"] .nt-col { box-shadow: var(--down); }
+:root[data-theme="neomorphism"] .mu-scrub { box-shadow: var(--up-s); border-radius: 999px; }
+
+/* controls: out when they can be pressed, in while they are pressed or chosen */
+:root[data-theme="neomorphism"] :is(.ui-chip:not(.ui-chip--round), .pbar-x, .mu-hero-chip) { border-radius: 999px; }
+:root[data-theme="neomorphism"] :is(.ui-chip, .home-custom, .ui-btn--soft, .ui-icon-btn--soft, .pbar-x, .fav-pill, .as-react-btn) { background: var(--c-bg); border-color: transparent; box-shadow: var(--up-s); }
+:root[data-theme="neomorphism"] :is(.ui-chip, .home-custom, .ui-btn--soft, .ui-icon-btn--soft, .pbar-x):active { box-shadow: var(--down-s); }
+:root[data-theme="neomorphism"] .ui-tone :is(.ui-chip, .ui-btn--soft, .ui-icon-btn--soft, .mu-hero-chip) { background: color-mix(in srgb, #fff 34%, transparent); box-shadow: 3px 3px 8px var(--cc-sh), -2px -2px 6px rgba(255, 255, 255, .5); }
+:root[data-theme="neomorphism"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .pbar-x[aria-pressed="true"]) { background: var(--c-surface-2); color: var(--c-accent); box-shadow: var(--down-s); }
+:root[data-theme="neomorphism"] .ui-seg { background: var(--c-surface-2); border-radius: 999px; box-shadow: var(--down-s); }
+:root[data-theme="neomorphism"] .ui-seg-btn { border-radius: 999px; }
+:root[data-theme="neomorphism"] .ui-seg-btn[aria-pressed="true"] { background: var(--c-bg); color: var(--c-accent); box-shadow: 2px 2px 6px var(--lo), -1px -1px 3px var(--hi); }
+:root[data-theme="neomorphism"] .ui-btn--solid { box-shadow: 4px 4px 11px var(--lo), -3px -3px 8px var(--hi), inset 1px 1px 1px rgba(255, 255, 255, .28); }
+:root[data-theme="neomorphism"] .ui-icon-btn--solid { background: var(--c-accent); color: var(--c-on-accent); box-shadow: 5px 5px 13px var(--lo), -4px -4px 10px var(--hi), inset 1px 1px 1px rgba(255, 255, 255, .3); }
+:root[data-theme="neomorphism"] .app-tab[aria-current="page"] .app-tab-ic { background: var(--c-surface-2); color: var(--c-accent); box-shadow: var(--down-s); border-radius: 16px; }
+:root[data-theme="neomorphism"] .app-shell :is(.sf-input, .mcp-search, .sh-field, .mu-field, .as-field-box, .nt-gate input, .aist-log input) { box-shadow: var(--down-s); }
+:root[data-theme="neomorphism"] :is(.as-field-box, .as-input, .as-ghost) { border-radius: 24px; }
+:root[data-theme="neomorphism"] :is(.mcp-ic, .ui-empty-ill, .nt-gate-ill, .rl-gate-ill) { background: var(--c-bg); box-shadow: var(--down-s); }
+:root[data-theme="neomorphism"] :is(.set-vol input, .pbar-seek)::-webkit-slider-runnable-track { box-shadow: var(--down-s); }
+:root[data-theme="neomorphism"] .set-theme[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--c-bg), 0 0 0 5px var(--c-accent); }
+
+/* a row that scrolls sideways cuts what hangs over its edge: give the shadows room inside it, and take the room back outside */
+:root[data-theme="neomorphism"] :is(.nt-boards, .sh-tools, .mcp-cats, .tr-tiers, .aist-models, .rl-chips, .dc-stats) { padding-block: 10px 14px; }
+:root[data-theme="neomorphism"] :is(.dc-stats, .sh-tools, .tr-tiers) { margin-block: -10px 0; }
+:root[data-theme="neomorphism"] :is(.nt-boards, .rl-chips) { margin-block: -6px -2px; }
+:root[data-theme="neomorphism"] .mcp-cats { margin-block: 2px 2px; }
+:root[data-theme="neomorphism"] .aist-models { margin-block: -10px 0; }
+
+/* covers float on the sheet */
+:root[data-theme="neomorphism"] :is(.ui-cover--fluid, .mu-hero-cover, .np-cover)::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+:root[data-theme="neomorphism"] .mu-art .ui-cover { box-shadow: 0 0 0 4px var(--c-bg), 5px 5px 13px var(--lo), -5px -5px 13px 3px var(--hi); }
+
+/* Trang chủ: eight soft blocks, each with its picture sunk into it; they rise out of the sheet once when the page opens */
+:root[data-theme="neomorphism"] .home::before { content: none; }
+:root[data-theme="neomorphism"] .home-tile { border-radius: 28px; box-shadow: var(--up); animation: neo-rise .7s var(--ease-out) backwards; }
+@keyframes neo-rise { from { box-shadow: 0 0 0 var(--lo), 0 0 0 var(--hi); } }
+:root[data-theme="neomorphism"] :is(.home-tile::before, .home-tile::after) { content: none; }
+:root[data-theme="neomorphism"] .hub-crest { display: none; }
+:root[data-theme="neomorphism"] .home-tile:not(.hub-paper) .hub-art { border-radius: 18px; background: var(--c-surface-2); }
+:root[data-theme="neomorphism"] .home-tile .hub-art::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; box-shadow: inset 4px 4px 10px rgba(60, 76, 110, .42), inset -2px -2px 5px rgba(255, 255, 255, .26); }
+:root[data-theme="neomorphism"] .home-tile.hub-paper .hub-art::after { content: none; }
+:root[data-theme="neomorphism"] .hub-paper .photo { border-radius: 14px; box-shadow: none; }
+:root[data-theme="neomorphism"] .hub-paper .photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 4px 4px 10px rgba(60, 76, 110, .4), inset -2px -2px 5px rgba(255, 255, 255, .26); }
+:root[data-theme="neomorphism"] .home-tile.hub-paper .hub-name { font-size: clamp(18px, 1.72vw, 32px); }
+:root[data-theme="neomorphism"] .home-tile:active { box-shadow: var(--down); }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="neomorphism"] .home-tile.hub-paper .hub-name { font-size: clamp(22px, 2.8vw, 42px); } }
+@media (max-width: 899px) {
+  :root[data-theme="neomorphism"] .home-tile { --up: 5px 5px 11px var(--lo), -5px -5px 11px var(--hi); border-radius: 22px; }
+  :root[data-theme="neomorphism"] .home-tile:not(.hub-paper) .hub-art { border-radius: 16px; }
+  :root[data-theme="neomorphism"] .home-tile.hub-paper .hub-name { font-size: min(14px, 3.55vw); letter-spacing: -.035em; white-space: nowrap; }
+}
+@media (hover: hover) {
+  :root[data-theme="neomorphism"] .home-tile { transition: box-shadow var(--dur-base) var(--ease-out); }
+  :root[data-theme="neomorphism"] .home-tile:hover { box-shadow: 12px 12px 26px #a5b3c9, -10px -10px 22px var(--hi); }
+  :root[data-theme="neomorphism"] .home-tile:active { box-shadow: var(--down); }
+  :root[data-theme="neomorphism"] .room-tab:not([aria-current="page"]):hover { background: none; color: var(--c-accent); }
+}

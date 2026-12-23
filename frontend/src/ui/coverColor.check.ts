@@ -20,6 +20,9 @@ const tok: Record<ThemeName, Record<string, string>> = {
   tron: vars(block(/^:root\s*\{([\s\S]*?)\n\}/m)),
   gothic: vars(block(/:root\[data-theme="gothic"\]\s*\{([\s\S]*?)\n\}/)),
   cyberpunk: vars(block(/:root\[data-theme="cyberpunk"\]\s*\{([\s\S]*?)\n\}/)),
+  dune: vars(block(/:root\[data-theme="dune"\]\s*\{([\s\S]*?)\n\}/)),
+  neomorphism: vars(block(/:root\[data-theme="neomorphism"\]\s*\{([\s\S]*?)\n\}/)),
+  wuxia: vars(block(/:root\[data-theme="wuxia"\]\s*\{([\s\S]*?)\n\}/)),
   noir: vars(block(/:root\[data-theme="noir"\]\s*\{([\s\S]*?)\n\}/)),
   victoria: vars(block(/:root\[data-theme="victoria"\]\s*\{([\s\S]*?)\n\}/)),
 }

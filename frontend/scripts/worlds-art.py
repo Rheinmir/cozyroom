@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -89,10 +89,81 @@ svg('v-frame',300,300,framed(corner,edge),BR); svg('v-orn',300,300,framed(lambda
 Y,M,K='#f7e11e','#ff2e88','#0b0910'
 stripes=''.join(f'<path d="M{x} 296L{x+16} 280H{x+25}L{x+9} 296Z" fill="{Y}"/>' for x in range(204,268,18))
 svg('c-frame',300,300,f'<path d="M6 100V6H100M200 6H236L294 64V100M294 200V294H200M100 294H64L6 236V200M99 6H201M99 294H201M6 99V201M294 99V201" fill="none" stroke="{Y}" stroke-width="7"/><path d="M0 0H64V16H16V48H0Z" fill="{Y}"/><path d="M252 4L296 48" stroke="{M}" stroke-width="8"/><path d="M4 252L48 296" stroke="{M}" stroke-width="8"/><path d="M200 276H300V300H200Z" fill="{K}"/>{stripes}<path d="M200 278H294V232" fill="none" stroke="{Y}" stroke-width="4"/>')
+# Dune: a slab of sandstone, cut in steps at the corners; short upright cuts stand in groups along the edge
+D1='#c48a4c'; SAND=((0,3,.34),(3,19,1),(19,22,.42),(22,26,1.24))
+edge=lambda k:rails(D1,SAND,k,99.5,200.5)
+def corner(h,v,k):
+    m=(h+v)/2; step=''.join(f'<path d="M0 0H{a}V{b}H{b}V{a}H0Z" fill="{mul(D1,c*m)}"/>' for a,b,c in ((78,45,.36),(75,42,1.02)))
+    return arms(D1,SAND,h,v)+step+f'<path d="M4 71V4H71" fill="none" stroke="{mul(D1,1.22*m)}" stroke-width="2.6"/><path d="M14 54V14H54" fill="none" stroke="{mul(D1,.5)}" stroke-width="3"/>'
+svg('d-frame',300,300,framed(corner,edge))
+svg('d-orn',300,300,framed(lambda *a:'',lambda k:''.join(f'<path d="M{x} 6.5V15.5" stroke="{mul(D1,.42*k)}" stroke-width="3.4"/><path d="M{x+2.4} 6.5V15.5" stroke="{mul(D1,1.3)}" stroke-width="1.4"/>' for x in (124,132,140,148,156,164,172))))
 # ── crests: one ornament on the middle of a door's upper edge, 120x60, the edge of the door runs at y=30 ──
 CREST='width="120" height="60"'
 svg('t-crest',120,60,f'<g filter="url(#w)"><path d="M14 34H34L42 27H78L86 34H106" fill="none" stroke="{C}" stroke-width="2.4"/><path d="M47 33H73" stroke="#f2fdff" stroke-width="4.4" stroke-linecap="round"/><path d="M37 41H40M80 41H83" stroke="{H}" stroke-width="3" stroke-linecap="round"/></g>',GLOW.format(2.2),CREST)
 svg('g-crest',120,60,f'<path d="M22 50C38 46 50 34 60 14C70 34 82 46 98 50Z" fill="#1b1613" stroke="{mul(S1,1.1)}" stroke-width="3.2" stroke-linejoin="round"/><path d="{foil(60,37,10,3,-math.pi/2)}" fill="#8e2630" stroke="{S1}" stroke-width="2.2"/><path d="{leaf(60,17,-math.pi/2,16,4.6)}{leaf(60,14,-.35,13,3.8)}{leaf(60,14,math.pi+.35,13,3.8)}{leaf(45,36,-2.2,10,3)}{leaf(75,36,-.94,10,3)}{leaf(33,46,-2.1,9,2.8)}{leaf(87,46,-1.04,9,2.8)}" fill="{mul(S1,1.15)}"/>','',CREST)
+# the desert: a pale sun in the dust, a far city of blunt pyramids, dunes with one lit and one dark side, something long moving under the sand
+random.seed(23); b='<rect width="1920" height="1080" fill="url(#s)"/>'
+b+=''.join(f'<circle cx="1220" cy="236" r="{r}" fill="#fff0cd" opacity="{o}"/>' for r,o in ((420,.07),(330,.1),(262,.16)))+'<circle cx="1220" cy="236" r="206" fill="url(#o)"/><circle cx="640" cy="150" r="34" fill="#f6d3a0" opacity=".55"/><circle cx="652" cy="144" r="34" fill="#d58a49" opacity=".5"/>'
+b+=''.join(f'<path d="M{x} {y}h{w}" stroke="#ffe7bd" stroke-width="{h}" opacity="{o}"/>' for x,y,w,h,o in ((0,330,900,5,.16),(760,392,1160,7,.18),(260,446,1000,4,.16),(1100,300,820,3,.2)))
+def slab(x,w,h,t,c): return f'<path d="M{x} 560L{x+t} {560-h}H{x+w-t}L{x+w} 560Z" fill="{c}"/><path d="M{x+w-t} {560-h}L{x+w} 560H{x+w*.62:.0f}L{x+w*.66:.0f} {560-h}Z" fill="#8a4318" opacity=".2"/>'
+b+=slab(150,520,190,120,'#c57c40')+slab(330,250,262,62,'#bd7238')+slab(40,240,96,46,'#cb8547')+slab(610,190,120,36,'#c98144')+slab(1500,330,120,86,'#cb8547')
+b+=''.join(f'<path d="M{x} {y}v{h}" stroke="#7c3a14" stroke-width="5" opacity=".34"/>' for x,y,h in ((430,330,74),(446,330,74),(462,330,74),(270,410,46),(284,410,46),(676,470,40),(690,470,40)))
+def dune(y,amp,n,lit,dark,ph): # one ridge: blunt windward side, sharp crest, dark lee
+    xs=[-140+i*(2200/n)+random.uniform(-50,50) for i in range(n+1)]; tops=[y-amp*random.uniform(.55,1) for _ in xs]; d=f'M-200 1090V{y}'; sh=''
+    for i,(x,t) in enumerate(zip(xs,tops)):
+        nx=xs[i+1] if i<n else 2200; v=y+amp*random.uniform(.1,.35); mid=x+(nx-x)*.34
+        d+=f'L{f(x)} {f(t)}Q{f(x+(mid-x)*.35)} {f(t+(v-t)*.8)} {f(mid)} {f(v)}'+(f'Q{f(mid+(nx-mid)*.6)} {f(v)} {f(nx)} {f(tops[i+1])}' if i<n else '')
+        sh+=f'M{f(x)} {f(t)}Q{f(x+(mid-x)*.35)} {f(t+(v-t)*.8)} {f(mid)} {f(v)}C{f(mid-30)} {f(v+amp*.5)} {f(x+90)} {f(v+amp*1.1)} {f(x-40+ph)} {f(v+amp*1.9)}C{f(x+30)} {f(v+amp*.6)} {f(x-34)} {f(t+amp*.55)} {f(x)} {f(t)}Z'
+    return f'<path d="{d}V1090Z" fill="{lit}"/><path d="{sh}" fill="{dark}"/>'
+b+=dune(585,50,6,'#dc9a58','#b9682f',0)+'<rect y="430" width="1920" height="230" fill="url(#h)"/>'
+b+=dune(690,84,4,'#e2a563','#a9561f',20)
+b+='<path d="M1920 716C1700 690 1560 742 1380 722S1150 690 1040 716C1130 700 1250 728 1380 740S1720 724 1920 742Z" fill="#8f4516" opacity=".5"/><path d="M1920 708C1700 682 1560 734 1380 714S1150 682 1040 712" fill="none" stroke="#f7d29b" stroke-width="5" opacity=".7"/>'+''.join(f'<ellipse cx="{1040+random.randint(-60,70)}" cy="{704-random.randint(0,52)}" rx="{random.randint(16,44)}" ry="{random.randint(8,20)}" fill="#f3cd96" opacity=".3"/>' for _ in range(16))
+b+=dune(850,120,3,'#d98f4a','#8e4215',40)+dune(1010,110,2,'#c97a37','#6f3010',60)
+b+='<path d="'+''.join(f'M{-40+random.randint(0,90)} {y}'+''.join(f'q60 {random.randint(-9,9)} 120 0' for _ in range(17)) for y in range(960,1080,15))+'" fill="none" stroke="#7a3812" stroke-width="2" opacity=".22"/>'
+b+=''.join(f'<path d="M{x} {y}l-5 25h11zM{x-3} {y-3}a3.6 3.6 0 1 1 7 0z" fill="#3a1807"/><path d="M{x+3} {y+22}l{26+i} 9" stroke="#3a1807" stroke-width="3" opacity=".35"/>' for i,(x,y) in enumerate(((1500,800),(1532,806),(1566,809),(1604,815),(1634,818))))
+svg('d-bg',1920,1080,b,'<linearGradient id="s" x2="0" y2="1"><stop stop-color="#cd8043"/><stop offset=".3" stop-color="#e2a262"/><stop offset=".55" stop-color="#f0c48a"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop stop-color="#f3cb93" stop-opacity="0"/><stop offset=".6" stop-color="#f3cb93" stop-opacity=".7"/><stop offset="1" stop-color="#f3cb93" stop-opacity="0"/></linearGradient><radialGradient id="o"><stop stop-color="#fffaf0"/><stop offset=".8" stop-color="#fff0cf"/><stop offset="1" stop-color="#fbdca8"/></radialGradient>','preserveAspectRatio="xMidYMid slice"')
+svg('d-crest',120,60,''.join(f'<path d="M{60+s*8} {y}L{60+s*x} {y-5}L{60+s*(x-5)} {y+3.5}L{60+s*8} {y+8}Z" fill="{mul(D1,k)}" stroke="{mul(D1,.3)}" stroke-width="1.8"/>' for s in (-1,1) for x,y,k in ((58,32,1.05),(42,41,.82)))+f'<circle cx="60" cy="36" r="13.5" fill="#fff0cf" stroke="{mul(D1,.3)}" stroke-width="3"/><path d="M60 24.500A11.500 11.500 0 0 1 60 47.500A17 17 0 0 0 60 24.500Z" fill="#e9a95e"/>','',CREST)
+# Wuxia: a door is a hanging scroll: a rosewood roller with ivory ends above and below, blue-green silk around the paper
+SILK,WOOD,IVORY='#2c6a6b','#4a2017','#eadfbe'
+def roller(y): return rails(WOOD,((y,y+4,.5),(y+4,y+11,1.75),(y+11,y+27,1.1),(y+27,y+36,.6)),1,17,283)+''.join(f'<path d="M{x} {y+3}H{x+17}V{y+33}H{x}Z" fill="{IVORY}"/><path d="M{x} {y+24}H{x+17}V{y+33}H{x}Z" fill="#a8946a"/><path d="M{x+(14 if x<9 else 0)} {y}h3v36h-3z" fill="#22100b"/>' for x in (0,283))
+svg('w-frame',300,300,f'<path d="M20 40H280V262H20ZM42 74V262H258V74Z" fill="{SILK}" fill-rule="evenodd"/><path d="M42 262V74H258V262" fill="none" stroke="#d9c07a" stroke-width="3"/><path d="M27 262V44M273 262V44" stroke="#5f9a94" stroke-width="2"/>'+roller(12)+roller(252))
+svg('w-crest',120,60,f'<path d="M60 14V33" stroke="#7c1d14" stroke-width="2.4"/><circle cx="60" cy="37" r="5.6" fill="none" stroke="#17463f" stroke-width="5.4"/><circle cx="60" cy="37" r="5.6" fill="none" stroke="#a9dcc4" stroke-width="3.2"/><path d="M55.500 44H64.500L66 47H54Z" fill="#d9c07a"/><path d="M54.500 47H65.500L67.500 60H52.500Z" fill="#b32a1c"/><path d="M57 48L56 60M60 48V60M63 48L64 60" stroke="#741509" stroke-width="1"/>','',CREST)
+# one stroke of a dry brush: pressed down on the left, lifted on the right, bristles leave gaps
+random.seed(8); k=[]
+for i in range(26):
+    y=9+i*1.7; x0=random.uniform(2,16)+abs(i-10)*.7; x1=596-abs(i-9)**1.55*random.uniform(1.4,2.9)-random.uniform(0,34); w=random.uniform(1.7,3)
+    k.append(f'<path d="M{f(x0)} {f(y+4)}C{f(120)} {f(y-5)} {f(380)} {f(y+5)} {f(x1)} {f(y-3)}" stroke-width="{f(w)}"/>')
+svg('w-stroke',600,60,f'<g fill="none" stroke="#a5271a" stroke-linecap="round">{"".join(k)}</g>','','preserveAspectRatio="none"')
+# mountains in ink and blue-green: steep pillars that stand in mist, far ones pale, near ones dark; a red sun, a hut, cranes, a man in a boat
+random.seed(41); b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="1236" cy="150" r="104" fill="#c9402b" opacity=".82"/>'; gr=''
+def peak(cx,top,w,base,n,col,ink,detail): # a pillar: uneven steep sides, a broken crown; the foot dissolves
+    global gr
+    L,R=[],[]; steps=9
+    for i in range(steps+1):
+        u=i/steps; half=w*(.16+.34*u**.62)
+        L.append((cx-half*random.uniform(.86,1.12)-(w*.05 if i%3==1 else 0),top+(base-top)*u**1.15)); R.append((cx+half*random.uniform(.86,1.12)+(w*.05 if i%3==2 else 0),top+(base-top)*u**1.15+random.uniform(0,16)))
+    crown=[(cx-w*.08,top-w*.07),(cx+w*.02,top-w*random.uniform(.1,.16)),(cx+w*.1,top-w*.04)]
+    pts=L[::-1]+crown+R; gr+=f'<linearGradient id="p{n}" x2="0" y2="1"><stop stop-color="{ink}"/><stop offset=".22" stop-color="{col}"/><stop offset=".9" stop-color="{col}" stop-opacity="0"/></linearGradient>'
+    s=f'<path d="{P(pts,1)}" fill="url(#p{n})" stroke-linejoin="round"/>'
+    if detail: # dry strokes that follow the rock, darker on the right side
+        s+=f'<g fill="none" stroke="{ink}" stroke-linecap="round">'+''.join((lambda u,x,y:f'<path d="M{f(x)} {f(y)}q{random.randint(-7,7)} {random.randint(14,30)} {random.randint(-5,9)} {random.randint(36,78)}" stroke-width="{random.uniform(1.2,4.2):.1f}" opacity="{(.62-.5*u):.2f}"/>')(u,cx+w*(.16+.34*u**.62)*random.uniform(-.75,.92),top+(base-top)*u**1.15) for u in (random.uniform(.02,.66) for _ in range(detail)))+'</g>'
+        s+=''.join(pine(x,y+4,random.uniform(.7,1.25)*w/190) for x,y in [crown[1],crown[2],L[1],R[2],L[3]])
+    return s
+def pine(x,y,k): # flat layers of needles on a bent trunk
+    d=random.choice((-1,1)); return f'<path d="M{f(x)} {f(y)}q{f(d*9*k)} {f(-16*k)} {f(d*3*k)} {f(-36*k)}" fill="none" stroke="#10231f" stroke-width="{f(3.4*k)}"/><path d="'+''.join(f'M{f(x+d*o*k-r*k)} {f(y-h*k)}q{f(r*k)} {f(-9*k)} {f(2*r*k)} 0q{f(-r*k)} {f(5*k)} {f(-2*r*k)} 0z' for h,r,o in ((16,17,12),(25,20,-3),(34,15,8),(41,10,2)))+'" fill="#14302a"/>'
+i=0
+for lay in (((150,130,150,720),(420,70,120,700),(700,120,170,760),(980,60,130,720),(1420,96,150,740),(1700,60,140,720),(1880,140,150,760)),):
+    for c,tp,w,bs in lay: i+=1; b+=peak(c,tp,w,bs,i,'#a9c5bb','#8fb1a7',0)
+b+='<rect y="260" width="1920" height="420" fill="url(#m)"/>'
+for c,tp,w,bs in ((300,96,190,860),(610,44,150,820),(820,170,170,860),(1110,190,160,840),(1540,64,200,880),(1800,150,180,860)): i+=1; b+=peak(c,tp,w,bs,i,'#6fa098','#3f756f',26)
+b+='<rect y="430" width="1920" height="420" fill="url(#m)"/>'
+for c,tp,w,bs in ((60,60,230,980),(470,300,210,1000),(1350,330,230,1010),(1700,250,240,1000)): i+=1; b+=peak(c,tp,w,bs,i,'#2f6763','#123431',54)
+# the hut on the near cliff at the right
+b+='<g transform="translate(1690 212)"><path d="M-30 24V0H30V24M-10 24V2M10 24V2" fill="none" stroke="#10231f" stroke-width="4"/><path d="M-50 4Q-26 -4 0 -30Q26 -4 50 4Q26 0 0 0T-50 4Z" fill="#10231f"/><path d="M-36 26H36" stroke="#10231f" stroke-width="5"/></g>'
+b+='<rect y="760" width="1920" height="320" fill="url(#l)"/>'+''.join(f'<path d="M{x} {y}h{w}" stroke="#5d8d86" stroke-width="2.4" opacity="{o}" stroke-linecap="round"/>' for x,y,w,o in ((random.randint(0,1700),random.randint(900,1070),random.randint(60,320),random.uniform(.16,.4)) for _ in range(34)))
+b+='<g transform="translate(900 960)"><path d="M-92 2Q0 30 104 -8Q70 30 0 30T-92 2Z" fill="#10231f"/><path d="M8 14L16 -34Q22 -48 30 -34L36 12Z" fill="#1c3b36"/><path d="M4 -36L24 -54L44 -36Z" fill="#10231f"/><path d="M40 -66L58 40" stroke="#10231f" stroke-width="3"/></g>'
+b+=''.join(f'<path d="M{x-24*k} {y-6*k}Q{x-10*k} {y-15*k} {x} {y}Q{x+10*k} {y-16*k} {x+26*k} {y-9*k}Q{x+9*k} {y-7*k} {x+3*k} {y+5*k}L{x-3*k} {y+4*k}Q{x-9*k} {y-6*k} {x-24*k} {y-6*k}Z" fill="#17322d"/>' for x,y,k in ((930,64,1),(990,92,.8),(1046,70,.66),(880,104,.6)))
+svg('w-bg',1920,1080,b,gr+'<linearGradient id="s" x2="0" y2="1"><stop stop-color="#e9f0e6"/><stop offset=".6" stop-color="#dbe7de"/><stop offset="1" stop-color="#c3d6cc"/></linearGradient><linearGradient id="m" x2="0" y2="1"><stop stop-color="#e6efe5" stop-opacity="0"/><stop offset=".55" stop-color="#e6efe5" stop-opacity=".85"/><stop offset="1" stop-color="#e6efe5" stop-opacity="0"/></linearGradient><linearGradient id="l" x2="0" y2="1"><stop stop-color="#d2e1d8" stop-opacity="0"/><stop offset=".35" stop-color="#cfdfd6"/><stop offset="1" stop-color="#a9c6bc"/></linearGradient>','preserveAspectRatio="xMidYMid slice"')
 svg('c-crest',120,60,f'<path d="M4 14H104L116 26V46H4Z" fill="{Y}"/>'+''.join(f'<path d="M{x} 20V40" stroke="{K}" stroke-width="{w}"/>' for x,w in ((14,4),(20,2),(26,5),(33,2),(38,2),(44,5),(51,3),(57,2),(63,5),(70,2)))+f'<path d="M80 24H104M80 31H98M80 38H104" stroke="{K}" stroke-width="3"/>','',CREST)
 svg('v-crest',120,60,f'<path d="{leaf(40,33,math.pi+.12,36,8)}{leaf(42,29,math.pi+.5,26,7)}{leaf(42,38,math.pi-.3,24,6)}{leaf(80,33,-.12,36,8)}{leaf(78,29,-.5,26,7)}{leaf(78,38,.3,24,6)}" fill="{B1}" stroke="#4b2c0b" stroke-width="1.8"/><ellipse cx="60" cy="32" rx="25" ry="19" fill="#4b2c0b"/><ellipse cx="60" cy="32" rx="23" ry="17" fill="url(#b)"/><ellipse cx="60" cy="32" rx="16.5" ry="11.5" fill="#7d2418" stroke="#4b2c0b" stroke-width="2"/><path d="M50 27Q60 21 70 27" fill="none" stroke="#f3b79a" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>',BR,CREST)
 # ── arch heads: 200x190, opening left transparent ──

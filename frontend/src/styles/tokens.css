@@ -1,6 +1,6 @@
 /* ==================================================================
    Design tokens. Structure A1 "Bìa" (prototypes/redesign-2212), looks: prototypes/theme-worlds-2312/1-khung-cham.html.
-   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Noir (:root[data-theme="gothic|victoria|cyberpunk|noir"]). Frames, backdrops and
+   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|noir"]). Frames, backdrops and
    moving parts: worlds.css. theme.ts and the inline script in index.html set data-theme; keep the names in sync.
 
    Naming (every new component uses ONLY these; never a literal colour):
@@ -192,6 +192,102 @@
   --cc-sh: rgba(0, 0, 0, .7);
   --hub-screen: #4a1440; --hub-screen-2: #1c0d2b; --hub-shelf: #f7e11e;
   color-scheme: dark;
+}
+
+/* Dune: open desert at noon. Sand and sandstone, dark brown letters; the one cold colour is the blue of eyes that lived on spice. */
+:root[data-theme="dune"] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: .14em;
+  --r-xs: 1px; --r-s: 2px; --r-m: 2px; --r-l: 2px; --r-xl: 3px; --r-pill: 2px;
+  --c-bg: #e6bf8a;
+  --c-surface-1: #f0d9b0;
+  --c-surface-2: #dcb27a;
+  --c-surface-3: #d3a569;
+  --c-ink: #24120a;
+  --c-ink-2: #4c2a12;
+  --c-ink-3: #552f14;
+  --c-line: rgba(90, 46, 14, .24);
+  --c-line-2: rgba(90, 46, 14, .4);
+  --c-line-3: rgba(90, 46, 14, .6);
+  --c-accent: #123e85;
+  --c-on-accent: #fff3dc;
+  --c-danger: #821008;
+  --c-on-danger: #fff3dc;
+  --c-scrim: rgba(52, 22, 6, .6);
+  --c-glass: rgba(230, 191, 138, .95);
+  --c-tile-ring: rgba(90, 46, 14, .4);
+  --c-gloss: rgba(255, 240, 210, .18);
+  --c-skel: #d9ae74;
+  --c-skel-2: #e4c08c;
+  --sh-1: 0 1px 2px rgba(80, 36, 8, .26);
+  --sh-2: 0 2px 6px rgba(80, 36, 8, .24), 0 20px 44px -14px rgba(80, 36, 8, .6);
+  --amb-wash: linear-gradient(rgba(230, 191, 138, .1), rgba(230, 191, 138, .24));
+  --cc-sh: rgba(80, 36, 8, .42);
+  --hub-screen: #a8501c; --hub-screen-2: #4a1f0a; --hub-shelf: #8a5426;
+  color-scheme: light;
+}
+
+/* Neomorphism: one sheet of pale grey; things are pressed out of it or into it. The only colour is the accent, taken from the cover that plays. */
+:root[data-theme="neomorphism"] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: -.02em;
+  --r-xs: 8px; --r-s: 11px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px;
+  --c-bg: #e4e9f1;
+  --c-surface-1: #e4e9f1;
+  --c-surface-2: #dbe2ec;
+  --c-surface-3: #cfd8e5;
+  --c-ink: #1b2336;
+  --c-ink-2: #414c64;
+  --c-ink-3: #4a556e;
+  --c-line: rgba(52, 70, 104, .13);
+  --c-line-2: rgba(52, 70, 104, .24);
+  --c-line-3: rgba(52, 70, 104, .5);
+  --c-accent: #0b5f49;
+  --c-on-accent: #ffffff;
+  --c-danger: #a3122a;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(58, 70, 96, .5);
+  --c-glass: rgba(228, 233, 241, .96);
+  --c-tile-ring: rgba(52, 70, 104, .16);
+  --c-gloss: rgba(255, 255, 255, .3);
+  --c-skel: #d5dde8;
+  --c-skel-2: #e0e6ef;
+  --sh-1: 3px 3px 8px #b7c2d4, -3px -3px 8px #ffffff;
+  --sh-2: 10px 14px 34px rgba(52, 66, 96, .38);
+  --amb-wash: linear-gradient(rgba(228, 233, 241, .1), rgba(228, 233, 241, .24));
+  --cc-sh: rgba(52, 66, 96, .4);
+  --hub-screen: #b9c6da; --hub-screen-2: #8797b3; --hub-shelf: #b7c2d4;
+  color-scheme: light;
+}
+
+/* Wuxia: an ink and blue-green mountain scroll. Paper is pale celadon, ink is green-black; vermilion belongs to the sun, the tassels and the brush, never to a button (red there means delete). */
+:root[data-theme="wuxia"] {
+  --font-sans: Alegreya, var(--font-serif); --font-title: Alegreya, var(--font-serif); --title-scale: 1.08; --title-track: 0;
+  --r-xs: 2px; --r-s: 3px; --r-m: 4px; --r-l: 5px; --r-xl: 6px; --r-pill: 4px;
+  --c-bg: #dde7df;
+  --c-surface-1: #f0f4ea;
+  --c-surface-2: #cfdcd2;
+  --c-surface-3: #c2d2c7;
+  --c-ink: #10211d;
+  --c-ink-2: #324640;
+  --c-ink-3: #394e47;
+  --c-line: rgba(24, 62, 54, .18);
+  --c-line-2: rgba(24, 62, 54, .32);
+  --c-line-3: rgba(24, 62, 54, .55);
+  --c-accent: #0c5260;
+  --c-on-accent: #f7faf2;
+  --c-danger: #8f1c12;
+  --c-on-danger: #fff6ee;
+  --c-scrim: rgba(12, 32, 28, .56);
+  --c-glass: rgba(221, 231, 223, .95);
+  --c-tile-ring: rgba(24, 62, 54, .3);
+  --c-gloss: rgba(255, 255, 250, .2);
+  --c-skel: #cddbd1;
+  --c-skel-2: #dae5dc;
+  --sh-1: 0 1px 2px rgba(16, 46, 40, .2);
+  --sh-2: 0 2px 6px rgba(16, 46, 40, .2), 0 20px 44px -14px rgba(16, 46, 40, .55);
+  --amb-wash: linear-gradient(rgba(221, 231, 223, .1), rgba(221, 231, 223, .24));
+  --cc-sh: rgba(16, 46, 40, .4);
+  --hub-screen: #3f756f; --hub-screen-2: #123431; --hub-shelf: #6b3a28;
+  color-scheme: light;
 }
 
 /* Noir: the first dark look of the app, kept as it was: system type, round corners, no carving; colour comes from the

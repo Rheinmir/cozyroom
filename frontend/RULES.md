@@ -230,7 +230,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A04, FE-A05.
 - **Baseline:** < 24 px: comics 6 (nút lọc cao 21 px), ai 3. < 44 px: tracks 29, các trang khác 1–6.
 
-### FE-A06 — FE-A01 phải đạt ở cả năm giao diện (Tron, Gothic, Victoria, Cyberpunk, Noir)
+### FE-A06 — FE-A01 phải đạt ở cả tám giao diện (Tron, Gothic, Victoria, Cyberpunk, Dune, Neomorphism, Wuxia, Noir)
 - **Vì sao:** App có bốn giao diện; tới 23/12/2026 là dark, light, warm, nên baseline dưới đây dùng tên cũ. DESIGN.md đã ghi một lỗi thật: `#fff` viết cứng làm Spinner và CozyroomMark biến mất ở theme sáng. Màu phải lấy từ token (`var(--…)`), không viết cứng.
 - **Đo / ngưỡng:** FE-A01 = 0 khi chạy với `--theme gothic` và `--theme victoria`.
 - **Kiểm:** [máy] `fe-check --theme gothic|victoria|noir`. [cần viết] Lint ratchet: số màu literal trong CSS chỉ được giảm.
@@ -278,7 +278,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A13 — Thứ hiếm khi đổi thì gập lại
 - **Vì sao:** Nút đổi giao diện và ngôn ngữ từng chiếm hai hàng cố định ở thanh bên, dù gần như chỉ chọn một lần.
-- **Đo / ngưỡng:** Lúc mở app, Trang chủ không hiện hai nút này; bấm "Tùy chỉnh" thì hiện cả hai và dùng được (fail).
+- **Đo / ngưỡng:** Lúc mở app, Trang chủ không hiện hai nút này; bấm "Tùy chỉnh" thì hiện cả hai và dùng được. Chỗ này chỉ bày tối đa 6 giao diện, luôn có cái đang dùng; còn lại nằm sau nút "Xem cả … giao diện" (fail).
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 
 ### FE-A14 — Trang chủ là nơi chọn chức năng, không có menu dùng chung
@@ -300,8 +300,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Baseline:** 0 lỗi. Đạt.
 
 ### FE-A17 — Mỗi giao diện là một thế giới riêng, không chỉ đổi màu
-- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Tron, Gothic, Victoria, Cyberpunk phải nhận ra ngay từ một ảnh chụp.
-- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
+- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Tron, Gothic, Victoria, Cyberpunk, Dune, Wuxia phải nhận ra ngay từ một ảnh chụp.
+- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -311,9 +311,9 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
-### FE-A19 — Tên phòng và nút về Trang chủ là một bảng lật
+### FE-A19 — Tên phòng là chữ trơn, lật thành Trang chủ
 - **Vì sao:** Hai thứ đứng cạnh nhau tốn chỗ và rối. Chủ nhà muốn bình thường thấy tên phòng, rê chuột vào thì lật thành nút Trang chủ.
-- **Đo / ngưỡng:** Ở cả tám phòng trên máy tính: để yên thì hiện tên phòng, rê chuột hoặc chọn bằng bàn phím thì hiện Trang chủ, bề ngang không đổi, bấm là về (fail). Máy cảm ứng không rê được nên có thêm hình ngôi nhà cạnh tên.
+- **Đo / ngưỡng:** Ở cả tám phòng trên máy tính: để yên thì hiện tên phòng, rê chuột hoặc chọn bằng bàn phím thì hiện Trang chủ, bề ngang không đổi, bấm là về (fail). Chỉ có chữ, không thẻ, không viền (chủ nhà chốt 23/12/2026); chân chữ lệch chân chữ các mục bên cạnh tối đa 1 px. Máy cảm ứng không rê được nên có thêm hình ngôi nhà cạnh tên.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 

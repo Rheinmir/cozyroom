@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchLastfmStatus, type LastfmStatus } from '../api'
 import { API } from '../endpoints'
-import { setTheme, THEMES } from '../theme'
+import { setTheme, THEMES, type Theme } from '../theme'
 import { setLanguage, type Lang } from '../i18n/i18n'
 import { useBgSounds } from '../BgSoundsContext'
 import { Button, Chip, Icon, Segmented, useThemeName } from '../ui'
@@ -12,19 +12,28 @@ import './Settings.css'
 
 // Settings as small pieces: Trang chủ shows them all in the sheet behind "Tùy chỉnh".
 
-/** Tron · Gothic · Victoria · Cyberpunk · Noir (theme.ts), each with a small picture of itself. */
-export function ThemeSwitch() {
+/** Tron · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · Noir (theme.ts), each with a small picture of itself. */
+export function ThemeGrid({ list = THEMES }: { list?: Theme[] }) {
   const { t } = useTranslation()
   const theme = useThemeName()
   return (
     <div role="group" aria-label={t('settings.theme')} className="set-themes">
-      {THEMES.map(n => (
+      {list.map(n => (
         <button key={n} type="button" className="set-theme" data-look={n} aria-pressed={n === theme} onClick={() => setTheme(n)}>
           <i aria-hidden="true" /><span>{n[0].toUpperCase() + n.slice(1)}</span>
         </button>
       ))}
     </div>
   )
+}
+
+/** The short choice in "Tùy chỉnh": six looks, the one in use always among them; the rest is one click further (FE-A13). */
+export function ThemeSwitch({ onAll }: { onAll: () => void }) {
+  const { t } = useTranslation()
+  const theme = useThemeName()
+  // fixed while the sheet is open, so nothing moves under the pointer after a choice
+  const [list] = useState(() => { const six = THEMES.slice(0, 6); return six.includes(theme) ? six : [...six.slice(0, 5), theme] })
+  return <><ThemeGrid list={list} /><Button className="set-all" onClick={onAll}>{t('settings.theme_all', { n: THEMES.length })}</Button></>
 }
 
 /** VI · EN. Also keeps <html lang> in sync (i18n.ts, FE-I03). */

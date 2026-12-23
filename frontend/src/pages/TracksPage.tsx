@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { fetchTracks, trackArt } from '../api'
 import { usePlayer } from '../PlayerContext'
-import { Button, Chip, Cover, EmptyState, IconButton, PageHeader, SkeletonRows, TrackRow } from '../ui'
+import { Button, Cover, EmptyState, IconButton, PageHeader, Segmented, SkeletonRows, TrackRow } from '../ui'
 import { useDesktop } from '../shell/useDesktop'
 import { Scrubber } from '../music/Scrubber'
 import { sectioned } from '../music/sections'
@@ -72,9 +72,7 @@ export default function TracksPage() {
         count={tracks.length ? t('library.tracks_count', { n: nf.format(q ? shown.length : tracks.length) }) : undefined}
         actions={<IconButton icon="shuffle" label={t('music.shuffle_all')} variant="soft" onClick={shuffle} disabled={!ordered.length} />}
       />
-      <div className="tl-chips" role="group" aria-label={t('tracks.sort')}>
-        {SORTS.map(k => <Chip key={k} pressed={sort === k} onClick={() => setSort(k)}>{t(`tracks.sort_${k}`)}</Chip>)}
-      </div>
+      <Segmented className="tl-sort" label={t('tracks.sort')} value={sort} onChange={setSort} options={SORTS.map(k => ({ value: k, label: t(`tracks.sort_${k}`) }))} />
       {q && (
         <div className="mu-filter">
           <span>{t('music.filter_on', { q })}</span>

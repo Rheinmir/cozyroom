@@ -27,8 +27,8 @@ export function RoomTabs({ room }: { room: Room }) {
 }
 
 /**
- * Desktop (≥ 900 px): the one bar above a room. A nameplate (the room's name; pointed at, it turns over into the
- * Trang chủ button), the room's own pages, and search where the room has something to search. Other rooms are reached through Trang chủ, so the page keeps the whole width.
+ * Desktop (≥ 900 px): the one bar above a room. The room's name in plain words (pointed at, it turns over into the
+ * Trang chủ link), the room's own pages, and search where the room has something to search. Other rooms are reached through Trang chủ, so the page keeps the whole width.
  */
 export function RoomBar({ room }: { room?: Room }) {
   const { t } = useTranslation()
@@ -37,7 +37,7 @@ export function RoomBar({ room }: { room?: Room }) {
       <Link to={ROUTES.home} className="room-home" data-flip={room ? '' : undefined} aria-label={room ? `${t(room.label)}, ${t('rooms.back_home')}` : undefined}>
         <span className="room-flip">
           {room && <span className="room-face room-front"><Icon name="home" /><span className="room-name">{t(room.label)}</span></span>}
-          <span className="room-face room-back"><Icon name="home" /><span>{t('shell.home')}</span></span>
+          <span className="room-face room-back"><span className="room-name">{t('shell.home')}</span></span>
         </span>
       </Link>
       {room && room.pages.length > 1 ? <RoomTabs room={room} /> : <span className="room-gap" />}

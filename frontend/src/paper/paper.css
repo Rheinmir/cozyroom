@@ -14,6 +14,9 @@
 }
 :root[data-theme="gothic"] .np { --paper-bg: #15100e; --paper-ink: #efe3cf; --np-ink-2: #c4b49c; --np-line: rgba(226, 206, 176, .32); --np-mark: #b7852f; }
 :root[data-theme="cyberpunk"] .np { --paper-bg: #120d19; --paper-ink: #f6efd2; --np-ink-2: #cbbfd2; --np-line: rgba(247, 225, 30, .3); --np-mark: #d3216f; }
+:root[data-theme="dune"] .np { --paper-bg: #ecd3a6; --paper-ink: #24120a; --np-ink-2: #55301a; --np-line: rgba(90, 46, 14, .38); --np-mark: #1b4f9c; }
+:root[data-theme="neomorphism"] .np { --paper-bg: #e4e9f1; --paper-ink: #1b2336; --np-ink-2: #414c64; --np-line: rgba(52, 70, 104, .34); --np-mark: #2a62a8; }
+:root[data-theme="wuxia"] .np { --paper-bg: #e9efe4; --paper-ink: #10211d; --np-ink-2: #3a4e47; --np-line: rgba(24, 62, 54, .36); --np-mark: #a5271a; }
 :root[data-theme="noir"] .np { --paper-bg: #14110d; --paper-ink: #eee5d3; --np-ink-2: #c0b59f; --np-line: rgba(238, 229, 211, .3); --np-mark: #4a8ad0; }
 :root[data-theme="victoria"] .np { --paper-bg: #f5ead0; --paper-ink: #24140a; --np-ink-2: #573c20; --np-line: rgba(70, 40, 12, .36); --np-mark: #1f5a9a; }
 .np * { font-variant-numeric: lining-nums; }   /* the faces draw old-style figures otherwise: 385 looked like letters */
