@@ -13,7 +13,7 @@ task:
 **Tags:** trending, api, integration, be, fe
 **Proposed:** 2026-12-23
 **Nhánh:** `kiluz/fe-bia`
-**Bản xem thử:** "Điểm tin" ở `frontend/prototypes/trend-digest-2312/1-hai-cot.html`, "Báo cáo" ở `frontend/prototypes/trend-news-2312/1-trang-nhat.html`, "Phân tích" ở `frontend/prototypes/trend-bi-2312/3-ba-cot.html`. Mỗi thư mục có 3 bố cục trên cùng dữ liệu. Các vòng trước: `trend-clips-2312/` (chỉ chữ), `trend-media-2312/` (thêm hình).
+**Bản xem thử:** "Điểm tin" ở `frontend/prototypes/trend-paper-2312/1-kho-lon.html`, "Báo cáo" ở `frontend/prototypes/trend-news-2312/1-trang-nhat.html`, "Phân tích" ở `frontend/prototypes/trend-bi-2312/3-ba-cot.html`. Mỗi thư mục có 3 bố cục trên cùng dữ liệu. Các vòng trước: `trend-clips-2312/` (chỉ chữ), `trend-media-2312/` (thêm hình).
 **Hướng dẫn cho người đi scout:** [[231226-trend-scout-guide]]
 **Sequence diagram:** chưa render. Luồng nằm ở `## Render brief`.
 
@@ -28,6 +28,7 @@ Yêu cầu của chủ nhà ngày 23/12/2026, theo thứ tự:
 - "toàn text kéo kèm hình ảnh chart minh chứng nữa"
 - "cần 1 thứ ngon như Power BI và chỉ chạy phân tích lại nếu dự án thực sự có gì đó update"
 - "không muốn kiểu mất hết bài nữa mà mỗi ngày có bài mới như trang báo ấy"
+- "làm kiểu cổ cổ nghệ nghệ giống the New York Times hoặc vibe tương đương đi"
 - "bài hàng ngày nên là điểm tin thôi, specs github rồi báo cáo thì vẫn giữ nhé"
 
 ## Context
@@ -73,6 +74,22 @@ Yêu cầu của chủ nhà ngày 23/12/2026, theo thứ tự:
 | **1 Hai cột** | 9 / 19 / 3 | 2,1 / 4,0 | **CHỌN**: thấy hôm nay và các ngày trước cùng lúc, gọn nhất |
 | 2 Một cột | 4 / 6 / 3 | 4,4 / 6,1 | loại: dài gấp đôi, ngày cũ nằm tít bên dưới |
 | 3 Theo chủ đề | 6 / 8 / 3 | 3,4 / 6,6 | loại: tin quan trọng nhất bị lẫn vào nhóm |
+
+Vòng này chốt nội dung và độ dài. Phần nhìn được làm lại theo kiểu báo giấy cổ, bảng dưới.
+
+**Kiểu báo giấy cổ** (cùng 22 tin)
+
+| Bản | Tin thấy ở màn đầu, 1.366 / 1.920 px / điện thoại | Số màn phải cuộn, máy tính / điện thoại | Kết luận |
+|---|---|---|---|
+| **1 Khổ lớn** | 4 / 6 / 2 | 2,5 / 4,7 | **CHỌN**: giống trang nhất báo giấy nhất, thấy nhiều tin nhất trong 3 bản |
+| 2 Tít lớn | 1 / 1 / 2 | 3,0 / 4,8 | loại: đẹp nhưng màn đầu chỉ có một tin |
+| 3 Mục lục | 4 / 6 / 2 | 3,4 / 4,8 | loại: cột trái trống phần lớn |
+
+- Tên báo "Cozyroom Nhật Báo" (default). Phông Playfair Display cho tít, Newsreader cho chữ đọc; đều là phông tự do (OFL), đủ dấu tiếng Việt, tổng 9 file khoảng 157 KB, chỉ tải khi mở Xu hướng.
+- Đánh đổi: bản hai cột trước thấy 9 / 19 tin ở màn đầu, bản này 4 / 6. Đổi lấy phần nhìn chủ nhà muốn.
+- Ảnh hiện đen trắng có hạt in, rê chuột vào thì hiện màu. Làm bằng CSS nên không phải xử lý ảnh trên máy chủ.
+- Ba màu nền sáng, ấm, tối vẫn theo cài đặt của app. Báo cáo và Phân tích dùng chung kiểu này, bố cục giữ nguyên.
+- Phần còn lại của app không đổi.
 
 **Lấy tin tóm tắt ở đâu** (đã đọc và thử ngày 23/12/2026)
 - **A. Đọc thẳng RSS của báo, thêm nguồn AIHOT, giữ last30days và Techmeme** (CHỌN). RSS có sẵn tóm tắt và ảnh, không cần mã, không cài gì. 9 nguồn đọc xong trong 3 giây. AIHOT gom sẵn tin AI từ X, blog hãng và báo, có bản tiếng Anh, cho đọc 150 lần mỗi giờ.
@@ -214,7 +231,7 @@ Máy chủ chỉ gọi đúng `publish.x.com`. Trích dẫn từ trang khác lu�
 ## Plan
 - [ ] T1 Backend: thử lại khi lấy GitHub trending lỗi, cảnh báo khi danh sách đứng yên 3 ngày; so thay đổi trước khi gọi AI (`enricher/changes.go`, `enrich()`), kèm test Go
 - [ ] T2 Backend: `internal/api/trend_reports.go` nhận bài và hình theo Luật của trang báo, kiểm mã, đối chiếu X, kèm test Go
-- [ ] T3 Frontend: "Điểm tin" theo `trend-digest-2312/1-hai-cot.html` và "Báo cáo" theo `trend-news-2312/1-trang-nhat.html`
+- [ ] T3 Frontend: "Điểm tin" theo `trend-paper-2312/1-kho-lon.html` và "Báo cáo" theo `trend-news-2312/1-trang-nhat.html`
 - [ ] T4 Frontend: "Phân tích" theo `trend-bi-2312/3-ba-cot.html`; check trong `fe-ui-check.mjs` cho cả ba phần
 - [ ] T5 Kết nối: `scripts/trend-feeds.py` (gom RSS và AIHOT), `scripts/trend-push.py`, `scripts/trend-scout.sh`, bộ hẹn giờ trên máy này, tạo mã và secret k8s
 - [ ] T6 Triển khai, đăng số báo thật đầu tiên, theo dõi 3 sáng liền

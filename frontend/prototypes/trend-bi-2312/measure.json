@@ -2,7 +2,7 @@
  "pass": true,
  "variants": {
   "1-luoi-bieu-do.html": {
-   "sha": "350138b1cf7884e6",
+   "sha": "345e5e418d1e0ff2",
    "laptop": {
     "visuals": 6,
     "visualsFirst": 2,
@@ -12,7 +12,7 @@
     "claimsFirst": 4,
     "evidenceFirst": 2,
     "hidden": 0,
-    "screens": 3.3,
+    "screens": 3.4,
     "gap": 8,
     "overflow": 0
    },
@@ -22,10 +22,10 @@
     "visualGap": 8,
     "claims": 6,
     "evidence": 6,
-    "claimsFirst": 6,
+    "claimsFirst": 5,
     "evidenceFirst": 4,
     "hidden": 0,
-    "screens": 2.3,
+    "screens": 2.4,
     "gap": 8,
     "overflow": 0
    },
@@ -44,7 +44,7 @@
    }
   },
   "2-bang-va-ho-so.html": {
-   "sha": "e997d490f29b95bc",
+   "sha": "1d0022ef2909c396",
    "laptop": {
     "visuals": 5,
     "visualsFirst": 0,
@@ -54,7 +54,7 @@
     "claimsFirst": 2,
     "evidenceFirst": 0,
     "hidden": 0,
-    "screens": 3.3,
+    "screens": 3.4,
     "gap": 8,
     "overflow": 0
    },
@@ -67,7 +67,7 @@
     "claimsFirst": 2,
     "evidenceFirst": 1,
     "hidden": 0,
-    "screens": 2.3,
+    "screens": 2.4,
     "gap": 8,
     "overflow": 0
    },
@@ -86,7 +86,7 @@
    }
   },
   "3-ba-cot.html": {
-   "sha": "4e914aef79d088e6",
+   "sha": "062ed551e82b1291",
    "laptop": {
     "visuals": 6,
     "visualsFirst": 2,
@@ -96,7 +96,7 @@
     "claimsFirst": 5,
     "evidenceFirst": 2,
     "hidden": 0,
-    "screens": 2.9,
+    "screens": 3,
     "gap": 8,
     "overflow": 0
    },
@@ -109,7 +109,7 @@
     "claimsFirst": 6,
     "evidenceFirst": 4,
     "hidden": 0,
-    "screens": 2,
+    "screens": 2.1,
     "gap": 8,
     "overflow": 0
    },

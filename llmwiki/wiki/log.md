@@ -1733,3 +1733,7 @@
 
 - [[231226-trend-reports-be-fe]]: Xu hướng gồm Điểm tin (mỗi ngày, ngắn), Báo cáo (bài sâu, không ra mỗi ngày) và Phân tích (GitHub). Bản xem thử mới `trend-digest-2312/`, 3 bố cục.
 - [[231226-trend-scout-guide]]: gom tin bằng RSS và AIHOT, giữ last30days và Techmeme. Đã thử thật: gom 3 giây, agy viết 22 tin cho 3 ngày. Không cài thêm trang tin nào.
+
+## 2026-12-23 — propose (sửa) — Xu hướng theo kiểu báo giấy cổ
+
+- [[231226-trend-reports-be-fe]]: Điểm tin, Báo cáo và Phân tích dùng chung kiểu báo giấy. Bản xem thử mới `trend-paper-2312/`, 3 bố cục. Vẫn chờ duyệt.

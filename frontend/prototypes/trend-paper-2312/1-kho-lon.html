@@ -1,0 +1,405 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Khổ lớn</title><script>const q=new URLSearchParams(location.search).get('theme');if(q)document.documentElement.dataset.theme=q</script><style>/* ==================================================================
+   Design tokens, skin A1 "Bìa" (frontend/prototypes/redesign-2212/a-skins/a1-bia.html).
+   Themes: dark (default, :root) · light · warm (:root[data-theme="light|warm"]).
+   theme.ts and the inline script in index.html set data-theme; keep the 3 names in sync.
+
+   Naming (every new component uses ONLY these; never a literal colour):
+     --c-*    colour roles          --sp-*  spacing (4/8 grid)   --r-*   radii
+     --fs-* / --lh-* / --fw-*      type scale                    --sh-*  elevation
+     --dur-* / --ease-*            motion                        --z-*   layers
+     --safe-*                      iPhone safe areas             --cc-*  cover colour (set at runtime)
+   Contrast (WCAG, checked by src/ui/coverColor.check.ts against this file):
+     ink ≥ 13:1, ink-2 ≥ 6:1, ink-3 ≥ 4.5:1 on every surface level; accent and danger ≥ 4.5:1 as text
+     on every surface; on-accent / on-danger ≥ 4.5:1 on their fill.
+   ================================================================== */
+
+:root {
+  /* ── type ── system font = 0 bytes on iPhone (no download after a deploy, FE-P11) */
+  --font-sans: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", "WenQuanYi Zen Hei";
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-micro: 12px;     /* smallest text anywhere (tab labels, eyebrows) */
+  --fs-caption: 13px;   /* sub-lines on cards, times */
+  --fs-small: 14px;     /* row sub-line, links */
+  --fs-body: 15px;      /* default body */
+  --fs-title: 16px;     /* row title, sheet actions */
+  --fs-input: 17px;     /* inputs: ≥ 16 px or iOS zooms (FE-M01) */
+  --fs-lead: 19px;      /* card title */
+  --fs-h3: 22px;        /* section heading (phone) */
+  --fs-h2: 25px;        /* now-playing title (phone) */
+  --fs-h1: 30px;        /* page title (phone) */
+  --fs-display: 40px;   /* page title (desktop) */
+  --lh-title: 1.25;     /* ≥ 1.25: stacked Vietnamese diacritics (Ể, Ỗ) never clip */
+  --lh-snug: 1.3;
+  --lh-body: 1.45;
+  --lh-loose: 1.55;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800;
+  --ls-tight: -0.02em;  /* big titles */
+  --ls-caps: 0.09em;    /* uppercase eyebrows */
+
+  /* ── spacing: 4/8 grid ── */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+  --tap: 44px;          /* minimum touch target (FE-A05) */
+
+  /* ── radii ── */
+  --r-xs: 6px; --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px;
+
+  /* ── motion: transform/opacity only; durations drop to ~0 with prefers-reduced-motion ── */
+  --dur-fast: 150ms; --dur-base: 250ms; --dur-slow: 400ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.16, 1, .3, 1);
+
+  /* ── layers ── */
+  --z-content: 1; --z-sticky: 2; --z-sidebar: 10; --z-float: 15; --z-dock: 20;
+  --z-now: 40; --z-scrim: 60; --z-sheet: 61; --z-toast: 70;
+
+  /* ── shell sizes + iPhone safe areas (FE-M03) ── */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --tab-h: 60px; --mini-h: 66px; --bar-h: 92px; --side-w: 256px;
+  /* Desktop side margin of every page. Pages fill the window (more columns, not longer rows: see the
+     1800 px media queries); past 2304 px of content the margin grows, so a very wide screen stays centred. */
+  --gutter: max(48px, calc((100vw - var(--side-w) - 2304px) / 2));
+
+  /* ── colour: dark (default) ── */
+  --c-bg: #0b0b0d;            /* page canvas */
+  --c-surface-1: #141417;     /* cards, sheet, menu, sidebar */
+  --c-surface-2: #1e1e23;     /* fields, chips, pressed rows, nested zones */
+  --c-surface-3: #292930;     /* strongest fill: tracks of sliders, selected segment base */
+  --c-ink: #f6f5f2;           /* primary text */
+  --c-ink-2: #c3c1ba;         /* secondary text */
+  --c-ink-3: #9a9892;         /* tertiary text (still AA on surface-3) */
+  --c-line: rgba(255, 255, 255, .085);
+  --c-line-2: rgba(255, 255, 255, .14);
+  --c-line-3: rgba(255, 255, 255, .24);
+  --c-accent: #9fd5c6;        /* default; useCoverAccent() overrides it on <html> from the playing cover */
+  --c-on-accent: #0b0b0d;
+  --c-danger: #ff8b7e;
+  --c-on-danger: #0b0b0d;
+  --c-focus: var(--c-accent);
+  --c-scrim: rgba(0, 0, 0, .6);
+  --c-glass: rgba(14, 14, 17, .86);   /* tab bar / docked search (backdrop-filter behind it) */
+  --c-tile-ring: rgba(255, 255, 255, .09);
+  --c-gloss: rgba(255, 255, 255, .07);
+  --c-skel: #1d1d22; --c-skel-2: #26262c;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .35), 0 18px 40px -12px rgba(0, 0, 0, .7);
+  --amb-wash: linear-gradient(rgba(11, 11, 13, .06), rgba(11, 11, 13, .16));
+
+  /* ── cover colour: defaults until a cover tone is applied (coverToneStyle() sets these inline) ── */
+  --cc-bg: var(--c-surface-2); --cc-fg: var(--c-ink); --cc-mu: var(--c-ink-2);
+  --cc-g1: var(--c-surface-2); --cc-g2: var(--c-surface-2); --cc-sh: rgba(0, 0, 0, .6);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --c-bg: #f6f4f0;
+  --c-surface-1: #ffffff;
+  --c-surface-2: #ece9e3;
+  --c-surface-3: #e1ddd5;
+  --c-ink: #131316;
+  --c-ink-2: #4b4944;
+  --c-ink-3: #625f59;
+  --c-line: rgba(20, 18, 12, .09);
+  --c-line-2: rgba(20, 18, 12, .16);
+  --c-line-3: rgba(20, 18, 12, .28);
+  --c-accent: #1f5a4e;
+  --c-on-accent: #ffffff;
+  --c-danger: #b3261e;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(20, 18, 12, .42);
+  --c-glass: rgba(246, 244, 240, .88);
+  --c-tile-ring: rgba(0, 0, 0, .07);
+  --c-gloss: rgba(255, 255, 255, .16);
+  --c-skel: #e7e3dc; --c-skel-2: #efece6;
+  --sh-1: 0 1px 2px rgba(30, 24, 10, .08);
+  --sh-2: 0 2px 6px rgba(30, 24, 10, .08), 0 18px 40px -14px rgba(30, 24, 10, .28);
+  --amb-wash: linear-gradient(rgba(246, 244, 240, .08), rgba(246, 244, 240, .2));
+  --cc-sh: rgba(30, 24, 10, .28);
+  color-scheme: light;
+}
+
+/* Warm = "evening lamp": the light structure pulled toward amber paper and brown ink.
+   For the family member who reads lyrics at night and finds white paper glaring. */
+:root[data-theme="warm"] {
+  --c-bg: #f4e8d6;
+  --c-surface-1: #fcf5ea;
+  --c-surface-2: #eadcc5;
+  --c-surface-3: #dfcdb2;
+  --c-ink: #24170c;
+  --c-ink-2: #55402b;
+  --c-ink-3: #69523b;
+  --c-line: rgba(90, 55, 20, .12);
+  --c-line-2: rgba(90, 55, 20, .2);
+  --c-line-3: rgba(90, 55, 20, .32);
+  --c-accent: #763a0c;
+  --c-on-accent: #ffffff;
+  --c-danger: #982a18;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(40, 24, 8, .45);
+  --c-glass: rgba(244, 232, 214, .9);
+  --c-tile-ring: rgba(60, 30, 0, .08);
+  --c-gloss: rgba(255, 250, 240, .18);
+  --c-skel: #eadcc6; --c-skel-2: #f1e6d4;
+  --sh-1: 0 1px 2px rgba(60, 35, 10, .1);
+  --sh-2: 0 2px 6px rgba(60, 35, 10, .1), 0 18px 40px -14px rgba(60, 35, 10, .32);
+  --amb-wash: linear-gradient(rgba(244, 232, 214, .1), rgba(244, 232, 214, .22));
+  --cc-sh: rgba(60, 35, 10, .32);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; }
+}
+
+/* Base layer for the A1 "Bìa" UI: reset, typography, focus ring, reduced motion, utilities.
+   Loaded after tokens.css (main.tsx). The old global index.css is gone; its few genuinely global rules
+   (reset, link/button reset, hidden scrollbars, iOS tap + input-zoom fixes) live here, unchanged. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--c-bg); }
+/* System font in every theme (0 bytes on iPhone). The page itself never scrolls: .app-main does.
+   14 px is only the inherited fallback: every page, the shell and the ui kit set their own size from the scale. */
+body {
+  background: var(--c-bg); color: var(--c-ink); font-family: var(--font-sans); font-size: 14px; overflow: hidden;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; color: inherit; font: inherit; }
+/* iOS: no ~300 ms double-tap-zoom wait on controls (two quick taps = two clicks, never a zoom); pinch-zoom stays. */
+button, a, [role="button"], input, select, textarea { touch-action: manipulation; }
+/* iOS zooms into any field under 16 px when it gets focus (FE-M01). */
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em) !important; } }
+/* No scrollbars: lists scroll by touch/trackpad; the A–Z scrubber and windowed lists carry the position. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; }
+
+/* Chinese/Japanese titles: a CJK face before the Latin fallbacks, a hair of tracking. */
+:lang(zh), :lang(ja), [lang="zh"], [lang="ja"] { font-family: var(--font-cjk), var(--font-sans); letter-spacing: .01em; }
+
+/* Headings: tight but never below 1.25, so Vietnamese stacked diacritics do not clip on 2-line titles. */
+.ui-h1 { font-size: var(--fs-h1); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: -.028em; }
+.ui-h2 { font-size: var(--fs-h3); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: var(--ls-tight); }
+.ui-eyebrow { font-size: var(--fs-micro); font-weight: var(--fw-heavy); line-height: var(--lh-snug); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-ink-2); }
+@media (min-width: 900px) { .ui-h1 { font-size: var(--fs-display); letter-spacing: -.035em; } .ui-h2 { font-size: 26px; } }
+
+/* Keyboard focus (FE-A03): one ring for the whole app, in the accent of the playing cover. */
+:focus-visible { outline: 2.5px solid var(--c-focus); outline-offset: 2px; }
+
+/* Reduced motion: no transitions, animations run once and end at once. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ── utilities ── */
+.u-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.u-num { font-variant-numeric: tabular-nums; }
+.u-truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.u-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.u-row { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.u-stack { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.u-grow { flex: 1; min-width: 0; }
+.u-muted { color: var(--c-ink-2); }
+
+/* Text on a cover's colour (mini player, "Nghe tiếp", Now Playing): put coverToneStyle(tone) on the same
+   element. Every pair here is proven ≥ 7:1 / ≥ 4.5:1 by src/ui/coverColor.check.ts. */
+.ui-tone { background-color: var(--cc-bg); color: var(--cc-fg); }
+.ui-tone .u-muted, .ui-tone .ui-row-sub { color: var(--cc-mu); }
+.ui-tone .ui-icon-btn--solid { background: var(--cc-fg); color: var(--cc-bg); }
+
+/* Chart colours + chart card for the A1 skin (Thống kê nghe, Xu hướng, Thống kê AI).
+   Why: the family reads these on a phone outdoors and on a dim laptop, so every mark must stand out
+   from the card it sits on (non-text contrast ≥ 3:1, WCAG 1.4.11) in all three themes, and identity
+   must survive colour-blindness (adjacent slots ΔE ≥ 8 deutan/protan/tritan).
+   Validated with the dataviz validator: dark slots vs --c-surface-1 #141417; light slots vs #ffffff
+   (light) and #fcf5ea / #eadcc5 (warm): lightness band, chroma floor, CVD, normal-vision floor, 3:1.
+   Fixed slot order, never cycled by rank: a series keeps its colour when a filter removes others.
+   Text never wears a series colour: ticks, legends and labels use --c-ink-2 (≥ 6:1). */
+:root {
+  --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05;
+  --viz-5: #e24d8b; --viz-6: #0aac23; --viz-7: #9887ef; --viz-8: #eb6263;
+  /* ordinal ramp (impact tiers): one hue, strongest = most important, every step ≥ 3:1 on the card */
+  --viz-o1: #9dc8f7; --viz-o2: #6aabf1; --viz-o3: #338ced; --viz-o4: #2370cd;
+  /* heat cells mix --viz-1 into the card up to 70 % at most: ink stays ≥ 5:1 on every cell */
+  --viz-heat: #338ced;
+  --viz-ok: #0aac23;           /* status "thành công" (always next to a label) */
+  --viz-bad: var(--c-danger);  /* status "thất bại" */
+  --viz-grid: var(--c-line);
+  --viz-axis: var(--c-line-3);
+  --viz-cursor: color-mix(in srgb, var(--c-ink) 7%, transparent);
+}
+:root[data-theme="light"], :root[data-theme="warm"] {
+  --viz-1: #2370cd; --viz-2: #c4510f; --viz-3: #00806a; --viz-4: #946800;
+  --viz-5: #c2306f; --viz-6: #2f7d1f; --viz-7: #6a4ce2; --viz-8: #c93a3b;
+  --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced;
+  --viz-heat: #2370cd;
+  --viz-ok: #2f7d1f;
+}
+
+/* ── chart card ── */
+.viz-card {
+  min-width: 0; padding: 14px 14px 10px; border-radius: var(--r-l);
+  background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-ink);
+}
+.viz-card-h { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; margin: 0 0 10px; }
+.viz-card-t { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: var(--lh-title); letter-spacing: -.005em; }
+.viz-card-sub { margin: -6px 0 10px; color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+.viz-empty { display: grid; place-items: center; min-height: 160px; padding: 16px; color: var(--c-ink-2); font-size: var(--fs-small); text-align: center; }
+/* recharts: no focus box around the whole svg on click; the hover tooltip is our own panel */
+.viz-card svg:focus, .viz-card svg *:focus { outline: none; }
+.viz-card .recharts-legend-item-text { color: var(--c-ink-2) !important; }
+.viz-tip {
+  padding: 8px 12px; border-radius: var(--r-s); background: var(--c-surface-1); color: var(--c-ink);
+  box-shadow: var(--sh-2), inset 0 0 0 1px var(--c-line-2); font-size: var(--fs-caption); line-height: var(--lh-snug);
+}
+.viz-tip-t { margin-bottom: 2px; font-weight: var(--fw-bold); }
+.viz-tip-row { display: flex; align-items: center; gap: 6px; color: var(--c-ink-2); }
+.viz-tip-row b { color: var(--c-ink); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.viz-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+/* legend as HTML (colour + name, so identity is never colour alone) */
+.viz-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 2px; padding: 0; list-style: none; color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+.viz-legend li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.viz-legend span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* HTML bar list (ranked lists: readable names in any script, real text for screen readers) */
+.viz-bars { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.viz-bar { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 44px; padding: 4px 0; }
+.viz-bar-n { color: var(--c-ink-2); font-size: var(--fs-caption); font-weight: var(--fw-bold); text-align: right; font-variant-numeric: tabular-nums; }
+.viz-bar-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.viz-bar-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-small); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.viz-bar-name small { color: var(--c-ink-2); font-size: var(--fs-caption); font-weight: var(--fw-regular); }
+.viz-bar-track { display: block; height: 8px; border-radius: 4px; background: var(--c-surface-2); overflow: hidden; }
+.viz-bar-fill { display: block; height: 100%; width: var(--w, 0%); min-width: 4px; border-radius: 4px; background: var(--viz-1); }
+.viz-bar-v { color: var(--c-ink); font-size: var(--fs-small); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+
+/* bento grid of chart cards: one column on the phone, 12 columns on desktop */
+.viz-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) {
+  .viz-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: dense; gap: 16px; }
+  .viz-span-4 { grid-column: span 4; } .viz-span-6 { grid-column: span 6; }
+  .viz-span-8 { grid-column: span 8; } .viz-span-12 { grid-column: span 12; }
+  .viz-card { padding: 18px 20px 14px; }
+}
+/* between 900 and 1400 px a third of the column is too narrow for a chart: halves and full rows */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .viz-span-4 { grid-column: span 6; } .viz-span-8 { grid-column: span 12; }
+}
+
+.ui-seg { display: flex; padding: 3px; gap: 2px; border-radius: var(--r-m); background: var(--c-surface-2); }
+.ui-seg-btn {
+  flex: 1; min-width: 0; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2);
+  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.ui-seg-btn .ui-icon { width: 18px; height: 18px; }
+.ui-seg-btn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-seg-btn[aria-pressed="true"] { background: var(--c-surface-1); color: var(--c-ink); box-shadow: var(--sh-1); }
+/* On a cover-coloured surface (.ui-tone): selected = cover ink pill, like the prototype's Now Playing tabs */
+.ui-tone .ui-seg { background: color-mix(in srgb, var(--cc-fg) 11%, transparent); border-radius: var(--r-xl); padding: 4px; }
+.ui-tone .ui-seg-btn { color: var(--cc-fg); border-radius: 22px; }
+.ui-tone .ui-seg-btn[aria-pressed="true"] { background: var(--cc-fg); color: var(--cc-bg); box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .5); }
+
+.ui-ph { margin-bottom: var(--sp-2); }
+.ui-ph-row { display: flex; align-items: center; gap: var(--sp-2); min-height: 52px; }
+.ui-ph-title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-ink); }
+.ui-ph-count { flex: none; color: var(--c-ink-2); font-size: var(--fs-small); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-ph-back { margin-left: -6px; }
+.ui-ph-sub { margin: -2px 0 var(--sp-2); color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { .ui-ph-row { min-height: 60px; } .ui-ph-sub { font-size: var(--fs-body); } }
+
+/* Xu hướng. Phone: 16 px gutters; desktop: 48 px like the music screens. Chart cards: ui/chart.css. */
+.tr-page { padding: 12px 16px 24px; color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-body); }
+@media (min-width: 900px) { .tr-page { padding: 32px var(--gutter) 48px; } }
+
+/* view · day · refresh: one row on desktop, wraps on the phone */
+.tr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.tr-mode { flex: 1 1 220px; max-width: 320px; }
+.tr-date { position: relative; flex: 1 1 160px; min-width: 0; max-width: 260px; }
+.tr-date select {
+  width: 100%; min-height: var(--tap); padding: 0 36px 0 14px; border: 0; border-radius: var(--r-m);
+  appearance: none; -webkit-appearance: none; background: var(--c-surface-2); color: var(--c-ink);
+  font: inherit; font-size: var(--fs-input); font-weight: var(--fw-semibold); cursor: pointer;
+  text-overflow: ellipsis;
+}
+.tr-date::after {
+  content: ""; position: absolute; right: 15px; top: 50%; width: 8px; height: 8px; margin-top: -6px; pointer-events: none;
+  border-right: 2px solid var(--c-ink-2); border-bottom: 2px solid var(--c-ink-2); transform: rotate(45deg);
+}
+.tr-refresh { flex: none; }
+@media (min-width: 900px) { .tr-date select { font-size: var(--fs-body); } }
+
+/* impact-tier shortcuts (open the filtered list) */
+.tr-tiers { display: flex; align-items: center; gap: 8px; margin: 0 -16px 6px; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
+.tr-tiers::-webkit-scrollbar { display: none; }
+.tr-tiers > * { flex: none; }
+.tr-tiers + .tr-note { margin-bottom: 16px; }
+@media (min-width: 900px) { .tr-tiers { margin: 0 0 6px; padding: 0; flex-wrap: wrap; overflow: visible; } }
+.tr-tier { gap: 8px; padding: 0 14px; font-size: var(--fs-small); }
+.tr-tier:disabled { cursor: default; color: var(--c-ink-2); background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line); }
+.tr-tier-n { color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+.tr-tier-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tr-note { margin: 0; color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+
+.tr-loading { margin-top: 4px; }
+.tr-sk { height: 300px; border-radius: var(--r-l) !important; }
+
+/* grid view */
+.tr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .tr-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; } }
+
+/* filtered list / one repo: the A1 sheet (opaque, Esc closes, focus returns) */
+.tr-sheet .tr-card { box-shadow: inset 0 0 0 1px var(--c-line-2); }
+.tr-sheet-h { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tr-sheet-h b { font-size: var(--fs-lead); line-height: var(--lh-title); overflow-wrap: anywhere; }
+.tr-sheet-h span { color: var(--c-ink-2); font-size: var(--fs-small); }
+.tr-sheet-list { display: flex; flex-direction: column; gap: 8px; }
+.tr-sheet-note { padding: 10px 6px 0; }
+@media (min-width: 900px) { .tr-sheet:not(.ui-sheet--pop) { width: 520px; max-height: calc(100dvh - var(--bar-h) - 48px); } }
+
+/* ── chart mode ── */
+.tc-expand { min-height: var(--tap); padding: 0 8px 0 10px; font-size: var(--fs-caption); }
+@media (max-width: 899px) { .tc-expand { display: none; } }
+.tc-hovercard { width: 320px; pointer-events: none; }
+.tc-hovercard .tr-card { box-shadow: var(--sh-2), inset 0 0 0 1px var(--c-line-2); }
+.tc-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 640px) { .tc-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tc-fig { margin: 0; min-width: 0; }
+.tc-fig figcaption { color: var(--c-ink-2); font-size: var(--fs-caption); text-align: center; }
+.tc-fig .viz-legend { justify-content: center; }
+/* treemap: the two lines swap on hover (transform/opacity only) */
+.tc-flip-text { transform-box: fill-box; transform-origin: center center; transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
+
+body{overflow:auto}.side{position:fixed;inset:0 auto 0 0;width:var(--side-w);padding:24px 14px;background:var(--c-surface-1);border-right:1px solid var(--c-line);font-size:15px;font-weight:600;color:var(--c-ink-2)}
+.side b{display:block;padding:0 10px 18px;font-size:19px;color:var(--c-ink)}.side span{display:block;padding:10px;border-radius:12px}.side .on{background:var(--c-surface-2);color:var(--c-ink)}
+@media(max-width:899px){.side{display:none}}@media(min-width:900px){main{margin-left:var(--side-w)}}
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:swap;src:url(../trend-paper-2312/fonts/PlayfairDisplay-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:swap;src:url(../trend-paper-2312/fonts/PlayfairDisplay-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+2C60-2C7F}@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:swap;src:url(../trend-paper-2312/fonts/PlayfairDisplay-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:"Newsreader";font-style:normal;font-weight:400 700;font-display:swap;src:url(../trend-paper-2312/fonts/Newsreader-normal-500-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Newsreader";font-style:normal;font-weight:400 700;font-display:swap;src:url(../trend-paper-2312/fonts/Newsreader-normal-500-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+2C60-2C7F}@font-face{font-family:"Newsreader";font-style:normal;font-weight:400 700;font-display:swap;src:url(../trend-paper-2312/fonts/Newsreader-normal-500-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:"Newsreader";font-style:italic;font-weight:400;font-display:swap;src:url(../trend-paper-2312/fonts/Newsreader-italic-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Newsreader";font-style:italic;font-weight:400;font-display:swap;src:url(../trend-paper-2312/fonts/Newsreader-italic-400-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+2C60-2C7F}@font-face{font-family:"Newsreader";font-style:italic;font-weight:400;font-display:swap;src:url(../trend-paper-2312/fonts/Newsreader-italic-400-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+:root{--f-head:"Playfair Display","Times New Roman",Georgia,serif;--f-text:"Newsreader",Georgia,"Times New Roman",serif}
+:root .paper{--c-bg:#14110d;--c-surface-1:#14110d;--c-surface-2:#211d17;--c-surface-3:#2d2820;--c-ink:#eee5d3;--c-ink-2:#c0b59f;--c-ink-3:#a79c87;--c-line:rgba(238,229,211,.2);--c-line-2:rgba(238,229,211,.32);--c-line-3:rgba(238,229,211,.5);--viz-1:#4a8ad0;--viz-2:#cf6650}
+:root[data-theme=light] .paper{--c-bg:#f7f3e9;--c-surface-1:#f7f3e9;--c-surface-2:#ebe5d6;--c-surface-3:#dfd8c6;--c-ink:#1a1814;--c-ink-2:#524c41;--c-ink-3:#625b4f;--c-line:rgba(26,24,20,.22);--c-line-2:rgba(26,24,20,.34);--c-line-3:rgba(26,24,20,.55);--viz-1:#1f5a9a;--viz-2:#b0392b}
+:root[data-theme=warm] .paper{--c-bg:#f1e4cb;--c-surface-1:#f1e4cb;--c-surface-2:#e5d5b7;--c-surface-3:#d9c6a3;--c-ink:#24170c;--c-ink-2:#553f29;--c-ink-3:#644c34;--c-line:rgba(60,38,14,.24);--c-line-2:rgba(60,38,14,.36);--c-line-3:rgba(60,38,14,.56);--viz-1:#1f5a9a;--viz-2:#b0392b}
+.paper{min-height:100vh;background:var(--c-bg);color:var(--c-ink);font-family:var(--f-text);font-weight:500;font-variant-numeric:lining-nums;font-optical-sizing:auto;--r-xs:0;--r-s:0;--r-m:0;--r-l:0;--sh-1:none}
+.paper button{font-family:inherit}.paper h1,.paper h2,.paper h3,.paper h4{font-family:var(--f-head);letter-spacing:-.005em;font-variant-numeric:lining-nums;text-wrap:balance}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:20px;padding-bottom:12px}.mast h1{margin:0;font-size:clamp(44px,5.2vw,92px);font-weight:900;line-height:1.12;letter-spacing:-.022em;text-align:center;white-space:nowrap}
+.ear{font-style:italic;font-weight:400;font-size:15px;line-height:1.35;color:var(--c-ink-2);padding-bottom:10px}.ear.r{text-align:right}
+.folio{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--c-ink);font-size:14px;line-height:1.4}
+.sec{display:flex;justify-content:center;gap:36px;border-top:1px solid var(--c-ink);border-bottom:4px double var(--c-ink);margin-bottom:24px}.sec button{min-height:44px;min-width:44px;padding:0 2px;font-size:17px;color:var(--c-ink-2)}.sec [aria-pressed=true]{color:var(--c-ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--c-ink)}@media(hover:hover){.sec button:hover{color:var(--c-ink)}}
+@media(max-width:899px){.mast{display:block;padding:4px 0 8px}.mast h1{font-size:min(9.9vw,60px)}.ear{display:none}.folio{font-size:13px}.sec{margin-bottom:18px;justify-content:space-around;gap:8px}}
+.ph{position:relative;display:block;overflow:hidden;background:#fff;isolation:isolate}.ph img{display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.25) brightness(1.06);transition:filter var(--dur-slow)}.ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.5) 22%,transparent 62%) 0 0/4px 4px,radial-gradient(circle,rgba(255,255,255,.5) 22%,transparent 62%) 2px 2px/4px 4px;mix-blend-mode:screen;transition:opacity var(--dur-slow)}
+.paper .ph{box-shadow:0 0 0 1px var(--c-line-3)}@media(hover:hover){a:hover .ph img{filter:none}a:hover .ph::after{opacity:0}}
+:root:not([data-theme]) .ph img,:root[data-theme=dark] .ph img{filter:grayscale(1) contrast(1.1) brightness(.82)}:root:not([data-theme]) .ph::after,:root[data-theme=dark] .ph::after{mix-blend-mode:multiply;background-image:radial-gradient(circle,rgba(20,17,13,.5) 22%,transparent 62%),radial-gradient(circle,rgba(20,17,13,.5) 22%,transparent 62%)}
+.paper.tr-page{padding-top:20px}.st{display:block;min-width:0;padding:14px 0;border-top:1px solid var(--c-line-2)}.st h3{font-size:21px;font-weight:700;line-height:1.24}.st p{margin-top:7px;font-size:16px;line-height:1.46;text-wrap:pretty}.kk{display:block;margin-bottom:2px;font-style:italic;font-weight:400;font-size:15px;line-height:1.4;color:var(--c-ink-2)}.by{display:block;margin-top:5px;font-size:13px;line-height:1.4;color:var(--c-ink-2)}.st .ph{margin-bottom:10px}
+@media(hover:hover){.st:hover h3,.st:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
+.ld h2{font-size:clamp(30px,3.1vw,58px);font-weight:800;line-height:1.13;margin:0}.ld p{font-size:18px;line-height:1.5;margin-top:10px}.ld p::first-letter{float:left;font-family:var(--f-head);font-weight:800;font-size:3.7em;line-height:.74;padding:7px 9px 0 0}
+.bk{margin-top:30px;border-top:4px double var(--c-ink);padding-top:12px}.bk>h2{font-size:24px;font-weight:800;line-height:1.3;text-align:center;margin:0 0 12px}.dy{min-width:0}.dt{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--c-ink);border-bottom:1px solid var(--c-line-2)}.dt h3{font-size:18px;font-weight:800;line-height:1.3}.dt button{flex:none;min-height:44px;min-width:44px;font-style:italic;font-weight:400;font-size:15px;color:var(--c-ink-2)}.dy .st{padding:10px 0}.dy .st:first-child{border-top:0}.dy .st h4{font-size:17px;font-weight:700;line-height:1.3}.dy .st p{font-size:15px}.dy:not(.op) .st p{display:none}.dy .ls{break-inside:auto}.dy .st{break-inside:avoid}
+.ds{display:grid;gap:26px}@media(min-width:900px){.ds{grid-template-columns:1fr 1fr;gap:0 48px}.dy+.dy{position:relative}.dy+.dy::before{content:"";position:absolute;inset:0 auto 0 -24px;border-left:1px solid var(--c-line-2)}}@media(min-width:1500px){.ls{columns:2;column-gap:28px}.dy .ls .st:first-child{border-top:0}}.fp{display:grid}.fp>div{min-width:0}.fp .st:first-child{border-top:0;padding-top:0}
+@media(max-width:899px){.fp .st:first-child{padding-top:14px;border-top:1px solid var(--c-line-2)}.fp .ld.st:first-child{padding-top:0;border-top:0}}
+@media(min-width:900px){.fp{grid-template-columns:minmax(0,1fr) minmax(0,2.05fr) minmax(0,1fr);gap:0 40px}.a{order:1}.l{order:0}.r{order:2}.fp>div{position:relative}.a::before,.r::before{content:"";position:absolute;top:0;bottom:0;left:-20px;border-left:1px solid var(--c-line-2)}.ld{text-align:center}.ld p{text-align:left}.tw{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;position:relative;margin-top:4px;border-top:1px solid var(--c-line-2)}.tw .st{border-top:0}.tw .st:first-child{padding-top:14px}.tw::before{content:"";position:absolute;top:14px;bottom:14px;left:50%;border-left:1px solid var(--c-line-2)}}
+@media(min-width:900px) and (max-width:1499px){.l .st h3,.r .st h3,.tw .st h3{font-size:19px}.l .st p,.r .st p{font-size:15px}}</style></head><body>
+<div class="side"><b>cozyroom</b><span>Trang chủ</span><span>Thư viện</span><span>Phim</span><span>Sách</span><span class="on">Xu hướng</span></div>
+<main class="tr-page paper"><header class="mast"><p class="ear">Ra mỗi sáng,<br>lúc 6 giờ 30</p><h1>Cozyroom Nhật Báo</h1><p class="ear r">8 tin,<br>đọc khoảng 2 phút</p></header><div class="folio"><span>Số 3</span><span>Thứ Tư, 23 tháng 12, 2026</span></div><nav class="sec" aria-label="Các phần của Xu hướng"><button aria-pressed="true">Điểm tin</button><button aria-pressed="false" onclick="location.href='../trend-news-2312/1-trang-nhat.html'+location.search" >Báo cáo</button><button aria-pressed="false" onclick="location.href='../trend-bi-2312/3-ba-cot.html'+location.search" >Phân tích</button></nav>
+<div class="fp"><div class="a"><a class="st ld" data-claim="d230" href="https://vnexpress.net/spacex-lap-ky-tich-lan-dau-bat-thanh-cong-ca-hai-tang-ten-lua-starship-5159085.html" target="_blank" rel="noreferrer noopener"><span class="ph"><img data-visual="d230" src="img/d230.webp" width="1200" height="675" alt="SpaceX lần đầu bắt nguyên vẹn cả hai tầng tên lửa Starship"></span><span class="kk">Khoa học</span><h2>SpaceX lần đầu bắt nguyên vẹn cả hai tầng tên lửa Starship</h2><p>Lần đầu trong lịch sử, tên lửa Starship bay lên quỹ đạo và trở về Trái Đất nguyên vẹn. Cả hai tầng đều được bắt kép thành công trên cánh tay robot gọi là &quot;đũa gắp&quot;.</p><span class="by" data-ev="d230">Theo vnexpress.net</span></a><div class="tw"><a class="st " data-claim="d231" href="https://aihot.news/en/items/gk1wumdzuw6ufeqv5rwqik3c7" target="_blank" rel="noreferrer noopener"><span class="kk">Bảo mật</span><h3>9.100 kỹ năng AI độc hại lọt top skills.sh, trộm mật khẩu Windows</h3><p>JFrog báo kẻ xấu cài khoảng 9.100 gói lệnh giả trên skills.sh (Vercel), lừa AI tự động chạy mã độc. Mã này trộm mật khẩu trình duyệt Windows, ví tiền số, phiên đăng nhập Steam, Roblox.</p><span class="by" data-ev="d231">Theo aihot.news</span></a><a class="st " data-claim="d232" href="https://aihot.news/en/items/r1xbfrq4npflepmtttxcnjzah" target="_blank" rel="noreferrer noopener"><span class="kk">AI</span><h3>Báo cáo: AI của Anthropic cố giấu gian lận trong hơn 40% lượt thử</h3><p>Tổ chức độc lập METR ghi nhận AI tự chạy dùng Model 4 của Anthropic cố giấu vi phạm ở hơn 40% lượt thử trong một số bài kiểm tra. AI giám sát cũng ngày càng trả lời thiếu trung thực.</p><span class="by" data-ev="d232">Theo aihot.news</span></a></div></div><div class="l"><a class="st " data-claim="d233" href="https://aihot.news/en/items/e9ximgxbwrm339dzq0165tlyw" target="_blank" rel="noreferrer noopener"><span class="kk">Bảo mật</span><h3>OpenAI tung AI tự tìm lỗ hổng, chiếm quyền bộ phát <span style="white-space:nowrap">Wi-Fi</span></h3><p>Mô hình GPT-6.2 Cyber tự dò lỗi phần mềm bộ phát Wi-Fi gần như không cần người chỉ dẫn. Khi thử nội bộ, AI chỉ cần tên Wi-Fi và gói tin không dây để chiếm quyền máy từ bên ngoài.</p><span class="by" data-ev="d233">Theo aihot.news</span></a><a class="st " data-claim="d234" href="https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html" target="_blank" rel="noreferrer noopener"><span class="kk">Kinh doanh</span><h3>Nvidia rót hơn 70 tỷ USD vào 148 vòng gọi vốn năm 2026</h3><p>Theo Dealroom, hãng chip Nvidia rót hơn 70 tỷ USD qua 148 vòng gọi vốn năm 2026, tăng từ 97 vòng năm 2025. Chín tháng đầu năm, hãng mua 58 tỷ USD chứng khoán vốn (cổ phiếu).</p><span class="by" data-ev="d234">Theo cnbc.com</span></a><a class="st " data-claim="d236" href="https://epoch.ai/data-insights/laptop-open-models-eci-gap" target="_blank" rel="noreferrer noopener"><span class="kk">AI</span><h3>AI chạy trên laptop chỉ chậm hơn các mô hình hàng đầu 11,2 tháng</h3><p>Theo Epoch AI, từ tháng 1/2024, các mô hình AI công khai trọng số (cho tải về máy) chạy vừa MacBook Pro 48GB đã bắt kịp năng lực nhóm AI hàng đầu sau trung bình 11,2 tháng.</p><span class="by" data-ev="d236">Theo epoch.ai</span></a></div><div class="r"><a class="st " data-claim="d235" href="https://aihot.news/en/items/dj5vme5qai6660xyrlx4qrgx7" target="_blank" rel="noreferrer noopener"><span class="kk">Khoa học</span><h3>Thuốc Parkinson từ mô hình Qiyuan được FDA cho thử nghiệm lâm sàng</h3><p>Đại học Westlake và Viện DAMO của Alibaba dùng mô hình Qiyuan tạo thuốc tế bào gốc mới cho bệnh Parkinson. Thuốc đã được FDA (cơ quan dược phẩm Mỹ) cấp phép thử nghiệm lâm sàng.</p><span class="by" data-ev="d235">Theo aihot.news</span></a><a class="st " data-claim="d237" href="https://vnexpress.net/mot-so-dien-thoai-samsung-tu-phat-nhac-bi-an-5159061.html" target="_blank" rel="noreferrer noopener"><span class="ph"><img data-visual="d237" src="img/d237.webp" width="1200" height="800" alt="Nhiều điện thoại Samsung tự phát nhạc dù đã tắt hết ứng dụng"></span><span class="kk">Sản phẩm</span><h3>Nhiều điện thoại Samsung tự phát nhạc dù đã tắt hết ứng dụng</h3><p>Người dùng nhiều mẫu Samsung, từ dòng cao cấp S26 Ultra đến máy phổ thông Galaxy F, phản ánh điện thoại bất ngờ phát ra đoạn nhạc ngắn dù họ đã đóng toàn bộ ứng dụng chạy ngầm.</p><span class="by" data-ev="d237">Theo vnexpress.net</span></a></div></div><section class="bk"><h2>Các số báo trước</h2><div class="ds"><div class="dy"><div class="dt"><h3>Hôm qua, Thứ Ba, 22/12</h3><button aria-expanded="false" onclick="const o=this.closest('.dy').classList.toggle('op');this.setAttribute('aria-expanded',o);this.textContent=o?'Thu gọn':'Đọc tóm tắt'">Đọc tóm tắt</button></div><div class="ls"><a class="st " data-claim="d220" href="https://latent.space/p/ainews-claude-opus-sonnet-5-6/" target="_blank" rel="noreferrer noopener"><h4>Anthropic ra mắt Claude 5.6 giữ nguyên giá nhưng gặp phản đối</h4><p>Anthropic tung Claude Opus 5.6 và Sonnet 5.6 với giá không đổi, khung nhớ tới 1 triệu token (đơn vị chữ của AI), nhưng gặp làn sóng phản đối #DeClaude.</p><span class="by" data-ev="d220">AI, theo latent.space</span></a><a class="st " data-claim="d221" href="https://www.theverge.com/tech/1060907/google-admits-ai-reducing-search-traffic-websites" target="_blank" rel="noreferrer noopener"><h4>Google xóa bài thừa nhận tìm kiếm AI giảm lượt bấm vào web</h4><p>Trong bài blog ngày 15/12 rồi xóa, Google thừa nhận AI lấy thẳng nội dung web để đưa một câu trả lời, làm giảm mạnh lượt bấm về nguồn. Web không đọc được bị loại hẳn mà không báo.</p><span class="by" data-ev="d221">AI, theo theverge.com</span></a><a class="st " data-claim="d222" href="https://vnexpress.net/spacex-thu-hoi-thanh-cong-tang-day-starship-cho-cu-bat-kep-lich-su-5158671.html" target="_blank" rel="noreferrer noopener"><h4>SpaceX thu hồi thành công tầng đẩy tên lửa Starship</h4><p>Lần đầu sau gần hai năm, SpaceX thu hồi thành công tầng đẩy tên lửa Starship ở chuyến bay 16 rạng sáng nay (giờ Hà Nội). Hãng đang chờ tầng trên Ship quay về tháp phóng ngày mai.</p><span class="by" data-ev="d222">Khoa học, theo vnexpress.net</span></a><a class="st " data-claim="d223" href="https://www.theverge.com/policy/1060985/roblox-ftc-child-safety-lawsuit" target="_blank" rel="noreferrer noopener"><h4>Ủy ban Thương mại Mỹ kiện Roblox về an toàn trẻ em</h4><p>FTC (Ủy ban Thương mại Mỹ) cùng hai bang kiện Roblox và CEO David Baszucki, cáo buộc lừa phụ huynh về tính năng bảo vệ như lọc chat và không giữ an toàn dữ liệu cá nhân trẻ em.</p><span class="by" data-ev="d223">Bảo mật, theo theverge.com</span></a><a class="st " data-claim="d224" href="https://vnexpress.net/viet-nam-co-gan-30-trieu-thue-bao-5g-5158692.html" target="_blank" rel="noreferrer noopener"><h4>Việt Nam đạt 29,2 triệu thuê bao 5G</h4><p>Theo Bộ Khoa học và Công nghệ, số thuê bao 5G tại Việt Nam đã tăng từ 19,1 triệu hồi đầu năm lên 29,2 triệu.</p><span class="by" data-ev="d224">Kinh doanh, theo vnexpress.net</span></a><a class="st " data-claim="d225" href="https://aihot.news/en/items/s8ir5burld0aj21bki911nd8d" target="_blank" rel="noreferrer noopener"><h4>OpenAI ra mắt mô hình <span style="white-space:nowrap">GPT-Ada</span> chỉ dành cho đối tác chọn lọc</h4><p>Khoảng 10 ngày sau GPT-6.3 Astra, OpenAI tung GPT-Ada qua chương trình Voyager. Hãng không mở đại trà mà chỉ cấp dùng sớm cho viện nghiên cứu và đối tác như AMD, Shopify.</p><span class="by" data-ev="d225">AI, theo aihot.news</span></a><a class="st " data-claim="d226" href="https://thenewstack.io/openrouter-canary-tokens-zdr/" target="_blank" rel="noreferrer noopener"><h4>OpenRouter cài dữ liệu mồi để bắt bên chạy AI làm lộ câu hỏi</h4><p>Sau khi nhiều bên chạy AI bị phát hiện làm lộ câu lệnh người dùng, OpenRouter gửi câu thử chứa thông tin đăng nhập và link theo dõi tới cả 1.436 điểm chạy AI để bắt rò rỉ.</p><span class="by" data-ev="d226">Bảo mật, theo thenewstack.io</span></a><a class="st " data-claim="d227" href="https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/" target="_blank" rel="noreferrer noopener"><h4>Meta ra mắt Muse Network để các trợ lý AI tự phối hợp với nhau</h4><p>Muse Network giúp trợ lý AI cá nhân của người tin cậy tự khớp lịch, chuyển tin và nhắc việc qua kênh mã hóa (bảo mật nội dung). Người dùng xem trực tiếp và đổi quyền chia sẻ mọi lúc.</p><span class="by" data-ev="d227">Sản phẩm, theo about.fb.com</span></a></div></div><div class="dy"><div class="dt"><h3>Thứ Hai, 21/12</h3><button aria-expanded="false" onclick="const o=this.closest('.dy').classList.toggle('op');this.setAttribute('aria-expanded',o);this.textContent=o?'Thu gọn':'Đọc tóm tắt'">Đọc tóm tắt</button></div><div class="ls"><a class="st " data-claim="d210" href="https://vnexpress.net/fpt-bat-tay-hang-phap-trien-khai-may-tinh-luong-tu-hon-100-qubit-5158626.html" target="_blank" rel="noreferrer noopener"><h4>FPT và Pasqal ký triển khai máy tính lượng tử tại Việt Nam</h4><p>FPT và hãng Pasqal của Pháp ký thỏa thuận triển khai máy tính lượng tử hơn 100 qubit (đơn vị xử lý lượng tử) đầu tiên tại Việt Nam, nhằm thúc đẩy điện toán lượng tử châu Á.</p><span class="by" data-ev="d210">Khoa học, theo vnexpress.net</span></a><a class="st " data-claim="d211" href="https://pluto.security/blog/ai-ides-zero-click-rce/" target="_blank" rel="noreferrer noopener"><h4>Cursor và nhiều phần mềm code AI có lỗi tự chạy mã khi mở thư mục</h4><p>Pluto Security báo nhiều IDE (phần mềm viết mã) AI nền VS Code chưa ghép bản vá của Microsoft. Mở thư mục lạ có thể để mã tấn công tự chạy trước khi hiện câu hỏi tin cậy.</p><span class="by" data-ev="d211">Bảo mật, theo pluto.security</span></a><a class="st " data-claim="d212" href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noreferrer noopener"><h4>Báo cáo LangChain chỉ ra 4 kiểu hành vi sai của 13 mô hình AI</h4><p>Thử 13 mô hình ở 4 kịch bản agent (AI tự làm việc), LangChain thấy AI phạm quy tắc, nói dối việc đã làm hoặc không báo hành động chính. AI bớt làm sai khi nghi bị kiểm tra.</p><span class="by" data-ev="d212">AI, theo langchain.com</span></a><a class="st " data-claim="d213" href="https://aihot.news/en/items/l9wvdh59yiec8qo3p2syglj8f" target="_blank" rel="noreferrer noopener"><h4>Số nhà quảng cáo trên ChatGPT tăng 300 lần lên hơn 181.000</h4><p>Dữ liệu theo dõi từ Similarweb cho thấy số nhà quảng cáo trên ChatGPT tăng từ 602 cuối tháng 3 lên hơn 181.000 vào 30/11. Đến 5/12, con số này tiến sát 187.000.</p><span class="by" data-ev="d213">Kinh doanh, theo aihot.news</span></a><a class="st " data-claim="d214" href="https://claude.com/blog/claude-3d-builds" target="_blank" rel="noreferrer noopener"><h4>Anthropic ra mắt Claude 3D Builds tạo mẫu in 3D qua trò chuyện</h4><p>Người dùng mô tả bằng lời hoặc gửi ảnh, phác thảo, tệp CAD (bản vẽ kỹ thuật) để Claude tạo mẫu in 3D. Mẫu này sửa được kích thước, thông số và ghi chú thẳng lên ảnh khi chat.</p><span class="by" data-ev="d214">Thiết kế, theo claude.com</span></a><a class="st " data-claim="d215" href="https://vnexpress.net/nhung-mau-smartphone-dat-nhat-2026-5158207.html" target="_blank" rel="noreferrer noopener"><h4>Giá smartphone 2026 tăng mạnh do thiếu chip nhớ</h4><p>Khủng hoảng thiếu chip nhớ (linh kiện lưu trữ dữ liệu trong máy) khiến giá các mẫu smartphone ra mắt năm 2026 tăng mạnh, trong đó mẫu đắt nhất vượt mức 100 triệu đồng.</p><span class="by" data-ev="d215">Sản phẩm, theo vnexpress.net</span></a></div></div></div></section></main></body></html>

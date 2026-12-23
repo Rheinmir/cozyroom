@@ -1,0 +1,131 @@
+{
+ "pass": true,
+ "variants": {
+  "1-kho-lon.html": {
+   "sha": "faf817797a127d1a",
+   "laptop": {
+    "visuals": 2,
+    "visualsFirst": 2,
+    "visualGap": 33,
+    "claims": 22,
+    "evidence": 22,
+    "claimsFirst": 4,
+    "evidenceFirst": 3,
+    "hidden": 0,
+    "screens": 2.5,
+    "gap": 58,
+    "overflow": 0
+   },
+   "wide": {
+    "visuals": 2,
+    "visualsFirst": 2,
+    "visualGap": 33,
+    "claims": 22,
+    "evidence": 22,
+    "claimsFirst": 6,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1.7,
+    "gap": 41,
+    "overflow": 0
+   },
+   "phone": {
+    "visuals": 2,
+    "visualsFirst": 1,
+    "visualGap": 33,
+    "claims": 22,
+    "evidence": 22,
+    "claimsFirst": 2,
+    "evidenceFirst": 1,
+    "hidden": 0,
+    "screens": 4.7,
+    "gap": 45,
+    "overflow": 0
+   }
+  },
+  "2-tit-lon.html": {
+   "sha": "8d77ff512d49a41b",
+   "laptop": {
+    "visuals": 2,
+    "visualsFirst": 1,
+    "visualGap": 25,
+    "claims": 22,
+    "evidence": 22,
+    "claimsFirst": 1,
+    "evidenceFirst": 1,
+    "hidden": 0,
+    "screens": 3,
+    "gap": 55,
+    "overflow": 0
+   },
+   "wide": {
+    "visuals": 2,
+    "visualsFirst": 1,
+    "visualGap": 25,
+    "claims": 22,
+    "evidence": 22,
+    "claimsFirst": 1,
+    "evidenceFirst": 1,
+    "hidden": 0,
+    "screens": 1.9,
+    "gap": 50,
+    "overflow": 0
+   },
+   "phone": {
+    "visuals": 2,
+    "visualsFirst": 1,
+    "visualGap": 33,
+    "claims": 22,
+    "evidence": 22,
+    "claimsFirst": 2,
+    "evidenceFirst": 1,
+    "hidden": 0,
+    "screens": 4.8,
+    "gap": 45,
+    "overflow": 0
+   }
+  },
+  "3-muc-luc.html": {
+   "sha": "666afa87df0b0a7d",
+   "laptop": {
+    "visuals": 1,
+    "visualsFirst": 1,
+    "visualGap": 33,
+    "claims": 22,
+    "evidence": 22,
+    "claimsFirst": 4,
+    "evidenceFirst": 2,
+    "hidden": 0,
+    "screens": 3.4,
+    "gap": 42,
+    "overflow": 0
+   },
+   "wide": {
+    "visuals": 1,
+    "visualsFirst": 1,
+    "visualGap": 33,
+    "claims": 22,
+    "evidence": 22,
+    "claimsFirst": 6,
+    "evidenceFirst": 5,
+    "hidden": 0,
+    "screens": 1.8,
+    "gap": 29,
+    "overflow": 0
+   },
+   "phone": {
+    "visuals": 1,
+    "visualsFirst": 1,
+    "visualGap": 33,
+    "claims": 22,
+    "evidence": 22,
+    "claimsFirst": 2,
+    "evidenceFirst": 1,
+    "hidden": 0,
+    "screens": 4.8,
+    "gap": 51,
+    "overflow": 0
+   }
+  }
+ }
+}
