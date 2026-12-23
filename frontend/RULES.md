@@ -39,6 +39,8 @@ node frontend/scripts/fe-check.mjs --ratchet frontend/scripts/fe-known-failures.
 node frontend/scripts/fe-check.mjs --routes tracks,npo --theme light --compare frontend/audit/2026-12-20
 ```
 
+**`localhost:30080` là production.** Mỗi lần chỉ chạy một fe-check vào đó. Đo lặp lại nhiều lượt, chạy song song hay thử tải thì dùng container riêng hoặc dữ liệu giả (`fe-ui-check.mjs`). Ngày 23/12/2026, các lượt đo tự động chạy vào đây đã làm pod frontend hết bộ nhớ và khởi động lại 22–25 lần mỗi pod.
+
 Script chỉ đọc. Mọi request không phải GET đều bị chặn và được ghi lại. Script không đăng nhập, không bấm nút ghi. Thao tác duy nhất nó làm là mở rồi đóng overlay now-playing.
 
 ---

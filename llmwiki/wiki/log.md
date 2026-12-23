@@ -1680,3 +1680,11 @@
 - `frontend/scripts/fe-static.mjs` (chạy trong Dockerfile.frontend), `fe-ui-check.mjs` (trình duyệt + dữ liệu giả), `gate.sh`, `check-pods.sh`; RULES.md thêm FE-S04, S05, D08, A07–A11, R06; skill deploy thêm bước 0 và 5.
 - Trên bản build cũ: `0bd3cc5` đỏ 6 check, `161963a` đỏ 8, trước `161963a` đỏ 9 (kể cả dịch lyrics sai dòng). Bản hiện tại xanh.
 - Cổng phát hiện bản sửa mini player trước đó chưa đủ (tên nghệ sĩ 3,94:1 ở theme tối) → đã sửa. Bật gzip trong nginx.conf. Chưa deploy.
+
+## 2026-12-23 — deploy + sự cố — giao diện "Bìa" lên production
+
+- Chủ nhà chọn bố cục "Một tay" + kiểu "Bìa", rồi cho đưa thẳng lên production không cần duyệt bản xem thử. Nhánh `kiluz/fe-bia`, image `sha256:da224aa9…`; bản cũ giữ ở tag `:rollback` (`sha256:6f0f0b47…`).
+- Sự cố trước khi deploy: 3 pod frontend bị giết vì hết bộ nhớ (trần 128Mi), 23–25 lần khởi động lại mỗi pod, từ khoảng 03:00 đến 08:00. Tải đến từ các lượt kiểm tự động của chính đợt làm này, chạy qua `localhost:30080` (production). Bộ đệm mạng của kết nối nghe nhạc tính vào trần: 113 MB trong 131 MB lúc bị giết.
+- Đo trên container riêng: 150 kết nối nghe nhạc tạm dừng chạm trần 128 MB; dưới trần 512 MB thì 150 kết nối dùng 194 MB, 300 kết nối dùng 235 MB. Đặt `sndbuf` cho nginx không giảm đáng kể. Sửa: `k8s/frontend.yaml` lên 512Mi.
+- Kiểm sau deploy: `gate.sh` PASS, `check-pods.sh` PASS, 6 trang trên music.giatbh.io.vn không lỗi JS, phát nhạc 34 s liền không khựng sau lúc bắt đầu.
+- Chưa kiểm: iPhone thật (vùng an toàn, phát nền).

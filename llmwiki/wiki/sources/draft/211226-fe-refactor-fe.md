@@ -171,6 +171,7 @@ Mỗi task là một sequence. `legacy` = hành vi hiện tại, `add` = thêm/�
 ## Notes
 - [[FavoritePlaylistPill]] · [[NowPlayingUI]] · [[MobileUI]] · [[I18n]] · [[UrlPathStandard]] · [[frontend-component-map]] · [[SW blank page postmortem]] · [[AudioReliability]] · [[LyricsAutoTranslate]] · [[K3s infra topology]]
 - Đề xuất thay skill hallmark: `frontend/rules-hallmark-proposal.md` (chưa áp dụng).
+- 23/12/2026: chủ nhà chọn thiết kế lại ("Một tay" + "Bìa") thay cho việc giữ nguyên giao diện; đã deploy từ nhánh `kiluz/fe-bia`. Chi tiết trong `wiki/log.md`.
 
 ## Origin
 - **Draft:** `wiki/sources/draft/211226-fe-refactor-fe.md`
