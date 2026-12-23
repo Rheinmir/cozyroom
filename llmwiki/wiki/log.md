@@ -1708,3 +1708,9 @@
 ## 2026-12-23 — propose (sửa) — mẩu tin xu hướng theo khuôn
 
 - [[231226-trend-reports-be-fe]]: bỏ Markdown tự do, chuyển sang khuôn cố định (tin, trích dẫn, con số), trích dẫn X đối chiếu qua oEmbed. Bản xem thử ở `frontend/prototypes/trend-clips-2312/`. Vẫn chờ duyệt.
+
+## 2026-12-23 — shift-left — không xin duyệt thiết kế khi chưa so sánh
+
+- Lỗi: bản đầu tiên của mẩu tin Xu hướng được đưa đi xin duyệt như thể là bản tốt nhất.
+- Rào: `frontend/scripts/design-gate.mjs` (FE-R07) và hook Stop `design_options_gate.py` trên máy chủ nhà. Chạy lại trên lượt trả lời cũ thì chặn, trên 5 bản đã đo thì qua.
+- [[231226-trend-reports-be-fe]] đổi sang bản "Kẹp gọn": mỗi kẹp một ý kèm bằng chứng. Vẫn chờ duyệt.

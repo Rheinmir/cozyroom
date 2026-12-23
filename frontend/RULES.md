@@ -387,6 +387,11 @@ Luật nào thiếu (2) thì vào Phụ lục A. Luật nào sau 2 lần release
 - **Luật:** Refactor frontend không thêm, bỏ hay đổi endpoint, query param, header hoặc dạng JSON đang dùng.
 - **Kiểm:** [máy] Chạy fe-check với `--base` trỏ vào từng backend; kết quả D01–D05 phải giống nhau. [cần viết] Script so danh sách `METHOD path` mà frontend gọi (grep `api.ts` + route log của fe-check) trước và sau refactor.
 
+### FE-R07 — Xin duyệt thiết kế thì phải có ít nhất 3 bố cục đã đo trên cùng dữ liệu
+- **Vì sao:** Ngày 23/12/2026, bản đầu tiên nghĩ ra cho mẩu tin Xu hướng được đưa thẳng cho chủ nhà duyệt. Khi dựng thêm 4 bản và đo, bản đầu đó để ý chính cách bằng chứng trung bình 568 px và điện thoại phải cuộn 3,7 màn; bản được chọn còn 43 px và 1,8 màn. Chủ nhà không nên phải là người hỏi "đã tốt nhất chưa".
+- **Đo / ngưỡng:** ≥ 3 bố cục khác nhau (> 70% ô trùng chỗ thì tính là một), cùng nội dung, 0 tràn ngang, 0 chữ tràn khỏi ô, tương phản ≥ 4,5:1 ở 3 theme, chạm ≥ 44 px trên điện thoại. Số ý và bằng chứng ở màn đầu, số màn phải cuộn, khoảng cách ý tới bằng chứng là số để chọn, không phải ngưỡng.
+- **Kiểm:** [máy] `node frontend/scripts/design-gate.mjs frontend/prototypes/<tên>`. Hook Stop `~/.claude/hooks/design_options_gate.py` trên máy chủ nhà chặn lượt trả lời xin duyệt khi thư mục mẫu chưa đạt. Máy không chấm được "đẹp": người duyệt vẫn là cổng cuối (FE-V02).
+
 ### FE-R05 — Tài liệu nào thắng khi mâu thuẫn
 Thứ tự: `frontend/RULES.md` > `fe-budgets.json` (số) > wiki concepts > `DESIGN.md` > skill global. Hiện đang có các mâu thuẫn sau và sẽ sửa trong SPEC: breakpoint mobile (wiki MobileUI ghi 640 px, DESIGN.md và PRODUCT.md ghi 900 px); `registerType` (wiki NowPlayingUI ghi `prompt`, code dùng `autoUpdate`); người dùng (PRODUCT.md ghi "sole user is the owner", thực tế là cả gia đình).
 

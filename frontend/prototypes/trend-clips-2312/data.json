@@ -1,0 +1,129 @@
+{
+ "date": "2026-12-23",
+ "claims": [
+  {
+   "id": "c1",
+   "topic": "Bảo mật",
+   "text": "Mã độc bắt đầu nhắm thẳng vào trợ lý lập trình AI",
+   "todo": "Xem file cấu hình và bộ kỹ năng lạ trước khi cho trợ lý AI dùng.",
+   "ev": [
+    {
+     "kind": "number",
+     "value": "385",
+     "text": "kho mã GitHub chứa file gài bẫy của AI Hulud, mở thư mục là mã độc chạy",
+     "src": "air.security",
+     "url": "https://www.air.security/blog-posts/ai-hulud",
+     "date": "10/12"
+    },
+    {
+     "kind": "quote",
+     "quote": "4,000+ malicious AI agent skills",
+     "text": "Hơn 4.000 bộ kỹ năng độc hại cho trợ lý AI",
+     "author": "JFrog Security",
+     "handle": "@JFrogSecurity",
+     "src": "x.com",
+     "url": "https://x.com/JFrogSecurity/status/2134977174453014851",
+     "date": "21/12",
+     "ok": true
+    },
+    {
+     "kind": "news",
+     "text": "Một kiểu tấn công mới nhắm vào trợ lý lập trình",
+     "src": "techcrunch.com",
+     "url": "https://techcrunch.com/2026/12/15/a-new-kind-of-cyberattack-is-targeting-coding-agents/",
+     "date": "15/12"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "topic": "Nghiên cứu",
+   "text": "Trợ lý AI chuyển từ làm một mình sang làm theo đội",
+   "todo": "Việc dài có thể chia cho nhiều trợ lý, nhưng vẫn cần người kiểm kết quả.",
+   "ev": [
+    {
+     "kind": "number",
+     "value": "~50%",
+     "text": "việc nghiên cứu AI ở Anthropic do trợ lý làm phần lớn, người giám sát; tháng 2 là dưới 1%",
+     "src": "x.com",
+     "url": "https://x.com/Techmeme/status/2135332292793090392",
+     "date": "22/12"
+    },
+    {
+     "kind": "quote",
+     "quote": "A swarm of AI agents produced a 100M-parameter model",
+     "text": "Một bầy trợ lý AI đã tạo ra mô hình 100 triệu tham số",
+     "author": "Jake Brukhman",
+     "handle": "@jbrukh",
+     "src": "x.com",
+     "url": "https://x.com/jbrukh/status/2135115373766943115",
+     "date": "21/12",
+     "ok": true
+    },
+    {
+     "kind": "quote",
+     "quote": "Claude Duet is my coordinator of coordinators",
+     "text": "Claude Duet là người điều phối các điều phối viên của tôi",
+     "author": "Dan Fein",
+     "handle": "@dfeinition",
+     "src": "x.com",
+     "url": "https://x.com/dfeinition/status/2131097531925029194",
+     "date": "10/12",
+     "ok": true
+    },
+    {
+     "kind": "news",
+     "text": "Hàng trăm trợ lý AI cùng tìm lời giải bài toán P = NP, phát trực tiếp",
+     "src": "pequalnp.com",
+     "url": "https://pequalnp.com/pnp",
+     "date": "29/11"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "topic": "Riêng tư",
+   "text": "Các nền tảng lớn siết quyền của trợ lý AI",
+   "todo": "Công cụ đang nối thẳng vào Gmail còn khoảng hai tháng để đổi.",
+   "ev": [
+    {
+     "kind": "news",
+     "text": "Từ 1/2/2027, trợ lý AI chỉ được vào Gmail và Drive qua cổng riêng của Google",
+     "src": "techstackups.com",
+     "url": "https://techstackups.com/articles/google-workspace-ai-agents-mcp/",
+     "date": "26/11"
+    },
+    {
+     "kind": "news",
+     "text": "Signal chặn trợ lý AI của iOS 27 và Android đọc màn hình tin nhắn",
+     "src": "signal.org",
+     "url": "https://signal.org/blog/protecting-your-privacy/",
+     "date": "20/11"
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "topic": "Sản phẩm",
+   "text": "Giao tiền cho AI vẫn cần người duyệt từng lần",
+   "todo": "Một mẫu tốt để tham khảo: có hạn mức, và người luôn bấm xác nhận.",
+   "ev": [
+    {
+     "kind": "news",
+     "text": "Nubank cho trợ lý AI khởi tạo thanh toán, chủ tài khoản xác nhận bằng mật khẩu",
+     "src": "nubank.com.br",
+     "url": "https://nu-mcp.nubank.com.br/?lang=en",
+     "date": "15/12"
+    },
+    {
+     "kind": "number",
+     "value": "2 lớp",
+     "text": "hạn mức: mỗi ngày và mỗi lần trả, đều do chủ tài khoản đặt",
+     "src": "nubank.com.br",
+     "url": "https://nu-mcp.nubank.com.br/?lang=en",
+     "date": "15/12"
+    }
+   ]
+  }
+ ]
+}

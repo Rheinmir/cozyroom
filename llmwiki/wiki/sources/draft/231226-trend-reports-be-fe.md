@@ -13,11 +13,11 @@ task:
 **Tags:** trending, api, integration, be, fe
 **Proposed:** 2026-12-23
 **Nhánh:** `kiluz/fe-bia`
-**Bản xem thử:** `frontend/prototypes/trend-clips-2312/index.html` (tin thật, chạy bằng file tĩnh).
+**Bản xem thử:** `frontend/prototypes/trend-clips-2312/index.html` (5 bố cục, cùng dữ liệu thật). Bản chọn: `5-kep-gon.html`.
 **Sequence diagram:** chưa render. Luồng nằm ở `## Render brief`.
 
 ## What
-Trang Xu hướng có thêm chế độ "Mẩu tin", đứng trước "Biểu đồ" và "Lưới". Mỗi ngày là một bảng mẩu tin ghim kẹp giấy để lướt đọc: tin, trích dẫn (chủ yếu từ X) và con số. Hệ thống ngoài (last30days, script, agent) chỉ được điền dữ liệu vào khuôn cố định của cozyroom. Agent không gửi được Markdown, HTML, màu sắc hay bố cục.
+Trang Xu hướng có thêm chế độ "Mẩu tin", đứng trước "Biểu đồ" và "Lưới". Mỗi kẹp giấy giữ một ý chính cùng các mẩu tin làm bằng chứng: tin, trích dẫn (chủ yếu từ X) và con số. Hệ thống ngoài (last30days, script, agent) chỉ được điền dữ liệu vào khuôn cố định của cozyroom. Agent không gửi được Markdown, HTML, màu sắc hay bố cục.
 
 Sửa ngày 23/12/2026 theo phản hồi của chủ nhà: "phần báo cáo thì phải chuẩn của cozyroom và trình bày khoa học kiểu các mẩu tin paperclip để lướt đọc hoặc trích dẫn từ X cho các agent update theo chứ không thể làm wild được". Bản trước cho gửi bài Markdown tự do, đã bỏ.
 
@@ -27,6 +27,7 @@ Sửa ngày 23/12/2026 theo phản hồi của chủ nhà: "phần báo cáo th�
 - [[MCPServer]]: `/mcp` trên `music.giatbh.io.vn` đang mở, không hỏi mã, và có công cụ ghi (`delete_playlist`, `download_youtube`, `forget`). Vì vậy không đặt công cụ đăng báo cáo ở đó.
 - `backend/internal/api/ownerpw.go`: mẫu kiểm mật khẩu chủ nhà có giới hạn số lần sai. Dùng lại cách làm này.
 - last30days xuất ra file Markdown trong `~/Documents/Last30Days/`, mỗi mục đã có tiêu đề, ngày, link và số điểm. Nội dung đó là dữ liệu thô chưa đáng tin: agent đọc, chọn, viết lại theo khuôn rồi mới gửi.
+- Techmeme dẫn link tới bài X theo từng câu chuyện, là nguồn trích dẫn X không cần đăng nhập X. Đã thử 23/12/2026: lấy được các bài trong tháng và đối chiếu đúng nguyên văn.
 - X có địa chỉ công khai `publish.x.com/oembed`, không cần đăng nhập. Đã thử 23/12/2026: bài thật trả về tác giả và nguyên văn (200), bài không tồn tại trả về 404. Dùng để đối chiếu trích dẫn.
 
 ## Global constraints
@@ -49,6 +50,16 @@ Sửa ngày 23/12/2026 theo phản hồi của chủ nhà: "phần báo cáo th�
 - **B. Markdown tự do.** Dễ gửi nhất, nhưng mỗi agent viết một kiểu. Chủ nhà đã loại.
 - **C. Markdown theo mẫu quy ước.** Vẫn phải đoán khi đọc và khó báo lỗi chính xác cho agent.
 
+**Bố cục** (đo bằng `design-gate.mjs` trên cùng 4 ý, 11 mẩu tin)
+
+| Bản | Mẩu tin ở màn đầu, 1.366 / 1.920 px | Số màn phải cuộn, máy tính / điện thoại | Ý tới bằng chứng | Kết luận |
+|---|---|---|---|---|
+| 1 Bảng ghim (ý đầu tiên) | 3 / 8 | 1,9 / 3,7 | 568 px | loại: ý và bằng chứng tách rời |
+| 2 Dòng tin | 9 / 11 | 1,2 / 1,6 | 0 px | loại: ba loại tin trông như nhau, không có nguyên văn trích dẫn |
+| 3 Một ý, một kẹp | 5 / 10 | 1,8 / 3,1 | 64 px | đúng ý nhưng dài |
+| 4 Mở từng kẹp | 3 / 3 | 1,1 / 1,5 | bị giấu | loại: 8 trong 11 mẩu bị giấu |
+| **5 Kẹp gọn** (3 ghép độ gọn của 2) | 6 / 11 | 1,5 / 1,8 | 43 px | **CHỌN** |
+
 **Nơi lưu**
 - **A. Mỗi ngày một file JSON trong `/data/trend-reports/`** (CHỌN). Không đụng database, dễ sao lưu. Chỉ đúng khi backend chạy một bản (hiện `replicas: 1`).
 - **B. Bảng mới trong Postgres.** Phải thay đổi database production, trong khi bản dự phòng đang hỏng.
@@ -62,16 +73,16 @@ Một bảng tin thuộc về một ngày và một nguồn gửi (`last30days`,
 
 | Phần | Ô | Luật |
 |---|---|---|
-| Điểm chính | `points[]`: `text`, `refs[]` | 1–3 ý, mỗi ý tối đa 140 ký tự, bắt buộc trỏ tới ít nhất một mẩu tin có trong bảng |
-| Mẩu tin | `clips[]` | 1–24 mẩu |
-| Chung cho mọi mẩu | `key`, `kind`, `topic`, `source_url`, `published_at` | `kind` là `news`, `quote` hoặc `number`; `topic` lấy từ danh sách cố định; link `http(s)`; ngày không ở tương lai |
-| Tin | `title`, `gist`, `why`, `metric?` | 90, 200 và 120 ký tự; `metric` gồm số và nơi đo (ví dụ 109, Hacker News) |
-| Trích dẫn | `quote`, `quote_vi`, `author`, `handle?`, `gist` | nguyên văn tối đa 280 ký tự; `quote_vi` bắt buộc nếu nguyên văn không phải tiếng Việt |
-| Con số | `value`, `title`, `gist` | `value` tối đa 8 ký tự |
+| Kẹp | `claims[]` | 1–6 kẹp mỗi bảng |
+| Ý chính | `key`, `topic`, `text`, `todo` | `text` tối đa 70 ký tự, là một câu khẳng định; `todo` tối đa 100 ký tự, nói nên làm gì hoặc lưu ý gì |
+| Bằng chứng | `evidence[]` | 1–5 mẩu mỗi kẹp, mẩu mạnh nhất đứng đầu (điện thoại chỉ mở sẵn mẩu này) |
+| Chung cho mọi mẩu | `key`, `kind`, `text`, `source_url`, `published_at` | `kind` là `news`, `quote` hoặc `number`; `text` tiếng Việt, tối đa 110 ký tự; link `http(s)`; ngày không ở tương lai |
+| Trích dẫn | thêm `quote`, `author`, `handle?` | nguyên văn tối đa 200 ký tự; `text` là bản dịch |
+| Con số | thêm `value` | tối đa 8 ký tự |
 
 - `topic`: Công cụ AI, Lập trình, Bảo mật, Riêng tư, Thiết kế, Nghiên cứu, Sản phẩm, Nhạc và phim.
-- `lead: true` chỉ được đặt cho một mẩu, mẩu đó rộng gấp đôi trên màn lớn.
-- Cozyroom quyết định thứ tự, số thứ tự, bố cục, màu và nhãn. Agent không có ô nào để đổi.
+- Số nguồn trên mỗi kẹp do máy đếm từ link, agent không tự khai. Kẹp có một nguồn thì hiện "1 nguồn" để người đọc biết mà dè dặt.
+- Cozyroom quyết định bố cục, màu, nhãn và kiểu chữ. Agent không có ô nào để đổi.
 
 **Đối chiếu trích dẫn.** Link X phải có dạng `x.com/<tên>/status/<số>` và khớp `handle`. Máy chủ lấy bản gốc qua oEmbed của X rồi so chữ:
 - khớp: hiện "Khớp bản gốc"
@@ -83,29 +94,29 @@ Máy chủ chỉ gọi đúng `publish.x.com`. Trích dẫn từ trang khác lu�
 **Cách agent dùng**
 - `GET /api/v1/trending/reports/guide`: luật viết, khuôn JSON và một ví dụ đúng. Agent đọc trước khi gửi.
 - `PUT /api/v1/trending/reports/{ngày}/{nguồn}`: gửi cả bảng, thay bảng cũ. Thêm `?dry_run=1` để chỉ kiểm.
-- `PUT /api/v1/trending/reports/{ngày}/{nguồn}/clips/{key}`: thêm hoặc sửa một mẩu.
-- `DELETE` trên hai địa chỉ trên: gỡ bảng hoặc gỡ mẩu.
+- `PUT /api/v1/trending/reports/{ngày}/{nguồn}/claims/{key}`: thêm hoặc sửa một kẹp.
+- `DELETE` trên hai địa chỉ trên: gỡ bảng hoặc gỡ kẹp.
 - Sai khuôn thì trả 422 kèm toàn bộ lỗi, từng ô một, để agent tự sửa rồi gửi lại. Không lưu một phần.
 
 ## Plan
 - [ ] T1 Backend: `internal/api/trend_reports.go` với các địa chỉ ở mục Khuôn, kiểm khuôn, kiểm mã, đối chiếu X, ghi file, kèm test Go
-- [ ] T2 Frontend: chế độ "Mẩu tin" theo bản xem thử, danh sách ngày gồm cả ngày chỉ có mẩu tin, kèm check trong `fe-ui-check.mjs`
+- [ ] T2 Frontend: chế độ "Mẩu tin" theo `5-kep-gon.html`, danh sách ngày gồm cả ngày chỉ có mẩu tin, kèm check trong `fe-ui-check.mjs`
 - [ ] T3 Kết nối: `scripts/trend-push.py` (kiểm thử rồi gửi file JSON), hướng dẫn một trang cho agent, tạo mã và secret k8s
 - [ ] T4 Triển khai và gửi thử một bảng thật lấy từ last30days
 
 ## Requirements (FR)
 - **FR-001**: Hệ thống PHẢI chỉ nhận dữ liệu đúng khuôn ở mục Khuôn mẩu tin. Ô lạ, thiếu ô, quá dài, có HTML hoặc Markdown PHẢI bị từ chối kèm lý do từng ô.
-- **FR-002**: Agent PHẢI cập nhật được cả bảng của ngày hoặc từng mẩu theo `key`, gửi lại không tạo bản trùng.
+- **FR-002**: Agent PHẢI cập nhật được cả bảng của ngày hoặc từng kẹp theo `key`, gửi lại không tạo bản trùng.
 - **FR-003**: Gửi, sửa và xóa PHẢI có mã đúng. Máy chủ chưa cài mã thì PHẢI từ chối tất cả.
 - **FR-004**: Mã này CHỈ dùng được cho mẩu tin xu hướng, không mở quyền chủ nhà.
-- **FR-005**: Mỗi mẩu tin PHẢI có link nguồn và ngày. Mỗi điểm chính PHẢI trỏ tới mẩu tin làm bằng chứng.
+- **FR-005**: Mỗi mẩu tin PHẢI có link nguồn và ngày. Mỗi ý chính PHẢI có ít nhất một mẩu tin làm bằng chứng nằm ngay trong cùng kẹp.
 - **FR-006**: Trích dẫn X PHẢI được đối chiếu với bản gốc như mục Đối chiếu trích dẫn.
-- **FR-007**: Trang Xu hướng PHẢI hiện mẩu tin của ngày đang chọn, lọc được theo loại, kể cả ngày không có dữ liệu GitHub. Ngày không có mẩu tin thì mở "Biểu đồ" như hiện nay.
+- **FR-007**: Trang Xu hướng PHẢI hiện mẩu tin của ngày đang chọn, kể cả ngày không có dữ liệu GitHub. Ngày không có mẩu tin thì mở "Biểu đồ" như hiện nay.
 - **FR-008**: Agent PHẢI lấy được luật và ví dụ từ chính cozyroom, không cần đọc mã nguồn.
 
 ## Success criteria (SC)
 - **SC-001**: Chủ nhà nắm được các ý chính của ngày trong 30 giây đầu mà không phải cuộn trên máy tính.
-- **SC-002**: Từ một ý bất kỳ, tối đa hai lần bấm là tới được bài gốc.
+- **SC-002**: Từ một ý bất kỳ, một lần bấm là tới được bài gốc của mẩu đang hiện.
 - **SC-003**: Hai agent khác nhau gửi tin thì trang trông như cùng một người biên tập.
 - **SC-004**: Trích dẫn X bịa hoặc bị sửa chữ không bao giờ lên trang với nhãn "Khớp bản gốc".
 - **SC-005**: Người không có mã không đăng, sửa hay xóa được mẩu nào.
@@ -148,13 +159,13 @@ Dồn một agent vì khối lượng nhỏ, bàn giao tốn hơn tự làm.
 
 ## Render brief
 - **T1:** agent đọc hướng dẫn (add) → gửi bảng kèm mã (add) → sai mã thì 401 và đếm lần sai (block) → sai khuôn thì 422 kèm danh sách lỗi (block) → đối chiếu trích dẫn với X (add) → không khớp thì 422 (block) → ghi file tạm rồi đổi tên (add).
-- **T2:** người xem chọn ngày (legacy) → trang hỏi mẩu tin (add) → hiện điểm chính và các mẩu, bấm số để nhảy tới mẩu, bấm nguồn để mở bài gốc (add).
+- **T2:** người xem chọn ngày (legacy) → trang hỏi mẩu tin (add) → hiện từng kẹp gồm ý chính và bằng chứng, bấm mẩu nào thì mở bài gốc của mẩu đó (add).
 - **T3:** agent chạy `trend-push.py bang.json` → script kiểm thử trước → gửi thật.
 
 ## Self-review
 - Phủ yêu cầu: hệ thống ngoài gửi vào (T1, T3), cập nhật báo cáo hôm nay (FR-002), chuẩn cozyroom và không tự do (FR-001, FR-008), mẩu tin kẹp giấy để lướt (T2, bản xem thử), trích dẫn từ X (FR-006), dùng với last30days (T3, T4).
 - Không còn chỗ trống chờ điền.
-- Tên thống nhất: `trend-reports`, `TREND_REPORT_TOKEN`, `trend-push.py`, `clips`, `points`.
+- Tên thống nhất: `trend-reports`, `TREND_REPORT_TOKEN`, `trend-push.py`, `claims`, `evidence`.
 
 ## Origin
 - **Draft:** `wiki/sources/draft/231226-trend-reports-be-fe.md`

@@ -1,0 +1,324 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kẹp gọn</title><script>const q=new URLSearchParams(location.search).get('theme');if(q)document.documentElement.dataset.theme=q</script><style>/* ==================================================================
+   Design tokens, skin A1 "Bìa" (frontend/prototypes/redesign-2212/a-skins/a1-bia.html).
+   Themes: dark (default, :root) · light · warm (:root[data-theme="light|warm"]).
+   theme.ts and the inline script in index.html set data-theme; keep the 3 names in sync.
+
+   Naming (every new component uses ONLY these; never a literal colour):
+     --c-*    colour roles          --sp-*  spacing (4/8 grid)   --r-*   radii
+     --fs-* / --lh-* / --fw-*      type scale                    --sh-*  elevation
+     --dur-* / --ease-*            motion                        --z-*   layers
+     --safe-*                      iPhone safe areas             --cc-*  cover colour (set at runtime)
+   Contrast (WCAG, checked by src/ui/coverColor.check.ts against this file):
+     ink ≥ 13:1, ink-2 ≥ 6:1, ink-3 ≥ 4.5:1 on every surface level; accent and danger ≥ 4.5:1 as text
+     on every surface; on-accent / on-danger ≥ 4.5:1 on their fill.
+   ================================================================== */
+
+:root {
+  /* ── type ── system font = 0 bytes on iPhone (no download after a deploy, FE-P11) */
+  --font-sans: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", "WenQuanYi Zen Hei";
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-micro: 12px;     /* smallest text anywhere (tab labels, eyebrows) */
+  --fs-caption: 13px;   /* sub-lines on cards, times */
+  --fs-small: 14px;     /* row sub-line, links */
+  --fs-body: 15px;      /* default body */
+  --fs-title: 16px;     /* row title, sheet actions */
+  --fs-input: 17px;     /* inputs: ≥ 16 px or iOS zooms (FE-M01) */
+  --fs-lead: 19px;      /* card title */
+  --fs-h3: 22px;        /* section heading (phone) */
+  --fs-h2: 25px;        /* now-playing title (phone) */
+  --fs-h1: 30px;        /* page title (phone) */
+  --fs-display: 40px;   /* page title (desktop) */
+  --lh-title: 1.25;     /* ≥ 1.25: stacked Vietnamese diacritics (Ể, Ỗ) never clip */
+  --lh-snug: 1.3;
+  --lh-body: 1.45;
+  --lh-loose: 1.55;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800;
+  --ls-tight: -0.02em;  /* big titles */
+  --ls-caps: 0.09em;    /* uppercase eyebrows */
+
+  /* ── spacing: 4/8 grid ── */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+  --tap: 44px;          /* minimum touch target (FE-A05) */
+
+  /* ── radii ── */
+  --r-xs: 6px; --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px;
+
+  /* ── motion: transform/opacity only; durations drop to ~0 with prefers-reduced-motion ── */
+  --dur-fast: 150ms; --dur-base: 250ms; --dur-slow: 400ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.16, 1, .3, 1);
+
+  /* ── layers ── */
+  --z-content: 1; --z-sticky: 2; --z-sidebar: 10; --z-float: 15; --z-dock: 20;
+  --z-now: 40; --z-scrim: 60; --z-sheet: 61; --z-toast: 70;
+
+  /* ── shell sizes + iPhone safe areas (FE-M03) ── */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --tab-h: 60px; --mini-h: 66px; --bar-h: 92px; --side-w: 256px;
+  /* Desktop side margin of every page. Pages fill the window (more columns, not longer rows: see the
+     1800 px media queries); past 2304 px of content the margin grows, so a very wide screen stays centred. */
+  --gutter: max(48px, calc((100vw - var(--side-w) - 2304px) / 2));
+
+  /* ── colour: dark (default) ── */
+  --c-bg: #0b0b0d;            /* page canvas */
+  --c-surface-1: #141417;     /* cards, sheet, menu, sidebar */
+  --c-surface-2: #1e1e23;     /* fields, chips, pressed rows, nested zones */
+  --c-surface-3: #292930;     /* strongest fill: tracks of sliders, selected segment base */
+  --c-ink: #f6f5f2;           /* primary text */
+  --c-ink-2: #c3c1ba;         /* secondary text */
+  --c-ink-3: #9a9892;         /* tertiary text (still AA on surface-3) */
+  --c-line: rgba(255, 255, 255, .085);
+  --c-line-2: rgba(255, 255, 255, .14);
+  --c-line-3: rgba(255, 255, 255, .24);
+  --c-accent: #9fd5c6;        /* default; useCoverAccent() overrides it on <html> from the playing cover */
+  --c-on-accent: #0b0b0d;
+  --c-danger: #ff8b7e;
+  --c-on-danger: #0b0b0d;
+  --c-focus: var(--c-accent);
+  --c-scrim: rgba(0, 0, 0, .6);
+  --c-glass: rgba(14, 14, 17, .86);   /* tab bar / docked search (backdrop-filter behind it) */
+  --c-tile-ring: rgba(255, 255, 255, .09);
+  --c-gloss: rgba(255, 255, 255, .07);
+  --c-skel: #1d1d22; --c-skel-2: #26262c;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .35), 0 18px 40px -12px rgba(0, 0, 0, .7);
+  --amb-wash: linear-gradient(rgba(11, 11, 13, .06), rgba(11, 11, 13, .16));
+
+  /* ── cover colour: defaults until a cover tone is applied (coverToneStyle() sets these inline) ── */
+  --cc-bg: var(--c-surface-2); --cc-fg: var(--c-ink); --cc-mu: var(--c-ink-2);
+  --cc-g1: var(--c-surface-2); --cc-g2: var(--c-surface-2); --cc-sh: rgba(0, 0, 0, .6);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --c-bg: #f6f4f0;
+  --c-surface-1: #ffffff;
+  --c-surface-2: #ece9e3;
+  --c-surface-3: #e1ddd5;
+  --c-ink: #131316;
+  --c-ink-2: #4b4944;
+  --c-ink-3: #625f59;
+  --c-line: rgba(20, 18, 12, .09);
+  --c-line-2: rgba(20, 18, 12, .16);
+  --c-line-3: rgba(20, 18, 12, .28);
+  --c-accent: #1f5a4e;
+  --c-on-accent: #ffffff;
+  --c-danger: #b3261e;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(20, 18, 12, .42);
+  --c-glass: rgba(246, 244, 240, .88);
+  --c-tile-ring: rgba(0, 0, 0, .07);
+  --c-gloss: rgba(255, 255, 255, .16);
+  --c-skel: #e7e3dc; --c-skel-2: #efece6;
+  --sh-1: 0 1px 2px rgba(30, 24, 10, .08);
+  --sh-2: 0 2px 6px rgba(30, 24, 10, .08), 0 18px 40px -14px rgba(30, 24, 10, .28);
+  --amb-wash: linear-gradient(rgba(246, 244, 240, .08), rgba(246, 244, 240, .2));
+  --cc-sh: rgba(30, 24, 10, .28);
+  color-scheme: light;
+}
+
+/* Warm = "evening lamp": the light structure pulled toward amber paper and brown ink.
+   For the family member who reads lyrics at night and finds white paper glaring. */
+:root[data-theme="warm"] {
+  --c-bg: #f4e8d6;
+  --c-surface-1: #fcf5ea;
+  --c-surface-2: #eadcc5;
+  --c-surface-3: #dfcdb2;
+  --c-ink: #24170c;
+  --c-ink-2: #55402b;
+  --c-ink-3: #69523b;
+  --c-line: rgba(90, 55, 20, .12);
+  --c-line-2: rgba(90, 55, 20, .2);
+  --c-line-3: rgba(90, 55, 20, .32);
+  --c-accent: #763a0c;
+  --c-on-accent: #ffffff;
+  --c-danger: #982a18;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(40, 24, 8, .45);
+  --c-glass: rgba(244, 232, 214, .9);
+  --c-tile-ring: rgba(60, 30, 0, .08);
+  --c-gloss: rgba(255, 250, 240, .18);
+  --c-skel: #eadcc6; --c-skel-2: #f1e6d4;
+  --sh-1: 0 1px 2px rgba(60, 35, 10, .1);
+  --sh-2: 0 2px 6px rgba(60, 35, 10, .1), 0 18px 40px -14px rgba(60, 35, 10, .32);
+  --amb-wash: linear-gradient(rgba(244, 232, 214, .1), rgba(244, 232, 214, .22));
+  --cc-sh: rgba(60, 35, 10, .32);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; }
+}
+
+/* Base layer for the A1 "Bìa" UI: reset, typography, focus ring, reduced motion, utilities.
+   Loaded after tokens.css (main.tsx). The old global index.css is gone; its few genuinely global rules
+   (reset, link/button reset, hidden scrollbars, iOS tap + input-zoom fixes) live here, unchanged. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--c-bg); }
+/* System font in every theme (0 bytes on iPhone). The page itself never scrolls: .app-main does.
+   14 px is only the inherited fallback: every page, the shell and the ui kit set their own size from the scale. */
+body {
+  background: var(--c-bg); color: var(--c-ink); font-family: var(--font-sans); font-size: 14px; overflow: hidden;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; color: inherit; font: inherit; }
+/* iOS: no ~300 ms double-tap-zoom wait on controls (two quick taps = two clicks, never a zoom); pinch-zoom stays. */
+button, a, [role="button"], input, select, textarea { touch-action: manipulation; }
+/* iOS zooms into any field under 16 px when it gets focus (FE-M01). */
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em) !important; } }
+/* No scrollbars: lists scroll by touch/trackpad; the A–Z scrubber and windowed lists carry the position. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; }
+
+/* Chinese/Japanese titles: a CJK face before the Latin fallbacks, a hair of tracking. */
+:lang(zh), :lang(ja), [lang="zh"], [lang="ja"] { font-family: var(--font-cjk), var(--font-sans); letter-spacing: .01em; }
+
+/* Headings: tight but never below 1.25, so Vietnamese stacked diacritics do not clip on 2-line titles. */
+.ui-h1 { font-size: var(--fs-h1); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: -.028em; }
+.ui-h2 { font-size: var(--fs-h3); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: var(--ls-tight); }
+.ui-eyebrow { font-size: var(--fs-micro); font-weight: var(--fw-heavy); line-height: var(--lh-snug); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-ink-2); }
+@media (min-width: 900px) { .ui-h1 { font-size: var(--fs-display); letter-spacing: -.035em; } .ui-h2 { font-size: 26px; } }
+
+/* Keyboard focus (FE-A03): one ring for the whole app, in the accent of the playing cover. */
+:focus-visible { outline: 2.5px solid var(--c-focus); outline-offset: 2px; }
+
+/* Reduced motion: no transitions, animations run once and end at once. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ── utilities ── */
+.u-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.u-num { font-variant-numeric: tabular-nums; }
+.u-truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.u-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.u-row { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.u-stack { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.u-grow { flex: 1; min-width: 0; }
+.u-muted { color: var(--c-ink-2); }
+
+/* Text on a cover's colour (mini player, "Nghe tiếp", Now Playing): put coverToneStyle(tone) on the same
+   element. Every pair here is proven ≥ 7:1 / ≥ 4.5:1 by src/ui/coverColor.check.ts. */
+.ui-tone { background-color: var(--cc-bg); color: var(--cc-fg); }
+.ui-tone .u-muted, .ui-tone .ui-row-sub { color: var(--cc-mu); }
+.ui-tone .ui-icon-btn--solid { background: var(--cc-fg); color: var(--cc-bg); }
+
+.ui-seg { display: flex; padding: 3px; gap: 2px; border-radius: var(--r-m); background: var(--c-surface-2); }
+.ui-seg-btn {
+  flex: 1; min-width: 0; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2);
+  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.ui-seg-btn .ui-icon { width: 18px; height: 18px; }
+.ui-seg-btn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-seg-btn[aria-pressed="true"] { background: var(--c-surface-1); color: var(--c-ink); box-shadow: var(--sh-1); }
+/* On a cover-coloured surface (.ui-tone): selected = cover ink pill, like the prototype's Now Playing tabs */
+.ui-tone .ui-seg { background: color-mix(in srgb, var(--cc-fg) 11%, transparent); border-radius: var(--r-xl); padding: 4px; }
+.ui-tone .ui-seg-btn { color: var(--cc-fg); border-radius: 22px; }
+.ui-tone .ui-seg-btn[aria-pressed="true"] { background: var(--cc-fg); color: var(--cc-bg); box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .5); }
+
+.ui-ph { margin-bottom: var(--sp-2); }
+.ui-ph-row { display: flex; align-items: center; gap: var(--sp-2); min-height: 52px; }
+.ui-ph-title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-ink); }
+.ui-ph-count { flex: none; color: var(--c-ink-2); font-size: var(--fs-small); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-ph-back { margin-left: -6px; }
+.ui-ph-sub { margin: -2px 0 var(--sp-2); color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { .ui-ph-row { min-height: 60px; } .ui-ph-sub { font-size: var(--fs-body); } }
+
+/* Xu hướng. Phone: 16 px gutters; desktop: 48 px like the music screens. Chart cards: ui/chart.css. */
+.tr-page { padding: 12px 16px 24px; color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-body); }
+@media (min-width: 900px) { .tr-page { padding: 32px var(--gutter) 48px; } }
+
+/* view · day · refresh: one row on desktop, wraps on the phone */
+.tr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.tr-mode { flex: 1 1 220px; max-width: 320px; }
+.tr-date { position: relative; flex: 1 1 160px; min-width: 0; max-width: 260px; }
+.tr-date select {
+  width: 100%; min-height: var(--tap); padding: 0 36px 0 14px; border: 0; border-radius: var(--r-m);
+  appearance: none; -webkit-appearance: none; background: var(--c-surface-2); color: var(--c-ink);
+  font: inherit; font-size: var(--fs-input); font-weight: var(--fw-semibold); cursor: pointer;
+  text-overflow: ellipsis;
+}
+.tr-date::after {
+  content: ""; position: absolute; right: 15px; top: 50%; width: 8px; height: 8px; margin-top: -6px; pointer-events: none;
+  border-right: 2px solid var(--c-ink-2); border-bottom: 2px solid var(--c-ink-2); transform: rotate(45deg);
+}
+.tr-refresh { flex: none; }
+@media (min-width: 900px) { .tr-date select { font-size: var(--fs-body); } }
+
+/* impact-tier shortcuts (open the filtered list) */
+.tr-tiers { display: flex; align-items: center; gap: 8px; margin: 0 -16px 6px; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
+.tr-tiers::-webkit-scrollbar { display: none; }
+.tr-tiers > * { flex: none; }
+.tr-tiers + .tr-note { margin-bottom: 16px; }
+@media (min-width: 900px) { .tr-tiers { margin: 0 0 6px; padding: 0; flex-wrap: wrap; overflow: visible; } }
+.tr-tier { gap: 8px; padding: 0 14px; font-size: var(--fs-small); }
+.tr-tier:disabled { cursor: default; color: var(--c-ink-2); background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line); }
+.tr-tier-n { color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+.tr-tier-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tr-note { margin: 0; color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+
+.tr-loading { margin-top: 4px; }
+.tr-sk { height: 300px; border-radius: var(--r-l) !important; }
+
+/* grid view */
+.tr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .tr-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; } }
+
+/* filtered list / one repo: the A1 sheet (opaque, Esc closes, focus returns) */
+.tr-sheet .tr-card { box-shadow: inset 0 0 0 1px var(--c-line-2); }
+.tr-sheet-h { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tr-sheet-h b { font-size: var(--fs-lead); line-height: var(--lh-title); overflow-wrap: anywhere; }
+.tr-sheet-h span { color: var(--c-ink-2); font-size: var(--fs-small); }
+.tr-sheet-list { display: flex; flex-direction: column; gap: 8px; }
+.tr-sheet-note { padding: 10px 6px 0; }
+@media (min-width: 900px) { .tr-sheet:not(.ui-sheet--pop) { width: 520px; max-height: calc(100dvh - var(--bar-h) - 48px); } }
+
+/* ── chart mode ── */
+.tc-expand { min-height: var(--tap); padding: 0 8px 0 10px; font-size: var(--fs-caption); }
+@media (max-width: 899px) { .tc-expand { display: none; } }
+.tc-hovercard { width: 320px; pointer-events: none; }
+.tc-hovercard .tr-card { box-shadow: var(--sh-2), inset 0 0 0 1px var(--c-line-2); }
+.tc-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 640px) { .tc-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tc-fig { margin: 0; min-width: 0; }
+.tc-fig figcaption { color: var(--c-ink-2); font-size: var(--fs-caption); text-align: center; }
+.tc-fig .viz-legend { justify-content: center; }
+/* treemap: the two lines swap on hover (transform/opacity only) */
+.tc-flip-text { transform-box: fill-box; transform-origin: center center; transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
+
+body{overflow:auto}.side{position:fixed;inset:0 auto 0 0;width:var(--side-w);padding:24px 14px;background:var(--c-surface-1);border-right:1px solid var(--c-line);font-size:15px;font-weight:600;color:var(--c-ink-2)}
+.side b{display:block;padding:0 10px 18px;font-size:19px;color:var(--c-ink)}.side span{display:block;padding:10px;border-radius:12px}.side .on{background:var(--c-surface-2);color:var(--c-ink)}
+@media(max-width:899px){.side{display:none}}@media(min-width:900px){main{margin-left:var(--side-w)}}
+.tr-mode{max-width:420px;flex-basis:300px}.day{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-m);background:var(--c-surface-2);font-weight:600}
+.tr-controls{margin-bottom:26px}
+.ic{width:14px;height:14px;flex:none}.mk{width:24px;height:24px;color:var(--c-ink-2)}
+.pin{color:var(--c-ink-3)}
+.ft{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--c-ink-2);font-size:var(--fs-caption);line-height:1.4}.ft b{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:var(--c-ink-2)}
+.ok{display:inline-flex;align-items:center;gap:3px;color:var(--c-accent);font-weight:600}
+.val{font-weight:var(--fw-heavy);letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}
+h2{line-height:var(--lh-title);letter-spacing:var(--ls-tight);text-wrap:pretty}
+
+.bd2{columns:2;column-gap:24px}@media(max-width:1199px){.bd2{columns:1}}
+.sh{position:relative;break-inside:avoid;padding-top:12px;margin-bottom:20px}.sh .pin{position:absolute;z-index:2;left:22px;top:0;width:22px;height:48px}
+.pp{container-type:inline-size;padding:16px 20px 6px;border-radius:var(--r-m);background:var(--c-surface-1);box-shadow:inset 0 0 0 1px var(--c-line-2),var(--sh-1)}
+.tp{display:flex;padding-left:36px;color:var(--c-ink-2);font-size:13px;font-weight:600}.tp span{margin-left:auto;font-weight:500}
+h2{margin-top:12px;font-size:23px;font-weight:var(--fw-heavy)}.td{margin-top:3px;color:var(--c-ink-2);font-size:var(--fs-small)}
+.es{margin-top:10px}.ev{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 12px;padding:9px 0;min-height:44px;border-top:1px solid var(--c-line)}.ev .mk{width:20px;height:20px;margin-top:2px}
+.rt{min-width:0}.tx,.q{display:block;font-size:var(--fs-body);font-weight:600;line-height:1.4}.val{font-size:21px;margin-right:2px}.vi{display:block;font-size:var(--fs-small);color:var(--c-ink-2);line-height:1.4}.ev .ft{grid-column:2}
+@container(min-width:660px){.ev{grid-template-columns:22px minmax(0,1fr) 168px;gap:12px}.ev .ft{grid-column:3;flex-direction:column;align-items:flex-end;gap:0;padding-top:2px}.ev .ft b{order:0}}
+.mo{display:none}@media(hover:hover){.ev:hover .tx,.ev:hover .q{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}}
+@media(max-width:899px){.tr-controls{margin-bottom:14px}.pp{padding:14px 16px 2px}.sh{margin-bottom:12px}.sh .pin{left:14px}h2{font-size:20px;margin-top:10px}.sh:not(.op) .ev:nth-child(n+2){display:none}.mo{display:block;width:100%;min-height:44px;border-top:1px solid var(--c-line);color:var(--c-ink-2);font-size:14px;font-weight:600;text-align:left;padding-left:34px}.op .mo{display:none}}
+</style></head><body>
+<div class="side"><b>cozyroom</b><span>Trang chủ</span><span>Thư viện</span><span>Phim</span><span>Sách</span><span class="on">Xu hướng</span></div>
+<main class="tr-page"><div class="ui-ph"><div class="ui-ph-row"><h1 class="ui-ph-title ui-h1">Xu hướng</h1></div></div>
+<div class="tr-controls"><div class="ui-seg tr-mode"><button class="ui-seg-btn" aria-pressed="true"><span>Mẩu tin</span></button><button class="ui-seg-btn" aria-pressed="false"><span>Biểu đồ</span></button><button class="ui-seg-btn" aria-pressed="false"><span>Lưới</span></button></div><span class="day">Th 4, 23/12/2026</span></div>
+<div class="bd2"><section class="sh" data-claim="c1"><svg class="pin" viewBox="0 0 24 52" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M17 16v22a5.500 5.500 0 0 1-11 0V11a8 8 0 0 1 16 0v28"/></svg><div class="pp"><p class="tp">Bảo mật<span>3 nguồn</span></p><h2>Mã độc bắt đầu nhắm thẳng vào trợ lý lập trình AI</h2><p class="td">Xem file cấu hình và bộ kỹ năng lạ trước khi cho trợ lý AI dùng.</p><div class="es"><a class="ev k-number" data-ev="c1" href="https://www.air.security/blog-posts/ai-hulud" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 4 7.500 20M16.500 4l-2 16M5 9h15M4 15h15"/></svg><span class="rt"><span class="tx"><b class="val">385</b> kho mã GitHub chứa file gài bẫy của AI Hulud, mở thư mục là mã độc chạy</span></span><span class="ft"><b>air.security<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>10/12</time></span></a><a class="ev k-quote" data-ev="c1" href="https://x.com/JFrogSecurity/status/2134977174453014851" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6.5C6.5 8 5 10.300 5 13.500V17h5v-5H7.300M18.500 6.500C15.500 8 14 10.300 14 13.500V17h5v-5h-2.700"/></svg><span class="rt"><span class="q" lang="en">“4,000+ malicious AI agent skills”</span><span class="vi">Hơn 4.000 bộ kỹ năng độc hại cho trợ lý AI</span></span><span class="ft"><b>@JFrogSecurity<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>21/12</time><span class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Khớp bản gốc</span></span></a><a class="ev k-news" data-ev="c1" href="https://techcrunch.com/2026/12/15/a-new-kind-of-cyberattack-is-targeting-coding-agents/" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Một kiểu tấn công mới nhắm vào trợ lý lập trình</span></span><span class="ft"><b>techcrunch.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>15/12</time></span></a></div><button class="mo" aria-expanded="false">Xem thêm 2 mẩu tin</button></div></section><section class="sh" data-claim="c2"><svg class="pin" viewBox="0 0 24 52" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M17 16v22a5.500 5.500 0 0 1-11 0V11a8 8 0 0 1 16 0v28"/></svg><div class="pp"><p class="tp">Nghiên cứu<span>4 nguồn</span></p><h2>Trợ lý AI chuyển từ làm một mình sang làm theo đội</h2><p class="td">Việc dài có thể chia cho nhiều trợ lý, nhưng vẫn cần người kiểm kết quả.</p><div class="es"><a class="ev k-number" data-ev="c2" href="https://x.com/Techmeme/status/2135332292793090392" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 4 7.500 20M16.500 4l-2 16M5 9h15M4 15h15"/></svg><span class="rt"><span class="tx"><b class="val">~50%</b> việc nghiên cứu AI ở Anthropic do trợ lý làm phần lớn, người giám sát; tháng 2 là dưới 1%</span></span><span class="ft"><b>x.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>22/12</time></span></a><a class="ev k-quote" data-ev="c2" href="https://x.com/jbrukh/status/2135115373766943115" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6.5C6.5 8 5 10.300 5 13.500V17h5v-5H7.300M18.500 6.500C15.500 8 14 10.300 14 13.500V17h5v-5h-2.700"/></svg><span class="rt"><span class="q" lang="en">“A swarm of AI agents produced a 100M-parameter model”</span><span class="vi">Một bầy trợ lý AI đã tạo ra mô hình 100 triệu tham số</span></span><span class="ft"><b>@jbrukh<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>21/12</time><span class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Khớp bản gốc</span></span></a><a class="ev k-quote" data-ev="c2" href="https://x.com/dfeinition/status/2131097531925029194" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6.5C6.5 8 5 10.300 5 13.500V17h5v-5H7.300M18.500 6.500C15.500 8 14 10.300 14 13.500V17h5v-5h-2.700"/></svg><span class="rt"><span class="q" lang="en">“Claude Duet is my coordinator of coordinators”</span><span class="vi">Claude Duet là người điều phối các điều phối viên của tôi</span></span><span class="ft"><b>@dfeinition<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>10/12</time><span class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Khớp bản gốc</span></span></a><a class="ev k-news" data-ev="c2" href="https://pequalnp.com/pnp" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Hàng trăm trợ lý AI cùng tìm lời giải bài toán P = NP, phát trực tiếp</span></span><span class="ft"><b>pequalnp.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>29/11</time></span></a></div><button class="mo" aria-expanded="false">Xem thêm 3 mẩu tin</button></div></section><section class="sh" data-claim="c3"><svg class="pin" viewBox="0 0 24 52" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M17 16v22a5.500 5.500 0 0 1-11 0V11a8 8 0 0 1 16 0v28"/></svg><div class="pp"><p class="tp">Riêng tư<span>2 nguồn</span></p><h2>Các nền tảng lớn siết quyền của trợ lý AI</h2><p class="td">Công cụ đang nối thẳng vào Gmail còn khoảng hai tháng để đổi.</p><div class="es"><a class="ev k-news" data-ev="c3" href="https://techstackups.com/articles/google-workspace-ai-agents-mcp/" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Từ 1/2/2027, trợ lý AI chỉ được vào Gmail và Drive qua cổng riêng của Google</span></span><span class="ft"><b>techstackups.com<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>26/11</time></span></a><a class="ev k-news" data-ev="c3" href="https://signal.org/blog/protecting-your-privacy/" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Signal chặn trợ lý AI của iOS 27 và Android đọc màn hình tin nhắn</span></span><span class="ft"><b>signal.org<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>20/11</time></span></a></div><button class="mo" aria-expanded="false">Xem thêm 1 mẩu tin</button></div></section><section class="sh" data-claim="c4"><svg class="pin" viewBox="0 0 24 52" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M17 16v22a5.500 5.500 0 0 1-11 0V11a8 8 0 0 1 16 0v28"/></svg><div class="pp"><p class="tp">Sản phẩm<span>1 nguồn</span></p><h2>Giao tiền cho AI vẫn cần người duyệt từng lần</h2><p class="td">Một mẫu tốt để tham khảo: có hạn mức, và người luôn bấm xác nhận.</p><div class="es"><a class="ev k-news" data-ev="c4" href="https://nu-mcp.nubank.com.br/?lang=en" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></svg><span class="rt"><span class="tx">Nubank cho trợ lý AI khởi tạo thanh toán, chủ tài khoản xác nhận bằng mật khẩu</span></span><span class="ft"><b>nubank.com.br<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>15/12</time></span></a><a class="ev k-number" data-ev="c4" href="https://nu-mcp.nubank.com.br/?lang=en" target="_blank" rel="noreferrer noopener"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 4 7.500 20M16.500 4l-2 16M5 9h15M4 15h15"/></svg><span class="rt"><span class="tx"><b class="val">2 lớp</b> hạn mức: mỗi ngày và mỗi lần trả, đều do chủ tài khoản đặt</span></span><span class="ft"><b>nubank.com.br<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><time>15/12</time></span></a></div><button class="mo" aria-expanded="false">Xem thêm 1 mẩu tin</button></div></section></div><script>document.querySelectorAll(".mo").forEach(b=>b.onclick=()=>b.closest(".sh").classList.add("op"))</script></main></body></html>

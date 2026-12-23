@@ -1,0 +1,170 @@
+{
+ "pass": true,
+ "variants": {
+  "1-bang-ghim.html": {
+   "sha": "63b4da345770de0a",
+   "laptop": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 3,
+    "hidden": 0,
+    "screens": 1.9,
+    "gap": 568,
+    "overflow": 0
+   },
+   "wide": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 8,
+    "hidden": 0,
+    "screens": 1.1,
+    "gap": 502,
+    "overflow": 0
+   },
+   "phone": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 1,
+    "hidden": 0,
+    "screens": 3.7,
+    "gap": 1366,
+    "overflow": 0
+   }
+  },
+  "2-dong-tin.html": {
+   "sha": "aa741b7f56d07582",
+   "laptop": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 9,
+    "hidden": 0,
+    "screens": 1.2,
+    "gap": 0,
+    "overflow": 0
+   },
+   "wide": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 11,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 0,
+    "overflow": 0
+   },
+   "phone": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 2,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1.6,
+    "gap": 0,
+    "overflow": 0
+   }
+  },
+  "3-mot-y-mot-kep.html": {
+   "sha": "dbe3547533558e40",
+   "laptop": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 3,
+    "evidenceFirst": 5,
+    "hidden": 0,
+    "screens": 1.8,
+    "gap": 64,
+    "overflow": 0
+   },
+   "wide": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 10,
+    "hidden": 0,
+    "screens": 1.1,
+    "gap": 42,
+    "overflow": 0
+   },
+   "phone": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 1,
+    "evidenceFirst": 3,
+    "hidden": 0,
+    "screens": 3.1,
+    "gap": 64,
+    "overflow": 0
+   }
+  },
+  "4-mo-tung-kep.html": {
+   "sha": "9292009f88776e26",
+   "laptop": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 3,
+    "hidden": 8,
+    "screens": 1.1,
+    "gap": null,
+    "overflow": 0
+   },
+   "wide": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 3,
+    "hidden": 8,
+    "screens": 1,
+    "gap": null,
+    "overflow": 0
+   },
+   "phone": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 1,
+    "evidenceFirst": 2,
+    "hidden": 8,
+    "screens": 1.5,
+    "gap": null,
+    "overflow": 0
+   }
+  },
+  "5-kep-gon.html": {
+   "sha": "4b4686923547397a",
+   "laptop": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1.5,
+    "gap": 43,
+    "overflow": 0
+   },
+   "wide": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 4,
+    "evidenceFirst": 11,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 33,
+    "overflow": 0
+   },
+   "phone": {
+    "claims": 4,
+    "evidence": 11,
+    "claimsFirst": 2,
+    "evidenceFirst": 2,
+    "hidden": 7,
+    "screens": 1.8,
+    "gap": 54,
+    "overflow": 0
+   }
+  }
+ }
+}
