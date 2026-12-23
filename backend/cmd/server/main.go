@@ -231,7 +231,9 @@ func main() {
 	// ---- Trending repos poll (every 12h) ----
 	go func() {
 		run := func() {
-			repos, err := enricher.FetchTrendingRepos(githubToken)
+			repos, err := enricher.FetchWithRetry(func() ([]enricher.TrendingRepo, error) {
+				return enricher.FetchTrendingRepos(githubToken)
+			}, enricher.TrendingWaits, time.Sleep)
 			if err != nil {
 				log.Printf("trending: fetch: %v", err)
 				return
