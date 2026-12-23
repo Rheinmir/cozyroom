@@ -159,3 +159,4 @@
 | [sources/draft/211226-fe-refactor-fe.md](sources/draft/211226-fe-refactor-fe.md) | draft | SPEC refactor frontend theo luật đo được — RULES.md 47 luật + fe-check.mjs, baseline 15 route, sửa theo tác động (gzip, windowing Tracks, fetch trùng, code-split, a11y) rồi mới tách index.css |
 | [sources/draft/231226-trend-reports-be-fe.md](sources/draft/231226-trend-reports-be-fe.md) | draft | SPEC Xu hướng: điểm tin mỗi ngày, báo cáo, bảng phân tích kiểu Power BI, chỉ đọc lại khi dự án đổi; chờ duyệt |
 | [sources/draft/231226-trend-scout-guide.md](sources/draft/231226-trend-scout-guide.md) | draft | Hướng dẫn agent scout bài, viết theo khuôn và đăng lên Xu hướng; chờ duyệt |
+| [sources/draft/231226-home-hub-no-sidebar-fe.md](sources/draft/231226-home-hub-no-sidebar-fe.md) | draft | Trang chủ là nơi chọn chức năng, bỏ thanh bên dùng chung; bản mẫu `home-hub-2312/`, chờ duyệt |

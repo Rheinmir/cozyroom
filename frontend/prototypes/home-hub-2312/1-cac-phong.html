@@ -1,0 +1,205 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Các phòng</title><script>const q=new URLSearchParams(location.search).get('theme');if(q)document.documentElement.dataset.theme=q</script><style>@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:swap;src:url(../trend-paper-2312/fonts/PlayfairDisplay-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:swap;src:url(../trend-paper-2312/fonts/PlayfairDisplay-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+2C60-2C7F}@font-face{font-family:"Playfair Display";font-style:normal;font-weight:400 900;font-display:swap;src:url(../trend-paper-2312/fonts/PlayfairDisplay-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}/* ==================================================================
+   Design tokens, skin A1 "Bìa" (frontend/prototypes/redesign-2212/a-skins/a1-bia.html).
+   Themes: dark (default, :root) · light · warm (:root[data-theme="light|warm"]).
+   theme.ts and the inline script in index.html set data-theme; keep the 3 names in sync.
+
+   Naming (every new component uses ONLY these; never a literal colour):
+     --c-*    colour roles          --sp-*  spacing (4/8 grid)   --r-*   radii
+     --fs-* / --lh-* / --fw-*      type scale                    --sh-*  elevation
+     --dur-* / --ease-*            motion                        --z-*   layers
+     --safe-*                      iPhone safe areas             --cc-*  cover colour (set at runtime)
+   Contrast (WCAG, checked by src/ui/coverColor.check.ts against this file):
+     ink ≥ 13:1, ink-2 ≥ 6:1, ink-3 ≥ 4.5:1 on every surface level; accent and danger ≥ 4.5:1 as text
+     on every surface; on-accent / on-danger ≥ 4.5:1 on their fill.
+   ================================================================== */
+
+:root {
+  /* ── type ── system font = 0 bytes on iPhone (no download after a deploy, FE-P11) */
+  --font-sans: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", "WenQuanYi Zen Hei";
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-micro: 12px;     /* smallest text anywhere (tab labels, eyebrows) */
+  --fs-caption: 13px;   /* sub-lines on cards, times */
+  --fs-small: 14px;     /* row sub-line, links */
+  --fs-body: 15px;      /* default body */
+  --fs-title: 16px;     /* row title, sheet actions */
+  --fs-input: 17px;     /* inputs: ≥ 16 px or iOS zooms (FE-M01) */
+  --fs-lead: 19px;      /* card title */
+  --fs-h3: 22px;        /* section heading (phone) */
+  --fs-h2: 25px;        /* now-playing title (phone) */
+  --fs-h1: 30px;        /* page title (phone) */
+  --fs-display: 40px;   /* page title (desktop) */
+  --lh-title: 1.25;     /* ≥ 1.25: stacked Vietnamese diacritics (Ể, Ỗ) never clip */
+  --lh-snug: 1.3;
+  --lh-body: 1.45;
+  --lh-loose: 1.55;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800;
+  --ls-tight: -0.02em;  /* big titles */
+  --ls-caps: 0.09em;    /* uppercase eyebrows */
+
+  /* ── spacing: 4/8 grid ── */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+  --tap: 44px;          /* minimum touch target (FE-A05) */
+
+  /* ── radii ── */
+  --r-xs: 6px; --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px;
+
+  /* ── motion: transform/opacity only; durations drop to ~0 with prefers-reduced-motion ── */
+  --dur-fast: 150ms; --dur-base: 250ms; --dur-slow: 400ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.16, 1, .3, 1);
+
+  /* ── layers ── */
+  --z-content: 1; --z-sticky: 2; --z-sidebar: 10; --z-float: 15; --z-dock: 20;
+  --z-now: 40; --z-scrim: 60; --z-sheet: 61; --z-toast: 70;
+
+  /* ── shell sizes + iPhone safe areas (FE-M03) ── */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --tab-h: 60px; --mini-h: 66px; --bar-h: 92px; --side-w: 256px;
+  /* Desktop side margin of every page. Pages fill the window (more columns, not longer rows: see the
+     1800 px media queries); past 2304 px of content the margin grows, so a very wide screen stays centred. */
+  --gutter: max(48px, calc((100vw - var(--side-w) - 2304px) / 2));
+
+  /* ── colour: dark (default) ── */
+  --c-bg: #0b0b0d;            /* page canvas */
+  --c-surface-1: #141417;     /* cards, sheet, menu, sidebar */
+  --c-surface-2: #1e1e23;     /* fields, chips, pressed rows, nested zones */
+  --c-surface-3: #292930;     /* strongest fill: tracks of sliders, selected segment base */
+  --c-ink: #f6f5f2;           /* primary text */
+  --c-ink-2: #c3c1ba;         /* secondary text */
+  --c-ink-3: #9a9892;         /* tertiary text (still AA on surface-3) */
+  --c-line: rgba(255, 255, 255, .085);
+  --c-line-2: rgba(255, 255, 255, .14);
+  --c-line-3: rgba(255, 255, 255, .24);
+  --c-accent: #9fd5c6;        /* default; useCoverAccent() overrides it on <html> from the playing cover */
+  --c-on-accent: #0b0b0d;
+  --c-danger: #ff8b7e;
+  --c-on-danger: #0b0b0d;
+  --c-focus: var(--c-accent);
+  --c-scrim: rgba(0, 0, 0, .6);
+  --c-glass: rgba(14, 14, 17, .86);   /* tab bar / docked search (backdrop-filter behind it) */
+  --c-tile-ring: rgba(255, 255, 255, .09);
+  --c-gloss: rgba(255, 255, 255, .07);
+  --c-skel: #1d1d22; --c-skel-2: #26262c;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .35), 0 18px 40px -12px rgba(0, 0, 0, .7);
+  --amb-wash: linear-gradient(rgba(11, 11, 13, .06), rgba(11, 11, 13, .16));
+
+  /* ── cover colour: defaults until a cover tone is applied (coverToneStyle() sets these inline) ── */
+  --cc-bg: var(--c-surface-2); --cc-fg: var(--c-ink); --cc-mu: var(--c-ink-2);
+  --cc-g1: var(--c-surface-2); --cc-g2: var(--c-surface-2); --cc-sh: rgba(0, 0, 0, .6);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --c-bg: #f6f4f0;
+  --c-surface-1: #ffffff;
+  --c-surface-2: #ece9e3;
+  --c-surface-3: #e1ddd5;
+  --c-ink: #131316;
+  --c-ink-2: #4b4944;
+  --c-ink-3: #625f59;
+  --c-line: rgba(20, 18, 12, .09);
+  --c-line-2: rgba(20, 18, 12, .16);
+  --c-line-3: rgba(20, 18, 12, .28);
+  --c-accent: #1f5a4e;
+  --c-on-accent: #ffffff;
+  --c-danger: #b3261e;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(20, 18, 12, .42);
+  --c-glass: rgba(246, 244, 240, .88);
+  --c-tile-ring: rgba(0, 0, 0, .07);
+  --c-gloss: rgba(255, 255, 255, .16);
+  --c-skel: #e7e3dc; --c-skel-2: #efece6;
+  --sh-1: 0 1px 2px rgba(30, 24, 10, .08);
+  --sh-2: 0 2px 6px rgba(30, 24, 10, .08), 0 18px 40px -14px rgba(30, 24, 10, .28);
+  --amb-wash: linear-gradient(rgba(246, 244, 240, .08), rgba(246, 244, 240, .2));
+  --cc-sh: rgba(30, 24, 10, .28);
+  color-scheme: light;
+}
+
+/* Warm = "evening lamp": the light structure pulled toward amber paper and brown ink.
+   For the family member who reads lyrics at night and finds white paper glaring. */
+:root[data-theme="warm"] {
+  --c-bg: #f4e8d6;
+  --c-surface-1: #fcf5ea;
+  --c-surface-2: #eadcc5;
+  --c-surface-3: #dfcdb2;
+  --c-ink: #24170c;
+  --c-ink-2: #55402b;
+  --c-ink-3: #69523b;
+  --c-line: rgba(90, 55, 20, .12);
+  --c-line-2: rgba(90, 55, 20, .2);
+  --c-line-3: rgba(90, 55, 20, .32);
+  --c-accent: #763a0c;
+  --c-on-accent: #ffffff;
+  --c-danger: #982a18;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(40, 24, 8, .45);
+  --c-glass: rgba(244, 232, 214, .9);
+  --c-tile-ring: rgba(60, 30, 0, .08);
+  --c-gloss: rgba(255, 250, 240, .18);
+  --c-skel: #eadcc6; --c-skel-2: #f1e6d4;
+  --sh-1: 0 1px 2px rgba(60, 35, 10, .1);
+  --sh-2: 0 2px 6px rgba(60, 35, 10, .1), 0 18px 40px -14px rgba(60, 35, 10, .32);
+  --amb-wash: linear-gradient(rgba(244, 232, 214, .1), rgba(244, 232, 214, .22));
+  --cc-sh: rgba(60, 35, 10, .32);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; }
+}
+
+:root{--gutter:max(48px,calc((100vw - 2304px)/2))}
+*{box-sizing:border-box}body{margin:0;background:var(--c-bg);color:var(--c-ink);font:15px/1.45 var(--font-sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--c-focus);outline-offset:3px}.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.i.f{fill:currentColor;stroke:none}
+main{padding-bottom:calc(var(--bar-h) + 24px)}[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:16px;min-height:84px;padding:0 var(--gutter)}.top h1{font-size:30px;line-height:1.25;letter-spacing:-.02em;font-weight:800;flex:1}
+.rb{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;background:var(--c-surface-2);font-weight:600}@media(hover:hover){.rb:hover{background:var(--c-surface-3)}}
+.set{position:relative}.pop{position:absolute;right:0;top:52px;z-index:9;width:300px;padding:16px;border-radius:20px;background:var(--c-surface-1);box-shadow:var(--sh-2),0 0 0 1px var(--c-line-2)}.pop p{margin:0 0 8px;font-size:13px;color:var(--c-ink-2)}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--c-surface-2)}.seg+p{margin-top:16px}.seg button{min-height:44px;border-radius:10px}.seg [aria-pressed=true]{background:var(--c-surface-1);font-weight:700}
+/* room: one slim bar, then the whole width */
+.rm .top{gap:20px;min-height:72px;position:sticky;top:0;z-index:5;background:var(--c-bg)}.rm .top h1{flex:none;font-size:22px}.tabs{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;color:var(--c-ink-2);font-weight:600}.tabs [aria-pressed=true]{background:var(--c-ink);color:var(--c-bg)}@media(hover:hover){.tabs button:not([aria-pressed=true]):hover{color:var(--c-ink)}}
+.fd{display:flex;align-items:center;gap:10px;width:260px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--c-surface-2);color:var(--c-ink-2);flex:none}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px 24px;padding:16px var(--gutter) 40px}.gr img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 0 0 1px var(--c-tile-ring)}.gr b{display:block;margin-top:10px;line-height:1.3}.gr span{font-size:13px;color:var(--c-ink-2)}
+.nt{margin:16px var(--gutter);padding:40px;border:1px dashed var(--c-line-3);border-radius:20px;color:var(--c-ink-2);font-size:16px;max-width:60em}
+.bar{position:fixed;inset:auto 0 0;z-index:8;height:var(--bar-h);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:0 var(--gutter);background:var(--c-surface-1);border-top:1px solid var(--c-line)}.bar .n{display:flex;align-items:center;gap:14px;min-width:0}.bar img{width:60px;height:60px;border-radius:10px}.bar b,.bar small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{color:var(--c-ink-2);font-size:13px}.bar .n div{min-width:0}.tr{display:flex;align-items:center;gap:8px}.tr button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%}.tr .pl{background:var(--c-ink);color:var(--c-bg)}.pg{justify-self:end;display:flex;align-items:center;gap:12px;width:min(320px,100%);font-size:13px;color:var(--c-ink-2);font-variant-numeric:tabular-nums}.pg i{flex:1;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--c-ink) 38%,var(--c-surface-3) 0)}
+.dock,.hm{display:none}
+@media(max-width:899px){:root{--gutter:16px}.top{min-height:68px}.top h1{font-size:25px}.set .rb span{display:none}.set .rb{padding:0}.rm .top{min-height:60px}.rm .top .rb.bk,.fd{display:none}.rm .top{gap:10px}.gr{grid-template-columns:1fr 1fr;gap:20px 14px}.nt{padding:24px}
+.bar{height:66px;inset:auto 10px 10px;border:0;border-radius:18px;grid-template-columns:minmax(0,1fr) auto;padding:0 10px;gap:8px;box-shadow:var(--sh-2),0 0 0 1px var(--c-line-2)}.bar img{width:46px;height:46px}.pg,.tr button:not(.pl){display:none}
+/* phone, inside a room: Home sits bottom left, under the thumb, always at the same place */
+body[data-room] .hm{display:grid;place-items:center;position:fixed;left:10px;bottom:10px;z-index:9;width:66px;height:66px;border-radius:18px;background:var(--c-ink);color:var(--c-bg)}body[data-room] .bar{left:86px}
+main{padding-bottom:100px}
+body[data-room=nhac] .dock{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;z-index:9;height:60px;background:var(--c-surface-1);border-top:1px solid var(--c-line)}.dock>*{display:grid;place-items:center;align-content:center;font-size:12px;gap:2px;color:var(--c-ink-2)}.dock .on{color:var(--c-ink);font-weight:700}body[data-room=nhac] .hm{display:none}body[data-room=nhac] .bar{left:10px;bottom:70px}body[data-room=nhac] main{padding-bottom:160px}}
+::view-transition-group(room){animation-duration:.42s;animation-timing-function:cubic-bezier(.16,1,.3,1)}@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* little drawings that say what is behind each door */
+.np{--p:#f7f3e9;--k:#1a1814;background:var(--p);color:var(--k)}.np .nm{font:900 25px/1.2 "Playfair Display",Georgia,serif;letter-spacing:-.02em;white-space:nowrap}.np .hl{font-family:"Playfair Display",Georgia,serif;font-weight:700}
+.sp{display:flex;align-items:flex-end;gap:4px}.sp i{border-radius:3px 3px 0 0;box-shadow:inset 3px 0 0 rgba(255,255,255,.14),inset -2px 0 0 rgba(0,0,0,.18)}
+
+.g{display:grid;gap:16px;padding:0 var(--gutter);grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(300px,1.62fr) minmax(176px,1fr);height:max(500px,calc(100vh - 84px - var(--bar-h) - 24px))}
+.d{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;overflow:hidden;border-radius:24px;padding:20px;background:var(--b,var(--c-surface-1));color:var(--f,var(--c-ink));box-shadow:inset 0 0 0 1px var(--c-tile-ring)}.tx{position:relative;z-index:2;display:block}.d h2{font-size:22px;line-height:1.25;letter-spacing:-.01em;font-weight:800}.ln{display:block;font-size:14px}
+@media(hover:hover){.d{transition:transform var(--dur-base) var(--ease-out)}.d:hover{transform:translateY(-4px)}.d:hover .sh img{translate:0 -6px}}.sh img{transition:translate var(--dur-slow) var(--ease-out)}
+.d-nhac{grid-column:span 6;--b:#e3a94f;--f:#231503;padding:26px}.d-nhac h2{font-size:clamp(44px,4.4vw,76px);line-height:1.12;letter-spacing:-.035em}.d-nhac .ln{font-size:16px;font-weight:600}.sh{position:absolute;inset:26px 0 auto 26px;display:flex}.sh img{width:min(31%,22vh);aspect-ratio:1;object-fit:cover;border-radius:12px;margin-right:-8.5%;flex:none;box-shadow:0 10px 26px -8px rgba(35,21,3,.6);transition-delay:calc(var(--n)*20ms)}.sh img:nth-child(even){margin-top:18px}
+.d-bao{grid-column:span 3;--b:#f7f3e9;--f:#1a1814;justify-content:flex-start}.d-bao .rl{height:4px;border-block:1px solid #1a1814;margin:8px 0 12px;flex:none}.d-bao .hl{font-size:20px;line-height:1.26}.d-bao img{margin-top:14px;width:100%;flex:1;min-height:0;object-fit:cover;filter:grayscale(1) contrast(1.2)}.d-bao .ln{margin-top:12px}.d-bao .nm{font:900 clamp(20px,1.86vw,34px)/1.2 "Playfair Display",Georgia,serif;letter-spacing:-.02em}
+.d-phim{grid-column:span 3;--b:#10141f;--f:#f1f3f8}.sc{position:absolute;inset:26px 20px 96px;display:grid;place-items:center;background:#29406e radial-gradient(120% 90% at 50% 110%,#1a2c52,transparent 70%);color:#fff;border-radius:6px;box-shadow:0 0 70px 6px rgba(93,139,226,.5)}.sc b{font-size:clamp(28px,2.9vw,54px);letter-spacing:.14em;text-transform:uppercase;margin-right:-.14em;font-weight:300}
+.d-sach{grid-column:span 3;--b:#d8cdb6;--f:#2a2115;padding-top:0}.d-sach .sp{position:absolute;inset:16px 20px 84px;border-bottom:5px solid #6d5333;overflow:hidden}
+.d-truyen{grid-column:span 3;--b:#f2d34b;--f:#1b1700}.pn{position:absolute;inset:16px 16px 82px;display:grid;grid-template-columns:1.5fr 1fr 1.3fr;gap:6px}.pn i{background:#fff;border:2.5px solid #1b1700;border-radius:3px}.pn i:nth-child(1){background:radial-gradient(#e4572e 34%,transparent 37%) 0 0/9px 9px,#fff}.pn i:nth-child(2){background:radial-gradient(closest-side at 50% 34%,#fff 0 78%,#1b1700 80% 86%,transparent 88%),#2c7da0}.pn i:nth-child(3){background:repeating-conic-gradient(from 4deg at 50% 60%,#fff 0 8deg,#f0a202 8deg 16deg)}.pn i:nth-child(4){display:none}
+.d-ghichu{grid-column:span 2;--b:#f4c6b8;--f:#3a160b}.pd{position:absolute;inset:18px 18px 88px;border-radius:4px;background:repeating-linear-gradient(#fff8f4 0 17px,#e9b9aa 17px 18px);rotate:-2deg;box-shadow:0 8px 18px -8px rgba(58,22,11,.5)}
+.d-ai{grid-column:span 2;--b:#bfd9cd;--f:#0d2b21}.bb{position:absolute;top:22px;left:18px;right:18px;padding:12px 14px;border-radius:18px 18px 18px 4px;background:#0f3a2d;color:#eefaf4;font-weight:600;font-size:14px}
+.d-hethong{grid-column:span 2}.d-hethong .i{position:absolute;top:20px;left:18px;width:40px;height:40px;color:var(--c-ink-2)}.d-hethong .ln{color:var(--c-ink-2)}
+@media(max-width:899px){.g{height:auto;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;gap:10px}.d{border-radius:20px;padding:14px;min-height:124px}.d h2{font-size:18px}.ln{font-size:13px}.d-nhac{grid-column:1/-1;min-height:208px;padding:16px 18px}.d-nhac h2{font-size:42px}.sh{inset:16px 0 auto 18px}.sh img{width:28%}.sh img:nth-child(even){margin-top:10px}.d-bao,.d-phim{grid-column:span 3;min-height:196px}.d-bao .nm{font-size:15.5px}.d-bao .hl{font-size:15px}.d-bao .rl{margin:6px 0 8px}.d-bao img{margin-top:8px;flex:0 0 46px;height:46px}.d-bao .ln{margin-top:6px}.sc{inset:18px 14px 74px}.d-sach,.d-truyen{grid-column:span 3}.d-sach .sp{inset:10px 14px 62px}.pn{inset:10px 12px 62px}.d-ghichu,.d-ai,.d-hethong{grid-column:span 2;min-height:112px;padding:12px}.d-ghichu h2,.d-ai h2,.d-hethong h2{font-size:15px}.d-ghichu .ln,.d-ai .ln,.d-hethong .ln{font-size:12px;line-height:1.3}.pd{inset:10px 14px 62px}.bb{top:12px;left:10px;right:10px;padding:7px 9px;font-size:12px;line-height:1.3}.d-ghichu .ln,.d-ai .ln,.d-hethong .ln{white-space:nowrap;letter-spacing:-.01em}.d-hethong .i{width:30px;height:30px;top:14px;left:12px}}
+</style></head><body><main>
+<section id="home"><header class="top"><h1>Chào buổi tối</h1><div class="set"><button class="rb" aria-expanded="false" aria-label="Tùy chỉnh"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg><span>Tùy chỉnh</span></button><div class="pop" hidden><p>Giao diện</p><div class="seg"><button data-t="dark">Tối</button><button data-t="light">Sáng</button><button data-t="warm">Ấm</button></div><p>Ngôn ngữ</p><div class="seg"><button data-l aria-pressed="true">Tiếng Việt</button><button data-l aria-pressed="false">English</button></div></div></div></header>
+<nav class="g" aria-label="Các chức năng"><a class="d d-nhac " data-claim="nhac" data-ev="nhac" href="#nhac"><span class="sh" data-visual="nhac"><img src="../redesign-2212/data/covers/fd4d9247727b6c19.jpg" alt="Bìa Vũ Trụ Cò Bay"><img src="../redesign-2212/data/covers/a142b089ec389819.jpg" alt="Bìa Từ Vực Thẳm Đến Rìa Ánh Sáng"><img src="../redesign-2212/data/covers/4858272986dd83d4.jpg" alt="Bìa Super Trouper"><img src="../redesign-2212/data/covers/a5b780e927dff4fc.jpg" alt="Bìa Giấc Mơ Trưa"><img src="../redesign-2212/data/covers/75b0534851e9a04b.jpg" alt="Bìa evermore"><img src="../redesign-2212/data/covers/49815602195b9615.jpg" alt="Bìa Miki Matsubara Collection"></span><span class="tx"><h2>Nhạc</h2><span class="ln">2.940 bài, 1.612 album</span></span></a><a class="d d-bao np" data-claim="bao" data-ev="bao" href="../trend-paper-2312/1-kho-lon.html"><h2 class="nm">Cozyroom Nhật Báo</h2><span class="rl"></span><span class="hl">SpaceX lần đầu bắt nguyên vẹn cả hai tầng tên lửa Starship</span><img data-visual="bao" src="../trend-paper-2312/img/d230.webp" alt="Ảnh trang nhất: SpaceX lần đầu bắt nguyên vẹn cả hai tầng tên lửa Starship"><span class="ln">Số mới mỗi sáng</span></a><a class="d d-phim " data-claim="phim" data-ev="phim" href="#phim"><span class="sc" data-visual="phim"><b>Arcane</b></span><span class="tx"><h2>Phim</h2><span class="ln">15 tập đang có</span></span></a><a class="d d-sach " data-claim="sach" data-ev="sach" href="#sach"><span class="sp" aria-hidden="true"><i style="width:26px;height:82%;background:#7c3a2d"></i><i style="width:20px;height:68%;background:#c9a55c"></i><i style="width:34px;height:92%;background:#2f5d50"></i><i style="width:22px;height:74%;background:#e0d3b8"></i><i style="width:28px;height:86%;background:#34466b"></i><i style="width:18px;height:64%;background:#a8543a"></i><i style="width:30px;height:96%;background:#6b5a3c"></i><i style="width:24px;height:78%;background:#8fa79a"></i><i style="width:32px;height:70%;background:#4a3448"></i><i style="width:20px;height:88%;background:#d9b48a"></i><i style="width:26px;height:76%;background:#24566a"></i></span><span class="tx"><h2>Sách</h2><span class="ln">104 cuốn</span></span></a><a class="d d-truyen " data-claim="truyen" data-ev="truyen" href="#truyen"><span class="pn" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="tx"><h2>Truyện tranh</h2><span class="ln">Đọc theo tập</span></span></a><a class="d d-ghichu " data-claim="ghichu" data-ev="ghichu" href="#ghichu"><span class="pd" aria-hidden="true"></span><span class="tx"><h2>Ghi chú</h2><span class="ln">Ghi nhanh</span></span></a><a class="d d-ai " data-claim="ai" data-ev="ai" href="#ai"><span class="bb">Tối nay nghe gì?</span><span class="tx"><h2>Trợ lý AI</h2><span class="ln">Hỏi là đáp</span></span></a><a class="d d-hethong " data-claim="hethong" data-ev="hethong" href="#hethong"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 4.1a4.4 4.4 0 0 0-4.5 5.9l-6.1 6.1a1.95 1.95 0 0 0 2.75 2.75l6.1-6.1a4.4 4.4 0 0 0 5.9-4.5l-2.7 2.7-2.45-.45-.45-2.45z" /></svg><span class="tx"><h2>Hệ thống</h2><span class="ln">Cho máy chủ</span></span></a></nav></section><section class="rm" id="r-nhac" hidden><header class="top"><a class="rb bk" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6" /><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3" /></svg>Trang chủ</a><h1>Nhạc</h1><nav class="tabs" aria-label="Các trang trong Nhạc"><button aria-pressed="true">Thư viện</button><button aria-pressed="false">Bài hát</button><button aria-pressed="false">Album</button><button aria-pressed="false">Nghệ sĩ</button><button aria-pressed="false">Playlists</button><button aria-pressed="false">Khám phá</button><button aria-pressed="false">Thống kê nghe</button></nav><span class="fd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="M15.6 15.6l4.4 4.4" /></svg>Tìm trong nhạc</span></header><div class="gr"><div><img src="../redesign-2212/data/covers/aa8da2b108a55e32.jpg" alt="Bìa 刚好遇见你 (冯提莫)"><b>刚好遇见你 (冯提莫)</b><span>冯提莫</span></div><div><img src="../redesign-2212/data/covers/6d0e62f4f136bae2.jpg" alt="Bìa The Best Of Yao Si Ting"><b>The Best Of Yao Si Ting</b><span>Yao Si Ting</span></div><div><img src="../redesign-2212/data/covers/d7509be78cd1e848.jpg" alt="Bìa If You See Him"><b>If You See Him</b><span>Tanya Chua</span></div><div><img src="../redesign-2212/data/covers/6b7a19a83d6cb118.jpg" alt="Bìa The Language Of Zheng (筝语)"><b>The Language Of Zheng (筝语)</b><span>Su Chang (苏畅)</span></div><div><img src="../redesign-2212/data/covers/05040cc88a6ebb30.jpg" alt="Bìa Đánh Đổi"><b>Đánh Đổi</b><span>Obito</span></div><div><img src="../redesign-2212/data/covers/a5b780e927dff4fc.jpg" alt="Bìa Giấc Mơ Trưa"><b>Giấc Mơ Trưa</b><span>Thùy Chi</span></div><div><img src="../redesign-2212/data/covers/55df40aecb780d41.jpg" alt="Bìa Một Thuở Yêu Người"><b>Một Thuở Yêu Người</b><span>Lân Nhã</span></div><div><img src="../redesign-2212/data/covers/fd4d9247727b6c19.jpg" alt="Bìa Vũ Trụ Cò Bay"><b>Vũ Trụ Cò Bay</b><span>Phương Mỹ Chi</span></div><div><img src="../redesign-2212/data/covers/a142b089ec389819.jpg" alt="Bìa Từ Vực Thẳm Đến Rìa Ánh Sáng"><b>Từ Vực Thẳm Đến Rìa Ánh Sáng</b><span>the Cassette</span></div><div><img src="../redesign-2212/data/covers/5dca7f7dac0871e8.jpg" alt="Bìa ái"><b>ái</b><span>tlinh</span></div><div><img src="../redesign-2212/data/covers/75b0534851e9a04b.jpg" alt="Bìa evermore"><b>evermore</b><span>Taylor Swift</span></div><div><img src="../redesign-2212/data/covers/28b453e6919bfd61.jpg" alt="Bìa Born To Die"><b>Born To Die</b><span>Lana Del Rey</span></div><div><img src="../redesign-2212/data/covers/3be756ce474bbe9f.jpg" alt="Bìa Cigarettes After Sex"><b>Cigarettes After Sex</b><span>Cigarettes After Sex</span></div><div><img src="../redesign-2212/data/covers/4858272986dd83d4.jpg" alt="Bìa Super Trouper"><b>Super Trouper</b><span>ABBA</span></div><div><img src="../redesign-2212/data/covers/49815602195b9615.jpg" alt="Bìa Miki Matsubara Collection"><b>Miki Matsubara Collection</b><span>Miki Matsubara</span></div></div></section><section class="rm" id="r-phim" hidden><header class="top"><a class="rb bk" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6" /><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3" /></svg>Trang chủ</a><h1>Phim</h1><span class="tabs"></span></header><p class="nt">Bản mẫu chỉ vẽ khung. Nội dung phần Phim giữ nguyên như đang chạy, chỉ rộng thêm vì không còn thanh bên.</p></section><section class="rm" id="r-sach" hidden><header class="top"><a class="rb bk" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6" /><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3" /></svg>Trang chủ</a><h1>Sách</h1><span class="tabs"></span></header><p class="nt">Bản mẫu chỉ vẽ khung. Nội dung phần Sách giữ nguyên như đang chạy, chỉ rộng thêm vì không còn thanh bên.</p></section><section class="rm" id="r-truyen" hidden><header class="top"><a class="rb bk" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6" /><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3" /></svg>Trang chủ</a><h1>Truyện tranh</h1><span class="tabs"></span></header><p class="nt">Bản mẫu chỉ vẽ khung. Nội dung phần Truyện tranh giữ nguyên như đang chạy, chỉ rộng thêm vì không còn thanh bên.</p></section><section class="rm" id="r-ghichu" hidden><header class="top"><a class="rb bk" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6" /><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3" /></svg>Trang chủ</a><h1>Ghi chú</h1><span class="tabs"></span></header><p class="nt">Bản mẫu chỉ vẽ khung. Nội dung phần Ghi chú giữ nguyên như đang chạy, chỉ rộng thêm vì không còn thanh bên.</p></section><section class="rm" id="r-ai" hidden><header class="top"><a class="rb bk" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6" /><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3" /></svg>Trang chủ</a><h1>Trợ lý AI</h1><nav class="tabs" aria-label="Các trang trong Trợ lý AI"><button aria-pressed="true">Trò chuyện</button><button aria-pressed="false">Thống kê AI</button></nav></header><p class="nt">Bản mẫu chỉ vẽ khung. Nội dung phần Trợ lý AI giữ nguyên như đang chạy, chỉ rộng thêm vì không còn thanh bên.</p></section><section class="rm" id="r-hethong" hidden><header class="top"><a class="rb bk" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6" /><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3" /></svg>Trang chủ</a><h1>Hệ thống</h1><nav class="tabs" aria-label="Các trang trong Hệ thống"><button aria-pressed="true">Công cụ</button><button aria-pressed="false">Nhật ký</button></nav></header><p class="nt">Bản mẫu chỉ vẽ khung. Nội dung phần Hệ thống giữ nguyên như đang chạy, chỉ rộng thêm vì không còn thanh bên.</p></section></main><div class="bar"><div class="n"><img src="../redesign-2212/data/covers/fd4d9247727b6c19.jpg" alt="Bìa Vũ Trụ Cò Bay"><div><b>Vũ Trụ Cò Bay</b><small>Phương Mỹ Chi</small></div></div><div class="tr"><button aria-label="Bài trước"><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.1 6.1c0-1-1.1-1.6-1.95-1.05l-8 5.4a1.3 1.3 0 0 0 0 2.15l8 5.4c.85.55 1.95-.05 1.95-1.05z" /><rect x="4.8" y="5" width="2.6" height="14" rx="1.3" /></svg></button><button class="pl" aria-label="Phát" data-p><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.8 4.6c-.9-.55-2.05.1-2.05 1.15v12.5c0 1.05 1.15 1.7 2.05 1.15l10.3-6.25a1.35 1.35 0 0 0 0-2.3z" /></svg></button><button aria-label="Bài sau"><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.9 6.1c0-1 1.1-1.6 1.95-1.05l8 5.4a1.3 1.3 0 0 1 0 2.15l-8 5.4c-.85.55-1.95-.05-1.95-1.05z" /><rect x="16.6" y="5" width="2.6" height="14" rx="1.3" /></svg></button></div><div class="pg">1:32<i></i>4:05</div></div>
+<a class="hm" href="#" aria-label="Về Trang chủ"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6" /><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3" /></svg></a><nav class="dock"><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6" /><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3" /></svg>Trang chủ</a><button class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" /><rect x="13" y="3.5" width="7.5" height="7.5" rx="2" /><rect x="3.5" y="13" width="7.5" height="7.5" rx="2" /><circle cx="16.75" cy="16.75" r="3.75" /><circle cx="16.75" cy="16.75" r=".9" fill="currentColor" /></svg>Thư viện</button><button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6.2c0-.5.35-.9.85-1l8.5-1.6c.6-.1 1.15.35 1.15.95V15.5" /><circle cx="6.6" cy="17.6" r="2.6" /><circle cx="17.1" cy="15.6" r="2.6" /><path d="M9 9.2l10.5-2" /></svg>Bài hát</button><button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="M15.6 15.6l4.4 4.4" /></svg>Tìm kiếm</button></nav><script>const $=s=>document.querySelector(s),go=()=>{const k=location.hash.slice(1),r=k&&document.getElementById('r-'+k);document.querySelectorAll('.rm').forEach(x=>x.hidden=x!==r);$('#home').hidden=!!r;if(r)document.body.dataset.room=k;else delete document.body.dataset.room;scrollTo(0,0)}
+let last;addEventListener('hashchange',()=>{const k=location.hash.slice(1)||last,door=$(`[data-ev="${k}"]`),rm=document.getElementById('r-'+k);last=k;if(!document.startViewTransition||!door||!rm)return go();const opening=!!location.hash;(opening?door:rm).style.viewTransitionName='room';const t=document.startViewTransition(()=>{(opening?door:rm).style.viewTransitionName='';go();(opening?rm:door).style.viewTransitionName='room'});t.finished.finally(()=>{door.style.viewTransitionName=rm.style.viewTransitionName=''})})
+last=location.hash.slice(1);go()
+document.querySelectorAll('.tabs').forEach(n=>n.onclick=e=>{const b=e.target.closest('button');if(b)n.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})
+const sb=$('.set>button'),pop=$('.pop');sb.onclick=()=>{pop.hidden=!pop.hidden;sb.setAttribute('aria-expanded',!pop.hidden)};addEventListener('click',e=>{if(!e.target.closest('.set')){pop.hidden=true;sb.setAttribute('aria-expanded',false)}});addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){pop.hidden=true;sb.setAttribute('aria-expanded',false);sb.focus()}})
+document.querySelectorAll('[data-t]').forEach(b=>{const m=()=>document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===(document.documentElement.dataset.theme||'dark')));b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;m()};m()})
+document.querySelectorAll('.set [data-l]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b)))
+const np=$('[data-ev=bao]');np.onclick=e=>{e.preventDefault();location.href=np.getAttribute('href')+'?theme='+(document.documentElement.dataset.theme||'dark')}
+const pp=$('[data-p]'),I=[pp.innerHTML,"<svg class=\"i f\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6\" y=\"4.6\" width=\"4.2\" height=\"14.8\" rx=\"1.6\" /><rect x=\"13.8\" y=\"4.6\" width=\"4.2\" height=\"14.8\" rx=\"1.6\" /></svg>"];pp.onclick=()=>{const on=pp.toggleAttribute('data-on');pp.innerHTML=I[+on];pp.setAttribute('aria-label',on?'Tạm dừng':'Phát')}</script></body></html>

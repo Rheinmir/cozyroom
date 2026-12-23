@@ -1741,3 +1741,7 @@
 ## 2026-12-23 — propose (sửa) — bản cho agent
 
 - [[231226-trend-reports-be-fe]]: mỗi số báo có thêm bản chữ và phiếu việc để agent làm được ngay, mục "Rao việc cho agent" trên trang. Đã thử với hai agent mới, làm đúng. Vẫn chờ duyệt.
+
+## 2026-12-23 — propose — Trang chủ thay thanh bên
+
+- [[231226-home-hub-no-sidebar-fe]]: bỏ thanh bên dùng chung, Trang chủ là tám phòng. Bản mẫu `home-hub-2312/`, 3 bố cục. Ba trang mẫu Nhật Báo cũng bỏ thanh bên, có nút Trang chủ. Chờ duyệt.

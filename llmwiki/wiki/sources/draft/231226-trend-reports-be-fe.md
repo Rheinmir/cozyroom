@@ -209,6 +209,8 @@ Cùng một số báo, viết thêm dạng agent đọc là làm được ngay. 
 - Lấy GitHub trending lỗi thì thử lại sau 5, 15, 30, 60 phút, rồi mỗi giờ cho đến khi ngày đó có dữ liệu.
 - Agent giữ một bản sao các bài đã gửi trên máy đi scout (`~/.local/share/cozyroom-news/`).
 
+Ba phần không còn thanh bên dùng chung: tờ báo dùng cả bề ngang, nút Trang chủ nằm đầu dòng chọn phần (điện thoại: góc dưới bên trái). Xem [[231226-home-hub-no-sidebar-fe]].
+
 ## Khi nào AI đọc lại dự án
 Bước đầu không dùng AI: lấy bản phát hành, commit, README, mô tả và chủ đề mới nhất, so với dấu vết lần đọc trước.
 

@@ -1,0 +1,110 @@
+# Home as the place to pick a function; no shared sidebar. Three layouts of the same 8 rooms. python3 tools/build.py
+# Covers come from ../redesign-2212/data (local only, not in git: the repo is public).
+import json,pathlib,re,html
+D=pathlib.Path(__file__).resolve().parents[1]; P=D.parent; F=P.parent; e=html.escape
+src=(F/'src/ui/Icon.tsx').read_text()
+C={k:v for k,v in re.findall(r'^const (\w+) = g\((.*)\)$',src,re.M)}
+def ic(n):
+    if n=='paper': return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h13V18a1.8 1.8 0 0 0 1.8 1.8H5.8A1.8 1.8 0 0 1 4 18zM17 9.5h3.5V18a1.8 1.8 0 0 1-3.5 0M7 8.7h7M7 12h3v4H7zM12.4 12H14M12.4 16H14"/></svg>'
+    m=re.search(rf"^  '?{n}'?: (.*),$",src,re.M)[1]; d=C.get(m) or m[2:-1]; fill=d.endswith(', true')
+    d=re.sub(r', true$','',d).replace('<>','').replace('</>','')
+    return f'<svg class="i{" f" if fill else ""}" viewBox="0 0 24 24" aria-hidden="true">{d}</svg>'
+lib=json.loads((P/'redesign-2212/data/library.json').read_text())
+AL=[a for a in lib['albums'] if a.get('cover')]; cv=lambda a:f'../redesign-2212/data/covers/{a["id"]}.jpg'
+by=lambda s:next(a for a in AL if s in a['title']); NOW=by('Vũ Trụ')
+SHELF=[by(s) for s in ('Vũ Trụ','Rìa Ánh','Super Trouper','Giấc Mơ','evermore','Miki')]
+news=json.loads((P/'trend-digest-2312/data.json').read_text())['issues'][0]['items'][0]['title']
+PAPER='../trend-paper-2312/1-kho-lon.html'
+# key, name, line under it, icon, sub pages. Together they hold all 16 modules of src/shell/modules.ts.
+R=[('nhac','Nhạc','2.940 bài, 1.612 album','music',['Thư viện','Bài hát','Album','Nghệ sĩ','Playlists','Khám phá','Thống kê nghe']),
+('bao','Nhật Báo','Số mới mỗi sáng','paper',[]),
+('phim','Phim','15 tập đang có','video',[]),
+('sach','Sách','104 cuốn','book',[]),
+('truyen','Truyện tranh','Đọc theo tập','comic',[]),
+('ghichu','Ghi chú','Ghi nhanh','notes',[]),
+('ai','Trợ lý AI','Hỏi là đáp','ai',['Trò chuyện','Thống kê AI']),
+('hethong','Hệ thống','Cho máy chủ','tools',['Công cụ','Nhật ký'])]
+faces=(P/'trend-paper-2312/tools/paper.py').read_text(); ns={}; exec(faces.split('PAPER=')[0],ns)
+FACES=''.join(re.findall(r'@font-face\{font-family:"Playfair Display".*?\}',ns['FACES']))
+href=lambda k:PAPER if k=='bao' else '#'+k
+BASE=FACES+(F/'src/styles/tokens.css').read_text()+'''
+:root{--gutter:max(48px,calc((100vw - 2304px)/2))}
+*{box-sizing:border-box}body{margin:0;background:var(--c-bg);color:var(--c-ink);font:15px/1.45 var(--font-sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--c-focus);outline-offset:3px}.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.i.f{fill:currentColor;stroke:none}
+main{padding-bottom:calc(var(--bar-h) + 24px)}[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:16px;min-height:84px;padding:0 var(--gutter)}.top h1{font-size:30px;line-height:1.25;letter-spacing:-.02em;font-weight:800;flex:1}
+.rb{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;background:var(--c-surface-2);font-weight:600}@media(hover:hover){.rb:hover{background:var(--c-surface-3)}}
+.set{position:relative}.pop{position:absolute;right:0;top:52px;z-index:9;width:300px;padding:16px;border-radius:20px;background:var(--c-surface-1);box-shadow:var(--sh-2),0 0 0 1px var(--c-line-2)}.pop p{margin:0 0 8px;font-size:13px;color:var(--c-ink-2)}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--c-surface-2)}.seg+p{margin-top:16px}.seg button{min-height:44px;border-radius:10px}.seg [aria-pressed=true]{background:var(--c-surface-1);font-weight:700}
+/* room: one slim bar, then the whole width */
+.rm .top{gap:20px;min-height:72px;position:sticky;top:0;z-index:5;background:var(--c-bg)}.rm .top h1{flex:none;font-size:22px}.tabs{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;color:var(--c-ink-2);font-weight:600}.tabs [aria-pressed=true]{background:var(--c-ink);color:var(--c-bg)}@media(hover:hover){.tabs button:not([aria-pressed=true]):hover{color:var(--c-ink)}}
+.fd{display:flex;align-items:center;gap:10px;width:260px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--c-surface-2);color:var(--c-ink-2);flex:none}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px 24px;padding:16px var(--gutter) 40px}.gr img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 0 0 1px var(--c-tile-ring)}.gr b{display:block;margin-top:10px;line-height:1.3}.gr span{font-size:13px;color:var(--c-ink-2)}
+.nt{margin:16px var(--gutter);padding:40px;border:1px dashed var(--c-line-3);border-radius:20px;color:var(--c-ink-2);font-size:16px;max-width:60em}
+.bar{position:fixed;inset:auto 0 0;z-index:8;height:var(--bar-h);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:0 var(--gutter);background:var(--c-surface-1);border-top:1px solid var(--c-line)}.bar .n{display:flex;align-items:center;gap:14px;min-width:0}.bar img{width:60px;height:60px;border-radius:10px}.bar b,.bar small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{color:var(--c-ink-2);font-size:13px}.bar .n div{min-width:0}.tr{display:flex;align-items:center;gap:8px}.tr button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%}.tr .pl{background:var(--c-ink);color:var(--c-bg)}.pg{justify-self:end;display:flex;align-items:center;gap:12px;width:min(320px,100%);font-size:13px;color:var(--c-ink-2);font-variant-numeric:tabular-nums}.pg i{flex:1;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--c-ink) 38%,var(--c-surface-3) 0)}
+.dock,.hm{display:none}
+@media(max-width:899px){:root{--gutter:16px}.top{min-height:68px}.top h1{font-size:25px}.set .rb span{display:none}.set .rb{padding:0}.rm .top{min-height:60px}.rm .top .rb.bk,.fd{display:none}.rm .top{gap:10px}.gr{grid-template-columns:1fr 1fr;gap:20px 14px}.nt{padding:24px}
+.bar{height:66px;inset:auto 10px 10px;border:0;border-radius:18px;grid-template-columns:minmax(0,1fr) auto;padding:0 10px;gap:8px;box-shadow:var(--sh-2),0 0 0 1px var(--c-line-2)}.bar img{width:46px;height:46px}.pg,.tr button:not(.pl){display:none}
+/* phone, inside a room: Home sits bottom left, under the thumb, always at the same place */
+body[data-room] .hm{display:grid;place-items:center;position:fixed;left:10px;bottom:10px;z-index:9;width:66px;height:66px;border-radius:18px;background:var(--c-ink);color:var(--c-bg)}body[data-room] .bar{left:86px}
+main{padding-bottom:100px}
+body[data-room=nhac] .dock{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;z-index:9;height:60px;background:var(--c-surface-1);border-top:1px solid var(--c-line)}.dock>*{display:grid;place-items:center;align-content:center;font-size:12px;gap:2px;color:var(--c-ink-2)}.dock .on{color:var(--c-ink);font-weight:700}body[data-room=nhac] .hm{display:none}body[data-room=nhac] .bar{left:10px;bottom:70px}body[data-room=nhac] main{padding-bottom:160px}}
+::view-transition-group(room){animation-duration:.42s;animation-timing-function:cubic-bezier(.16,1,.3,1)}@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* little drawings that say what is behind each door */
+.np{--p:#f7f3e9;--k:#1a1814;background:var(--p);color:var(--k)}.np .nm{font:900 25px/1.2 "Playfair Display",Georgia,serif;letter-spacing:-.02em;white-space:nowrap}.np .hl{font-family:"Playfair Display",Georgia,serif;font-weight:700}
+.sp{display:flex;align-items:flex-end;gap:4px}.sp i{border-radius:3px 3px 0 0;box-shadow:inset 3px 0 0 rgba(255,255,255,.14),inset -2px 0 0 rgba(0,0,0,.18)}
+'''
+SP=[(26,82,'#7c3a2d'),(20,68,'#c9a55c'),(34,92,'#2f5d50'),(22,74,'#e0d3b8'),(28,86,'#34466b'),(18,64,'#a8543a'),(30,96,'#6b5a3c'),(24,78,'#8fa79a'),(32,70,'#4a3448'),(20,88,'#d9b48a'),(26,76,'#24566a')]
+spines=lambda n=11:'<span class="sp" aria-hidden="true">'+''.join(f'<i style="width:{w}px;height:{h}%;background:{c}"></i>' for w,h,c in SP[:n])+'</span>'
+PLAYER=f'''<div class="bar"><div class="n"><img src="{cv(NOW)}" alt="Bìa {e(NOW["title"])}"><div><b>{e(NOW["title"])}</b><small>{e(NOW["artist_name"])}</small></div></div><div class="tr"><button aria-label="Bài trước">{ic("prev")}</button><button class="pl" aria-label="Phát" data-p>{ic("play")}</button><button aria-label="Bài sau">{ic("next")}</button></div><div class="pg">1:32<i></i>4:05</div></div>
+<a class="hm" href="#" aria-label="Về Trang chủ">{ic("home")}</a><nav class="dock"><a href="#">{ic("home")}Trang chủ</a><button class="on">{ic("library")}Thư viện</button><button>{ic("tracks")}Bài hát</button><button>{ic("search")}Tìm kiếm</button></nav>'''
+def room(r):
+    k,n,s,i,sub=r
+    tabs=f'<nav class="tabs" aria-label="Các trang trong {n}">'+''.join(f'<button aria-pressed="{"true" if x==0 else "false"}">{t}</button>' for x,t in enumerate(sub))+'</nav>' if sub else '<span class="tabs"></span>'
+    body='<div class="gr">'+''.join(f'<div><img src="{cv(a)}" alt="Bìa {e(a["title"].strip())}"><b>{e(a["title"].strip())}</b><span>{e(a["artist_name"])}</span></div>' for a in AL)+'</div>' if k=='nhac' else f'<p class="nt">Bản mẫu chỉ vẽ khung. Nội dung phần {n} giữ nguyên như đang chạy, chỉ rộng thêm vì không còn thanh bên.</p>'
+    return f'<section class="rm" id="r-{k}" hidden><header class="top"><a class="rb bk" href="#">{ic("home")}Trang chủ</a><h1>{n}</h1>{tabs}{f"""<span class="fd">{ic("search")}Tìm trong nhạc</span>""" if k=="nhac" else ""}</header>{body}</section>'
+JS='''const $=s=>document.querySelector(s),go=()=>{const k=location.hash.slice(1),r=k&&document.getElementById('r-'+k);document.querySelectorAll('.rm').forEach(x=>x.hidden=x!==r);$('#home').hidden=!!r;if(r)document.body.dataset.room=k;else delete document.body.dataset.room;scrollTo(0,0)}
+let last;addEventListener('hashchange',()=>{const k=location.hash.slice(1)||last,door=$(`[data-ev="${k}"]`),rm=document.getElementById('r-'+k);last=k;if(!document.startViewTransition||!door||!rm)return go();const opening=!!location.hash;(opening?door:rm).style.viewTransitionName='room';const t=document.startViewTransition(()=>{(opening?door:rm).style.viewTransitionName='';go();(opening?rm:door).style.viewTransitionName='room'});t.finished.finally(()=>{door.style.viewTransitionName=rm.style.viewTransitionName=''})})
+last=location.hash.slice(1);go()
+document.querySelectorAll('.tabs').forEach(n=>n.onclick=e=>{const b=e.target.closest('button');if(b)n.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})
+const sb=$('.set>button'),pop=$('.pop');sb.onclick=()=>{pop.hidden=!pop.hidden;sb.setAttribute('aria-expanded',!pop.hidden)};addEventListener('click',e=>{if(!e.target.closest('.set')){pop.hidden=true;sb.setAttribute('aria-expanded',false)}});addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){pop.hidden=true;sb.setAttribute('aria-expanded',false);sb.focus()}})
+document.querySelectorAll('[data-t]').forEach(b=>{const m=()=>document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===(document.documentElement.dataset.theme||'dark')));b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;m()};m()})
+document.querySelectorAll('.set [data-l]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b)))
+const np=$('[data-ev=bao]');np.onclick=e=>{e.preventDefault();location.href=np.getAttribute('href')+'?theme='+(document.documentElement.dataset.theme||'dark')}
+const pp=$('[data-p]'),I=[pp.innerHTML,PAUSE];pp.onclick=()=>{const on=pp.toggleAttribute('data-on');pp.innerHTML=I[+on];pp.setAttribute('aria-label',on?'Tạm dừng':'Phát')}'''.replace('PAUSE',json.dumps(ic('pause')))
+def page(f,t,css,body):
+    (D/f'{f}.html').write_text(f'''<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{t}</title><script>const q=new URLSearchParams(location.search).get('theme');if(q)document.documentElement.dataset.theme=q</script><style>{BASE}{css}</style></head><body><main>
+<section id="home"><header class="top"><h1>Chào buổi tối</h1><div class="set"><button class="rb" aria-expanded="false" aria-label="Tùy chỉnh">{ic("settings")}<span>Tùy chỉnh</span></button><div class="pop" hidden><p>Giao diện</p><div class="seg"><button data-t="dark">Tối</button><button data-t="light">Sáng</button><button data-t="warm">Ấm</button></div><p>Ngôn ngữ</p><div class="seg"><button data-l aria-pressed="true">Tiếng Việt</button><button data-l aria-pressed="false">English</button></div></div></div></header>
+{body}</section>{"".join(room(r) for r in R if r[0]!="bao")}</main>{PLAYER}<script>{JS}</script></body></html>''')
+tx=lambda r:f'<span class="tx"><h2>{r[1]}</h2><span class="ln">{r[2]}</span></span>'
+door=lambda r,inner,c='':f'<a class="d d-{r[0]} {c}" data-claim="{r[0]}" data-ev="{r[0]}" href="{href(r[0])}">{inner}</a>'
+# 1. rooms: every door is a picture of what is behind it, sized by how much it holds
+art={'nhac':'<span class="sh" data-visual="nhac">'+''.join(f'<img src="{cv(a)}" alt="Bìa {e(a["title"])}">' for a in SHELF)+'</span>',
+'bao':f'<h2 class="nm">Cozyroom Nhật Báo</h2><span class="rl"></span><span class="hl">{e(news)}</span><img data-visual="bao" src="../trend-paper-2312/img/d230.webp" alt="Ảnh trang nhất: {e(news)}">',
+'phim':'<span class="sc" data-visual="phim"><b>Arcane</b></span>','sach':spines(),
+'truyen':'<span class="pn" aria-hidden="true"><i></i><i></i><i></i><i></i></span>','ghichu':'<span class="pd" aria-hidden="true"></span>','ai':'<span class="bb">Tối nay nghe gì?</span>','hethong':ic('tools')}
+page('1-cac-phong','Các phòng','''
+.g{display:grid;gap:16px;padding:0 var(--gutter);grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(300px,1.62fr) minmax(176px,1fr);height:max(500px,calc(100vh - 84px - var(--bar-h) - 24px))}
+.d{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;overflow:hidden;border-radius:24px;padding:20px;background:var(--b,var(--c-surface-1));color:var(--f,var(--c-ink));box-shadow:inset 0 0 0 1px var(--c-tile-ring)}.tx{position:relative;z-index:2;display:block}.d h2{font-size:22px;line-height:1.25;letter-spacing:-.01em;font-weight:800}.ln{display:block;font-size:14px}
+@media(hover:hover){.d{transition:transform var(--dur-base) var(--ease-out)}.d:hover{transform:translateY(-4px)}.d:hover .sh img{translate:0 -6px}}.sh img{transition:translate var(--dur-slow) var(--ease-out)}
+.d-nhac{grid-column:span 6;--b:#e3a94f;--f:#231503;padding:26px}.d-nhac h2{font-size:clamp(44px,4.4vw,76px);line-height:1.12;letter-spacing:-.035em}.d-nhac .ln{font-size:16px;font-weight:600}.sh{position:absolute;inset:26px 0 auto 26px;display:flex}.sh img{width:min(31%,22vh);aspect-ratio:1;object-fit:cover;border-radius:12px;margin-right:-8.5%;flex:none;box-shadow:0 10px 26px -8px rgba(35,21,3,.6);transition-delay:calc(var(--n)*20ms)}.sh img:nth-child(even){margin-top:18px}
+.d-bao{grid-column:span 3;--b:#f7f3e9;--f:#1a1814;justify-content:flex-start}.d-bao .rl{height:4px;border-block:1px solid #1a1814;margin:8px 0 12px;flex:none}.d-bao .hl{font-size:20px;line-height:1.26}.d-bao img{margin-top:14px;width:100%;flex:1;min-height:0;object-fit:cover;filter:grayscale(1) contrast(1.2)}.d-bao .ln{margin-top:12px}.d-bao .nm{font:900 clamp(20px,1.86vw,34px)/1.2 "Playfair Display",Georgia,serif;letter-spacing:-.02em}
+.d-phim{grid-column:span 3;--b:#10141f;--f:#f1f3f8}.sc{position:absolute;inset:26px 20px 96px;display:grid;place-items:center;background:#29406e radial-gradient(120% 90% at 50% 110%,#1a2c52,transparent 70%);color:#fff;border-radius:6px;box-shadow:0 0 70px 6px rgba(93,139,226,.5)}.sc b{font-size:clamp(28px,2.9vw,54px);letter-spacing:.14em;text-transform:uppercase;margin-right:-.14em;font-weight:300}
+.d-sach{grid-column:span 3;--b:#d8cdb6;--f:#2a2115;padding-top:0}.d-sach .sp{position:absolute;inset:16px 20px 84px;border-bottom:5px solid #6d5333;overflow:hidden}
+.d-truyen{grid-column:span 3;--b:#f2d34b;--f:#1b1700}.pn{position:absolute;inset:16px 16px 82px;display:grid;grid-template-columns:1.5fr 1fr 1.3fr;gap:6px}.pn i{background:#fff;border:2.5px solid #1b1700;border-radius:3px}.pn i:nth-child(1){background:radial-gradient(#e4572e 34%,transparent 37%) 0 0/9px 9px,#fff}.pn i:nth-child(2){background:radial-gradient(closest-side at 50% 34%,#fff 0 78%,#1b1700 80% 86%,transparent 88%),#2c7da0}.pn i:nth-child(3){background:repeating-conic-gradient(from 4deg at 50% 60%,#fff 0 8deg,#f0a202 8deg 16deg)}.pn i:nth-child(4){display:none}
+.d-ghichu{grid-column:span 2;--b:#f4c6b8;--f:#3a160b}.pd{position:absolute;inset:18px 18px 88px;border-radius:4px;background:repeating-linear-gradient(#fff8f4 0 17px,#e9b9aa 17px 18px);rotate:-2deg;box-shadow:0 8px 18px -8px rgba(58,22,11,.5)}
+.d-ai{grid-column:span 2;--b:#bfd9cd;--f:#0d2b21}.bb{position:absolute;top:22px;left:18px;right:18px;padding:12px 14px;border-radius:18px 18px 18px 4px;background:#0f3a2d;color:#eefaf4;font-weight:600;font-size:14px}
+.d-hethong{grid-column:span 2}.d-hethong .i{position:absolute;top:20px;left:18px;width:40px;height:40px;color:var(--c-ink-2)}.d-hethong .ln{color:var(--c-ink-2)}
+@media(max-width:899px){.g{height:auto;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;gap:10px}.d{border-radius:20px;padding:14px;min-height:124px}.d h2{font-size:18px}.ln{font-size:13px}.d-nhac{grid-column:1/-1;min-height:208px;padding:16px 18px}.d-nhac h2{font-size:42px}.sh{inset:16px 0 auto 18px}.sh img{width:28%}.sh img:nth-child(even){margin-top:10px}.d-bao,.d-phim{grid-column:span 3;min-height:196px}.d-bao .nm{font-size:15.5px}.d-bao .hl{font-size:15px}.d-bao .rl{margin:6px 0 8px}.d-bao img{margin-top:8px;flex:0 0 46px;height:46px}.d-bao .ln{margin-top:6px}.sc{inset:18px 14px 74px}.d-sach,.d-truyen{grid-column:span 3}.d-sach .sp{inset:10px 14px 62px}.pn{inset:10px 12px 62px}.d-ghichu,.d-ai,.d-hethong{grid-column:span 2;min-height:112px;padding:12px}.d-ghichu h2,.d-ai h2,.d-hethong h2{font-size:15px}.d-ghichu .ln,.d-ai .ln,.d-hethong .ln{font-size:12px;line-height:1.3}.pd{inset:10px 14px 62px}.bb{top:12px;left:10px;right:10px;padding:7px 9px;font-size:12px;line-height:1.3}.d-ghichu .ln,.d-ai .ln,.d-hethong .ln{white-space:nowrap;letter-spacing:-.01em}.d-hethong .i{width:30px;height:30px;top:14px;left:12px}}
+''','<nav class="g" aria-label="Các chức năng">'+''.join(door(r,(art[r[0]]+(tx(r) if r[0]!='bao' else f'<span class="ln">{r[2]}</span>')),'np' if r[0]=='bao' else '') for r in R)+'</nav>')
+# 2. a contents page: the names are the design, one line each, the picture appears beside the line you point at
+page('2-muc-luc','Mục lục','''
+.g{padding:0 var(--gutter);display:grid;grid-template-rows:repeat(8,1fr);height:max(500px,calc(100vh - 84px - var(--bar-h) - 24px))}.d{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;align-items:center;gap:24px;border-top:1px solid var(--c-line-2);min-height:56px;color:var(--c-ink)}.tx{display:contents}.d h2{font-size:clamp(30px,5.4vh,66px);line-height:1.15;letter-spacing:-.03em;font-weight:800;transition:translate var(--dur-base) var(--ease-out)}.ln{font-size:17px;color:var(--c-ink-2)}.v{width:120px;height:44px;display:flex;justify-content:flex-end;align-items:center;gap:4px;color:var(--c-ink-2)}.v img{height:44px;width:44px;object-fit:cover;border-radius:6px}.v .sp{height:44px}.v .sp i{width:11px!important}
+@media(hover:hover){.g:hover .d:not(:hover) h2{color:var(--c-ink-3)}.d:hover h2{translate:14px 0}}
+@media(max-width:899px){.g{height:max(500px,calc(100vh - 68px - 100px))}.d{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-content:center}.d h2{font-size:27px;grid-column:1}.ln{grid-column:1;font-size:13px;grid-row:2}.v{grid-column:2;grid-row:1/3;width:96px}}
+''','<nav class="g" aria-label="Các chức năng">'+''.join(door(r,tx(r)+'<span class="v">'+({'nhac':''.join(f'<img src="{cv(a)}" alt="Bìa {e(a["title"])}">' for a in SHELF[:2]),'bao':f'<img src="../trend-paper-2312/img/d230.webp" alt="{e(news)}">','sach':spines(6)}.get(r[0]) or ic(r[3]))+'</span>') for r in R)+'</nav>')
+# 3. a launcher: eight equal app icons, nothing else
+COL={'nhac':('#e3a94f','#231503'),'bao':('#f7f3e9','#1a1814'),'phim':('#29406e','#fff'),'sach':('#6d5333','#fff'),'truyen':('#f2d34b','#1b1700'),'ghichu':('#f4c6b8','#3a160b'),'ai':('#0f3a2d','#eefaf4'),'hethong':('#5a5a63','#fff')}
+page('3-luoi-icon','Lưới biểu tượng','''
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,220px));justify-content:center;align-content:center;gap:clamp(20px,5vh,64px) 40px;padding:0 var(--gutter);min-height:calc(100vh - 84px - var(--bar-h) - 24px)}.d{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}.q{display:grid;place-items:center;width:clamp(104px,18vh,176px);aspect-ratio:1;border-radius:26%;transition:transform var(--dur-base) var(--ease-out);box-shadow:inset 0 0 0 1px var(--c-tile-ring)}.q .i{width:46%;height:46%;stroke-width:1.4}.d h2{font-size:18px;line-height:1.3}.ln{font-size:13px;color:var(--c-ink-2)}@media(hover:hover){.d:hover .q{transform:scale(1.05)}}
+@media(max-width:899px){.g{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px;min-height:calc(100vh - 68px - 100px);align-content:end;padding-bottom:20px}.q{width:84px}.d{gap:8px}.d h2{font-size:15px}.ln{font-size:12px;line-height:1.3}}
+''','<nav class="g" aria-label="Các chức năng">'+''.join(door(r,f'<span class="q" style="background:{COL[r[0]][0]};color:{COL[r[0]][1]}">{ic(r[3])}</span>{tx(r)}') for r in R)+'</nav>')

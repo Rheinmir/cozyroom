@@ -2,6 +2,10 @@
 _u={'latin':'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD','latin-ext':'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+2C60-2C7F','vietnamese':'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB'}
 FACES=''.join(f'@font-face{{font-family:"{fam}";font-style:{st};font-weight:{w};font-display:swap;src:url(../trend-paper-2312/fonts/{f}-{s}.woff2) format("woff2");unicode-range:{r}}}' for fam,st,w,f in [('Playfair Display','normal','400 900','PlayfairDisplay'),('Newsreader','normal','400 700','Newsreader-normal-500'),('Newsreader','italic','400','Newsreader-italic-400')] for s,r in _u.items())
 PAPER=FACES+'''
+/* no shared sidebar: the paper has the whole width; Home is in the section line, bottom left on a phone */
+:root{--gutter:max(48px,calc((100vw - 2304px)/2))}.paper.tr-page{margin-left:0}
+.sec{position:relative}.gohome{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:var(--c-ink)}.gohome svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}@media(hover:hover){.gohome:hover{text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:899px){:root{--gutter:16px}.gohome{position:fixed;left:10px;top:auto;bottom:10px;z-index:9;width:66px;height:66px;justify-content:center;background:var(--c-ink);color:var(--c-bg);border-radius:18px}.gohome span{display:none}.paper.tr-page{padding-bottom:96px}}
 :root{--f-head:"Playfair Display","Times New Roman",Georgia,serif;--f-text:"Newsreader",Georgia,"Times New Roman",serif}
 :root .paper{--c-bg:#14110d;--c-surface-1:#14110d;--c-surface-2:#211d17;--c-surface-3:#2d2820;--c-ink:#eee5d3;--c-ink-2:#c0b59f;--c-ink-3:#a79c87;--c-line:rgba(238,229,211,.2);--c-line-2:rgba(238,229,211,.32);--c-line-3:rgba(238,229,211,.5);--viz-1:#4a8ad0;--viz-2:#cf6650}
 :root[data-theme=light] .paper{--c-bg:#f7f3e9;--c-surface-1:#f7f3e9;--c-surface-2:#ebe5d6;--c-surface-3:#dfd8c6;--c-ink:#1a1814;--c-ink-2:#524c41;--c-ink-3:#625b4f;--c-line:rgba(26,24,20,.22);--c-line-2:rgba(26,24,20,.34);--c-line-3:rgba(26,24,20,.55);--viz-1:#1f5a9a;--viz-2:#b0392b}
@@ -17,10 +21,11 @@ PAPER=FACES+'''
 .paper .ph{box-shadow:0 0 0 1px var(--c-line-3)}@media(hover:hover){a:hover .ph img{filter:none}a:hover .ph::after{opacity:0}}
 :root:not([data-theme]) .ph img,:root[data-theme=dark] .ph img{filter:grayscale(1) contrast(1.1) brightness(.82)}:root:not([data-theme]) .ph::after,:root[data-theme=dark] .ph::after{mix-blend-mode:multiply;background-image:radial-gradient(circle,rgba(20,17,13,.5) 22%,transparent 62%),radial-gradient(circle,rgba(20,17,13,.5) 22%,transparent 62%)}
 '''
+HOME='<a class="gohome" href="../home-hub-2312/1-cac-phong.html" onclick="this.search=location.search" aria-label="Về Trang chủ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8L12 4.2l8 6.6"/><path d="M6.2 9.3V19a1 1 0 0 0 1 1h3.3v-5h3v5h3.3a1 1 0 0 0 1-1V9.3"/></svg><span>Trang chủ</span></a>'
 def mast(on,left,right,folio):
     T=[('Điểm tin','../trend-paper-2312/1-kho-lon.html'),('Báo cáo','../trend-news-2312/1-trang-nhat.html'),('Phân tích','../trend-bi-2312/3-ba-cot.html')]
     go=lambda u:f""" onclick="location.href='{u}'+location.search" """
-    return f'<header class="mast"><p class="ear">{left}</p><h1>Cozyroom Nhật Báo</h1><p class="ear r">{right}</p></header><div class="folio">{"".join(f"<span>{x}</span>" for x in folio)}</div><nav class="sec" aria-label="Các phần của Xu hướng">'+''.join(f'<button aria-pressed="{"true" if x==on else "false"}"{"" if x==on else go(u)}>{x}</button>' for x,u in T)+'</nav>'
+    return f'<header class="mast"><p class="ear">{left}</p><h1>Cozyroom Nhật Báo</h1><p class="ear r">{right}</p></header><div class="folio">{"".join(f"<span>{x}</span>" for x in folio)}</div><nav class="sec" aria-label="Các phần của Xu hướng">'+HOME+''.join(f'<button aria-pressed="{"true" if x==on else "false"}"{"" if x==on else go(u)}>{x}</button>' for x,u in T)+'</nav>'
 
 # jobs an agent can take as they are: the button copies the whole job sheet, so it works by paste, without opening a link
 import json as _j,html as _h

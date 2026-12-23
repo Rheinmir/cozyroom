@@ -2,18 +2,18 @@
  "pass": true,
  "variants": {
   "1-kho-lon.html": {
-   "sha": "f8634d204b161b1e",
+   "sha": "296a22c233168a29",
    "laptop": {
     "visuals": 2,
     "visualsFirst": 2,
     "visualGap": 33,
     "claims": 22,
     "evidence": 22,
-    "claimsFirst": 4,
+    "claimsFirst": 6,
     "evidenceFirst": 3,
     "hidden": 0,
-    "screens": 3,
-    "gap": 58,
+    "screens": 2.9,
+    "gap": 48,
     "overflow": 0
    },
    "wide": {
@@ -25,8 +25,8 @@
     "claimsFirst": 6,
     "evidenceFirst": 6,
     "hidden": 0,
-    "screens": 2,
-    "gap": 41,
+    "screens": 1.9,
+    "gap": 40,
     "overflow": 0
    },
    "phone": {
@@ -38,24 +38,24 @@
     "claimsFirst": 2,
     "evidenceFirst": 1,
     "hidden": 0,
-    "screens": 5.7,
+    "screens": 5.8,
     "gap": 45,
     "overflow": 0
    }
   },
   "2-tit-lon.html": {
-   "sha": "fa776b1a7a93a44c",
+   "sha": "01b62be43d7307f4",
    "laptop": {
     "visuals": 2,
-    "visualsFirst": 1,
+    "visualsFirst": 0,
     "visualGap": 25,
     "claims": 22,
     "evidence": 22,
     "claimsFirst": 1,
     "evidenceFirst": 1,
     "hidden": 0,
-    "screens": 3.5,
-    "gap": 55,
+    "screens": 3.4,
+    "gap": 49,
     "overflow": 0
    },
    "wide": {
@@ -67,8 +67,8 @@
     "claimsFirst": 1,
     "evidenceFirst": 1,
     "hidden": 0,
-    "screens": 2.2,
-    "gap": 50,
+    "screens": 2.3,
+    "gap": 52,
     "overflow": 0
    },
    "phone": {
@@ -86,7 +86,7 @@
    }
   },
   "3-muc-luc.html": {
-   "sha": "e7d7b8732978dc8e",
+   "sha": "e00b225a9cc68994",
    "laptop": {
     "visuals": 1,
     "visualsFirst": 1,
@@ -96,8 +96,8 @@
     "claimsFirst": 4,
     "evidenceFirst": 2,
     "hidden": 0,
-    "screens": 3.9,
-    "gap": 42,
+    "screens": 3.5,
+    "gap": 34,
     "overflow": 0
    },
    "wide": {
@@ -106,11 +106,11 @@
     "visualGap": 33,
     "claims": 22,
     "evidence": 22,
-    "claimsFirst": 6,
+    "claimsFirst": 7,
     "evidenceFirst": 5,
     "hidden": 0,
-    "screens": 2.2,
-    "gap": 29,
+    "screens": 2,
+    "gap": 25,
     "overflow": 0
    },
    "phone": {

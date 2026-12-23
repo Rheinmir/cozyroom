@@ -26,7 +26,6 @@ time,status,gain,topic,table=card('time','Bao nhiêu lượt đọc là dự án
 detail='<section class="cd c-detail" data-claim="detail"><h2 class="u-sr">Dự án đang chọn</h2><div data-r="detail" data-ev="detail" data-visual="detail"></div></section>'
 def page(n,t,css,inner,at=''):
     (D/f'{n}.html').write_text(f'''<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title><script>const q0=new URLSearchParams(location.search).get('theme');if(q0)document.documentElement.dataset.theme=q0</script><style>{base}{common}{css}{PAPER}{SKIN}</style></head><body {at}>
-<div class="side"><b>cozyroom</b><span>Trang chủ</span><span>Thư viện</span><span>Phim</span><span>Sách</span><span class="on">Xu hướng</span></div>
 <main class="tr-page paper">{mast('Phân tích','Các dự án GitHub<br>đang lên','Bấm vào số hoặc thanh<br>để lọc cả trang',['Bảng phân tích','Thứ Tư, 23 tháng 12, 2026'])}
 <div class="bar"><div class="ui-seg"><button class="ui-seg-btn" data-range="7">7 ngày</button><button class="ui-seg-btn" data-range="30">30 ngày</button><button class="ui-seg-btn" data-range="90">90 ngày</button></div><div id="flt"></div></div>
 {inner}</main><script src="data.js"></script><script src="app.js"></script></body></html>''')
