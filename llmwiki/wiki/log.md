@@ -1728,3 +1728,8 @@
 ## 2026-12-23 — propose (sửa) — last30days làm công cụ tìm tin
 
 - Chủ nhà chọn last30days. Đã chạy thật: ra Hacker News và YouTube; Reddit chặn máy này, X và GitHub cần đăng nhập. Ghép với danh sách tin lớn từ Techmeme để không sót. Cập nhật [[231226-trend-scout-guide]] và [[231226-trend-reports-be-fe]].
+
+## 2026-12-23 — propose (sửa) — bài hàng ngày chỉ còn là điểm tin
+
+- [[231226-trend-reports-be-fe]]: Xu hướng gồm Điểm tin (mỗi ngày, ngắn), Báo cáo (bài sâu, không ra mỗi ngày) và Phân tích (GitHub). Bản xem thử mới `trend-digest-2312/`, 3 bố cục.
+- [[231226-trend-scout-guide]]: gom tin bằng RSS và AIHOT, giữ last30days và Techmeme. Đã thử thật: gom 3 giây, agy viết 22 tin cho 3 ngày. Không cài thêm trang tin nào.

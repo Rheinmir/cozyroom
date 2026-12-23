@@ -1,6 +1,6 @@
 ---
 type: draft
-title: Xu hướng thành trang báo mỗi ngày, kèm bảng phân tích
+title: Xu hướng gồm điểm tin mỗi ngày, báo cáo và bảng phân tích
 status: proposed
 tags: [trending, api, integration, be, fe]
 timestamp: 2026-12-23
@@ -13,20 +13,22 @@ task:
 **Tags:** trending, api, integration, be, fe
 **Proposed:** 2026-12-23
 **Nhánh:** `kiluz/fe-bia`
-**Bản xem thử:** "Tin mỗi ngày" ở `frontend/prototypes/trend-news-2312/1-trang-nhat.html`, "Phân tích" ở `frontend/prototypes/trend-bi-2312/3-ba-cot.html`. Mỗi thư mục có 3 bố cục trên cùng dữ liệu. Các vòng trước: `trend-clips-2312/` (chỉ chữ), `trend-media-2312/` (thêm hình).
+**Bản xem thử:** "Điểm tin" ở `frontend/prototypes/trend-digest-2312/1-hai-cot.html`, "Báo cáo" ở `frontend/prototypes/trend-news-2312/1-trang-nhat.html`, "Phân tích" ở `frontend/prototypes/trend-bi-2312/3-ba-cot.html`. Mỗi thư mục có 3 bố cục trên cùng dữ liệu. Các vòng trước: `trend-clips-2312/` (chỉ chữ), `trend-media-2312/` (thêm hình).
 **Hướng dẫn cho người đi scout:** [[231226-trend-scout-guide]]
 **Sequence diagram:** chưa render. Luồng nằm ở `## Render brief`.
 
 ## What
-Trang Xu hướng có hai phần:
-1. **Tin mỗi ngày**: mỗi ngày một số báo, bài mới nhất đứng đầu, các số cũ nằm ngay bên dưới và không bao giờ bị thay. Bài đến từ agent đi scout (last30days, script) theo khuôn cố định, và từ chính cozyroom khi một dự án GitHub đổi lớn.
-2. **Phân tích**: bảng kiểu Power BI thay cho "Biểu đồ" và "Lưới". Bấm ô số, thanh hay dự án thì cả trang lọc theo. AI chỉ đọc lại dự án khi bản mới khác bản cũ đáng kể.
+Trang Xu hướng có ba phần:
+1. **Điểm tin** (mở đầu tiên): mỗi ngày khoảng 8 tin, mỗi tin một dòng tiêu đề, một hai câu tóm tắt và link gốc. Đọc hết trong khoảng 2 phút. Các ngày trước nằm ngay bên cạnh và không bao giờ bị thay.
+2. **Báo cáo**: bài kẹp có hình, biểu đồ, trích dẫn và nhiều nguồn. Không ra mỗi ngày, chỉ khi chủ nhà nhờ hoặc trong số tổng hợp thứ Hai. Bài "Dự án" do cozyroom tự viết cũng nằm ở đây.
+3. **Phân tích**: bảng kiểu Power BI thay cho "Biểu đồ" và "Lưới". Bấm ô số, thanh hay dự án thì cả trang lọc theo. AI chỉ đọc lại dự án khi bản mới khác bản cũ đáng kể.
 
 Yêu cầu của chủ nhà ngày 23/12/2026, theo thứ tự:
 - "phần báo cáo thì phải chuẩn của cozyroom và trình bày khoa học kiểu các mẩu tin paperclip để lướt đọc hoặc trích dẫn từ X cho các agent update theo chứ không thể làm wild được"
 - "toàn text kéo kèm hình ảnh chart minh chứng nữa"
 - "cần 1 thứ ngon như Power BI và chỉ chạy phân tích lại nếu dự án thực sự có gì đó update"
 - "không muốn kiểu mất hết bài nữa mà mỗi ngày có bài mới như trang báo ấy"
+- "bài hàng ngày nên là điểm tin thôi, specs github rồi báo cáo thì vẫn giữ nhé"
 
 ## Context
 - [[TrendingInsights]]: dữ liệu hiện tại chỉ là repo GitHub, máy chủ tự lấy 12 giờ một lần và lưu ở `trending_repos`, `trending_daily`, `trending_star_history`. Không có chỗ cho bài viết.
@@ -64,7 +66,29 @@ Yêu cầu của chủ nhà ngày 23/12/2026, theo thứ tự:
 - **B. Markdown tự do.** Dễ gửi nhất, nhưng mỗi agent viết một kiểu. Chủ nhà đã loại.
 - **C. Markdown theo mẫu quy ước.** Vẫn phải đoán khi đọc và khó báo lỗi chính xác cho agent.
 
-**Bố cục Tin mỗi ngày** (cùng 11 bài thật của 3 ngày)
+**Bố cục Điểm tin** (cùng 22 tin thật của 3 ngày)
+
+| Bản | Tin thấy ở màn đầu, 1.366 / 1.920 px / điện thoại | Số màn phải cuộn, máy tính / điện thoại | Kết luận |
+|---|---|---|---|
+| **1 Hai cột** | 9 / 19 / 3 | 2,1 / 4,0 | **CHỌN**: thấy hôm nay và các ngày trước cùng lúc, gọn nhất |
+| 2 Một cột | 4 / 6 / 3 | 4,4 / 6,1 | loại: dài gấp đôi, ngày cũ nằm tít bên dưới |
+| 3 Theo chủ đề | 6 / 8 / 3 | 3,4 / 6,6 | loại: tin quan trọng nhất bị lẫn vào nhóm |
+
+**Lấy tin tóm tắt ở đâu** (đã đọc và thử ngày 23/12/2026)
+- **A. Đọc thẳng RSS của báo, thêm nguồn AIHOT, giữ last30days và Techmeme** (CHỌN). RSS có sẵn tóm tắt và ảnh, không cần mã, không cài gì. 9 nguồn đọc xong trong 3 giây. AIHOT gom sẵn tin AI từ X, blog hãng và báo, có bản tiếng Anh, cho đọc 150 lần mỗi giờ.
+- **B. Cài hẳn một trang tin khác** (Horizon, CondenseIt, TrendRadar, zenfeed, hoặc tự dựng AIHOT). Thừa: phải nuôi thêm một hệ thống và phần lớn cần mã AI riêng, trong khi cozyroom đã có trang và có agent.
+- **C. Plugin `ai-news-skill`.** Phủ cả Reddit và X, nhưng khách chỉ được 2 tin mỗi mục, muốn hơn phải có tài khoản ở dịch vụ `inbrief.info`. Để dành nếu sau này thấy thiếu Reddit.
+
+**Ai viết điểm tin** (cùng một đề, chỉ đưa danh sách tin, không cho lên mạng)
+
+| Agent | Kết quả | Thời gian |
+|---|---|---|
+| agy | 22 tin cho 3 ngày, mọi con số khớp bản tóm tắt nguồn | 158 đến 196 giây mỗi ngày |
+| Claude Sonnet | 8 tin cho 1 ngày, đúng khuôn | 14 giây |
+
+Thứ tự vẫn như chủ nhà chọn: agy, codex, Claude Sonnet. codex đã hết tiền ở lần thử trước, chưa thử lại.
+
+**Bố cục Báo cáo** (cùng 11 bài thật của 3 ngày)
 
 | Bản | Bài thấy ở màn đầu, 1.366 / 1.920 px / điện thoại | Số màn phải cuộn, máy tính / điện thoại | Kết luận |
 |---|---|---|---|
@@ -85,7 +109,7 @@ Yêu cầu của chủ nhà ngày 23/12/2026, theo thứ tự:
 - **B. Chỉ nhìn số phiên bản.** Sai thường xuyên: open-code-review lên v1.15.0 nhưng chỉ sửa lỗi và tài liệu, còn VoiceStudio chỉ tăng số cuối mà lại vá lỗi quyền riêng tư.
 - **C. Đọc lại theo lịch.** Vẫn đọc thừa và vẫn chậm khi có thay đổi quan trọng.
 
-**Ai đi scout mỗi sáng**
+**Ai đi scout** (thử với bài báo cáo; điểm tin xem bảng ở trên)
 - **A. Agent chạy theo giờ trên máy này, gửi vào cozyroom** (CHỌN). Thứ tự chủ nhà chọn: **agy, rồi codex, rồi Claude Sonnet**. Con trước lỗi, hết lượt, quá 6 phút hoặc trả bài sai khuôn thì chuyển ngay sang con sau. Bộ hẹn giờ chạy bù khi máy vừa bật lại.
 
   Thử thật ngày 23/12/2026, cùng một đề 2 bài, chỉ cho tìm và đọc web:
@@ -116,7 +140,18 @@ Yêu cầu của chủ nhà ngày 23/12/2026, theo thứ tự:
 - **A. Địa chỉ HTTP với mã riêng** (CHỌN). Agent và script nào cũng gọi được.
 - **B. Công cụ trong `/mcp`.** `/mcp` không có xác thực nên ai cũng đăng được.
 
+## Luật của điểm tin
+- Mỗi ngày 6 đến 10 tin, tin quan trọng nhất đứng đầu. Ít nhất 3 chủ đề, mỗi sự kiện và mỗi hãng tối đa 1 tin. Ít tin hay thì ít tin.
+- Agent chỉ được chọn và viết lại từ danh sách máy đã gom, không tự tra mạng. Mọi con số trong tin phải có trong bài nguồn, `trend-push.py` so lại và bỏ tin nào lệch.
+- Link trỏ về bài gốc. Bài gốc là tiếng Trung hoặc chỉ là một bức ảnh thì trỏ về trang tiếng Anh của AIHOT.
+- Ảnh nhỏ chỉ lấy từ ô ảnh báo tự đưa kèm trong RSS. Không có thì để chữ.
+- Tin đã đăng trong 7 ngày thì không lặp lại, trừ khi có diễn biến mới.
+- Khuôn: `id` của tin gốc, `topic`, `title` tối đa 70 ký tự, `sum` tối đa 190 ký tự. Link, tên báo, giờ và ảnh do máy điền từ danh sách gốc, agent không được ghi.
+- `topic` của điểm tin: AI, Bảo mật, Sản phẩm, Khoa học, Thiết kế, Kinh doanh, Lập trình.
+- `PUT …/reports/{ngày}/digest` gửi điểm tin của một ngày. Gửi lại thì bản cũ được giữ, không mất.
+
 ## Luật của trang báo
+Điểm tin và Báo cáo dùng chung các luật giữ bài dưới đây. Khuôn mẩu tin ở mục sau chỉ áp dụng cho Báo cáo.
 - Mỗi ngày một số. Gửi bài chỉ có thể **thêm** hoặc **sửa đúng bài đó**. Không lệnh nào thay hoặc xóa cả số báo.
 - Sửa bài thì giữ bản cũ. Gỡ bài là ẩn đi, lấy lại được.
 - Trang mở ở số mới nhất, cuộn xuống là các số trước, tải thêm khi cuộn, chọn được ngày bất kỳ.
@@ -147,7 +182,7 @@ Một bài là một kẹp: một ý chính kèm hình và bằng chứng.
 
 | Phần | Ô | Luật |
 |---|---|---|
-| Số báo | ngày | 1–8 bài mỗi ngày từ mỗi nguồn gửi, một bài đánh dấu `lead` |
+| Số báo cáo | ngày | 1–8 bài mỗi lần từ mỗi nguồn gửi, một bài đánh dấu `lead` |
 | Ý chính | `key`, `topic`, `text`, `todo` | `text` tối đa 70 ký tự, là một câu khẳng định; `todo` tối đa 100 ký tự, nói nên làm gì hoặc lưu ý gì |
 | Hình minh chứng | `visual` | tối đa 1: `image` hoặc `chart`. Không có thì ghi `no_visual_reason` |
 | Hình | `image`, `alt`, `caption`, `source_url` | PNG, JPEG hoặc WebP, tối đa 5 MB; lấy từ chính nguồn được dẫn, không nhận ảnh kho hay ảnh báo chụp |
@@ -179,9 +214,9 @@ Máy chủ chỉ gọi đúng `publish.x.com`. Trích dẫn từ trang khác lu�
 ## Plan
 - [ ] T1 Backend: thử lại khi lấy GitHub trending lỗi, cảnh báo khi danh sách đứng yên 3 ngày; so thay đổi trước khi gọi AI (`enricher/changes.go`, `enrich()`), kèm test Go
 - [ ] T2 Backend: `internal/api/trend_reports.go` nhận bài và hình theo Luật của trang báo, kiểm mã, đối chiếu X, kèm test Go
-- [ ] T3 Frontend: "Tin mỗi ngày" theo `trend-news-2312/1-trang-nhat.html`
-- [ ] T4 Frontend: "Phân tích" theo `trend-bi-2312/3-ba-cot.html`; check trong `fe-ui-check.mjs` cho cả hai phần
-- [ ] T5 Kết nối: `scripts/trend-push.py`, `scripts/trend-scout.sh`, bộ hẹn giờ trên máy này, tạo mã và secret k8s
+- [ ] T3 Frontend: "Điểm tin" theo `trend-digest-2312/1-hai-cot.html` và "Báo cáo" theo `trend-news-2312/1-trang-nhat.html`
+- [ ] T4 Frontend: "Phân tích" theo `trend-bi-2312/3-ba-cot.html`; check trong `fe-ui-check.mjs` cho cả ba phần
+- [ ] T5 Kết nối: `scripts/trend-feeds.py` (gom RSS và AIHOT), `scripts/trend-push.py`, `scripts/trend-scout.sh`, bộ hẹn giờ trên máy này, tạo mã và secret k8s
 - [ ] T6 Triển khai, đăng số báo thật đầu tiên, theo dõi 3 sáng liền
 
 ## Requirements (FR)
@@ -200,8 +235,11 @@ Máy chủ chỉ gọi đúng `publish.x.com`. Trích dẫn từ trang khác lu�
 - **FR-014**: Mỗi mẩu bằng chứng PHẢI kèm `source_words`, 5–14 chữ chép đúng từ bài gốc. `trend-push.py` mở bài gốc để so: không khớp thì bỏ mẩu đó, trang chặn máy đọc thì giữ và hiện "Chưa đối chiếu".
 - **FR-013**: Việc đi scout PHẢI tự chạy mỗi sáng, thử lại khi lỗi và chạy bù khi máy vừa bật lại.
 
+- **FR-015**: Trang PHẢI mở ở "Điểm tin". Mỗi tin PHẢI có tiêu đề, tóm tắt tối đa 190 ký tự và link; con số PHẢI có trong bài nguồn.
+- **FR-016**: Điểm tin PHẢI vẫn ra khi vài nguồn hỏng: mỗi nguồn lỗi thì bỏ qua nguồn đó.
+
 ## Success criteria (SC)
-- **SC-001**: Chủ nhà lướt hết các tiêu đề của số báo hôm nay trong một phút.
+- **SC-001**: Chủ nhà đọc hết điểm tin hôm nay trong khoảng 2 phút.
 - **SC-002**: Từ một ý bất kỳ, một lần bấm là tới được bài gốc của mẩu đang hiện.
 - **SC-003**: Hai agent khác nhau gửi tin thì trang trông như cùng một người biên tập.
 - **SC-004**: Trích dẫn X bịa hoặc bị sửa chữ không bao giờ lên trang với nhãn "Khớp bản gốc".
@@ -214,7 +252,9 @@ Máy chủ chỉ gọi đúng `publish.x.com`. Trích dẫn từ trang khác lu�
 - Lưu bằng file trong `/data/trend-reports/`, giữ đến khi bị xóa (chủ nhà duyệt cùng đề xuất này).
 - Mã riêng, tạo ngẫu nhiên, lưu ở secret k8s `cozyroom-trend` và file chỉ chủ máy đọc được `~/.config/cozyroom/trend-token` (chủ nhà duyệt cùng đề xuất này).
 - Ai mở được trang Xu hướng thì đọc được báo cáo, giống dữ liệu hiện có (chủ nhà duyệt cùng đề xuất này).
-- Giờ scout 6:30 sáng, thử lại 7:30, 9:00, 12:00; 4 đến 6 bài mỗi ngày, ít tin hay thì ít bài (default).
+- Giờ scout 6:30 sáng, thử lại 7:30, 9:00, 12:00; 6 đến 10 tin mỗi ngày (default).
+- Báo cáo ra khi chủ nhà nhờ, và mỗi sáng thứ Hai tối đa 4 bài tổng hợp tuần (default).
+- Nguồn điểm tin lúc đầu: AIHOT, Techmeme, The Verge, Ars Technica, The New Stack, Hacker News, Smashing Magazine, VnExpress (default).
 - "Phân tích" thay cả "Biểu đồ" và "Lưới" (chủ nhà duyệt cùng đề xuất này).
 - Hình của trang nguồn hiện trên `music.giatbh.io.vn`, nơi ai cũng mở được, luôn ghi nguồn (chủ nhà duyệt cùng đề xuất này).
 - "paperclip" hiểu là mẩu tin ghim kẹp giấy (default).
@@ -243,8 +283,8 @@ Dồn một agent vì các việc nối nhau trên cùng vài file.
 | `backend/internal/api/trend_reports.go` | mới |
 | `backend/internal/api/routes.go` | thêm các route `/api/trending/reports` |
 | `k8s/backend.yaml` | thêm env `TREND_REPORT_TOKEN` từ secret, `optional: true` |
-| `frontend/src/pages/TrendingPage.tsx`, `api.ts`, `i18n/*.json` | thay "Biểu đồ" và "Lưới" bằng "Tin mỗi ngày" và "Phân tích" |
-| `scripts/trend-push.py`, `scripts/trend-scout.sh` | mới |
+| `frontend/src/pages/TrendingPage.tsx`, `api.ts`, `i18n/*.json` | thay "Biểu đồ" và "Lưới" bằng "Điểm tin", "Báo cáo" và "Phân tích" |
+| `scripts/trend-feeds.py`, `scripts/trend-push.py`, `scripts/trend-scout.sh` | mới |
 
 ## Risks
 - Khởi động lại backend làm nhạc đang phát có thể ngắt vài giây. RollingUpdate `maxUnavailable: 0` giảm rủi ro này.
@@ -256,18 +296,19 @@ Dồn một agent vì các việc nối nhau trên cùng vài file.
 - Từ khóa có thể xếp nhầm đổi lớn thành đổi nhỏ, nên không chắc thì đọc lại.
 - Hình gửi lên có thể là file độc: chỉ nhận ba loại ảnh, giải mã rồi nén lại.
 - Agent có thể tóm tắt sai dù đúng khuôn: máy không bắt được, nên mỗi mẩu luôn có link gốc.
+- AIHOT là một trang do người khác điều hành, tóm tắt bằng AI: có thể sai hoặc ngừng. Vì vậy chỉ là một trong nhiều nguồn, và ưu tiên link gốc.
 - X đổi hoặc tắt oEmbed: trích dẫn vẫn nhận nhưng hiện "Chưa đối chiếu".
 - `key`, tên nguồn hoặc ngày lạ có thể ghi ra ngoài thư mục: chỉ nhận `a-z0-9-`, tối đa 64 ký tự, có test.
 
 ## Render brief
 - **T1:** đến giờ lấy dữ liệu (legacy) → lỗi thì hẹn thử lại (add) → so với dấu vết lần trước (add) → không đổi thì chép phân tích cũ (add) → mới hoặc đổi lớn thì gọi AI kèm phần khác (add).
 - **T2:** script gửi hình rồi gửi từng bài kèm mã (add) → sai mã 401, sai khuôn 422, trùng 409 (block) → đối chiếu trích dẫn với X (add) → ghi file mới, giữ bản cũ (add).
-- **T3:** người xem mở Xu hướng → thấy số báo hôm nay (add) → cuộn xuống đọc số cũ (add) → bấm mẩu để mở bài gốc (add).
+- **T3:** người xem mở Xu hướng → thấy điểm tin hôm nay và tiêu đề các ngày trước (add) → bấm tin để mở bài gốc (add) → bấm Báo cáo để đọc bài sâu (add).
 - **T4:** người xem bấm Phân tích → bấm để lọc (add) → bấm dự án để xem khác gì bản cũ (add).
-- **T5:** 6:30 bộ hẹn giờ chạy last30days cho tin lớn và chủ đề thường trực (add) → agy tìm và viết bản nháp (add) → agy hỏng thì codex, codex hỏng thì Claude Sonnet (add) → `trend-push.py` kiểm thử (add) → còn lỗi thì agent sửa, tối đa 2 lần (block) → gửi (add).
+- **T5:** 6:30 bộ hẹn giờ gom RSS, AIHOT và last30days (add) → agy chọn và viết điểm tin (add) → agy hỏng thì codex, codex hỏng thì Claude Sonnet (add) → `trend-push.py` kiểm thử (add) → còn lỗi thì agent sửa, tối đa 2 lần (block) → gửi (add).
 
 ## Self-review
-- Phủ yêu cầu: trang báo mỗi ngày, không mất bài (T1, T2, T3, FR-002, FR-007, FR-012), scout và gửi tự động (T5, FR-013), khuôn cố định và trích dẫn X (FR-001, FR-006), hình và biểu đồ (FR-011), bảng kiểu Power BI (T4, FR-010), chỉ đọc lại khi đổi (FR-009).
+- Phủ yêu cầu: điểm tin ngắn mỗi ngày (T3, T5, FR-015, FR-016), giữ báo cáo và phân tích GitHub (T3, T4), trang báo mỗi ngày, không mất bài (T1, T2, T3, FR-002, FR-007, FR-012), scout và gửi tự động (T5, FR-013), khuôn cố định và trích dẫn X (FR-001, FR-006), hình và biểu đồ (FR-011), bảng kiểu Power BI (T4, FR-010), chỉ đọc lại khi đổi (FR-009).
 - Không còn chỗ trống chờ điền.
 - Tên thống nhất: `trend-reports`, `TREND_REPORT_TOKEN`, `trend-push.py`, `evidence`, `visual`, `trend-scout.sh`.
 

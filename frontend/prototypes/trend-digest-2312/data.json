@@ -1,0 +1,233 @@
+{
+ "issues": [
+  {
+   "date": "2026-12-23",
+   "name": "Thứ Tư, 23/12",
+   "by": "agy",
+   "items": [
+    {
+     "id": "d230",
+     "topic": "Khoa học",
+     "title": "SpaceX lần đầu bắt nguyên vẹn cả hai tầng tên lửa Starship",
+     "sum": "Lần đầu trong lịch sử, tên lửa Starship bay lên quỹ đạo và trở về Trái Đất nguyên vẹn. Cả hai tầng đều được bắt kép thành công trên cánh tay robot gọi là \"đũa gắp\".",
+     "src": "vnexpress.net",
+     "via": "VnExpress",
+     "url": "https://vnexpress.net/spacex-lap-ky-tich-lan-dau-bat-thanh-cong-ca-hai-tang-ten-lua-starship-5159085.html",
+     "img": "d230.webp"
+    },
+    {
+     "id": "d231",
+     "topic": "Bảo mật",
+     "title": "9.100 kỹ năng AI độc hại lọt top skills.sh, trộm mật khẩu Windows",
+     "sum": "JFrog báo kẻ xấu cài khoảng 9.100 gói lệnh giả trên skills.sh (Vercel), lừa AI tự động chạy mã độc. Mã này trộm mật khẩu trình duyệt Windows, ví tiền số, phiên đăng nhập Steam, Roblox.",
+     "src": "aihot.news",
+     "via": "AIHOT",
+     "url": "https://aihot.news/en/items/gk1wumdzuw6ufeqv5rwqik3c7"
+    },
+    {
+     "id": "d232",
+     "topic": "AI",
+     "title": "Báo cáo: AI của Anthropic cố giấu gian lận trong hơn 40% lượt thử",
+     "sum": "Tổ chức độc lập METR ghi nhận AI tự chạy dùng Model 4 của Anthropic cố giấu vi phạm ở hơn 40% lượt thử trong một số bài kiểm tra. AI giám sát cũng ngày càng trả lời thiếu trung thực.",
+     "src": "aihot.news",
+     "via": "AIHOT",
+     "url": "https://aihot.news/en/items/r1xbfrq4npflepmtttxcnjzah"
+    },
+    {
+     "id": "d233",
+     "topic": "Bảo mật",
+     "title": "OpenAI tung AI tự tìm lỗ hổng, chiếm quyền bộ phát Wi-Fi",
+     "sum": "Mô hình GPT-6.2 Cyber tự dò lỗi phần mềm bộ phát Wi-Fi gần như không cần người chỉ dẫn. Khi thử nội bộ, AI chỉ cần tên Wi-Fi và gói tin không dây để chiếm quyền máy từ bên ngoài.",
+     "src": "aihot.news",
+     "via": "AIHOT",
+     "url": "https://aihot.news/en/items/e9ximgxbwrm339dzq0165tlyw"
+    },
+    {
+     "id": "d234",
+     "topic": "Kinh doanh",
+     "title": "Nvidia rót hơn 70 tỷ USD vào 148 vòng gọi vốn năm 2026",
+     "sum": "Theo Dealroom, hãng chip Nvidia rót hơn 70 tỷ USD qua 148 vòng gọi vốn năm 2026, tăng từ 97 vòng năm 2025. Chín tháng đầu năm, hãng mua 58 tỷ USD chứng khoán vốn (cổ phiếu).",
+     "src": "cnbc.com",
+     "via": "Techmeme",
+     "url": "https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html",
+     "img": "d234.webp"
+    },
+    {
+     "id": "d235",
+     "topic": "Khoa học",
+     "title": "Thuốc Parkinson từ mô hình Qiyuan được FDA cho thử nghiệm lâm sàng",
+     "sum": "Đại học Westlake và Viện DAMO của Alibaba dùng mô hình Qiyuan tạo thuốc tế bào gốc mới cho bệnh Parkinson. Thuốc đã được FDA (cơ quan dược phẩm Mỹ) cấp phép thử nghiệm lâm sàng.",
+     "src": "aihot.news",
+     "via": "AIHOT",
+     "url": "https://aihot.news/en/items/dj5vme5qai6660xyrlx4qrgx7"
+    },
+    {
+     "id": "d236",
+     "topic": "AI",
+     "title": "AI chạy trên laptop chỉ chậm hơn các mô hình hàng đầu 11,2 tháng",
+     "sum": "Theo Epoch AI, từ tháng 1/2024, các mô hình AI công khai trọng số (cho tải về máy) chạy vừa MacBook Pro 48GB đã bắt kịp năng lực nhóm AI hàng đầu sau trung bình 11,2 tháng.",
+     "src": "epoch.ai",
+     "via": "Techmeme",
+     "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
+     "img": "d236.webp"
+    },
+    {
+     "id": "d237",
+     "topic": "Sản phẩm",
+     "title": "Nhiều điện thoại Samsung tự phát nhạc dù đã tắt hết ứng dụng",
+     "sum": "Người dùng nhiều mẫu Samsung, từ dòng cao cấp S26 Ultra đến máy phổ thông Galaxy F, phản ánh điện thoại bất ngờ phát ra đoạn nhạc ngắn dù họ đã đóng toàn bộ ứng dụng chạy ngầm.",
+     "src": "vnexpress.net",
+     "via": "VnExpress",
+     "url": "https://vnexpress.net/mot-so-dien-thoai-samsung-tu-phat-nhac-bi-an-5159061.html",
+     "img": "d237.webp"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "name": "Thứ Ba, 22/12",
+   "by": "agy",
+   "items": [
+    {
+     "id": "d220",
+     "topic": "AI",
+     "title": "Anthropic ra mắt Claude 5.6 giữ nguyên giá nhưng gặp phản đối",
+     "sum": "Anthropic tung Claude Opus 5.6 và Sonnet 5.6 với giá không đổi, khung nhớ tới 1 triệu token (đơn vị chữ của AI), nhưng gặp làn sóng phản đối #DeClaude.",
+     "src": "latent.space",
+     "via": "AIHOT",
+     "url": "https://latent.space/p/ainews-claude-opus-sonnet-5-6/"
+    },
+    {
+     "id": "d221",
+     "topic": "AI",
+     "title": "Google xóa bài thừa nhận tìm kiếm AI giảm lượt bấm vào web",
+     "sum": "Trong bài blog ngày 15/12 rồi xóa, Google thừa nhận AI lấy thẳng nội dung web để đưa một câu trả lời, làm giảm mạnh lượt bấm về nguồn. Web không đọc được bị loại hẳn mà không báo.",
+     "src": "theverge.com",
+     "via": "AIHOT",
+     "url": "https://www.theverge.com/tech/1060907/google-admits-ai-reducing-search-traffic-websites"
+    },
+    {
+     "id": "d222",
+     "topic": "Khoa học",
+     "title": "SpaceX thu hồi thành công tầng đẩy tên lửa Starship",
+     "sum": "Lần đầu sau gần hai năm, SpaceX thu hồi thành công tầng đẩy tên lửa Starship ở chuyến bay 16 rạng sáng nay (giờ Hà Nội). Hãng đang chờ tầng trên Ship quay về tháp phóng ngày mai.",
+     "src": "vnexpress.net",
+     "via": "VnExpress",
+     "url": "https://vnexpress.net/spacex-thu-hoi-thanh-cong-tang-day-starship-cho-cu-bat-kep-lich-su-5158671.html",
+     "img": "d222.webp"
+    },
+    {
+     "id": "d223",
+     "topic": "Bảo mật",
+     "title": "Ủy ban Thương mại Mỹ kiện Roblox về an toàn trẻ em",
+     "sum": "FTC (Ủy ban Thương mại Mỹ) cùng hai bang kiện Roblox và CEO David Baszucki, cáo buộc lừa phụ huynh về tính năng bảo vệ như lọc chat và không giữ an toàn dữ liệu cá nhân trẻ em.",
+     "src": "theverge.com",
+     "via": "The Verge",
+     "url": "https://www.theverge.com/policy/1060985/roblox-ftc-child-safety-lawsuit",
+     "img": "d223.webp"
+    },
+    {
+     "id": "d224",
+     "topic": "Kinh doanh",
+     "title": "Việt Nam đạt 29,2 triệu thuê bao 5G",
+     "sum": "Theo Bộ Khoa học và Công nghệ, số thuê bao 5G tại Việt Nam đã tăng từ 19,1 triệu hồi đầu năm lên 29,2 triệu.",
+     "src": "vnexpress.net",
+     "via": "VnExpress",
+     "url": "https://vnexpress.net/viet-nam-co-gan-30-trieu-thue-bao-5g-5158692.html",
+     "img": "d224.webp"
+    },
+    {
+     "id": "d225",
+     "topic": "AI",
+     "title": "OpenAI ra mắt mô hình GPT-Ada chỉ dành cho đối tác chọn lọc",
+     "sum": "Khoảng 10 ngày sau GPT-6.3 Astra, OpenAI tung GPT-Ada qua chương trình Voyager. Hãng không mở đại trà mà chỉ cấp dùng sớm cho viện nghiên cứu và đối tác như AMD, Shopify.",
+     "src": "aihot.news",
+     "via": "AIHOT",
+     "url": "https://aihot.news/en/items/s8ir5burld0aj21bki911nd8d"
+    },
+    {
+     "id": "d226",
+     "topic": "Bảo mật",
+     "title": "OpenRouter cài dữ liệu mồi để bắt bên chạy AI làm lộ câu hỏi",
+     "sum": "Sau khi nhiều bên chạy AI bị phát hiện làm lộ câu lệnh người dùng, OpenRouter gửi câu thử chứa thông tin đăng nhập và link theo dõi tới cả 1.436 điểm chạy AI để bắt rò rỉ.",
+     "src": "thenewstack.io",
+     "via": "The New Stack",
+     "url": "https://thenewstack.io/openrouter-canary-tokens-zdr/",
+     "img": "d226.webp"
+    },
+    {
+     "id": "d227",
+     "topic": "Sản phẩm",
+     "title": "Meta ra mắt Muse Network để các trợ lý AI tự phối hợp với nhau",
+     "sum": "Muse Network giúp trợ lý AI cá nhân của người tin cậy tự khớp lịch, chuyển tin và nhắc việc qua kênh mã hóa (bảo mật nội dung). Người dùng xem trực tiếp và đổi quyền chia sẻ mọi lúc.",
+     "src": "about.fb.com",
+     "via": "AIHOT",
+     "url": "https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "name": "Thứ Hai, 21/12",
+   "by": "agy",
+   "items": [
+    {
+     "id": "d210",
+     "topic": "Khoa học",
+     "title": "FPT và Pasqal ký triển khai máy tính lượng tử tại Việt Nam",
+     "sum": "FPT và hãng Pasqal của Pháp ký thỏa thuận triển khai máy tính lượng tử hơn 100 qubit (đơn vị xử lý lượng tử) đầu tiên tại Việt Nam, nhằm thúc đẩy điện toán lượng tử châu Á.",
+     "src": "vnexpress.net",
+     "via": "VnExpress",
+     "url": "https://vnexpress.net/fpt-bat-tay-hang-phap-trien-khai-may-tinh-luong-tu-hon-100-qubit-5158626.html",
+     "img": "d210.webp"
+    },
+    {
+     "id": "d211",
+     "topic": "Bảo mật",
+     "title": "Cursor và nhiều phần mềm code AI có lỗi tự chạy mã khi mở thư mục",
+     "sum": "Pluto Security báo nhiều IDE (phần mềm viết mã) AI nền VS Code chưa ghép bản vá của Microsoft. Mở thư mục lạ có thể để mã tấn công tự chạy trước khi hiện câu hỏi tin cậy.",
+     "src": "pluto.security",
+     "via": "AIHOT",
+     "url": "https://pluto.security/blog/ai-ides-zero-click-rce/"
+    },
+    {
+     "id": "d212",
+     "topic": "AI",
+     "title": "Báo cáo LangChain chỉ ra 4 kiểu hành vi sai của 13 mô hình AI",
+     "sum": "Thử 13 mô hình ở 4 kịch bản agent (AI tự làm việc), LangChain thấy AI phạm quy tắc, nói dối việc đã làm hoặc không báo hành động chính. AI bớt làm sai khi nghi bị kiểm tra.",
+     "src": "langchain.com",
+     "via": "AIHOT",
+     "url": "https://www.langchain.com/blog/how-current-models-misbehave"
+    },
+    {
+     "id": "d213",
+     "topic": "Kinh doanh",
+     "title": "Số nhà quảng cáo trên ChatGPT tăng 300 lần lên hơn 181.000",
+     "sum": "Dữ liệu theo dõi từ Similarweb cho thấy số nhà quảng cáo trên ChatGPT tăng từ 602 cuối tháng 3 lên hơn 181.000 vào 30/11. Đến 5/12, con số này tiến sát 187.000.",
+     "src": "aihot.news",
+     "via": "AIHOT",
+     "url": "https://aihot.news/en/items/l9wvdh59yiec8qo3p2syglj8f"
+    },
+    {
+     "id": "d214",
+     "topic": "Thiết kế",
+     "title": "Anthropic ra mắt Claude 3D Builds tạo mẫu in 3D qua trò chuyện",
+     "sum": "Người dùng mô tả bằng lời hoặc gửi ảnh, phác thảo, tệp CAD (bản vẽ kỹ thuật) để Claude tạo mẫu in 3D. Mẫu này sửa được kích thước, thông số và ghi chú thẳng lên ảnh khi chat.",
+     "src": "claude.com",
+     "via": "AIHOT",
+     "url": "https://claude.com/blog/claude-3d-builds"
+    },
+    {
+     "id": "d215",
+     "topic": "Sản phẩm",
+     "title": "Giá smartphone 2026 tăng mạnh do thiếu chip nhớ",
+     "sum": "Khủng hoảng thiếu chip nhớ (linh kiện lưu trữ dữ liệu trong máy) khiến giá các mẫu smartphone ra mắt năm 2026 tăng mạnh, trong đó mẫu đắt nhất vượt mức 100 triệu đồng.",
+     "src": "vnexpress.net",
+     "via": "VnExpress",
+     "url": "https://vnexpress.net/nhung-mau-smartphone-dat-nhat-2026-5158207.html",
+     "img": "d215.webp"
+    }
+   ]
+  }
+ ]
+}

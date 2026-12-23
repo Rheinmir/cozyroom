@@ -18,14 +18,14 @@ def vis(c):
     return h
 NEWS='''.ln{padding:12px 14px;border-radius:var(--r-s);background:var(--c-surface-2)}.ln p{display:flex;justify-content:space-between;font-size:var(--fs-small);font-weight:600}.ln small{color:var(--c-ink-2);font-weight:500}.ln svg{display:block;width:100%;height:84px;margin-top:6px}
 .br.w li{grid-template-columns:112px minmax(0,1fr) 50px}
-.tr-mode{max-width:440px}.dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:34px 0 14px;padding-top:14px;border-top:2px solid var(--c-ink)}.dh h3{font-size:26px;font-weight:var(--fw-heavy);letter-spacing:var(--ls-tight);line-height:1.2}.dh span{color:var(--c-ink-2);font-size:var(--fs-small)}.dh:first-child{margin-top:0}
+.tr-mode{max-width:520px;flex-basis:420px}.dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:34px 0 14px;padding-top:14px;border-top:2px solid var(--c-ink)}.dh h3{font-size:26px;font-weight:var(--fw-heavy);letter-spacing:var(--ls-tight);line-height:1.2}.dh span{color:var(--c-ink-2);font-size:var(--fs-small)}.dh:first-child{margin-top:0}
 .pp{padding-top:14px}.tp{padding-left:0}.art{min-width:0}.art .pp{height:100%}.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.days a,.days button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:var(--c-surface-2);font-size:14px;font-weight:600}.days [aria-current]{background:var(--c-ink);color:var(--c-bg)}[id^=d]{scroll-margin-top:12px}
 '''
 def page(n,t,css,inner,js=''):
     (D/f'{n}.html').write_text(f'''<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title><script>const q=new URLSearchParams(location.search).get('theme');if(q)document.documentElement.dataset.theme=q</script><style>{base}{common}{NEWS}{css}</style></head><body>
 <div class="side"><b>cozyroom</b><span>Trang chủ</span><span>Thư viện</span><span>Phim</span><span>Sách</span><span class="on">Xu hướng</span></div>
 <main class="tr-page"><div class="ui-ph"><div class="ui-ph-row"><h1 class="ui-ph-title ui-h1">Xu hướng</h1></div></div>
-<div class="tr-controls"><div class="ui-seg tr-mode"><button class="ui-seg-btn" aria-pressed="true"><span>Tin mỗi ngày</span></button><button class="ui-seg-btn" aria-pressed="false" onclick="location.href='../trend-bi-2312/3-ba-cot.html'+location.search"><span>Phân tích</span></button></div></div>
+<div class="tr-controls"><div class="ui-seg tr-mode"><button class="ui-seg-btn" aria-pressed="false" onclick="location.href='../trend-digest-2312/1-hai-cot.html'+location.search"><span>Điểm tin</span></button><button class="ui-seg-btn" aria-pressed="true"><span>Báo cáo</span></button><button class="ui-seg-btn" aria-pressed="false" onclick="location.href='../trend-bi-2312/3-ba-cot.html'+location.search"><span>Phân tích</span></button></div></div>
 {inner}</main><dialog id="z"><img alt=""><p></p></dialog><script>
 document.querySelectorAll('.im').forEach(b=>b.onclick=()=>{{const i=b.querySelector('img');z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.querySelector('p').textContent=b.nextElementSibling.textContent;z.showModal()}});z.onclick=()=>z.close();{js}</script></body></html>''')
 rows=lambda c:''.join(row(x,c) for x in c['ev'])

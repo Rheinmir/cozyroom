@@ -2,7 +2,7 @@
  "pass": true,
  "variants": {
   "1-trang-nhat.html": {
-   "sha": "53b72c3e52963c3e",
+   "sha": "9954d95b98b485e5",
    "laptop": {
     "visuals": 8,
     "visualsFirst": 1,
@@ -44,7 +44,7 @@
    }
   },
   "2-dong-chay.html": {
-   "sha": "652bfb4b6c58cbc1",
+   "sha": "d2bdee13344574bb",
    "laptop": {
     "visuals": 8,
     "visualsFirst": 1,
@@ -86,7 +86,7 @@
    }
   },
   "3-ke-bao.html": {
-   "sha": "2cc550096e92c2c0",
+   "sha": "e00a0e5a9b8dbddc",
    "laptop": {
     "visuals": 8,
     "visualsFirst": 2,

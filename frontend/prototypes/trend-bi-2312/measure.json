@@ -2,7 +2,7 @@
  "pass": true,
  "variants": {
   "1-luoi-bieu-do.html": {
-   "sha": "0aa86939ab4360ca",
+   "sha": "350138b1cf7884e6",
    "laptop": {
     "visuals": 6,
     "visualsFirst": 2,
@@ -44,7 +44,7 @@
    }
   },
   "2-bang-va-ho-so.html": {
-   "sha": "40935dd18a572d06",
+   "sha": "e997d490f29b95bc",
    "laptop": {
     "visuals": 5,
     "visualsFirst": 0,
@@ -86,7 +86,7 @@
    }
   },
   "3-ba-cot.html": {
-   "sha": "b0474bcc3cef3545",
+   "sha": "4e914aef79d088e6",
    "laptop": {
     "visuals": 6,
     "visualsFirst": 2,
