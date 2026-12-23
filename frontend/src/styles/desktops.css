@@ -1,0 +1,87 @@
+/* Three desktops: Microsoft (a wall of flat colour tiles), macOS (white windows on folds of light), GNOME (the overview: a black
+   bar, window pictures, their icons below). No carved frame. Loaded after worlds.css, whose door layout they use.
+   Colours are in tokens.css; the backgrounds and the icons are our own drawings (scripts/worlds-art.py). */
+:root:is([data-theme="microsoft"], [data-theme="macos"], [data-theme="gnome"]) { --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; }
+:root:is([data-theme="microsoft"], [data-theme="macos"], [data-theme="gnome"]) .home-tile::after, :root:is([data-theme="microsoft"], [data-theme="macos"], [data-theme="gnome"]) .home::before { content: none; }
+:root:is([data-theme="microsoft"], [data-theme="macos"], [data-theme="gnome"]) :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+@media (max-width: 899px) { :root:is([data-theme="microsoft"], [data-theme="macos"], [data-theme="gnome"]) { --frame-in: 6px; } }
+
+/* ── Microsoft ── */
+:root[data-theme="microsoft"] { --frame-in: 8px; --t-music: #0b62b5; --t-paper: #f4f6fa; --t-films: #a4262c; --t-books: #0c660c; --t-comics: #b8400d; --t-notes: #00686c; --t-ai: #5c2e91; --t-system: #46555f; }
+:root[data-theme="microsoft"] .app-shell::before { background: linear-gradient(rgba(11, 23, 48, .84), rgba(11, 23, 48, .9)), url(./worlds/p-bg.svg) center / cover; }
+:root[data-theme="microsoft"] .app-shell[data-home]::before { background: url(./worlds/p-bg.svg) center / cover; }
+:root[data-theme="microsoft"] :is(.home-top h1, .ui-h1, .ui-ph-title) { font-weight: 300; }
+:root[data-theme="microsoft"] :is(.ui-h2, .room-name, .hub-name) { font-weight: 400; }
+:root[data-theme="microsoft"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-transform: lowercase; }
+:root[data-theme="microsoft"] .hub { gap: 8px; perspective: 1600px; }
+:root[data-theme="microsoft"] .home-tile { --tile: var(--c-surface-1); --plate: var(--tile); --c-ink-2: #ffffff; align-items: flex-start; padding: 0 14px 9px; background: var(--tile); color: #ffffff; text-align: left; transform-origin: 0 50%; animation: ms-turn .5s cubic-bezier(.1, .9, .2, 1) backwards; }
+:root[data-theme="microsoft"] .hub-music { --tile: var(--t-music); }
+:root[data-theme="microsoft"] .hub-films { --tile: var(--t-films); }
+:root[data-theme="microsoft"] .hub-books { --tile: var(--t-books); }
+:root[data-theme="microsoft"] .hub-comics { --tile: var(--t-comics); }
+:root[data-theme="microsoft"] .hub-notes { --tile: var(--t-notes); }
+:root[data-theme="microsoft"] .hub-ai { --tile: var(--t-ai); }
+:root[data-theme="microsoft"] .hub-system { --tile: var(--t-system); }
+:root[data-theme="microsoft"] .hub-paper { --tile: var(--t-paper); --c-ink-2: #3d4860; --paper-bg: var(--t-paper); --paper-ink: #10182a; color: #10182a; }
+:root[data-theme="microsoft"] .home-tile.hub-paper .hub-name { font-family: "Playfair Display", var(--font-serif); font-weight: 900; text-transform: none; }
+:root[data-theme="microsoft"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 var(--hub-text); }
+/* the tiles turn over once, one after another */
+@keyframes ms-turn { from { opacity: 0; transform: rotateY(-70deg); } }
+:root[data-theme="microsoft"] .home-tile:nth-child(2) { animation-delay: .05s; } :root[data-theme="microsoft"] .home-tile:nth-child(3) { animation-delay: .1s; } :root[data-theme="microsoft"] .home-tile:nth-child(4) { animation-delay: .08s; } :root[data-theme="microsoft"] .home-tile:nth-child(5) { animation-delay: .13s; } :root[data-theme="microsoft"] .home-tile:nth-child(6) { animation-delay: .18s; } :root[data-theme="microsoft"] .home-tile:nth-child(7) { animation-delay: .23s; } :root[data-theme="microsoft"] .home-tile:nth-child(8) { animation-delay: .28s; }
+:root[data-theme="microsoft"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+:root[data-theme="microsoft"] .room-tab[aria-current="page"] { background: none; color: var(--c-ink); box-shadow: inset 0 -3px 0 var(--c-accent); }
+
+/* ── macOS ── */
+:root[data-theme="macos"] { --tb: 34px; --frame-in: 10px; --paper-top: calc(var(--tb) - var(--frame-in) + 10px); }
+:root[data-theme="macos"] .app-shell::before { background: linear-gradient(rgba(240, 239, 244, .9), rgba(240, 239, 244, .94)), url(./worlds/q-bg.svg) center / cover; }
+:root[data-theme="macos"] .app-shell[data-home]::before { background: url(./worlds/q-bg.svg) center / cover; }
+:root[data-theme="macos"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 700; }
+:root[data-theme="macos"] .home-tile { --bar: #eceaf1; padding-bottom: 7px; border-radius: 12px; background: var(--c-surface-1); box-shadow: 0 0 0 1px rgba(34, 28, 66, .2), 0 16px 32px -12px rgba(34, 28, 66, .5); overflow: hidden; animation: mac-open .45s var(--ease-out) backwards; }
+@keyframes mac-open { from { opacity: 0; transform: translateY(26px) scale(.93); } }
+/* the title bar: three lamps, the name in the middle; the count stands in the status line below the picture */
+:root[data-theme="macos"] .home-tile::before { inset: 0 0 auto; z-index: 0; height: var(--tb); border: 0; border-image: none; border-bottom: 1px solid rgba(34, 28, 66, .16);
+  background: radial-gradient(circle, #ec6a5e var(--lamp), transparent calc(var(--lamp) + .7px)) 12px 50% / 13px 13px no-repeat, radial-gradient(circle, #f0b440 var(--lamp), transparent calc(var(--lamp) + .7px)) calc(12px + var(--gap)) 50% / 13px 13px no-repeat, radial-gradient(circle, #58ba55 var(--lamp), transparent calc(var(--lamp) + .7px)) calc(12px + var(--gap) * 2) 50% / 13px 13px no-repeat, var(--bar); }
+:root[data-theme="macos"] .hub { --lamp: 5.6px; --gap: 19px; --hub-status: 32px; }
+:root[data-theme="macos"] .home-tile .hub-name { position: absolute; z-index: 1; top: 0; left: 0; right: 0; width: auto; height: var(--tb); padding: 0 70px; border: 0; font: 650 clamp(14px, 1.1vw, 19px)/var(--tb) var(--font-title); letter-spacing: -.01em; text-align: center; white-space: nowrap; }
+:root[data-theme="macos"] .home-tile:not(.hub-paper) .hub-art { inset: var(--tb) 0 var(--hub-status); }
+:root[data-theme="macos"] .hub-line, :root[data-theme="macos"] .hub-music .hub-line { font-size: clamp(12.5px, .88vw, 16px); font-weight: 500; }
+:root[data-theme="macos"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) {
+  :root[data-theme="macos"] { --tb: 28px; --frame-in: 7px; }
+  :root[data-theme="macos"] .hub { --lamp: 3.4px; --gap: 10px; --hub-status: 28px; }
+  :root[data-theme="macos"] .home-tile::before { background-position: 7px 50%, calc(7px + var(--gap)) 50%, calc(7px + var(--gap) * 2) 50%, 0 0; }
+  :root[data-theme="macos"] .home-tile .hub-name { padding: 0 8px 0 42px; font-size: 14.5px; }
+  :root[data-theme="macos"] .home-tile.hub-paper .hub-name { font-size: min(12px, 3.05vw); letter-spacing: -.03em; }
+  :root[data-theme="macos"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { padding: 0 2px 0 43px; font-size: min(13px, 3.3vw); letter-spacing: -.02em; text-align: left; }
+}
+
+/* ── GNOME ── */
+:root[data-theme="gnome"] { --frame-in: 10px; --ic: 54px; }
+:root[data-theme="gnome"] .app-shell::before { background: var(--c-bg); }
+:root[data-theme="gnome"] .app-shell[data-home]::before { background: url(./worlds/o-bg.svg) center / cover; }
+:root[data-theme="gnome"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 800; }
+/* the black bar on top, with the greeting where the clock stands */
+:root[data-theme="gnome"] .home-top { position: relative; justify-content: flex-end; min-height: 56px; margin: 0 -16px 14px; padding: 0 16px; background: #000; }
+:root[data-theme="gnome"] .home-top h1 { position: absolute; left: 50%; translate: -50% 0; flex: none; font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+:root[data-theme="gnome"] .home-custom { background: #26262a; }
+:root[data-theme="gnome"] .home-tile { padding: 0 2px; background: none; overflow: visible; text-align: center; }
+:root[data-theme="gnome"] .home-tile::before { content: none; }
+:root[data-theme="gnome"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + var(--ic) * .22); border-radius: 14px; background: var(--c-surface-1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 12px 26px -10px rgba(0, 0, 0, .8); }
+:root[data-theme="gnome"] .hub-crest { display: block; z-index: 2; top: auto; left: 50%; bottom: calc(var(--hub-text) - var(--ic) * .28); width: var(--ic); aspect-ratio: 1; transform: translateX(-50%); background: url(./worlds/o-icons.svg) var(--at) 0 / 800% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
+:root[data-theme="gnome"] .hub-music { --at: 0%; } :root[data-theme="gnome"] .hub-films { --at: 28.571%; } :root[data-theme="gnome"] .hub-books { --at: 42.857%; } :root[data-theme="gnome"] .hub-comics { --at: 57.143%; } :root[data-theme="gnome"] .hub-notes { --at: 71.429%; } :root[data-theme="gnome"] .hub-ai { --at: 85.714%; } :root[data-theme="gnome"] .hub-system { --at: 100%; }
+:root[data-theme="gnome"] .hub-paper .hub-crest { display: none; }
+:root[data-theme="gnome"] .home-tile.hub-paper { padding: 0 14px 12px; border-radius: 14px; background: var(--c-surface-1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 12px 26px -10px rgba(0, 0, 0, .8); }
+:root[data-theme="gnome"] .home-tile { animation: gn-overview .5s var(--ease-out) backwards; }
+@keyframes gn-overview { from { opacity: 0; transform: scale(1.12); } }
+/* chosen: a lighter patch and bold letters, as in its headers */
+:root[data-theme="gnome"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: #55555c; color: #fff; box-shadow: none; }
+@media (min-width: 900px) {
+  :root[data-theme="gnome"] .home-top { min-height: 60px; margin: 0 calc(var(--gutter) * -1) 20px; padding: 0 var(--gutter); }
+  :root[data-theme="gnome"] .home-top h1 { font-size: 20px; }
+}
+@media (max-width: 899px) { :root[data-theme="gnome"] .home-tile.hub-paper .hub-name { font-size: min(13px, 3.3vw); letter-spacing: -.03em; white-space: nowrap; } :root[data-theme="gnome"] { --ic: 40px; } :root[data-theme="gnome"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { --ic: 34px; } }
+@media (hover: hover) {
+  :root[data-theme="microsoft"] .home-tile:hover { --c-hover: currentColor; box-shadow: 0 0 0 3px #fff; }
+  :root[data-theme="macos"] .home-tile:hover { box-shadow: 0 0 0 1px rgba(34, 28, 66, .28), 0 24px 46px -14px rgba(34, 28, 66, .7); }
+  :root[data-theme="gnome"] .home-tile:not(.hub-paper):hover .hub-art, :root[data-theme="gnome"] .home-tile.hub-paper:hover { box-shadow: 0 0 0 3px var(--c-accent), 0 12px 26px -10px rgba(0, 0, 0, .8); }
+}

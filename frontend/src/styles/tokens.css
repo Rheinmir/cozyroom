@@ -474,6 +474,98 @@
   color-scheme: dark;
 }
 /* << regions */
+/* >> desktops */
+:root[data-theme="microsoft"] {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", var(--font-system); --font-title: "Segoe UI Variable Display", "Segoe UI", var(--font-system); --title-scale: 1.06; --title-track: -.01em;
+  --r-xs: 0px; --r-s: 0px; --r-m: 0px; --r-l: 0px; --r-xl: 0px; --r-pill: 0px;
+  --c-bg: #0b1730;
+  --c-surface-1: #132242;
+  --c-surface-2: #1c3058;
+  --c-surface-3: #28406f;
+  --c-ink: #ffffff;
+  --c-ink-2: #c9d4ea;
+  --c-ink-3: #b8c5e0;
+  --c-line: rgba(170, 200, 255, .16);
+  --c-line-2: rgba(170, 200, 255, .32);
+  --c-line-3: rgba(170, 200, 255, .55);
+  --c-accent: #6cb8ff;
+  --c-on-accent: #03172e;
+  --c-danger: #ff9c94;
+  --c-on-danger: #2a0603;
+  --c-scrim: rgba(0, 4, 16, .7);
+  --c-glass: rgba(11, 23, 48, .95);
+  --c-tile-ring: rgba(170, 200, 255, .2);
+  --c-gloss: rgba(255, 255, 255, .06);
+  --c-skel: #182a4e;
+  --c-skel-2: #223866;
+  --sh-1: 0 1px 2px rgba(0, 4, 16, .6);
+  --sh-2: 0 2px 6px rgba(0, 4, 16, .5), 0 20px 44px -14px rgba(0, 4, 16, .9);
+  --amb-wash: linear-gradient(rgba(11, 23, 48, .06), rgba(11, 23, 48, .16));
+  --cc-sh: rgba(0, 4, 16, .6);
+  --hub-screen: #a4262c; --hub-screen-2: #5c0f14; --hub-shelf: #084d08;
+  color-scheme: dark;
+}
+:root[data-theme="macos"] {
+  --font-sans: -apple-system, "SF Pro Text", var(--font-system); --font-title: -apple-system, "SF Pro Display", var(--font-system); --title-scale: 1; --title-track: -.022em;
+  --r-xs: 5px; --r-s: 7px; --r-m: 9px; --r-l: 12px; --r-xl: 14px; --r-pill: 999px;
+  --c-bg: #f0eff4;
+  --c-surface-1: #ffffff;
+  --c-surface-2: #e4e3ea;
+  --c-surface-3: #d6d5de;
+  --c-ink: #1d1d1f;
+  --c-ink-2: #48484d;
+  --c-ink-3: #505056;
+  --c-line: rgba(40, 38, 60, .18);
+  --c-line-2: rgba(40, 38, 60, .32);
+  --c-line-3: rgba(40, 38, 60, .55);
+  --c-accent: #0b55b8;
+  --c-on-accent: #ffffff;
+  --c-danger: #a81a10;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(34, 28, 66, .54);
+  --c-glass: rgba(240, 239, 244, .95);
+  --c-tile-ring: rgba(40, 38, 60, .28);
+  --c-gloss: rgba(255, 255, 255, .2);
+  --c-skel: #e0dfe7;
+  --c-skel-2: #ebeaf0;
+  --sh-1: 0 1px 2px rgba(34, 28, 66, .18);
+  --sh-2: 0 2px 6px rgba(34, 28, 66, .18), 0 20px 44px -14px rgba(34, 28, 66, .5);
+  --amb-wash: linear-gradient(rgba(240, 239, 244, .1), rgba(240, 239, 244, .24));
+  --cc-sh: rgba(34, 28, 66, .36);
+  --hub-screen: #5a6fd8; --hub-screen-2: #2a2f7a; --hub-shelf: #c9b8a4;
+  color-scheme: light;
+}
+:root[data-theme="gnome"] {
+  --font-sans: "Adwaita Sans", Cantarell, var(--font-system); --font-title: "Adwaita Sans", Cantarell, var(--font-system); --title-scale: .94; --title-track: -.01em;
+  --r-xs: 6px; --r-s: 9px; --r-m: 12px; --r-l: 15px; --r-xl: 18px; --r-pill: 999px;
+  --c-bg: #1d1d20;
+  --c-surface-1: #2a2a2e;
+  --c-surface-2: #36363a;
+  --c-surface-3: #434348;
+  --c-ink: #ffffff;
+  --c-ink-2: #d2d2d6;
+  --c-ink-3: #c3c3c9;
+  --c-line: rgba(255, 255, 255, .16);
+  --c-line-2: rgba(255, 255, 255, .32);
+  --c-line-3: rgba(255, 255, 255, .55);
+  --c-accent: #8cc1ff;
+  --c-on-accent: #06203f;
+  --c-danger: #ff9b93;
+  --c-on-danger: #2a0603;
+  --c-scrim: rgba(0, 0, 0, .7);
+  --c-glass: rgba(29, 29, 32, .95);
+  --c-tile-ring: rgba(255, 255, 255, .2);
+  --c-gloss: rgba(255, 255, 255, .06);
+  --c-skel: #2f2f33;
+  --c-skel-2: #3a3a3f;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .6);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .5), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(29, 29, 32, .06), rgba(29, 29, 32, .16));
+  --cc-sh: rgba(0, 0, 0, .6);
+  --hub-screen: #3d4a66; --hub-screen-2: #1c2338; --hub-shelf: #8f4d14;
+  color-scheme: dark;
+}
+/* << desktops */
 /* Noir: the first dark look of the app, kept as it was: system type, round corners, no carving; colour comes from the
    covers (useCoverAccent, the player bar) and from the doors of Trang chủ. Its doors: styles/noir.css. */
 :root[data-theme="noir"] {

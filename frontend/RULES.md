@@ -230,7 +230,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A04, FE-A05.
 - **Baseline:** < 24 px: comics 6 (nút lọc cao 21 px), ai 3. < 44 px: tracks 29, các trang khác 1–6.
 
-### FE-A06 — FE-A01 phải đạt ở cả mười bốn giao diện (danh sách trong `src/theme.ts`)
+### FE-A06 — FE-A01 phải đạt ở cả mười bảy giao diện (danh sách trong `src/theme.ts`)
 - **Vì sao:** App có bốn giao diện; tới 23/12/2026 là dark, light, warm, nên baseline dưới đây dùng tên cũ. DESIGN.md đã ghi một lỗi thật: `#fff` viết cứng làm Spinner và CozyroomMark biến mất ở theme sáng. Màu phải lấy từ token (`var(--…)`), không viết cứng.
 - **Đo / ngưỡng:** FE-A01 = 0 khi chạy với `--theme gothic` và `--theme victoria`.
 - **Kiểm:** [máy] `fe-check --theme gothic|victoria|noir`. [cần viết] Lint ratchet: số màu literal trong CSS chỉ được giảm.
@@ -300,8 +300,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Baseline:** 0 lỗi. Đạt.
 
 ### FE-A17 — Mỗi giao diện là một thế giới riêng, không chỉ đổi màu
-- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Mỗi giao diện (trừ Neomorphism và Noir) phải nhận ra ngay từ một ảnh chụp.
-- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
+- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Mỗi giao diện (trừ Neomorphism, Noir và ba màn hình máy tính) phải nhận ra ngay từ một ảnh chụp.
+- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Microsoft, macOS, GNOME là ba màn hình máy tính: hình nền riêng, không khung chạm, không dùng logo hay hình nền của hãng. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 

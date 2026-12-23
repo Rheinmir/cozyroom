@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -466,4 +466,43 @@ b+=''.join(f'<g transform="translate({x} 1022)"><path d="M0 0H80V58H0Z" fill="{K
 b+=''.join(f'<path d="M{x-22*k} {y-6*k}Q{x-9*k} {y-14*k} {x} {y}Q{x+10*k} {y-15*k} {x+24*k} {y-8*k}Q{x+8*k} {y-6*k} {x} {y+5*k}Q{x-8*k} {y-5*k} {x-22*k} {y-6*k}Z" fill="{SI}"/>' for x,y,k in ((700,70,1),(752,92,.8),(800,66,.7),(840,100,.6),(1180,60,.8)))
 svg('f-bg',1920,1080,b,lg('s',(0,'#262a66'),(.2,'#5b2f6e'),(.38,'#b84a4a'),(.52,'#ee8a3a'),(.62,'#fbc564'))+'<radialGradient id="o"><stop stop-color="#fff3c8"/><stop offset=".75" stop-color="#ffd980"/><stop offset="1" stop-color="#ffbd55"/></radialGradient>',SLICE)
 # ── end regions ──
+# ── three desktops: Microsoft (colour tiles), macOS (windows), GNOME (the overview); backgrounds and icons are ours
+wave=lambda y,a,ph,n=1.5:[(x,y+a*math.sin(ph+x/1920*math.tau*n)+a*.45*math.sin(ph*1.7+x/1920*math.tau*n*1.9)) for x in range(-80,2081,80)]
+def smooth(q): # a soft line through the points
+    s=f'M{f(q[0][0])} {f(q[0][1])}'
+    for (x0,y0),(x1,y1) in zip(q[1:],q[2:]): s+=f'Q{f(x0)} {f(y0)} {f((x0+x1)/2)} {f((y0+y1)/2)}'
+    return s+f'L{f(q[-1][0])} {f(q[-1][1])}'
+# Microsoft: bands of fine lines swing through a deep blue
+b='<rect width="1920" height="1080" fill="url(#s)"/><g fill="none" stroke-linecap="round">'
+for y0,a,ph,n,c,k in ((760,210,.4,.9,'#4f8fe8',22),(420,170,2.3,.8,'#3fc1c9',16),(980,130,4.1,1.1,'#8f7be8',14)):
+    b+=f'<path d="{"".join(smooth(wave(y0+i*9,a+i*5,ph+i*.035,n)) for i in range(k))}" stroke="{c}" stroke-width="2" opacity=".34"/><path d="{smooth(wave(y0+k*4,a+k*3,ph+k*.017,n))}" stroke="{c}" stroke-width="150" opacity=".1"/>'
+svg('p-bg',1920,1080,b+'</g>','<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d1c3c"/><stop offset=".6" stop-color="#15346e"/><stop offset="1" stop-color="#0f2450"/></linearGradient>',SLICE)
+# macOS: folds of coloured light, one behind the other, early in the morning
+G=(('#ffd9c2','#ffb3a7'),('#ffc09f','#f58a9b'),('#f99bb0','#c76bc0'),('#c98be0','#7f63d6'),('#8f9cf0','#4d6be0'),('#6bb9f2','#2f63cf'),('#3f86de','#22459e'))
+b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="1420" cy="215" r="250" fill="#fff6e2" opacity=".55"/><circle cx="1420" cy="215" r="120" fill="#fffaf0"/>'
+for i,(c1,c2) in enumerate(G):
+    q=wave(330+i*108,58+i*9,.6+i*1.15,.62+.07*i); b+=f'<path d="{smooth(q)}V1080H-40Z" fill="url(#w{i})"/><path d="{smooth(q)}" fill="none" stroke="#fff" stroke-width="3" opacity=".4"/>'
+svg('q-bg',1920,1080,b,'<linearGradient id="s" x2="0" y2="1"><stop stop-color="#dfe6fa"/><stop offset=".5" stop-color="#ffe6d6"/></linearGradient>'+''.join(f'<linearGradient id="w{i}" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="{a}"/><stop offset="1" stop-color="{c}"/></linearGradient>' for i,(a,c) in enumerate(G)),SLICE)
+# GNOME: a large sheet of dark paper folded into facets
+R.seed(48); cols,rows=8,5; V=[[(x*1920/cols+(R.uniform(-80,80) if 0<x<cols else 0),y*1080/rows+(R.uniform(-60,60) if 0<y<rows else 0)) for x in range(cols+1)] for y in range(rows+1)]
+def shade(x,y,k):
+    u=min(1,max(0,.62*x/1920+.38*y/1080)); a,c=((26,42,86),(64,32,84)); return '#'+''.join(f'{int(max(0,min(255,(p+(q-p)*u)*k))):02x}' for p,q in zip(a,c))
+b=''
+for y in range(rows):
+    for x in range(cols):
+        p1,p2,p3,p4=V[y][x],V[y][x+1],V[y+1][x+1],V[y+1][x]
+        for tri in ((p1,p2,p3),(p1,p3,p4)) if (x+y)%2 else ((p1,p2,p4),(p2,p3,p4)):
+            cx,cy=sum(q[0] for q in tri)/3,sum(q[1] for q in tri)/3; c=shade(cx,cy,R.uniform(.72,1.22)); b+=f'<path d="{P(tri,1)}" fill="{c}" stroke="{c}" stroke-width="1"/>'
+svg('o-bg',1920,1080,b,'',SLICE)
+# its application icons, 96 px each: music, paper, films, books, comics, notes, assistant, system
+IC=(('#e5406f','#b01f4d','<path d="M38 66V30l28-7v36" fill="none" stroke="#fff" stroke-width="6"/><ellipse cx="31" cy="66" rx="9" ry="7.500" fill="#fff"/><ellipse cx="59" cy="59" rx="9" ry="7.500" fill="#fff"/>'),
+('#f1ece0','#c9c0aa','<path d="M26 28H70M26 40H46M26 50H46M26 60H70M26 69H58" stroke="#2c2a26" stroke-width="5"/><path d="M52 38H70V52H52Z" fill="#2c2a26"/>'),
+('#3d4a66','#232c42','<path d="M24 42H72V70H24Z" fill="#fff"/><path d="M23 38L70 24L73 33L26 47Z" fill="#ffd34d"/><path d="M34 34.500l7 7M48 30.500l7 7M61 26.500l7 7" stroke="#3d4a66" stroke-width="5"/>'),
+('#c4752c','#8f4d14','<path d="M48 32Q36 23 22 27V67Q36 63 48 71Q60 63 74 67V27Q60 23 48 32Z" fill="#fff"/><path d="M48 32V71" stroke="#c4752c" stroke-width="4"/>'),
+('#f2a51f','#bd7608','<path d="M22 28H74V60H50L36 73V60H22Z" fill="#fff"/><path d="M48 33V47M48 52V56" stroke="#bd5a08" stroke-width="7"/>'),
+('#2fa66a','#167044','<path d="M28 22H62V74H28Z" fill="#fff"/><path d="M35 34H55M35 44H55M35 54H46" stroke="#2fa66a" stroke-width="4.500"/><path d="M48 66L68 40L76 46L56 71L46 74Z" fill="#ffd34d" stroke="#167044" stroke-width="2"/>'),
+('#7a5be0','#4c32a6','<path d="M48 20Q51 45 76 48Q51 51 48 76Q45 51 20 48Q45 45 48 20Z" fill="#fff"/><path d="M70 20Q71 28 79 29Q71 30 70 38Q69 30 61 29Q69 28 70 20Z" fill="#ffd34d"/>'),
+('#5f7284','#394857',f'<g transform="translate(48 48)"><path d="{"".join(f"M-5-27H5V-16H-5Z" for _ in range(1))}" fill="#fff"/>'+''.join(f'<path d="M-5.500-28H5.500L7-15H-7Z" fill="#fff" transform="rotate({i*45})"/>' for i in range(8))+'<circle r="19" fill="#fff"/><circle r="8.500" fill="#5f7284"/></g>'))
+svg('o-icons',768,96,''.join(f'<g transform="translate({i*96} 0)"><rect x="6" y="9" width="84" height="84" rx="22" fill="{d}"/><rect x="6" y="5" width="84" height="84" rx="22" fill="{c}"/>{g}</g>' for i,(c,d,g) in enumerate(IC)))
+# ── end desktops ──
 print(sorted((p.name,p.stat().st_size//1024) for p in O.iterdir()))

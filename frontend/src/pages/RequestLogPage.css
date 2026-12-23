@@ -5,7 +5,7 @@
   padding: 12px 16px 24px; color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-body);
 }
 :root[data-theme="dune"] .rl-page { --rl-ok: #234c14; --rl-caution: #573f00; --rl-warn: #702f04; }
-:root:is([data-theme="victoria"], [data-theme="neomorphism"], [data-theme="wuxia"], [data-theme="mediterranean"], [data-theme="european"]) .rl-page { --rl-ok: #2c5c1d; --rl-caution: #6a4f00; --rl-warn: #873c06; }
+:root:is([data-theme="victoria"], [data-theme="neomorphism"], [data-theme="wuxia"], [data-theme="mediterranean"], [data-theme="european"], [data-theme="macos"]) .rl-page { --rl-ok: #2c5c1d; --rl-caution: #6a4f00; --rl-warn: #873c06; }
 .rl-page--gate { max-width: 480px; margin: 0 auto; }
 @media (min-width: 900px) { .rl-page { padding: 32px var(--gutter) 48px; } .rl-page--gate { max-width: 560px; margin: 0; } }
 

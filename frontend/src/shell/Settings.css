@@ -56,6 +56,12 @@
 .set-theme[data-look="american"] i::after { border-image: url(../styles/worlds/n-frame.svg) 100 / 20px stretch; }
 .set-theme[data-look="african"] i { background: url(../styles/worlds/f-bg.svg) 62% 60% / 240px; }
 .set-theme[data-look="african"] i::after { border-image: url(../styles/worlds/f-frame.svg) 100 / 22px stretch; }
+.set-theme[data-look="microsoft"] i { background: url(../styles/worlds/p-bg.svg) center / cover; }
+.set-theme[data-look="microsoft"] i::after { inset: 9px 12px; border: 0; background: linear-gradient(#0b62b5, #0b62b5) 0 0 / 48% 60%, linear-gradient(#f4f6fa, #f4f6fa) 68% 0 / 23% 60%, linear-gradient(#a4262c, #a4262c) 100% 0 / 23% 60%, linear-gradient(#0c660c, #0c660c) 0 100% / 23% 34%, linear-gradient(#b8400d, #b8400d) 33% 100% / 23% 34%, linear-gradient(#00686c, #00686c) 68% 100% / 23% 34%, linear-gradient(#5c2e91, #5c2e91) 100% 100% / 23% 34%; background-repeat: no-repeat; }
+.set-theme[data-look="macos"] i { background: url(../styles/worlds/q-bg.svg) center / cover; }
+.set-theme[data-look="macos"] i::after { inset: 12px 20px; border: 0; border-radius: 7px; box-shadow: 0 5px 12px -3px rgba(34, 28, 66, .6); background: radial-gradient(circle, #ec6a5e 2.4px, transparent 3px) 5px 0 / 7px 11px no-repeat, radial-gradient(circle, #f0b440 2.4px, transparent 3px) 13px 0 / 7px 11px no-repeat, radial-gradient(circle, #58ba55 2.4px, transparent 3px) 21px 0 / 7px 11px no-repeat, linear-gradient(#eceaf1 11px, #fff 11px); }
+.set-theme[data-look="gnome"] i { background: linear-gradient(#000 9px, transparent 9px), url(../styles/worlds/o-bg.svg) center / cover; }
+.set-theme[data-look="gnome"] i::after { inset: 15px 22% 14px; border: 0; border-radius: 6px; background: url(../styles/worlds/o-icons.svg) 0 calc(100% + 1px) / 144px 18px no-repeat, #ededf0; background: linear-gradient(#d9d9de 7px, #fafafb 7px); }
 .set-theme[data-look="noir"] i { background: #0b0b0d; }
 .set-theme[data-look="noir"] i::after { border: 0; border-radius: 8px; background: linear-gradient(90deg, #e3a94f 0 48%, transparent 0 54%, #f7f3e9 0) 0 0 / 100% 58% no-repeat, linear-gradient(90deg, #d8cdb6 0 30%, transparent 0 36%, #f2d34b 0 64%, transparent 0 70%, #f4c6b8 0) 0 100% / 100% 32% no-repeat; }
 .set-theme[aria-pressed="true"] { color: var(--c-ink); font-weight: var(--fw-heavy); }
@@ -67,7 +73,7 @@
 .theme-sheet .set-theme i { height: 104px; margin-bottom: 8px; }
 .theme-sheet .ui-sheet-cancel { position: sticky; bottom: 0; box-shadow: 0 14px 0 var(--c-surface-1); }
 @media (min-width: 900px) {
-  .ui-sheet.theme-sheet { width: min(860px, 100vw - 48px); }
-  .theme-sheet .set-themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ui-sheet.theme-sheet { width: min(980px, 100vw - 48px); }
+  .theme-sheet .set-themes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 @media (hover: hover) { .set-theme:hover { color: var(--c-ink); } }

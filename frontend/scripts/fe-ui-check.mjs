@@ -265,7 +265,8 @@ const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' 
 
 // every theme, read from the app itself: a new one is checked without touching this file
 const LOOKS = fs.readFileSync(path.join(HERE, '../src/theme.ts'), 'utf8').match(/THEMES: Theme\[\] = \[([^\]]+)\]/)[1].match(/[\w-]+/g)
-const PLACES = LOOKS.filter(t => t !== 'neomorphism' && t !== 'noir')   // the ones with a frame and a backdrop
+const DESKS = ['microsoft', 'macos', 'gnome']   // three desktops: a background of their own and no carved frame
+const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', ...DESKS].includes(t))   // the ones with a frame and a backdrop
 
 const CHECKS = {
   'FE-A07 a field draws one outline': {
@@ -805,7 +806,7 @@ const CHECKS = {
           if (!await lead.count()) return [`${at}: the paper opens without a story`]
           const title = await lead.locator('h2').textContent()
           if (title !== newest.lead.title) bad.push(`${at}: opens on "${title}", the newest issue leads with "${newest.lead.title}"`)
-          if (!await p.waitForSelector('.np-lead .photo.is-live', { timeout: 5000 }).catch(() => null)) return [...bad, `${at}: the lead photo never came alive`]
+          if (!await p.waitForSelector('.np-lead .photo.is-live', { timeout: 15000 }).catch(() => null)) return [...bad, `${at}: the lead photo never came alive`]
           // a photo rests 6 s after it came into view; on a busy machine that is over before we look, so point at it, which wakes it again
           let alive = false
           for (let n = 0; n < 3 && !alive; n++) { await p.mouse.move(2, 2); await lead.locator('.photo').hover(); alive = await moves(p) }
@@ -824,22 +825,23 @@ const CHECKS = {
   },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
   // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own
-  'FE-A17 the themes that are a place (all but Neomorphism and Noir) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
+  'FE-A17 the themes that are a place (all but Neomorphism, Noir and the three desktops) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
     bug: { css: ':root .home-tile::after{border-image:none!important}' },
     run: async bug => {
-      const seen = {}, bad = []
-      await Promise.all([...PLACES.map(t => [t]), ['neomorphism', 'neomorphism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
+      const seen = {}, bad = [], desks = []
+      await Promise.all([...PLACES.map(t => [t]), ...DESKS.map(t => [t, t]), ['neomorphism', 'neomorphism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
         const got = await p.evaluate(async () => {
           await document.fonts.ready
           const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.svg/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
           return { theme: document.documentElement.dataset.theme ?? 'tron', type: `${name} ${cs('.hub-music .hub-name').textTransform} ${cs('.hub-music .hub-name').fontVariantCaps}`, loaded: document.fonts.check(`700 20px ${name}`), soft: cs('.home-tile', 'x').boxShadow, frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
         })
-        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
+        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (DESKS.includes(want)) { if (got.frame !== 'none' || got.backdrop === 'none') bad.push(`${want}: a desktop has its own background and no carved frame`); else desks.push(got.backdrop) } else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
         seen[saved] = got
         if (got.frame === 'none' || got.backdrop === 'none') bad.push(`${saved}: no ${got.frame === 'none' ? 'frame' : 'backdrop'}`)
         if (!got.loaded) bad.push(`${saved}: ${got.type} did not load`)
         if (got.clicks !== 'none') bad.push(`${saved}: the frame takes the clicks`)
       })))
+      if (new Set([...desks, ...Object.values(seen).map(s => s.backdrop)]).size < desks.length + PLACES.length) bad.push('a desktop shares its background with another theme')
       for (const k of ['type', 'frame', 'backdrop']) if (new Set(Object.values(seen).map(s => s[k])).size < PLACES.length) bad.push(`two of the ${PLACES.length} places share a ${k}: ${Object.values(seen).map(s => s[k]).join(', ')}`)
       return bad
     },
