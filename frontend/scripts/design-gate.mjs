@@ -55,7 +55,7 @@ const probe = phone => {
   // pictures and charts (data-visual="<claim id>"): a claim needs its proof to be SEEN, not only read (23/12/2026)
   const visuals = [...document.querySelectorAll('[data-visual]')]
   const vdist = claims.map(c => { const h = head(c).getBoundingClientRect(), v = visuals.find(x => x.dataset.visual === c.dataset.claim); if (!v) return null; const r = v.getBoundingClientRect(); return Math.hypot(Math.max(0, r.left - h.right, h.left - r.right), Math.max(0, r.top - h.bottom, h.top - r.bottom)) }).filter(d => d !== null)
-  const badImg = [...document.querySelectorAll('main img')].filter(i => !i.naturalWidth || !i.alt.trim() || i.getBoundingClientRect().width > i.naturalWidth * 1.35).map(i => i.getAttribute('src'))
+  const badImg = [...document.querySelectorAll('main img')].filter(i => !i.naturalWidth || !i.alt.trim() || (!/\.svg$/.test(i.getAttribute('src')) && i.getBoundingClientRect().width > i.naturalWidth * 1.35)).map(i => i.getAttribute('src'))
   return {
     visuals: visuals.length, visualsFirst: visuals.filter(inFirst).length, visualGap: vdist.length ? Math.round(vdist.reduce((a, b) => a + b, 0) / vdist.length) : null, badImg,
     claims: claims.length, evidence: evs.length, text: [...new Set(evs.map(e => e.getAttribute('href')))].sort().join(' '),

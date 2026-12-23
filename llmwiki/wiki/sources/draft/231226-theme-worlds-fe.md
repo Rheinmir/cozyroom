@@ -1,0 +1,122 @@
+---
+type: draft
+title: Ba giao diện mới Tron, Gothic, Victoria thay cho Tối, Sáng, Ấm
+status: proposed
+tags: [theme, design, fe]
+timestamp: 2026-12-23
+task:
+---
+
+# 231226-theme-worlds-fe
+**Type:** draft
+**Status:** proposed
+**Tags:** theme, design, fe
+**Proposed:** 2026-12-23
+**Nhánh:** `kiluz/fe-bia`
+**Bản xem thử:** `frontend/prototypes/theme-worlds-2312/1-khung-cham.html` (đề xuất), `2-hang-cua-vom.html`, `3-dia-lon.html`. Mỗi trang có nút đổi Tron, Gothic, Victoria. Bìa album, bìa sách và hình phim lấy từ `prototypes/redesign-2212/data`, chỉ có trên máy vì repo công khai.
+**Sequence diagram:** chưa render. Luồng nằm ở `## Render brief`.
+
+## What
+Bỏ ba giao diện Tối, Sáng, Ấm. Thay bằng ba giao diện có thế giới riêng: Tron, Gothic, Victoria. Mỗi giao diện có cảnh nền, khung, kiểu chữ và phần chuyển động của nó.
+
+Yêu cầu của chủ nhà ngày 23/12/2026: "theme của cozyroom thì dừng để 3 mode dark light warm nhạt nhoà mà để 3 mode Tron (hiện đại như darkmode hiện tại), Gothic (grim dark với hoa văn kỳ công phúc tạp), Victoria (bối cảnh màu như game victoria 3, steampunk ấm áp)".
+
+## Context
+- `frontend/src/styles/tokens.css`: mọi màu đi qua token `--c-*`, nên đổi màu cả app chỉ sửa một chỗ. Khung và hoa văn chưa có token.
+- [[231226-home-hub-no-sidebar-fe]]: Trang chủ là tám phòng, đã lên app. Bố cục 1 giữ đúng lưới này.
+- [[231226-trend-reports-be-fe]]: tờ báo có màu riêng cho từng giao diện ở `frontend/src/paper/paper.css`.
+- Chủ nhà đã báo app giật vào đầu tuần, nên phần chuyển động phải nhẹ.
+
+## Global constraints
+- "⚠️ TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỤNG VÀO DATABASE ⚠️". Việc này chỉ sửa frontend.
+- `frontend/RULES.md`: đích chạm ≥ 44 px, chữ ≥ 4,5:1 ở cả ba giao diện, chữ trên bìa đọc được ở mọi bìa (FE-A01).
+- Chỉ chuyển động bằng `transform` và `opacity`. Đứng yên khi máy bật giảm chuyển động.
+- Hoa văn tự vẽ bằng `tools/art.py`. Không dùng hình từ phim hay game.
+- Chạy skill `frontend-index` trước khi sửa `frontend/src/`.
+- Đưa lên bằng `gate.sh`, gắn `:rollback` trước, sau đó chạy `frontend/scripts/check-pods.sh`.
+
+## Non-goals
+- Không đổi chức năng, địa chỉ trang, máy chủ hay dữ liệu.
+- Không làm giao diện nền trắng. Victoria là giao diện sáng nhất trong ba cái.
+- Không đổi giấy của trang đọc sách, vì trang đó có bộ màu riêng cho mắt.
+
+## Ba giao diện
+| | Cảnh nền | Khung | Chữ | Chuyển động |
+|---|---|---|---|---|
+| **Tron** | Thành phố đêm, sàn lưới sáng | Viền xanh vát góc, điểm cam | Chakra Petch | Hai vệt sáng chạy trên sàn |
+| **Gothic** | Lòng nhà thờ, cửa kính hoa hồng, nến | Đá chạm vòm nhọn, dây gai, hoa bốn cánh | Grenze Gotisch cho tên, Alegreya cho chữ thường | Luồng sáng đung đưa chậm |
+| **Victoria** | Nhà máy lúc hoàng hôn, hoặc giấy dán tường hoa | Đồng thau, đinh tán, bánh răng | Playfair Display cho tên, Alegreya cho chữ thường | Bánh răng quay |
+
+## Approaches
+| | Ưu | Nhược |
+|---|---|---|
+| **1. Khung chạm (đề xuất)** | Giữ đúng chỗ các ô đang quen tay. Hình hiện trọn vẹn. Khung này dùng lại được cho hộp thoại, album và mọi trang khác. | Ít bất ngờ nhất trong ba kiểu. |
+| 2. Hàng cửa vòm | Cảnh nền rõ nhất, giống bước vào một nơi thật. | Ô cao và hẹp nên hình bị cắt. Chỉ hợp Trang chủ. |
+| 3. Đĩa lớn | Ấn tượng nhất: bìa nhạc quay giữa vòng sáng, cửa kính hoặc đồng hồ. | Bảy phòng còn lại nhỏ hơn. Chỉ hợp Trang chủ. |
+
+Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×1080 và 390×844 (`measure.json`). Có thể ghép: khung chạm cho cả app, đĩa lớn cho màn hình đang phát.
+
+## Plan
+- [ ] T1. Màu, chữ và cảnh nền của ba giao diện trong `tokens.css`, `theme.ts`, `index.html`, bộ tính màu bìa. Người đang dùng Tối sang Tron, Sáng và Ấm sang Victoria.
+- [ ] T2. Khung chạm và hoa văn thành phần dùng chung; gắn vào Trang chủ, thanh đầu phòng, trình phát, hộp thoại.
+- [ ] T3. Các trang còn lại: album, bài hát, màn hình đang phát, biểu đồ, tờ báo.
+- [ ] T4. Bài kiểm tra: chữ rõ ở ba giao diện, khung không che nút, không giật khi cuộn, đứng yên khi giảm chuyển động.
+
+## Requirements (FR)
+- **FR-001**: Hệ thống PHẢI chỉ có ba lựa chọn giao diện: Tron, Gothic, Victoria.
+- **FR-002**: Mỗi giao diện PHẢI có cảnh nền, khung, kiểu chữ và chuyển động riêng, không chỉ khác màu.
+- **FR-003**: Lựa chọn cũ PHẢI tự chuyển: Tối thành Tron, Sáng và Ấm thành Victoria.
+- **FR-004**: Bìa album PHẢI giữ màu thật ở cả ba giao diện.
+- **FR-005**: Đổi giao diện PHẢI không làm nhạc đang phát dừng lại.
+- **FR-006**: Mọi chuyển động trang trí PHẢI đứng yên khi máy bật giảm chuyển động hoặc khi trang không hiện trên màn hình.
+- **FR-007**: Mọi chữ có dấu tiếng Việt PHẢI hiện đúng ở kiểu chữ của từng giao diện.
+- **FR-008**: Kiểu chữ PHẢI nằm sẵn trong app, không gọi ra trang ngoài.
+
+## Success criteria (SC)
+- **SC-001**: Nhìn ảnh chụp một trang bất kỳ, người trong nhà nói đúng đó là giao diện nào.
+- **SC-002**: Cuộn danh sách 2.940 bài không giật hơn bản đang chạy.
+- **SC-003**: Đọc được tên mọi phòng ở khoảng cách tay cầm điện thoại, cả ba giao diện.
+- **SC-004**: Đổi giao diện thấy kết quả trong một giây.
+
+## Assumptions
+- Áp dụng cho cả app, không chỉ Trang chủ. (default)
+- Tron là giao diện mặc định. (default)
+- Người đang dùng Sáng hoặc Ấm chuyển sang Victoria. (default)
+- Hình vẽ của Ghi chú, AI, Truyện tranh và Hệ thống nhuộm theo giao diện; bìa và hình phim giữ màu. (default)
+- Trong bản mẫu, chữ tải từ Google Fonts. Khi làm thật, ba kiểu chữ miễn phí Chakra Petch, Grenze Gotisch và Alegreya được tải về và để sẵn trong app. (default)
+
+## Agent Task Assignment
+| Task | Agent (CLI) | Lý do chọn | Status |
+|---|---|---|---|
+| T1 | Claude | Đụng màu của mọi trang | pending |
+| T2 | Claude | Cùng mã giao diện với T1 | pending |
+| T3 | Claude | Phải nhìn từng trang ở ba giao diện | pending |
+| T4 | Claude | Bài kiểm tra phải đi cùng thay đổi | pending |
+
+## Affected
+- `frontend/src/theme.ts`, `frontend/index.html`, `frontend/src/styles/tokens.css`.
+- `frontend/src/ui/coverColor.ts`, `coverColor.check.ts`, `useCoverColor.ts`: hằng số màu phải khớp token.
+- `frontend/src/ui/chart.css`, `frontend/src/nowplaying/NowPlaying.css`, `frontend/src/pages/RequestLogPage.css`, `frontend/src/paper/paper.css`, `frontend/src/paper/alive.ts`.
+- `frontend/src/shell/Settings.tsx`, `frontend/src/i18n/vi.json`, `en.json`.
+- `frontend/scripts/fe-ui-check.mjs`, `fe-check.mjs`, `design-gate.mjs`: đang chạy theo tên dark, light, warm.
+
+## Risks
+- Hoa văn nhiều nét có thể làm chậm điện thoại. Khung là một tệp hình dùng lại; T4 đo khi cuộn.
+- Người thích nền trắng sẽ không còn lựa chọn đó.
+- Chữ Gothic khó đọc ở cỡ nhỏ, nên chỉ dùng cho tên phòng và tiêu đề.
+- Thêm ba kiểu chữ làm lần mở đầu nặng hơn. Mỗi giao diện chỉ tải chữ của nó.
+
+## Render brief
+1. (có sẵn) Mở app: đọc lựa chọn đã lưu trước khi vẽ. (thêm) Tên cũ đổi sang tên mới.
+2. (thêm) Vẽ màu và khung ngay; cảnh nền và chữ của riêng giao diện đó hiện sau.
+3. (thêm) Bấm tên giao diện khác: màu, khung, nền và chữ đổi cùng lúc, nhạc vẫn phát.
+4. (chặn) Chữ hoặc cảnh nền tải lỗi: dùng chữ của máy và nền một màu, mọi nút vẫn bấm được.
+
+## Self-review
+- Phủ yêu cầu: ba giao diện ở T1, hoa văn ở T2, cả app ở T3, canh lỗi ở T4.
+- `design-gate.mjs` đạt cho cả ba bố cục ở ba giao diện. Chưa thử: iPhone thật và tốc độ trên điện thoại.
+
+## Origin
+- **Draft:** `wiki/sources/draft/231226-theme-worlds-fe.md`
+- **Commit:** _(filled by verify-before-commit)_
+- **Date promoted:** _(filled by verify-before-commit)_
