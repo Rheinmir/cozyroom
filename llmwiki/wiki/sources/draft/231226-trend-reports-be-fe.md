@@ -86,7 +86,15 @@ Yêu cầu của chủ nhà ngày 23/12/2026, theo thứ tự:
 - **C. Đọc lại theo lịch.** Vẫn đọc thừa và vẫn chậm khi có thay đổi quan trọng.
 
 **Ai đi scout mỗi sáng**
-- **A. Claude chạy theo giờ trên máy này, gửi vào cozyroom** (CHỌN). Dùng gói đang có, đọc được bài gốc, bộ hẹn giờ chạy bù khi máy vừa bật lại.
+- **A. Agent chạy theo giờ trên máy này, gửi vào cozyroom** (CHỌN). Thứ tự chủ nhà chọn: **agy, rồi codex, rồi Claude Sonnet**. Con trước lỗi, hết lượt, quá 6 phút hoặc trả bài sai khuôn thì chuyển ngay sang con sau. Bộ hẹn giờ chạy bù khi máy vừa bật lại.
+
+  Thử thật ngày 23/12/2026, cùng một đề 2 bài, chỉ cho tìm và đọc web:
+
+  | Agent | Kết quả | Thời gian |
+  |---|---|---|
+  | agy 1.6.3 | 2 bài đúng khuôn | 162 giây |
+  | codex 0.179.0 | hỏng: "Your workspace is out of credits" | 4 giây |
+  | Claude Sonnet | 2 bài đúng khuôn, 4/4 câu trích khớp bài gốc | 50 giây |
 - **B. AI trong máy chủ cozyroom tự tìm.** Phải thêm tìm kiếm và đọc web vào backend, khó kiểm hơn.
 - **C. Chủ nhà tự gõ lệnh mỗi ngày.** Quên một hôm là mất một số báo.
 
@@ -189,6 +197,7 @@ Máy chủ chỉ gọi đúng `publish.x.com`. Trích dẫn từ trang khác lu�
 - **FR-010**: "Phân tích" PHẢI lọc cả trang khi bấm ô số, trạng thái hoặc chủ đề, có 7, 30, 90 ngày, và hiện chi tiết dự án được chọn: giải quyết việc gì, công nghệ, cách chạy, điểm, khác gì bản cũ, đường số sao.
 - **FR-011**: Mỗi bài PHẢI có một hình hoặc biểu đồ có nguồn, hoặc lý do không có. Biểu đồ PHẢI do cozyroom vẽ từ số liệu.
 - **FR-012**: Lần lấy dữ liệu lỗi PHẢI được thử lại cho đến khi ngày đó có dữ liệu.
+- **FR-014**: Mỗi mẩu bằng chứng PHẢI kèm `source_words`, 5–14 chữ chép đúng từ bài gốc. `trend-push.py` mở bài gốc để so: không khớp thì bỏ mẩu đó, trang chặn máy đọc thì giữ và hiện "Chưa đối chiếu".
 - **FR-013**: Việc đi scout PHẢI tự chạy mỗi sáng, thử lại khi lỗi và chạy bù khi máy vừa bật lại.
 
 ## Success criteria (SC)
@@ -241,7 +250,7 @@ Dồn một agent vì các việc nối nhau trên cùng vài file.
 - Khởi động lại backend làm nhạc đang phát có thể ngắt vài giây. RollingUpdate `maxUnavailable: 0` giảm rủi ro này.
 - Backend chạy lại việc lấy GitHub trending khi khởi động (hành vi sẵn có).
 - Nội dung ngoài có thể chứa mã độc hoặc link xấu: chỉ hiện chữ thuần, link chỉ `http(s)`, có test.
-- Máy này tắt hoặc hết lượt Claude thì sáng đó không có bài scout. Bộ hẹn giờ chạy bù, và bài "Dự án" vẫn ra từ máy chủ.
+- Máy này tắt, hoặc cả ba agent đều hỏng, thì sáng đó không có bài scout. Bộ hẹn giờ chạy bù, và bài "Dự án" vẫn ra từ máy chủ.
 - Trang web lạ có thể chứa lời dụ agent làm bậy. Phiên scout chỉ được tìm, đọc web và ghi trong thư mục nháp; bước gửi là script riêng, agent không cầm mã.
 - Từ khóa có thể xếp nhầm đổi lớn thành đổi nhỏ, nên không chắc thì đọc lại.
 - Hình gửi lên có thể là file độc: chỉ nhận ba loại ảnh, giải mã rồi nén lại.
@@ -254,7 +263,7 @@ Dồn một agent vì các việc nối nhau trên cùng vài file.
 - **T2:** script gửi hình rồi gửi từng bài kèm mã (add) → sai mã 401, sai khuôn 422, trùng 409 (block) → đối chiếu trích dẫn với X (add) → ghi file mới, giữ bản cũ (add).
 - **T3:** người xem mở Xu hướng → thấy số báo hôm nay (add) → cuộn xuống đọc số cũ (add) → bấm mẩu để mở bài gốc (add).
 - **T4:** người xem bấm Phân tích → bấm để lọc (add) → bấm dự án để xem khác gì bản cũ (add).
-- **T5:** 6:30 bộ hẹn giờ gọi scout (add) → agent tìm và viết bản nháp (add) → `trend-push.py` kiểm thử (add) → còn lỗi thì agent sửa, tối đa 2 lần (block) → gửi (add).
+- **T5:** 6:30 bộ hẹn giờ gọi scout (add) → agy tìm và viết bản nháp (add) → agy hỏng thì codex, codex hỏng thì Claude Sonnet (add) → `trend-push.py` kiểm thử (add) → còn lỗi thì agent sửa, tối đa 2 lần (block) → gửi (add).
 
 ## Self-review
 - Phủ yêu cầu: trang báo mỗi ngày, không mất bài (T1, T2, T3, FR-002, FR-007, FR-012), scout và gửi tự động (T5, FR-013), khuôn cố định và trích dẫn X (FR-001, FR-006), hình và biểu đồ (FR-011), bảng kiểu Power BI (T4, FR-010), chỉ đọc lại khi đổi (FR-009).

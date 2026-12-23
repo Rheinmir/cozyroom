@@ -1720,3 +1720,7 @@
 - [[231226-trend-reports-be-fe]]: bài chỉ thêm, không thay cả ngày; thêm bảng Phân tích, luật chỉ đọc lại khi dự án đổi, hình và biểu đồ. Bản xem thử `trend-news-2312/`, `trend-bi-2312/`, `trend-media-2312/`, mỗi thư mục 3 bố cục.
 - [[231226-trend-scout-guide]]: cách kết nối, scout và đăng bài. Đã scout tay 3 số báo.
 - Phát hiện: lấy GitHub trending lỗi thì không thử lại, đã mất 8 trên 198 ngày. Chưa sửa, chờ duyệt.
+
+## 2026-12-23 — propose (sửa) — thứ tự agent đi scout
+
+- Chủ nhà chọn agy, rồi codex, rồi Claude Sonnet. Đã thử thật cả ba: agy và Claude Sonnet ra bài đúng khuôn, codex báo hết tiền. Cập nhật [[231226-trend-reports-be-fe]] và [[231226-trend-scout-guide]].
