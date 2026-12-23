@@ -1724,3 +1724,7 @@
 ## 2026-12-23 — propose (sửa) — thứ tự agent đi scout
 
 - Chủ nhà chọn agy, rồi codex, rồi Claude Sonnet. Đã thử thật cả ba: agy và Claude Sonnet ra bài đúng khuôn, codex báo hết tiền. Cập nhật [[231226-trend-reports-be-fe]] và [[231226-trend-scout-guide]].
+
+## 2026-12-23 — propose (sửa) — last30days làm công cụ tìm tin
+
+- Chủ nhà chọn last30days. Đã chạy thật: ra Hacker News và YouTube; Reddit chặn máy này, X và GitHub cần đăng nhập. Ghép với danh sách tin lớn từ Techmeme để không sót. Cập nhật [[231226-trend-scout-guide]] và [[231226-trend-reports-be-fe]].

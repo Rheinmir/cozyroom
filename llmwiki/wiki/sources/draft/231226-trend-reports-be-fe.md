@@ -250,6 +250,7 @@ Dồn một agent vì các việc nối nhau trên cùng vài file.
 - Khởi động lại backend làm nhạc đang phát có thể ngắt vài giây. RollingUpdate `maxUnavailable: 0` giảm rủi ro này.
 - Backend chạy lại việc lấy GitHub trending khi khởi động (hành vi sẵn có).
 - Nội dung ngoài có thể chứa mã độc hoặc link xấu: chỉ hiện chữ thuần, link chỉ `http(s)`, có test.
+- last30days hiện chỉ đọc được Hacker News và YouTube trên máy này. Thiếu Reddit, X, GitHub nên dễ lệch về tin công nghệ. Giảm bằng danh sách tin lớn từ Techmeme.
 - Máy này tắt, hoặc cả ba agent đều hỏng, thì sáng đó không có bài scout. Bộ hẹn giờ chạy bù, và bài "Dự án" vẫn ra từ máy chủ.
 - Trang web lạ có thể chứa lời dụ agent làm bậy. Phiên scout chỉ được tìm, đọc web và ghi trong thư mục nháp; bước gửi là script riêng, agent không cầm mã.
 - Từ khóa có thể xếp nhầm đổi lớn thành đổi nhỏ, nên không chắc thì đọc lại.
@@ -263,7 +264,7 @@ Dồn một agent vì các việc nối nhau trên cùng vài file.
 - **T2:** script gửi hình rồi gửi từng bài kèm mã (add) → sai mã 401, sai khuôn 422, trùng 409 (block) → đối chiếu trích dẫn với X (add) → ghi file mới, giữ bản cũ (add).
 - **T3:** người xem mở Xu hướng → thấy số báo hôm nay (add) → cuộn xuống đọc số cũ (add) → bấm mẩu để mở bài gốc (add).
 - **T4:** người xem bấm Phân tích → bấm để lọc (add) → bấm dự án để xem khác gì bản cũ (add).
-- **T5:** 6:30 bộ hẹn giờ gọi scout (add) → agy tìm và viết bản nháp (add) → agy hỏng thì codex, codex hỏng thì Claude Sonnet (add) → `trend-push.py` kiểm thử (add) → còn lỗi thì agent sửa, tối đa 2 lần (block) → gửi (add).
+- **T5:** 6:30 bộ hẹn giờ chạy last30days cho tin lớn và chủ đề thường trực (add) → agy tìm và viết bản nháp (add) → agy hỏng thì codex, codex hỏng thì Claude Sonnet (add) → `trend-push.py` kiểm thử (add) → còn lỗi thì agent sửa, tối đa 2 lần (block) → gửi (add).
 
 ## Self-review
 - Phủ yêu cầu: trang báo mỗi ngày, không mất bài (T1, T2, T3, FR-002, FR-007, FR-012), scout và gửi tự động (T5, FR-013), khuôn cố định và trích dẫn X (FR-001, FR-006), hình và biểu đồ (FR-011), bảng kiểu Power BI (T4, FR-010), chỉ đọc lại khi đổi (FR-009).
