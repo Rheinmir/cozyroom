@@ -86,6 +86,8 @@ Tất cả dùng `<ResponsiveContainer>` từ Recharts. Không cần endpoint m�
 - [[TrendingInsights]] — backend architecture, AI enrichment, tier scoring
 - `frontend/src/api.ts` — `TrendingRepo`, `StarPoint` types (unchanged)
 
+> **23/12/2026:** đã bỏ chart 5 (`lang`) và 9 (`heatmap`); chart 1 tô màu theo mức tác động, không theo ngôn ngữ.
+
 ## Origin
 
 - Draft: `llmwiki/wiki/sources/draft/240526-trending-chart-mode-fe.md`

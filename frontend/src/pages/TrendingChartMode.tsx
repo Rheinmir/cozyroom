@@ -15,20 +15,7 @@ import { Button } from '../ui'
 import { AXIS, ChartCard, GRID, GRID_V, TICK, TIP, TIP_LINE, VIZ, VizLegend } from '../ui/chart'
 import type { OnFilter } from './TrendingPage'
 
-// Languages: the 7 most common of the day get the first 7 categorical slots, the rest fold into
-// "Khác" (a 9th generated hue would not be distinguishable). One map per day, used by every chart,
-// so a language keeps its colour across the bubble chart, the language bars and the heat map.
-const OTHER = 'var(--c-ink-3)'
-function useLangColors(repos: TrendingRepo[]) {
-  return useMemo(() => {
-    const n = new Map<string, number>()
-    repos.forEach(r => { if (r.language) n.set(r.language, (n.get(r.language) ?? 0) + 1) })
-    const top = [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 7).map(([l]) => l)
-    const m = new Map(top.map((l, i) => [l, VIZ[i]]))
-    return { color: (l: string) => m.get(l) ?? OTHER, top }
-  }, [repos])
-}
-type LangColors = ReturnType<typeof useLangColors>
+const OTHER = 'var(--c-ink-3)'   // not rated yet
 
 function fmtK(n: number) {
   if (n >= 1000000) return (n / 1000000).toFixed(1) + 'm'
@@ -80,7 +67,7 @@ const CustomCrosshairCursor = (props: any) => {
 }
 
 // ── Momentum Bubble: X = star delta, Y = total stars (log), size = impact score ───
-function ChartMomentum({ repos, onFilter, compact, lang }: { repos: TrendingRepo[]; onFilter: OnFilter; compact?: boolean; lang: LangColors }) {
+function ChartMomentum({ repos, onFilter, compact }: { repos: TrendingRepo[]; onFilter: OnFilter; compact?: boolean }) {
   const { t } = useTranslation()
   const data = repos
     .filter(r => r.stars > 0 && r.star_delta > 0)
@@ -89,7 +76,7 @@ function ChartMomentum({ repos, onFilter, compact, lang }: { repos: TrendingRepo
       y:     r.stars,
       z:     Math.max(r.impact_score * 12, 30),
       name:  r.name,
-      lang:  r.language,
+      tier:  getTier(r),
       delta: r.star_delta,
       stars: r.stars,
       score: r.impact_score,
@@ -123,10 +110,10 @@ function ChartMomentum({ repos, onFilter, compact, lang }: { repos: TrendingRepo
           />
           <Scatter data={data}
             shape={(props: any) => {
-              const { cx, cy, lang: l, name } = props
+              const { cx, cy, tier, name } = props
               // radius grows with the impact score (0–10): 5 → 13 px
               const r = 5 + Math.min(10, Math.max(0, props.payload?.score ?? props.score ?? 0)) * 0.8
-              const color = lang.color(l ?? '')
+              const color = tier ? TIER_COLORS[tier as Tier] : OTHER
               return (
                 <circle cx={cx} cy={cy} r={r} fill={color} fillOpacity={0.85}
                   stroke="var(--c-surface-1)" strokeWidth={1.5}
@@ -141,7 +128,7 @@ function ChartMomentum({ repos, onFilter, compact, lang }: { repos: TrendingRepo
           />
         </ScatterChart>
       </ResponsiveContainer>
-      <VizLegend items={[...lang.top.map(l => ({ key: l, name: l, color: lang.color(l) })), ...(repos.some(r => r.language && !lang.top.includes(r.language)) ? [{ key: '_', name: t('charts.other'), color: OTHER }] : [])]} />
+      <TierLegend />
     </>
   )
 }
@@ -301,36 +288,6 @@ function ChartHistogram({ repos, onFilter }: { repos: TrendingRepo[]; onFilter: 
             onFilter(`${t('charts.impact_dist')} ${d.name}`, found)
           }}>
           {data.map((d, i) => <Cell key={i} fill={d.color} />)}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  )
-}
-
-function ChartLang({ repos, onFilter, lang }: { repos: TrendingRepo[]; onFilter: OnFilter; lang: LangColors }) {
-  const { t } = useTranslation()
-  const map = new Map<string, { count: number; total: number }>()
-  repos.forEach(r => {
-    if (!r.language) return
-    const e = map.get(r.language) ?? { count: 0, total: 0 }
-    e.count++; e.total += r.impact_score
-    map.set(r.language, e)
-  })
-  const data = [...map.entries()]
-    .map(([l, { count, total }]) => ({ lang: l, count, avg: +(total / count).toFixed(1) }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 10)
-    .reverse()
-  return (
-    <ResponsiveContainer width="100%" height={ch(320, 300)}>
-      <BarChart data={data} layout="vertical" margin={{ top: 4, right: 12, bottom: 4, left: 4 }} barCategoryGap={4}>
-        <CartesianGrid {...GRID_V} />
-        <XAxis type="number" {...AXIS} allowDecimals={false} />
-        <YAxis type="category" dataKey="lang" {...AXIS} tick={{ ...TICK, fill: 'var(--c-ink)' }} width={96} interval={0} />
-        <Tooltip {...TIP} formatter={(v: any, name: any) => [name === 'count' ? t('trending.n_repos', { n: Number(v) }) : `${v}/10`, name === 'count' ? '' : t('charts.avg_impact')]} separator="" />
-        <Bar dataKey="count" radius={[0, 4, 4, 0]} style={{ cursor: 'pointer' }}
-          onClick={(d: any) => onFilter(d.lang, repos.filter(r => r.language === d.lang))}>
-          {data.map((d, i) => <Cell key={i} fill={lang.color(d.lang)} />)}
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -542,78 +499,11 @@ function ChartTopics({ repos, prevRepos = [], onFilter }: { repos: TrendingRepo[
   )
 }
 
-function ChartHeatmap({ repos, onFilter, lang }: { repos: TrendingRepo[]; onFilter: OnFilter; lang: LangColors }) {
-  const langMap = useMemo(() => {
-    const m = new Map<string, number>()
-    repos.forEach(r => { if (r.language) m.set(r.language, (m.get(r.language) ?? 0) + 1) })
-    return m
-  }, [repos])
-  const langs = [...langMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([l]) => l)
-
-  const grid = useMemo(() => {
-    const g: Record<string, Record<string, number>> = {}
-    langs.forEach(l => { g[l] = {} })
-    repos.forEach(r => {
-      const tier = getTier(r)
-      if (!tier || !r.language || !g[r.language]) return
-      g[r.language][tier] = (g[r.language][tier] ?? 0) + 1
-    })
-    return g
-  }, [repos, langs])
-
-  const maxVal = Math.max(1, ...langs.flatMap(l => TIER_ORDER.map(tier => grid[l]?.[tier] ?? 0)))
-  const { t } = useTranslation()
-  if (!langs.length) return <div className="viz-empty">{t('charts.not_enough_data')}</div>
-
-  return (
-    <div className="tc-heatmap">
-      <table>
-        <thead>
-          <tr>
-            <th />
-            {TIER_ORDER.map(tier => (
-              <th key={tier} scope="col"><i className="viz-dot" style={{ background: TIER_COLORS[tier] }} aria-hidden="true" />{t(`trending.tiers.${tier}`)}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {langs.map(l => (
-            <tr key={l}>
-              <th scope="row">
-                <button type="button" className="tc-heat-lang" onClick={() => onFilter(l, repos.filter(r => r.language === l))}>
-                  <i className="viz-dot" style={{ background: lang.color(l) }} aria-hidden="true" />{l}
-                </button>
-              </th>
-              {TIER_ORDER.map(tier => {
-                const v = grid[l]?.[tier] ?? 0
-                // One hue whose share encodes the count; capped at 70 % so the ink number stays ≥ 5:1.
-                const intensity = v === 0 ? 0 : Math.round(12 + (v / maxVal) * 58)
-                return (
-                  <td key={tier}>
-                    {v > 0 ? (
-                      <button type="button" className="tc-heat-cell"
-                        style={{ background: `color-mix(in srgb, var(--viz-heat) ${intensity}%, var(--c-surface-1))` }}
-                        aria-label={`${l} × ${t(`trending.tiers.${tier}`)}: ${t('trending.n_repos', { n: v })}`}
-                        onClick={() => onFilter(`${l} × ${t(`trending.tiers.${tier}`)}`, repos.filter(r => r.language === l && getTier(r) === tier))}
-                      >{v}</button>
-                    ) : <span className="tc-heat-cell tc-heat-cell--0">—</span>}
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 
 export default function TrendingChartMode({ repos, prevRepos = [], onFilter }: { repos: TrendingRepo[]; prevRepos?: TrendingRepo[]; onFilter: OnFilter }) {
   const { t } = useTranslation()
   const [bubbleExpanded, setBubbleExpanded] = useState(false)
-  const lang = useLangColors(repos)
   const m = isMobile()
 
   // Star history of the day's top 5 (by star gain): one shared query per repo (FE-D01), so the
@@ -638,19 +528,11 @@ export default function TrendingChartMode({ repos, prevRepos = [], onFilter }: {
           </Button>
         }
       >
-        <ChartMomentum repos={repos} onFilter={onFilter} compact={!bubbleExpanded} lang={lang} />
+        <ChartMomentum repos={repos} onFilter={onFilter} compact={!bubbleExpanded} />
       </ChartCard>
 
       <ChartCard id="tc-gains" lazy={m ? 330 : 350} title={t('charts.top_star_gains')} span={bubbleExpanded ? 12 : 8}>
         <ChartBar repos={repos} onFilter={onFilter} />
-      </ChartCard>
-
-      <ChartCard id="tc-lang" lazy={m ? 300 : 320} title={t('charts.languages')} span={6}>
-        <ChartLang repos={repos} onFilter={onFilter} lang={lang} />
-      </ChartCard>
-
-      <ChartCard id="tc-heat" lazy={480} title={t('charts.impact_lang')} span={6}>
-        <ChartHeatmap repos={repos} onFilter={onFilter} lang={lang} />
       </ChartCard>
 
       <ChartCard id="tc-dist" lazy={m ? 560 : 300} title={t('charts.star_delta_dist')} span={8}>

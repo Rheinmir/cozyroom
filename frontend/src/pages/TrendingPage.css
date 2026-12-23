@@ -59,22 +59,3 @@
 .tc-fig .viz-legend { justify-content: center; }
 /* treemap: the two lines swap on hover (transform/opacity only) */
 .tc-flip-text { transform-box: fill-box; transform-origin: center center; transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
-
-/* heat map: impact tier × language */
-.tc-heatmap { overflow-x: auto; margin: 0 -4px; }
-.tc-heatmap table { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: var(--fs-small); }
-.tc-heatmap thead th { padding: 2px 4px 6px; color: var(--c-ink-2); font-size: var(--fs-micro); font-weight: var(--fw-semibold); line-height: 1.3; text-align: center; vertical-align: bottom; }
-.tc-heatmap thead .viz-dot { display: block; margin: 0 auto 4px; }
-.tc-heatmap tbody th { padding: 0; text-align: right; }
-.tc-heatmap td { padding: 0; }
-.tc-heat-lang {
-  display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; width: 100%; min-height: var(--tap); padding: 0 8px;
-  border: 0; border-radius: var(--r-xs); background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-semibold);
-  white-space: nowrap; cursor: pointer;
-}
-.tc-heat-cell {
-  display: grid; place-items: center; width: 100%; min-width: 44px; min-height: var(--tap); padding: 0; border: 0; border-radius: var(--r-xs);
-  color: var(--c-ink); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; cursor: pointer;
-}
-.tc-heat-cell--0 { background: var(--c-surface-2); color: var(--c-ink-2); font-weight: var(--fw-regular); cursor: default; }
-@media (hover: hover) { .tc-heat-lang:hover { background: var(--c-surface-2); } button.tc-heat-cell:hover { box-shadow: inset 0 0 0 2px var(--c-ink-2); } }
