@@ -1,7 +1,7 @@
 ---
 type: draft
 title: Ba giao diện mới Tron, Gothic, Victoria thay cho Tối, Sáng, Ấm
-status: proposed
+status: approved
 tags: [theme, design, fe]
 timestamp: 2026-12-23
 task:
@@ -9,7 +9,7 @@ task:
 
 # 231226-theme-worlds-fe
 **Type:** draft
-**Status:** proposed
+**Status:** approved (chủ nhà: "Đồng ý, làm Khung chạm", 23/12/2026). Đã lên app 23/12/2026.
 **Tags:** theme, design, fe
 **Proposed:** 2026-12-23
 **Nhánh:** `kiluz/fe-bia`
@@ -57,10 +57,10 @@ Yêu cầu của chủ nhà ngày 23/12/2026: "theme của cozyroom thì dừng 
 Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×1080 và 390×844 (`measure.json`). Có thể ghép: khung chạm cho cả app, đĩa lớn cho màn hình đang phát.
 
 ## Plan
-- [ ] T1. Màu, chữ và cảnh nền của ba giao diện trong `tokens.css`, `theme.ts`, `index.html`, bộ tính màu bìa. Người đang dùng Tối sang Tron, Sáng và Ấm sang Victoria.
-- [ ] T2. Khung chạm và hoa văn thành phần dùng chung; gắn vào Trang chủ, thanh đầu phòng, trình phát, hộp thoại.
-- [ ] T3. Các trang còn lại: album, bài hát, màn hình đang phát, biểu đồ, tờ báo.
-- [ ] T4. Bài kiểm tra: chữ rõ ở ba giao diện, khung không che nút, không giật khi cuộn, đứng yên khi giảm chuyển động.
+- [x] T1. Màu, chữ và cảnh nền của ba giao diện trong `tokens.css`, `theme.ts`, `index.html`, bộ tính màu bìa. Người đang dùng Tối sang Tron, Sáng và Ấm sang Victoria.
+- [x] T2. Khung chạm và hoa văn thành phần dùng chung; gắn vào Trang chủ, thanh đầu phòng, trình phát, hộp thoại.
+- [x] T3. Các trang còn lại: album, bài hát, màn hình đang phát, biểu đồ, tờ báo.
+- [x] T4. Bài kiểm tra: chữ rõ ở ba giao diện, khung không che nút, không giật khi cuộn, đứng yên khi giảm chuyển động.
 
 ## Requirements (FR)
 - **FR-001**: Hệ thống PHẢI chỉ có ba lựa chọn giao diện: Tron, Gothic, Victoria.
@@ -88,10 +88,10 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 ## Agent Task Assignment
 | Task | Agent (CLI) | Lý do chọn | Status |
 |---|---|---|---|
-| T1 | Claude | Đụng màu của mọi trang | pending |
-| T2 | Claude | Cùng mã giao diện với T1 | pending |
-| T3 | Claude | Phải nhìn từng trang ở ba giao diện | pending |
-| T4 | Claude | Bài kiểm tra phải đi cùng thay đổi | pending |
+| T1 | Claude | Đụng màu của mọi trang | done |
+| T2 | Claude | Cùng mã giao diện với T1 | done |
+| T3 | Claude | Phải nhìn từng trang ở ba giao diện | done |
+| T4 | Claude | Bài kiểm tra phải đi cùng thay đổi | done |
 
 ## Affected
 - `frontend/src/theme.ts`, `frontend/index.html`, `frontend/src/styles/tokens.css`.
@@ -115,6 +115,7 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 ## Self-review
 - Phủ yêu cầu: ba giao diện ở T1, hoa văn ở T2, cả app ở T3, canh lỗi ở T4.
 - `design-gate.mjs` đạt cho cả ba bố cục ở ba giao diện. Chưa thử: iPhone thật và tốc độ trên điện thoại.
+- Khi làm thật (23/12/2026): Tron, Gothic, Victoria chạy ở mọi trang, luật FE-A17 canh. Bỏ màu nhấn lấy từ bìa ngoài màn hình đang phát, để khung và nút giữ màu của giao diện. Hoa văn nằm ở `frontend/src/styles/worlds/`, vẽ bằng `frontend/scripts/worlds-art.py`. Đĩa lớn cho màn hình đang phát chưa làm, phải có bản mẫu trước.
 
 ## Origin
 - **Draft:** `wiki/sources/draft/231226-theme-worlds-fe.md`

@@ -1,5 +1,5 @@
 // Run: node frontend/src/ui/coverColor.check.ts   (Node ≥ 22.6 strips the types)
-// Proves the cover-colour engine keeps text readable for ANY cover in dark, light and warm (FE-A01/A06),
+// Proves the cover-colour engine keeps text readable for ANY cover in Tron, Gothic and Victoria (FE-A01/A06),
 // and that the theme constants in coverColor.ts match src/styles/tokens.css.
 import { THEMES, toneFor, contrast, mix, fallbackArt, gridFromPixels, hashString, type ThemeName, type Hex } from './coverColor.ts'
 
@@ -17,9 +17,9 @@ const css = readFileSync(new URL('../styles/tokens.css', import.meta.url), 'utf8
 const block = (sel: RegExp) => { const m = css.match(sel); if (!m) throw new Error('tokens.css: block not found ' + sel); return m[1] }
 const vars = (s: string) => Object.fromEntries([...s.matchAll(/(--c-[\w-]+)\s*:\s*(#[0-9a-f]{6})\s*;/gi)].map(m => [m[1], m[2].toLowerCase()]))
 const tok: Record<ThemeName, Record<string, string>> = {
-  dark: vars(block(/^:root\s*\{([\s\S]*?)\n\}/m)),
-  light: vars(block(/:root\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/)),
-  warm: vars(block(/:root\[data-theme="warm"\]\s*\{([\s\S]*?)\n\}/)),
+  tron: vars(block(/^:root\s*\{([\s\S]*?)\n\}/m)),
+  gothic: vars(block(/:root\[data-theme="gothic"\]\s*\{([\s\S]*?)\n\}/)),
+  victoria: vars(block(/:root\[data-theme="victoria"\]\s*\{([\s\S]*?)\n\}/)),
 }
 for (const t of themes) {
   const v = tok[t], th = THEMES[t]

@@ -5,6 +5,7 @@ import App from './App'
 // A1 "Bìa" design tokens + base; every component imports its own CSS next to it
 import './styles/tokens.css'
 import './styles/base.css'
+import './styles/worlds.css'
 import './i18n/i18n'
 
 const queryClient = new QueryClient()

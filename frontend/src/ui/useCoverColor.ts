@@ -8,7 +8,7 @@ import { toneFor, gridFromPixels, type CoverTone, type Hex, type ThemeName } fro
 // ── current theme as a React value (theme.ts writes data-theme on <html>) ──
 const readTheme = (): ThemeName => {
   const t = document.documentElement.getAttribute('data-theme')
-  return t === 'light' || t === 'warm' ? t : 'dark'
+  return t === 'gothic' || t === 'victoria' ? t : 'tron'
 }
 const themeListeners = new Set<() => void>()
 let themeObserver: MutationObserver | null = null
@@ -20,8 +20,8 @@ function subscribeTheme(fn: () => void) {
   }
   return () => { themeListeners.delete(fn); if (!themeListeners.size) { themeObserver?.disconnect(); themeObserver = null } }
 }
-/** 'dark' | 'light' | 'warm', re-renders when the theme changes. */
-export const useThemeName = (): ThemeName => useSyncExternalStore(subscribeTheme, readTheme, () => 'dark')
+/** 'tron' | 'gothic' | 'victoria', re-renders when the theme changes. */
+export const useThemeName = (): ThemeName => useSyncExternalStore(subscribeTheme, readTheme, () => 'tron')
 
 // ── grid cache: memory + localStorage (bounded, oldest out first) ──
 const LS_KEY = 'cozyroom-cover-grid-v1'
@@ -99,17 +99,4 @@ export function useCoverTone(albumId: string | null | undefined, seed?: string):
     return () => { live = false }
   }, [albumId])
   return useMemo(() => toneFor(cells, seed ?? albumId ?? '', theme), [cells, seed, albumId, theme])
-}
-
-/**
- * Puts the cover accent on <html> (--c-accent / --c-on-accent, and so --c-focus) for the playing album,
- * per theme. Call ONCE, in the app shell. Pass null to go back to the theme's default accent.
- */
-export function useCoverAccent(albumId: string | null | undefined) {
-  const tone = useCoverTone(albumId)
-  useEffect(() => {
-    const s = document.documentElement.style
-    if (!albumId) { s.removeProperty('--c-accent'); s.removeProperty('--c-on-accent'); return }
-    s.setProperty('--c-accent', tone.accent); s.setProperty('--c-on-accent', tone.onAccent)
-  }, [albumId, tone.accent, tone.onAccent])
 }

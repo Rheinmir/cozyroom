@@ -135,7 +135,7 @@ const open = async (route, o = {}) => {
 }
 /** open → fn(page) → always close (a throwing check must not keep its slot). */
 const withPage = async (route, o, fn) => { const p = await open(route, o); try { return await fn(p) } finally { await p.context().close().catch(() => {}) } }
-const openNow = async (route, { device = PHONE, theme = 'dark', bug = {}, player = false, store = {}, wait = '[data-track-row]' } = {}) => {
+const openNow = async (route, { device = PHONE, theme = 'tron', bug = {}, player = false, store = {}, wait = '[data-track-row]' } = {}) => {
   const ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
   await ctx.route(u => u.origin !== BASE, r => r.abort())
   const ls = { 'cozyroom-theme': theme, ...store }
@@ -266,7 +266,7 @@ const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' 
 const CHECKS = {
   'FE-A07 a field draws one outline': {
     bug: { css: '.sf{box-shadow:inset 0 0 0 1px #888!important}.sf .sf-input{border:1px solid #888!important}' },
-    run: async bug => (await Promise.all(['dark', 'light', 'warm'].flatMap(theme => [PHONE, DESKTOP].flatMap(device => ['/music/tracks', '/music/search?q=bai', '/notes', '/ai', '/system/tools'].map(async route => {
+    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria'].flatMap(theme => [PHONE, DESKTOP].flatMap(device => ['/music/tracks', '/music/search?q=bai', '/notes', '/ai', '/system/tools'].map(async route => {
       const bad = []
       const p = await open(route, { theme, device, bug, wait: firstOf[route] })
       for (const el of await p.locator(FIELDS).all()) {
@@ -310,7 +310,7 @@ const CHECKS = {
   },
   'FE-A11 mini-player text stays readable over the moving progress fill': {
     bug: { css: '.mini .mini-artist{color:rgba(128,128,128,.6)!important}' },
-    run: async bug => (await Promise.all(['dark', 'light', 'warm'].map(async theme => {
+    run: async bug => (await Promise.all(['tron', 'gothic', 'victoria'].map(async theme => {
       const p = await open('/music/tracks', { theme, bug, player: true, wait: '.mini-artist' })
       await p.addStyleTag({ content: '.mini, .mini *{--pct:60%!important}' })
       const bad = []
@@ -394,7 +394,7 @@ const CHECKS = {
     run: async bug => {
       const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
       // one page per theme × device; "next" walks through the covers (light, dark, saturated, neon, half white/black, none)
-      const runs = ['dark', 'light', 'warm'].flatMap(theme => [[theme, PHONE, ['light', 'dark', 'red', 'neon', 'split', 'none']], [theme, DESKTOP, ['light', 'red', 'none']]])
+      const runs = ['tron', 'gothic', 'victoria'].flatMap(theme => [[theme, PHONE, ['light', 'dark', 'red', 'neon', 'split', 'none']], [theme, DESKTOP, ['light', 'red', 'none']]])
       return (await Promise.all(runs.map(([theme, device, kinds]) => {
         const q = kinds.map(coverTrack)
         // frozen from the start: a spinning record + blur repainting in software-rendered pages starves the machine
@@ -431,7 +431,7 @@ const CHECKS = {
   },
   'FE-S04 an open row menu hides what is behind it': {
     bug: { css: '[data-sheet]{background:var(--no-such-token)!important}' },
-    run: async bug => (await Promise.all([...['dark', 'light', 'warm'].map(t => [t, PHONE]), ['dark', DESKTOP]].map(async ([theme, device]) => {
+    run: async bug => (await Promise.all([...['tron', 'gothic', 'victoria'].map(t => [t, PHONE]), ['tron', DESKTOP]].map(async ([theme, device]) => {
       const p = await open('/music/tracks', { theme, device, bug })
       await p.locator('[data-track-row] [data-row-more]').first().click()
       const menu = p.locator('[data-sheet]').first()
@@ -455,7 +455,7 @@ const CHECKS = {
   },
   'FE-S02/S03 a confirm dialog is opaque, Esc cancels it, leaves nothing behind and gives focus back': {
     bug: { js: "window.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopImmediatePropagation() }, true)" },
-    run: async bug => (await Promise.all([['dark', PHONE], ['light', PHONE], ['warm', DESKTOP]].map(async ([theme, device]) => {
+    run: async bug => (await Promise.all([['tron', PHONE], ['gothic', PHONE], ['victoria', DESKTOP]].map(async ([theme, device]) => {
       const bad = [], at = `${theme} ${devName(device)}`
       const p = await open('/', { theme, device, bug, wait: '.home-tile' })
       const writes = []
@@ -692,7 +692,7 @@ const CHECKS = {
   'home: all 8 doors fit on one screen with a song loaded (laptop, iPhone), their text is readable in 3 themes, and they still open when the server gives no data': {
     bug: { css: '.home-tile{min-height:270px!important}.hub-line{color:#b99!important}' },
     run: async bug => (await Promise.all([
-      ...[{ viewport: { width: 1366, height: 768 } }, PHONE].flatMap(device => ['dark', 'light', 'warm'].map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
+      ...[{ viewport: { width: 1366, height: 768 } }, PHONE].flatMap(device => ['tron', 'gothic', 'victoria'].map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
         const bad = [], doors = [...document.querySelectorAll('.home-tile')], end = Math.min(...[...document.querySelectorAll('.pbar, .mini')].map(e => e.getBoundingClientRect().top).filter(Boolean), innerHeight)
         const lum = s => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, [r, g, b] = s.match(/[\d.]+/g).map(Number); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
         if (doors.length !== 8) bad.push(`${doors.length} doors, expected 8`)
@@ -805,11 +805,43 @@ const CHECKS = {
           await p.waitForSelector('.np-lead .photo.is-live', { timeout: 5000 }).catch(() => null)
           return [...(await p.locator('.np-lead canvas').count() && await moves(p) ? ['the photo moves although the system asks for less motion'] : []), ...(await p.locator('.np-motion').count() ? ['the motion button is shown although nothing moves'] : [])]
         }),
-        ...['dark', 'light', 'warm'].flatMap(theme => ['/explore/news', '/explore/reports'].map((r, n) => withPage(r, { device: n ? DESKTOP : PHONE, theme, bug, wait: '.np-mast' }, async p => (await weak(p)).map(x => `${theme} ${r}: ${x}`)))),
+        ...['tron', 'gothic', 'victoria'].flatMap(theme => ['/explore/news', '/explore/reports'].map((r, n) => withPage(r, { device: n ? DESKTOP : PHONE, theme, bug, wait: '.np-mast' }, async p => (await weak(p)).map(x => `${theme} ${r}: ${x}`)))),
       ])).flat()
     },
   },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
+  // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own
+  'FE-A17 Tron, Gothic, Victoria differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
+    bug: { css: ':root .home-tile::after{border-image:none!important}' },
+    run: async bug => {
+      const seen = {}, bad = []
+      await Promise.all([['tron'], ['gothic'], ['victoria'], ['dark', 'tron'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
+        const got = await p.evaluate(async () => {
+          await document.fonts.ready
+          const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.svg/)?.[1] ?? 'none', name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
+          return { theme: document.documentElement.dataset.theme ?? 'tron', type: name, loaded: document.fonts.check(`700 20px ${name}`), frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
+        })
+        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); return }
+        seen[saved] = got
+        if (got.frame === 'none' || got.backdrop === 'none') bad.push(`${saved}: no ${got.frame === 'none' ? 'frame' : 'backdrop'}`)
+        if (!got.loaded) bad.push(`${saved}: ${got.type} did not load`)
+        if (got.clicks !== 'none') bad.push(`${saved}: the frame takes the clicks`)
+      })))
+      for (const k of ['type', 'frame', 'backdrop']) if (new Set(Object.values(seen).map(s => s[k])).size < 3) bad.push(`the three themes share a ${k}: ${Object.values(seen).map(s => s[k]).join(', ')}`)
+      return bad
+    },
+  },
+  // 23/12/2026, "Lag quá": the moving front page redrew 39 times a second for as long as it was open (4.6 MB/s to a remote screen)
+  'FE-P10 a page nobody touches comes to rest: 9 s after opening it is redrawn at most twice a second': {
+    bug: { css: '.app-main{animation:fe-p10 .5s linear infinite alternate}@keyframes fe-p10{to{opacity:.97}}' },
+    run: async bug => (await Promise.all(['/', '/explore/news', '/explore/reports', '/music/albums'].map(route => withPage(route, { device: DESKTOP, bug, wait: '.app-main' }, async p => {
+      await p.waitForTimeout(9000)
+      const cdp = await p.context().newCDPSession(p); let n = 0
+      cdp.on('Page.screencastFrame', e => { n++; cdp.send('Page.screencastFrameAck', { sessionId: e.sessionId }).catch(() => {}) })
+      await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 40 }); await p.waitForTimeout(2000)
+      return n / 2 > 2.5 ? [`${route}: still redrawn ${Math.round(n / 2)} times a second`] : []
+    })))).flat(),
+  },
   'FE-D09 a GitHub list from an earlier day says so; one tap fetches the new one and it appears without a reload': {
     bug: { css: '.tr-behind{display:none!important}' },
     run: async bug => {
@@ -840,7 +872,7 @@ const CHECKS = {
       if (q.y < 0 || q.x < 0 || q.x + q.width > v.width || q.y + q.height > v.height) bad.push(`the sheet runs off the screen (${JSON.stringify(q)})`)
       await sw.first().locator('button').nth(1).click()
       const theme = await p.evaluate(() => document.documentElement.dataset.theme)
-      if (theme !== 'light') bad.push(`chose Sáng, but the theme is ${theme}`)
+      if (theme !== 'gothic') bad.push(`chose Gothic, but the theme is ${theme}`)
       await p.keyboard.press('Escape'); await p.waitForTimeout(200)
       if (await sw.count()) bad.push('Esc does not close them')
       return bad

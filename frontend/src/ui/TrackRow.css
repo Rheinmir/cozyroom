@@ -28,7 +28,7 @@
 .ui-row-eq i:nth-child(2) { height: 75%; }
 .ui-row-eq i:nth-child(3) { height: 55%; }
 /* moves only while playing (FE-P10); reduced motion stops it via base.css */
-.ui-row.is-playing .ui-row-eq i { animation: ui-eq .8s ease-in-out infinite alternate; }
+.ui-row.is-playing .ui-row-eq i { animation: ui-eq .8s steps(4) infinite alternate; }
 .ui-row.is-playing .ui-row-eq i:nth-child(2) { animation-duration: .62s; }
 .ui-row.is-playing .ui-row-eq i:nth-child(3) { animation-duration: .95s; }
 @keyframes ui-eq { from { transform: scaleY(.35); } to { transform: scaleY(1); } }

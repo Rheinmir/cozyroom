@@ -98,7 +98,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-P10 — Không có animation lặp vô hạn khi app đứng yên (warn)
 - **Vì sao:** Animation chạy mãi khi không ai xem làm tốn pin điện thoại và CPU. Hiện có 2 animation vô hạn trên `body` ở mọi trang. Khi overlay đóng, mobile còn thêm 4 cái nữa (`water-shimmer`, `player-mini-progress-fill`).
 - **Đo / ngưỡng:** `infiniteAnimations` (Web Animations API, `iterations = Infinity`, đang chạy) = 0 (warn).
-- **Kiểm:** [máy] FE-P10.
+- **Sửa 23/12/2026:** ảnh cử động của Nhật Báo vẽ lại 39 lần mỗi giây suốt lúc mở trang, màn hình xem từ xa phải nhận 4,6 MB mỗi giây ("Lag quá"). Hình trang trí chỉ được cử động vài giây khi vừa hiện hoặc khi có người chạm, rồi đứng yên. `fe-ui-check.mjs` đo: 9 giây sau khi mở, tối đa hai lần vẽ lại mỗi giây. Thứ báo "đang chạy" (đĩa xoay, vạch nhạc, chấm chờ AI) được lặp mãi nhưng phải dùng `steps()`: vạch nhạc còn 4 lần vẽ lại mỗi giây thay vì 60.
+- **Kiểm:** [máy] FE-P10; `fe-static.mjs` chặn từ lúc đóng gói vòng lặp không có `steps()`.
 - **Baseline:** 2 trên mọi route, 6 ở npo mobile.
 
 ### FE-P11 — File JS/CSS chính tải xong trong ≤ 3 s
@@ -229,10 +230,10 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A04, FE-A05.
 - **Baseline:** < 24 px: comics 6 (nút lọc cao 21 px), ai 3. < 44 px: tracks 29, các trang khác 1–6.
 
-### FE-A06 — FE-A01 phải đạt ở cả ba theme (dark, light, warm)
-- **Vì sao:** App có ba theme. DESIGN.md đã ghi một lỗi thật: `#fff` viết cứng làm Spinner và CozyroomMark biến mất ở theme sáng. Màu phải lấy từ token (`var(--…)`), không viết cứng.
-- **Đo / ngưỡng:** FE-A01 = 0 khi chạy với `--theme light` và `--theme warm`.
-- **Kiểm:** [máy] `fe-check --theme light|warm`. [cần viết] Lint ratchet: số màu literal trong CSS chỉ được giảm.
+### FE-A06 — FE-A01 phải đạt ở cả ba giao diện (Tron, Gothic, Victoria)
+- **Vì sao:** App có ba giao diện; tới 23/12/2026 là dark, light, warm, nên baseline dưới đây dùng tên cũ. DESIGN.md đã ghi một lỗi thật: `#fff` viết cứng làm Spinner và CozyroomMark biến mất ở theme sáng. Màu phải lấy từ token (`var(--…)`), không viết cứng.
+- **Đo / ngưỡng:** FE-A01 = 0 khi chạy với `--theme gothic` và `--theme victoria`.
+- **Kiểm:** [máy] `fe-check --theme gothic|victoria`. [cần viết] Lint ratchet: số màu literal trong CSS chỉ được giảm.
 - **Baseline** (`frontend/audit/2026-12-20/theme-light/`, `theme-warm/`):
   - Theme sáng: 4–15 lỗi mỗi trang desktop. Có chữ gần như vô hình: tên ô trên trang chủ `.hub-tile-name` 1,0:1, tab đang chọn ở cổng Notes `.notes-gate-tab--active` 1,11:1, badge PDF 1,62:1.
   - Theme ấm: 3–13 lỗi mỗi trang desktop. Ô trang chủ (tên, mô tả, số đếm) 1,26:1, `.smart-badge` 1,34:1, badge playlist 1,12:1.
@@ -296,6 +297,12 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Ô ngoài ghi "Nhật Báo" mà bên trong chỉ có bảng GitHub thì cả nhà tưởng hỏng. Ảnh cử động là chủ nhà muốn (kiểu báo phù thủy), nhưng ai chóng mặt hay sợ tốn pin phải dừng được.
 - **Đo / ngưỡng:** `/explore/news` mở số mới nhất, tin đầu có ảnh và ảnh cử động; một nút dừng hết; máy đặt "giảm chuyển động" thì đứng yên; chữ ≥ 4.5:1 ở ba giao diện; ảnh ngoài màn hình hoặc tab ẩn thì không vẽ (ngoại lệ có chủ ý của FE-P10). Mỗi số trong `public/bao` đủ file, đúng thứ tự ngày, tin nào cũng có link nguồn, ảnh ≤ 80 KB (fail).
 - **Kiểm:** [máy] `fe-ui-check.mjs`; `fe-static.mjs` chặn từ lúc đóng gói.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A17 — Mỗi giao diện là một thế giới riêng, không chỉ đổi màu
+- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Tron, Gothic, Victoria phải nhận ra ngay từ một ảnh chụp.
+- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Tron, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài.
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
 ---

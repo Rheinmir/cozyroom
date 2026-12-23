@@ -160,4 +160,4 @@
 | [sources/draft/231226-trend-reports-be-fe.md](sources/draft/231226-trend-reports-be-fe.md) | draft | SPEC Xu hướng: điểm tin mỗi ngày, báo cáo, bảng phân tích kiểu Power BI, chỉ đọc lại khi dự án đổi; chờ duyệt |
 | [sources/draft/231226-trend-scout-guide.md](sources/draft/231226-trend-scout-guide.md) | draft | Hướng dẫn agent scout bài, viết theo khuôn và đăng lên Xu hướng; chờ duyệt |
 | [sources/draft/231226-home-hub-no-sidebar-fe.md](sources/draft/231226-home-hub-no-sidebar-fe.md) | draft | Trang chủ là nơi chọn chức năng, bỏ thanh bên dùng chung; bản mẫu `home-hub-2312/`; đã duyệt, đã lên app 23/12/2026 |
-| [sources/draft/231226-theme-worlds-fe.md](sources/draft/231226-theme-worlds-fe.md) | draft | Ba giao diện Tron, Gothic, Victoria thay cho Tối, Sáng, Ấm; bản mẫu `theme-worlds-2312/`; chờ duyệt |
+| [sources/draft/231226-theme-worlds-fe.md](sources/draft/231226-theme-worlds-fe.md) | draft | Ba giao diện Tron, Gothic, Victoria thay cho Tối, Sáng, Ấm; kiểu Khung chạm; đã lên app 23/12/2026 |

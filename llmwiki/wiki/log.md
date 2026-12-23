@@ -1761,3 +1761,13 @@
 ## 2026-12-23 — propose — ba giao diện Tron, Gothic, Victoria
 
 - [[231226-theme-worlds-fe]]: thay cho Tối, Sáng, Ấm. Bản mẫu `theme-worlds-2312/`, 3 bố cục, mỗi bố cục đủ ba giao diện. Chờ duyệt.
+
+## 2026-12-23 — deploy — hết giật khi xem từ xa
+
+- Chủ nhà báo "Lag quá". Nguyên nhân: ảnh cử động của Nhật Báo và hoa văn bản mẫu vẽ lại 30 tới 60 lần mỗi giây, màn hình xem từ xa nhận tới 4,6 MB mỗi giây.
+- Sửa: hình trang trí cử động vài giây rồi đứng yên. Đĩa xoay, vạch nhạc và chấm chờ AI chạy theo nấc (`steps()`). Luật FE-P10: `fe-static.mjs` chặn từ lúc đóng gói, `fe-ui-check.mjs` đo khi mở thật. Trang chủ đo được 0,3 lần vẽ lại mỗi giây.
+
+## 2026-12-23 — deploy — ba giao diện Tron, Gothic, Victoria
+
+- [[231226-theme-worlds-fe]] đã lên app cho mọi trang, thay hẳn Tối, Sáng, Ấm. Lựa chọn cũ tự chuyển: Tối thành Tron, Sáng và Ấm thành Victoria. Chỉ đổi giao diện, không đụng dữ liệu. Bản trước giữ ở tag `:rollback` (sha256:a6d59d35).
+- Luật mới FE-A17. `gate.sh` đạt cả phần tự thử bắt lỗi. Sau khi lên: các máy phục vụ trả đủ file, mở thật ba giao diện trên laptop và khổ điện thoại không lỗi. Chưa thử iPhone thật.

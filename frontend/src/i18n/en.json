@@ -390,9 +390,6 @@
   },
   "settings": {
     "theme": "Appearance",
-    "theme_dark": "Dark",
-    "theme_light": "Light",
-    "theme_warm": "Warm",
     "language": "Language",
     "lang_vi": "Tiếng Việt",
     "lang_en": "English",

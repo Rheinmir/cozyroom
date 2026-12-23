@@ -12,7 +12,7 @@ import './Settings.css'
 
 // Settings as small pieces: Trang chủ shows them all in the sheet behind "Tùy chỉnh".
 
-/** Tối · Sáng · Ấm. Same storage key and <html data-theme> as before (theme.ts). */
+/** Tron · Gothic · Victoria (theme.ts). */
 export function ThemeSwitch() {
   const { t } = useTranslation()
   const theme = useThemeName()
@@ -20,9 +20,9 @@ export function ThemeSwitch() {
     <Segmented<Theme>
       label={t('settings.theme')} value={theme} onChange={setTheme}
       options={[
-        { value: 'dark', label: t('settings.theme_dark'), icon: 'moon' },
-        { value: 'light', label: t('settings.theme_light'), icon: 'sun' },
-        { value: 'warm', label: t('settings.theme_warm'), icon: 'lamp' },
+        { value: 'tron', label: 'Tron' },
+        { value: 'gothic', label: 'Gothic' },
+        { value: 'victoria', label: 'Victoria' },
       ]}
     />
   )

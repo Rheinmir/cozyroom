@@ -4,7 +4,7 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--c-bg); }
-/* System font in every theme (0 bytes on iPhone). The page itself never scrolls: .app-main does.
+/* The page itself never scrolls: .app-main does.
    14 px is only the inherited fallback: every page, the shell and the ui kit set their own size from the scale. */
 body {
   background: var(--c-bg); color: var(--c-ink); font-family: var(--font-sans); font-size: 14px; overflow: hidden;
@@ -29,7 +29,7 @@ button, a, [role="button"], input, select, textarea { touch-action: manipulation
 .ui-eyebrow { font-size: var(--fs-micro); font-weight: var(--fw-heavy); line-height: var(--lh-snug); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-ink-2); }
 @media (min-width: 900px) { .ui-h1 { font-size: var(--fs-display); letter-spacing: -.035em; } .ui-h2 { font-size: 26px; } }
 
-/* Keyboard focus (FE-A03): one ring for the whole app, in the accent of the playing cover. */
+/* Keyboard focus (FE-A03): one ring for the whole app, in the accent of the theme. */
 :focus-visible { outline: 2.5px solid var(--c-focus); outline-offset: 2px; }
 
 /* Reduced motion: no transitions, animations run once and end at once. */

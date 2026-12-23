@@ -390,9 +390,6 @@
   },
   "settings": {
     "theme": "Giao diện",
-    "theme_dark": "Tối",
-    "theme_light": "Sáng",
-    "theme_warm": "Ấm",
     "language": "Ngôn ngữ",
     "lang_vi": "Tiếng Việt",
     "lang_en": "English",

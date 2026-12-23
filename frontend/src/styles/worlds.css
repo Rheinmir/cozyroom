@@ -1,0 +1,98 @@
+/* The three themes as places: type, backdrop, carved frame, one short movement. Colours are in tokens.css; the drawings
+   are our own (scripts/worlds-art.py). Everything starts with :root, so it wins over the component's own file.
+   Decoration never moves for ever (FE-P10) and never takes a click. */
+
+/* Blackletter without its capital I: "AI" read as "AD"; that letter comes from Alegreya. */
+/* ── type ── one request set per theme: the browser fetches a face only when the page uses it */
+@font-face { font-family: "Chakra Petch"; font-weight: 400 599; font-display: swap; src: url(../fonts/ChakraPetch-500-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Chakra Petch"; font-weight: 400 599; font-display: swap; src: url(../fonts/ChakraPetch-500-vietnamese.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Chakra Petch"; font-weight: 600 900; font-display: swap; src: url(../fonts/ChakraPetch-700-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Chakra Petch"; font-weight: 600 900; font-display: swap; src: url(../fonts/ChakraPetch-700-vietnamese.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: Alegreya; font-weight: 400 900; font-display: swap; size-adjust: 107%; src: url(../fonts/Alegreya-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Alegreya; font-weight: 400 900; font-display: swap; size-adjust: 107%; src: url(../fonts/Alegreya-vietnamese.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Grenze Gotisch"; font-weight: 400 900; font-display: swap; src: url(../fonts/GrenzeGotisch-600-latin.woff2) format("woff2"); unicode-range: U+0000-0048, U+004A-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Grenze Gotisch"; font-weight: 400 900; font-display: swap; src: url(../fonts/GrenzeGotisch-600-vietnamese.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-display: swap; src: url(../fonts/PlayfairDisplay-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Playfair Display"; font-weight: 400 900; font-display: swap; src: url(../fonts/PlayfairDisplay-vietnamese.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+:root body { font-feature-settings: "lnum"; }   /* Alegreya and Playfair draw old-style figures otherwise */
+
+/* names of places and pages wear the theme's title face; names of songs and albums stay in the text face (blackletter capitals are hard to read) */
+:root :is(.ui-h1, .ui-h2, .ui-ph-title, .room-name, .home-top h1, .hub-name, .app-sheet-title, .dlg-title, .sh-title) { font-family: var(--font-title); letter-spacing: var(--title-track); }
+:root[data-theme="gothic"] :is(.ui-h1, .ui-h2, .ui-ph-title, .room-name, .home-top h1, .app-sheet-title, .dlg-title) { font-weight: 600; zoom: 1.1; }
+
+/* ── the frame ── one drawing, cut in nine: corners keep their size, edges repeat */
+:root { --frame: url(./worlds/t-frame.svg); --frame-w: 22px; --frame-in: 8px; --plate: var(--c-surface-1); --fine: inset 0 0 0 1px rgba(53, 214, 255, .45); --bar-edge: linear-gradient(#35d6ff, #35d6ff); --bar-edge-h: 2px; }
+:root[data-theme="gothic"] { --frame: url(./worlds/g-frame.svg); --frame-w: 34px; --frame-in: 13px; --fine: inset 0 0 0 1px #8d7d69, inset 0 0 0 3px #171112, inset 0 0 0 4px #5d5147; --bar-edge: linear-gradient(#a8967f 2px, #1b1613 2px 7px, #a8967f 7px); --bar-edge-h: 9px; }
+:root[data-theme="victoria"] { --frame: url(./worlds/v-frame.svg); --frame-w: 34px; --frame-in: 11px; --fine: inset 0 0 0 1px #4b2c0b, inset 0 0 0 4px #c8923a, inset 0 0 0 5px #4b2c0b;
+  --bar-edge: radial-gradient(circle at 50% 50%, #fbe5ae 0 2.4px, #5f3a10 2.9px 3.5px, transparent 4px) 0 0 / 44px 100%, linear-gradient(#4b2c0b 1px, #ecc678 1px 3px, #b9853a 3px 8px, #805019 8px 10px, #4b2c0b 10px); --bar-edge-h: 11px; }
+@media (max-width: 899px) { :root { --frame-w: 15px; --frame-in: 5px; } :root[data-theme="gothic"] { --frame-w: 23px; --frame-in: 9px; } :root[data-theme="victoria"] { --frame-w: 22px; --frame-in: 7px; } }
+
+/* sheets and dialogs scroll inside, so their frame is a real border */
+:root :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: calc(var(--frame-in) + 3px) solid transparent; border-image: var(--frame) 100 / var(--frame-w) round; border-radius: 0; background-clip: border-box; }
+:root .ui-sheet--pop, :root .viz-card { box-shadow: var(--sh-2), var(--fine); }
+:root .viz-card { box-shadow: var(--fine); }
+/* covers on shelves and at the top of an album: a fine edge, the picture keeps its own colours */
+:root :is(.ui-cover--fluid, .mu-hero-cover, .np-cover)::after { box-shadow: var(--fine); }
+
+/* ── the backdrop ── behind every page, quiet enough to read on; Trang chủ shows it whole */
+:root .app-shell::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(rgba(4, 7, 11, .8), rgba(4, 7, 11, .8)), url(./worlds/t-bg.svg) center / cover; }
+:root[data-theme="gothic"] .app-shell::before { background: linear-gradient(rgba(11, 8, 9, .78), rgba(11, 8, 9, .78)), url(./worlds/g-bg.svg) center / cover; }
+:root[data-theme="victoria"] .app-shell::before { background: url(./worlds/v-paper.svg) center top / 200px; }
+:root .app-shell[data-home]::before { background: url(./worlds/t-bg.svg) center / cover; }
+:root[data-theme="gothic"] .app-shell[data-home]::before { background: url(./worlds/g-bg.svg) center / cover; }
+:root[data-theme="victoria"] .app-shell[data-home]::before { background: url(./worlds/v-wall.svg) center top / 200px; }
+:root .mu-hero { background: linear-gradient(to bottom, var(--cc-bg) 0, var(--cc-bg) calc(100% - 40px), transparent 100%); }
+
+/* ── bars ── room bar, player and phone dock belong to the theme, not to the cover that plays */
+:root :is(.pbar, .mini) { --cc-bg: var(--c-surface-1) !important; --cc-fg: var(--c-ink) !important; --cc-mu: var(--c-ink-2) !important; --cc-g1: transparent !important; --cc-g2: transparent !important; --cc-sh: rgba(0, 0, 0, .5) !important; }
+:root .pbar { box-shadow: none; padding-top: calc(var(--bar-edge-h) - 2px); }
+:root .pbar::after, :root .room-bar::after { content: ""; position: absolute; left: 0; right: 0; height: var(--bar-edge-h); background: var(--bar-edge); pointer-events: none; }
+:root .pbar::after { top: 0; }
+:root .room-bar { position: relative; border-bottom: 0; padding-bottom: calc(var(--bar-edge-h) - 1px); }
+:root .room-bar::after { bottom: 0; }
+:root .mini { box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .6), var(--fine); }
+:root .app-home-btn { box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .6); }
+/* Victoria: the bars are the dark wood of the cabinet */
+:root[data-theme="victoria"] :is(.room-bar, .app-dock, .home-top) {
+  --c-bg: #3a1a11; --c-surface-1: #45200f; --c-surface-2: #5a2c19; --c-surface-3: #6d3a22; --c-ink: #f8ecd2; --c-ink-2: #e6cb9b; --c-ink-3: #d3b27c;
+  --c-line: rgba(236, 198, 120, .24); --c-line-2: rgba(236, 198, 120, .4); --c-glass: #3a1a11; --c-accent: #e2b45f; --c-on-accent: #2a160a; color: var(--c-ink);
+}
+:root[data-theme="victoria"] .app-dock-search { background: #3a1a11; }
+
+/* ── controls ── one shape per theme */
+:root :is(.ui-chip:not(.ui-chip--round), .ui-seg, .ui-tone .ui-seg, .ui-seg-btn, .ui-tone .ui-seg-btn, .pbar-x, .mu-hero-chip, .app-tab-ic, .pbar-cover, .mini-cover) { border-radius: var(--r-m); }
+:root :is(.ui-chip, .room-home, .home-custom, .ui-btn--soft, .pbar-x, .ui-seg) { box-shadow: inset 0 0 0 1px var(--c-line-2); }
+:root .ui-chip[aria-pressed="true"], :root .pbar-x[aria-pressed="true"] { box-shadow: none; }
+
+/* ── Trang chủ ── */
+:root .home { position: relative; isolation: isolate; }
+:root .home::before { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+/* Tron: one light runs across the floor when the page opens */
+:root .home::before { top: 72%; left: 0; width: 340px; height: 3px; opacity: 0; background: linear-gradient(90deg, transparent, #35d6ff 85%, #fff); box-shadow: 0 0 14px #35d6ff; animation: w-run 2.8s ease-in 2 both; }
+@keyframes w-run { 0% { transform: translateX(-360px); opacity: 1; } 99% { opacity: 1; } 100% { transform: translateX(100vw); opacity: 0; } }
+/* Gothic: the light from the rose window sways once */
+:root[data-theme="gothic"] .home::before { top: 18%; left: 28%; width: 44%; height: 82%; opacity: .7; background: linear-gradient(rgba(226, 178, 122, .22), transparent 75%); box-shadow: none; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: w-sway 5s ease-in-out both; }
+@keyframes w-sway { 0% { transform: rotate(-9deg); } 60% { transform: rotate(6deg); } 100% { transform: none; } }
+/* Victoria: the big wheel takes a turn and stops */
+:root[data-theme="victoria"] .home::before { position: fixed; top: -110px; left: auto; right: -90px; width: min(26vw, 420px); height: auto; aspect-ratio: 1; opacity: 1; background: url(./worlds/v-gear.svg) center / contain; box-shadow: none; animation: w-turn 4.5s cubic-bezier(.3, 0, .1, 1) both; }
+@keyframes w-turn { from { transform: rotate(-150deg); } to { transform: none; } }
+
+/* a door: picture above, plate below, the carved frame over both */
+:root .home-tile {
+  --d-in: var(--frame-in); padding: 0 calc(var(--d-in) + 8px) calc(var(--d-in) + 7px); border-radius: 0; box-shadow: none; overflow: visible;
+  align-items: center; text-align: center; color: var(--c-ink); background: var(--plate);
+}
+:root:not([data-theme]) .home-tile { --cut: calc(var(--frame-w) * .72); background: linear-gradient(135deg, transparent var(--cut), var(--plate) 0) 0 0 / 51% 51% no-repeat, linear-gradient(225deg, transparent var(--cut), var(--plate) 0) 100% 0 / 51% 51% no-repeat, linear-gradient(45deg, transparent var(--cut), var(--plate) 0) 0 100% / 51% 51% no-repeat, linear-gradient(315deg, transparent var(--cut), var(--plate) 0) 100% 100% / 51% 51% no-repeat; }
+:root .home-tile::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: var(--frame-w) solid transparent; border-image: var(--frame) 100 / var(--frame-w) round; }
+:root .home-tile:not(.hub-paper) .hub-art { inset: var(--d-in) var(--d-in) calc(var(--d-in) + var(--hub-text)); overflow: hidden; }
+:root:not([data-theme]) .home-tile:not(.hub-paper) .hub-art { clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%, 0 var(--cut)); }
+:root .home-tile:not(.hub-paper) :is(.hub-pic, .hub-screen, .hub-shelf) { inset: 0; height: 100%; }
+:root .home-tile .hub-line { color: var(--c-ink-2); max-width: 100%; }
+/* our own drawings take the light of the place; covers, film stills and book covers keep their colours */
+:root .hub-pic { filter: grayscale(1) brightness(.72) contrast(1.35); }
+:root:not([data-theme]) .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: #0fb6e0; mix-blend-mode: color; opacity: .8; }
+:root[data-theme="gothic"] .hub-pic { filter: grayscale(.55) sepia(.25) brightness(.72) contrast(1.15); }
+:root[data-theme="gothic"] .hub-screen img { filter: saturate(.7) brightness(.86); }
+:root[data-theme="victoria"] .hub-pic { filter: sepia(.42) saturate(.95); }
+/* Victoria: the greeting is a brass plate on the wallpaper */
+:root[data-theme="victoria"] .home-top h1 { flex: none; max-width: 70%; margin-right: auto; padding: 3px 18px 5px; background: #f8ecd2; color: #2a160a; box-shadow: 0 0 0 2px #4b2c0b, 0 0 0 5px #c8923a, 0 0 0 7px #4b2c0b; }

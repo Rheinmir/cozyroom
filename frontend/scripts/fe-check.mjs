@@ -9,7 +9,7 @@
 //   node frontend/scripts/fe-check.mjs [--base http://localhost:30080] [--out DIR]
 //        [--routes music,tracks] [--viewports desktop,mobile] [--no-screens]
 //        [--ratchet frontend/scripts/fe-known-failures.json] [--write-known FILE]
-//        [--compare DIR_WITH_REFERENCE_SCREENSHOTS] [--theme dark|light|warm]
+//        [--compare DIR_WITH_REFERENCE_SCREENSHOTS] [--theme tron|gothic|victoria]
 //
 // Exit codes: 0 = no fail-level violation (after ratchet), 1 = violation, 2 = tool error.
 //
@@ -49,7 +49,7 @@ const VIEWPORTS = String(arg('viewports', 'desktop,mobile')).split(',')
 const RATCHET = arg('ratchet', '')
 const WRITE_KNOWN = arg('write-known', '')
 const COMPARE = arg('compare', '')
-const THEME = String(arg('theme', 'dark'))   // dark | light | warm (localStorage 'cozyroom-theme')
+const THEME = String(arg('theme', 'tron'))   // tron | gothic | victoria (localStorage 'cozyroom-theme')
 const flatKeys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? flatKeys(v, p + k + '.') : [p + k]))
 const i18nDir = path.join(here, '..', 'src', 'i18n')
 const I18N = Object.fromEntries(['en', 'vi'].map(l => [l, flatKeys(JSON.parse(fs.readFileSync(path.join(i18nDir, l + '.json'), 'utf8')))]))
@@ -319,7 +319,7 @@ async function measure(browser, route, vpName) {
       if (!localStorage.getItem('hs-player')) localStorage.setItem('hs-player', JSON.stringify({ track, queue: [track], queueIdx: 0, progress: 0, repeat: 'off', shuffleMode: 'off', quality: 'auto' }))
     }, route.track)
   }
-  if (THEME !== 'dark') await ctx.addInitScript(t => localStorage.setItem('cozyroom-theme', t), THEME)
+  if (THEME !== 'tron') await ctx.addInitScript(t => localStorage.setItem('cozyroom-theme', t), THEME)
   await ctx.addInitScript(INIT)
   // Read-only guarantee: any non-GET request the page tries is aborted and recorded.
   const blockedWrites = []

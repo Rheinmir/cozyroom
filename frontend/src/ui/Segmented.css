@@ -8,7 +8,7 @@
 }
 .ui-seg-btn .ui-icon { width: 18px; height: 18px; }
 .ui-seg-btn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.ui-seg-btn[aria-pressed="true"] { background: var(--c-surface-1); color: var(--c-ink); box-shadow: var(--sh-1); }
+.ui-seg-btn[aria-pressed="true"] { background: var(--c-ink); color: var(--c-bg); }
 /* On a cover-coloured surface (.ui-tone): selected = cover ink pill, like the prototype's Now Playing tabs */
 .ui-tone .ui-seg { background: color-mix(in srgb, var(--cc-fg) 11%, transparent); border-radius: var(--r-xl); padding: 4px; }
 .ui-tone .ui-seg-btn { color: var(--cc-fg); border-radius: 22px; }

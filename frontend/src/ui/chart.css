@@ -2,9 +2,8 @@
    Why: the family reads these on a phone outdoors and on a dim laptop, so every mark must stand out
    from the card it sits on (non-text contrast ≥ 3:1, WCAG 1.4.11) in all three themes, and identity
    must survive colour-blindness (adjacent slots ΔE ≥ 8 deutan/protan/tritan).
-   Validated with the dataviz validator: dark slots vs --c-surface-1 #141417; light slots vs #ffffff
-   (light) and #fcf5ea / #eadcc5 (warm): lightness band, chroma floor, CVD, normal-vision floor, 3:1.
-   Fixed slot order, never cycled by rank: a series keeps its colour when a filter removes others.
+   Validated with the dataviz validator: dark slots vs --c-surface-1 of Tron #07131b and Gothic #171112; light slots vs
+   Victoria #f8ecd2: lightness band, chroma floor, CVD, normal-vision floor, 3:1.
    Text never wears a series colour: ticks, legends and labels use --c-ink-2 (≥ 6:1). */
 :root {
   --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05;
@@ -19,7 +18,7 @@
   --viz-axis: var(--c-line-3);
   --viz-cursor: color-mix(in srgb, var(--c-ink) 7%, transparent);
 }
-:root[data-theme="light"], :root[data-theme="warm"] {
+:root[data-theme="victoria"] {
   --viz-1: #2370cd; --viz-2: #c4510f; --viz-3: #00806a; --viz-4: #946800;
   --viz-5: #c2306f; --viz-6: #2f7d1f; --viz-7: #6a4ce2; --viz-8: #c93a3b;
   --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced;

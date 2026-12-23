@@ -1,7 +1,7 @@
 /* ==================================================================
-   Design tokens, skin A1 "Bìa" (frontend/prototypes/redesign-2212/a-skins/a1-bia.html).
-   Themes: dark (default, :root) · light · warm (:root[data-theme="light|warm"]).
-   theme.ts and the inline script in index.html set data-theme; keep the 3 names in sync.
+   Design tokens. Structure A1 "Bìa" (prototypes/redesign-2212), looks: prototypes/theme-worlds-2312/1-khung-cham.html.
+   Themes: Tron (default, :root) · Gothic · Victoria (:root[data-theme="gothic|victoria"]). Frames, backdrops and
+   moving parts: worlds.css. theme.ts and the inline script in index.html set data-theme; keep the names in sync.
 
    Naming (every new component uses ONLY these; never a literal colour):
      --c-*    colour roles          --sp-*  spacing (4/8 grid)   --r-*   radii
@@ -14,8 +14,10 @@
    ================================================================== */
 
 :root {
-  /* ── type ── system font = 0 bytes on iPhone (no download after a deploy, FE-P11) */
-  --font-sans: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* ── type ── each theme has its own face (worlds.css, 27 to 101 KB, only the chosen theme asks); the system face stands in until it arrives */
+  --font-system: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: "Chakra Petch", var(--font-system); --font-title: var(--font-sans); --title-scale: 1; --title-track: 0;
   --font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", "WenQuanYi Zen Hei";
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --fs-micro: 12px;     /* smallest text anywhere (tab labels, eyebrows) */
@@ -43,7 +45,7 @@
   --tap: 44px;          /* minimum touch target (FE-A05) */
 
   /* ── radii ── */
-  --r-xs: 6px; --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px;
+  --r-xs: 2px; --r-s: 3px; --r-m: 4px; --r-l: 5px; --r-xl: 6px; --r-pill: 4px;
 
   /* ── motion: transform/opacity only; durations drop to ~0 with prefers-reduced-motion ── */
   --dur-fast: 150ms; --dur-base: 250ms; --dur-slow: 400ms;
@@ -62,39 +64,32 @@
      1800 px media queries); past 2464 px of content the margin grows, so a very wide screen stays centred. */
   --gutter: max(48px, calc((100vw - 2464px) / 2));
 
-  /* ── colour: dark (default) ── */
-  --c-bg: #0b0b0d;            /* page canvas */
-  --c-surface-1: #141417;     /* cards, sheet, menu */
-  --c-surface-2: #1e1e23;     /* fields, chips, pressed rows, nested zones */
-  --c-surface-3: #292930;     /* strongest fill: tracks of sliders, selected segment base */
-  --c-ink: #f6f5f2;           /* primary text */
-  --c-ink-2: #c3c1ba;         /* secondary text */
-  --c-ink-3: #9a9892;         /* tertiary text (still AA on surface-3) */
-  --c-line: rgba(255, 255, 255, .085);
-  --c-line-2: rgba(255, 255, 255, .14);
-  --c-line-3: rgba(255, 255, 255, .24);
-  --c-accent: #9fd5c6;        /* default; useCoverAccent() overrides it on <html> from the playing cover */
-  --c-on-accent: #0b0b0d;
-  --c-danger: #ff8b7e;
-  --c-on-danger: #0b0b0d;
+  /* ── colour: Tron (default) ── */
+  --c-bg: #04070b;
+  --c-surface-1: #07131b;
+  --c-surface-2: #0e202b;
+  --c-surface-3: #16303e;
+  --c-ink: #eafaff;
+  --c-ink-2: #a9cfdb;
+  --c-ink-3: #86aab6;
+  --c-line: rgba(53, 214, 255, .16);
+  --c-line-2: rgba(53, 214, 255, .3);
+  --c-line-3: rgba(53, 214, 255, .5);
+  --c-accent: #35d6ff;
+  --c-on-accent: #04070b;
+  --c-danger: #ff8f7d;
+  --c-on-danger: #04070b;
+  --c-scrim: rgba(0, 4, 8, .72);
+  --c-glass: rgba(5, 13, 19, .93);
+  --c-tile-ring: rgba(53, 214, 255, .28);
+  --c-gloss: rgba(255, 255, 255, .06);
+  --c-skel: #0c1b25;
+  --c-skel-2: #112632;
   --c-focus: var(--c-accent);
-  --c-scrim: rgba(0, 0, 0, .6);
-  --c-glass: rgba(14, 14, 17, .86);   /* tab bar / docked search (backdrop-filter behind it) */
-  --c-tile-ring: rgba(255, 255, 255, .09);
-  --c-gloss: rgba(255, 255, 255, .07);
-  --c-skel: #1d1d22; --c-skel-2: #26262c;
-  --sh-1: 0 1px 2px rgba(0, 0, 0, .5);
-  --sh-2: 0 2px 6px rgba(0, 0, 0, .35), 0 18px 40px -12px rgba(0, 0, 0, .7);
-  --amb-wash: linear-gradient(rgba(11, 11, 13, .06), rgba(11, 11, 13, .16));
-
-  /* ── Trang chủ: each door has its own colour in every theme, like the things behind it (ink ≥ 4.5:1 on its door) ── */
-  --hub-music: #e3a94f; --hub-music-ink: #231503;
-  --hub-paper: #f7f3e9; --hub-paper-ink: #1a1814;
-  --hub-films: #10141f; --hub-films-ink: #f1f3f8; --hub-screen: #29406e; --hub-screen-2: #1a2c52; --hub-beam: rgba(93, 139, 226, .5);
-  --hub-books: #d8cdb6; --hub-books-ink: #2a2115; --hub-shelf: #6d5333;
-  --hub-comics: #f2d34b; --hub-comics-ink: #1b1700;
-  --hub-notes: #f4c6b8; --hub-notes-ink: #3a160b;
-  --hub-ai: #bfd9cd; --hub-ai-ink: #0d2b21;
+  --sh-1: 0 0 0 1px rgba(53, 214, 255, .22);
+  --sh-2: 0 0 24px -6px rgba(53, 214, 255, .35), 0 18px 40px -12px rgba(0, 0, 0, .8);
+  --amb-wash: linear-gradient(rgba(4, 7, 11, .06), rgba(4, 7, 11, .16));
+  --hub-screen: #0f3a52; --hub-screen-2: #06202c; --hub-beam: transparent; --hub-shelf: #12495c;
 
   /* ── cover colour: defaults until a cover tone is applied (coverToneStyle() sets these inline) ── */
   --cc-bg: var(--c-surface-2); --cc-fg: var(--c-ink); --cc-mu: var(--c-ink-2);
@@ -103,59 +98,67 @@
   color-scheme: dark;
 }
 
-:root[data-theme="light"] {
-  --c-bg: #f6f4f0;
-  --c-surface-1: #ffffff;
-  --c-surface-2: #ece9e3;
-  --c-surface-3: #e1ddd5;
-  --c-ink: #131316;
-  --c-ink-2: #4b4944;
-  --c-ink-3: #625f59;
-  --c-line: rgba(20, 18, 12, .09);
-  --c-line-2: rgba(20, 18, 12, .16);
-  --c-line-3: rgba(20, 18, 12, .28);
-  --c-accent: #1f5a4e;
-  --c-on-accent: #ffffff;
-  --c-danger: #b3261e;
-  --c-on-danger: #ffffff;
-  --c-scrim: rgba(20, 18, 12, .42);
-  --c-glass: rgba(246, 244, 240, .88);
-  --c-tile-ring: rgba(0, 0, 0, .07);
-  --c-gloss: rgba(255, 255, 255, .16);
-  --c-skel: #e7e3dc; --c-skel-2: #efece6;
-  --sh-1: 0 1px 2px rgba(30, 24, 10, .08);
-  --sh-2: 0 2px 6px rgba(30, 24, 10, .08), 0 18px 40px -14px rgba(30, 24, 10, .28);
-  --amb-wash: linear-gradient(rgba(246, 244, 240, .08), rgba(246, 244, 240, .2));
-  --cc-sh: rgba(30, 24, 10, .28);
-  color-scheme: light;
+/* Gothic: a cathedral at night. Stone, bone-coloured carving, candle gold. */
+:root[data-theme="gothic"] {
+  --font-sans: Alegreya, var(--font-serif); --font-title: "Grenze Gotisch", Alegreya, var(--font-serif); --title-scale: 1.12; --title-track: .005em;
+  --r-xs: 1px; --r-s: 2px; --r-m: 2px; --r-l: 3px; --r-xl: 3px; --r-pill: 3px;
+  --c-bg: #0b0809;
+  --c-surface-1: #171112;
+  --c-surface-2: #231a1a;
+  --c-surface-3: #332726;
+  --c-ink: #f1e7d8;
+  --c-ink-2: #c9b9a6;
+  --c-ink-3: #a99986;
+  --c-line: rgba(196, 174, 146, .16);
+  --c-line-2: rgba(196, 174, 146, .3);
+  --c-line-3: rgba(196, 174, 146, .48);
+  --c-accent: #e0b061;
+  --c-on-accent: #140d0b;
+  --c-danger: #ff9488;
+  --c-on-danger: #140d0b;
+  --c-scrim: rgba(4, 2, 2, .74);
+  --c-glass: rgba(17, 12, 13, .94);
+  --c-tile-ring: rgba(196, 174, 146, .3);
+  --c-gloss: rgba(255, 240, 220, .05);
+  --c-skel: #1f1717;
+  --c-skel-2: #2a2020;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .6);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .5), 0 18px 40px -12px rgba(0, 0, 0, .85);
+  --amb-wash: linear-gradient(rgba(11, 8, 9, .06), rgba(11, 8, 9, .16));
+  --cc-sh: rgba(0, 0, 0, .7);
+  --hub-screen: #2b2130; --hub-screen-2: #171112; --hub-shelf: #4a3a30;
+  color-scheme: dark;
 }
 
-/* Warm = "evening lamp": the light structure pulled toward amber paper and brown ink.
-   For the family member who reads lyrics at night and finds white paper glaring. */
-:root[data-theme="warm"] {
-  --c-bg: #f4e8d6;
-  --c-surface-1: #fcf5ea;
-  --c-surface-2: #eadcc5;
-  --c-surface-3: #dfcdb2;
-  --c-ink: #24170c;
-  --c-ink-2: #55402b;
-  --c-ink-3: #69523b;
-  --c-line: rgba(90, 55, 20, .12);
-  --c-line-2: rgba(90, 55, 20, .2);
-  --c-line-3: rgba(90, 55, 20, .32);
-  --c-accent: #763a0c;
-  --c-on-accent: #ffffff;
-  --c-danger: #982a18;
-  --c-on-danger: #ffffff;
-  --c-scrim: rgba(40, 24, 8, .45);
-  --c-glass: rgba(244, 232, 214, .9);
-  --c-tile-ring: rgba(60, 30, 0, .08);
-  --c-gloss: rgba(255, 250, 240, .18);
-  --c-skel: #eadcc6; --c-skel-2: #f1e6d4;
-  --sh-1: 0 1px 2px rgba(60, 35, 10, .1);
-  --sh-2: 0 2px 6px rgba(60, 35, 10, .1), 0 18px 40px -14px rgba(60, 35, 10, .32);
-  --amb-wash: linear-gradient(rgba(244, 232, 214, .1), rgba(244, 232, 214, .22));
-  --cc-sh: rgba(60, 35, 10, .32);
+/* Victoria: parchment on dark wood, brass and engine green. The one light theme (it replaced light and warm). */
+:root[data-theme="victoria"] {
+  --font-sans: Alegreya, var(--font-serif); --font-title: "Playfair Display", var(--font-serif); --title-scale: 1; --title-track: -.005em;
+  --r-xs: 3px; --r-s: 4px; --r-m: 5px; --r-l: 6px; --r-xl: 8px; --r-pill: 8px;
+  --c-bg: #f0dfbc;
+  --c-surface-1: #f8ecd2;
+  --c-surface-2: #e4cfa4;
+  --c-surface-3: #d8bf8e;
+  --c-ink: #2a160a;
+  --c-ink-2: #553517;
+  --c-ink-3: #5f3f1d;
+  --c-line: rgba(90, 52, 16, .2);
+  --c-line-2: rgba(90, 52, 16, .34);
+  --c-line-3: rgba(90, 52, 16, .55);
+  --c-accent: #1d4f4a;
+  --c-on-accent: #fff6e2;
+  --c-danger: #8f1a10;
+  --c-on-danger: #fff6e2;
+  --c-scrim: rgba(34, 14, 6, .6);
+  --c-glass: rgba(240, 223, 188, .95);
+  --c-tile-ring: rgba(75, 44, 11, .4);
+  --c-gloss: rgba(255, 246, 222, .2);
+  --c-skel: #e6d3ab;
+  --c-skel-2: #eedfbe;
+  --sh-1: 0 1px 2px rgba(60, 32, 8, .22);
+  --sh-2: 0 2px 6px rgba(60, 32, 8, .2), 0 18px 40px -14px rgba(60, 32, 8, .5);
+  --amb-wash: linear-gradient(rgba(240, 223, 188, .1), rgba(240, 223, 188, .22));
+  --cc-sh: rgba(60, 32, 8, .4);
+  --hub-screen: #7a3a22; --hub-screen-2: #41190f; --hub-shelf: #6d5333;
   color-scheme: light;
 }
 

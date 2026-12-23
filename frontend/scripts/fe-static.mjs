@@ -8,6 +8,7 @@
 // FE-S05  every var(--x) without a fallback is defined somewhere
 // FE-I02  vi.json and en.json have the same keys, and every t('key') exists
 // FE-I04  text shown to the user goes through t()  (existing debt: fe-static-known.json, may only shrink)
+// FE-P10  an animation that never ends moves in steps(), so it redraws a few times a second, not 60
 // FE-A16  every issue of Nhật Báo in public/bao can be opened: files there, newest first, a lead photo, links to the source
 // FE-P12  nginx.conf compresses JS and CSS
 import fs from 'node:fs'
@@ -33,6 +34,13 @@ const defined = new Set()
 for (const [f, s] of texts) for (const m of s.matchAll(f.endsWith('.css') ? /(--[\w-]+)\s*:/g : /['"`](--[\w-]+)['"`]/g)) defined.add(m[1])
 for (const [f, s] of texts) for (const m of s.matchAll(/var\(\s*(--[\w-]+)\s*\)/g))
   if (!defined.has(m[1])) fails.push(`FE-S05 ${f}:${lineAt(s, m.index)} ${m[0]} is not defined anywhere: the whole declaration is dropped`)
+
+// ── FE-P10 ── (a smooth endless loop redraws 60 times a second; whoever watches through a streamed screen gets every one)
+for (const f of css) {
+  const s = read(path.join(ROOT, f)).replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '))
+  for (const m of s.matchAll(/animation(?:-iteration-count)?\s*:[^;}]*\binfinite\b[^;}]*/g))
+    if (!/\bsteps\(/.test(m[0])) fails.push(`FE-P10 ${f}:${lineAt(s, m.index)} endless animation without steps(): give it an end, or steps() when it shows that something is running`)
+}
 
 // ── FE-I02 + FE-I04 ──
 const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' ? flat(v, p + k + '.') : [p + k])

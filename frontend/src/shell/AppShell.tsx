@@ -5,7 +5,7 @@ import { usePlayer } from '../PlayerContext'
 import { useBgSounds } from '../BgSoundsContext'
 import { useScrollRestoration } from '../useScrollRestoration'
 import { ROUTES, isRoute } from '../routes'
-import { Icon, IconButton, Sheet, useCoverAccent } from '../ui'
+import { Icon, IconButton, Sheet } from '../ui'
 import NowPlaying from '../nowplaying/NowPlaying'
 import { NpQueue } from '../nowplaying/NpQueue'
 import { RoomBar, RoomTabs } from './RoomBar'
@@ -35,7 +35,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
   useScrollRestoration(mainRef)
   const { track, npoOpen, queueOpen, setQueueOpen, playbackError, setPlaybackError } = usePlayer()
   const bg = useBgSounds()
-  useCoverAccent(track?.album_id || null)   // accent of the whole app follows the playing cover
   const { pathname } = useLocation()
   const onSearch = isRoute(pathname, ROUTES.search)
   const searchRef = useRef<SearchFieldHandle>(null)
@@ -47,7 +46,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const phoneTabs = !desktop && room && room.pages.length > 1 && room.pages.some(p => isRoute(pathname, p.to))
 
   return (
-    <div className="app-shell" data-mini={mini ? '' : undefined} data-search={onSearch ? '' : undefined} data-bar={track ? '' : undefined} data-dock={tabs ? 'tabs' : homeBtn ? 'home' : undefined}>
+    <div className="app-shell" data-mini={mini ? '' : undefined} data-search={onSearch ? '' : undefined} data-home={atHome ? '' : undefined} data-bar={track ? '' : undefined} data-dock={tabs ? 'tabs' : homeBtn ? 'home' : undefined}>
       {desktop && !atHome && <RoomBar room={room} />}
       <main className="app-main" ref={mainRef}>{phoneTabs && <RoomTabs room={room} />}{children}</main>
       {/* mounted per layout (not just hidden) so a hidden lazy cover never waits forever */}
