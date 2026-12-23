@@ -8,7 +8,7 @@
 //   fg on bg/g1/g2 ≥ 7:1, mu on them ≥ 4.5:1, page ink-2 on the page ambient ≥ 4.5:1.
 // Ported from prototypes/redesign-2212/a-skins/a1-bia.html (toneOf, governed, setAccent, cover()).
 
-export type ThemeName = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'noir'
+export type ThemeName = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'noir'
 export type Hex = string
 
 export type CoverTone = {
@@ -32,6 +32,7 @@ export const THEMES: Record<ThemeName, {
   dune: { mode: 'light', bg: '#e6bf8a', surface2: '#dcb27a', ink: '#24120a', ink2: '#4c2a12', toneInk: '#1c1008', toward: '#ffe9c4', accentToward: '#0a1c40', limits: { page: 0.52, npo: 0.5 } },
   neomorphism: { mode: 'light', bg: '#e4e9f1', surface2: '#dbe2ec', ink: '#1b2336', ink2: '#414c64', toneInk: '#141b2b', toward: '#ffffff', accentToward: '#101a2e', limits: { page: 0.6, npo: 0.5 } },
   wuxia: { mode: 'light', bg: '#dde7df', surface2: '#cfdcd2', ink: '#10211d', ink2: '#324640', toneInk: '#0c1a17', toward: '#f4f8ef', accentToward: '#07282f', limits: { page: 0.55, npo: 0.5 } },
+  gta5: { mode: 'dark', bg: '#101214', surface2: '#25292d', ink: '#ffffff', ink2: '#c6cbd0', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   noir: { mode: 'dark', bg: '#0b0b0d', surface2: '#1e1e23', ink: '#f6f5f2', ink2: '#c3c1ba', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   victoria: { mode: 'light', bg: '#f0dfbc', surface2: '#e4cfa4', ink: '#2a160a', ink2: '#553517', toneInk: '#1c1209', toward: '#fff3da', accentToward: '#1c1006', limits: { page: 0.6, npo: 0.5 } },
 }

@@ -28,6 +28,7 @@
 :root[data-theme="cyberpunk"] { --frame: url(./worlds/c-frame.svg); --frame-w: 34px; --frame-in: 4px; --crest: url(./worlds/c-crest.svg); --crest-w: 62px; --crest-y: 2px; --crest-x: 24%; --fine: inset 0 0 0 1px rgba(247, 225, 30, .6); --bar-edge: repeating-linear-gradient(-45deg, #f7e11e 0 9px, #0b0910 9px 18px); --bar-edge-h: 6px; }
 :root[data-theme="dune"] { --frame: url(./worlds/d-frame.svg); --frame-w: 40px; --frame-in: 10px; --orn: url(./worlds/d-orn.svg); --crest: url(./worlds/d-crest.svg); --crest-w: 76px; --crest-y: 5px; --fine: inset 0 0 0 1px #5a3115, inset 0 0 0 3px #c48a4c; --bar-edge: repeating-linear-gradient(90deg, #5a3115 0 2px, transparent 2px 46px), linear-gradient(#e9b877 1px, #b87c40 1px 5px, #5a3115 5px); --bar-edge-h: 7px; }
 :root[data-theme="wuxia"] { --frame: url(./worlds/w-frame.svg); --frame-w: 40px; --frame-in: 14px; --paper-top: 18px; --crest: url(./worlds/w-crest.svg); --crest-w: 96px; --crest-x: 86%; --crest-y: 8px; --fine: inset 0 0 0 1px rgba(18, 52, 49, .55); --bar-edge: linear-gradient(#2c6a6b 3px, #d9c07a 3px 4px, transparent 4px); --bar-edge-h: 4px; }
+:root[data-theme="gta5"] { --frame: url(./worlds/s-frame.svg); --frame-w: 30px; --frame-in: 9px; --orn: none; --crest: url(./worlds/s-star.svg); --plate: #0b0c0e; --fine: inset 0 0 0 1px rgba(255, 255, 255, .4); --bar-edge: linear-gradient(90deg, #5fae5a 50%, #0b0c0e 50% calc(50% + 3px), #58a3cc calc(50% + 3px) 75%, #0b0c0e 75% calc(75% + 3px), #e2bd45 calc(75% + 3px)); --bar-edge-h: 4px; }
 @media (max-width: 899px) { :root { --frame-w: 20px; --frame-in: 4px; --crest-w: 52px; --crest-y: 2px; } :root[data-theme="gothic"] { --frame-w: 27px; --frame-in: 9px; --crest-w: 52px; --crest-y: 3px; } :root[data-theme="victoria"] { --frame-w: 26px; --frame-in: 8px; --crest-w: 52px; --crest-y: 4px; } :root[data-theme="cyberpunk"] { --frame-w: 26px; --frame-in: 3px; --crest-w: 46px; } :root[data-theme="dune"] { --frame-w: 27px; --frame-in: 7px; --crest-w: 50px; --crest-y: 3px; --title-track: .07em; } :root[data-theme="wuxia"] { --frame-w: 27px; --frame-in: 9px; --paper-top: 13px; --crest-w: 64px; --crest-y: 5px; } }
 
 /* sheets and dialogs scroll inside, so their frame is a real border */
@@ -44,12 +45,15 @@
 :root[data-theme="cyberpunk"] .app-shell::before { background: linear-gradient(rgba(11, 9, 16, .93), rgba(11, 9, 16, .93)), url(./worlds/c-bg.svg) center / cover; }
 :root[data-theme="dune"] .app-shell::before { background: linear-gradient(rgba(230, 191, 138, .88), rgba(230, 191, 138, .88)), url(./worlds/d-bg.svg) center / cover; }
 :root[data-theme="wuxia"] .app-shell::before { background: linear-gradient(rgba(221, 231, 223, .92), rgba(221, 231, 223, .94)), url(./worlds/w-bg.svg) center / cover; }
+:root[data-theme="gta5"] .app-shell::before { background: linear-gradient(rgba(16, 18, 20, .88), rgba(16, 18, 20, .94)), url(./worlds/s-bg.svg) center / cover; }
 :root:not([data-theme="noir"]) .app-shell[data-home]::before { background: url(./worlds/t-bg.svg) center / cover; }
 :root[data-theme="gothic"] .app-shell[data-home]::before { background: url(./worlds/g-hall.svg) center / cover; }
 :root[data-theme="victoria"] .app-shell[data-home]::before { background: radial-gradient(90% 70% at 50% 0, rgba(255, 178, 92, .26), transparent 70%), radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(24, 6, 2, .6)), url(./worlds/v-wall.svg) center top / 200px; }
 :root[data-theme="cyberpunk"] .app-shell[data-home]::before { background: repeating-linear-gradient(rgba(11, 9, 16, .28) 0 1px, transparent 1px 3px), url(./worlds/c-bg.svg) center / cover; }
 :root[data-theme="dune"] .app-shell[data-home]::before { background: url(./worlds/d-bg.svg) center / cover; }
 :root[data-theme="wuxia"] .app-shell[data-home]::before { background: radial-gradient(420px 110px at 130px 34px, rgba(233, 240, 230, .97) 35%, rgba(233, 240, 230, 0)), url(./worlds/w-bg.svg) center / cover; }
+:root[data-theme="gta5"] .app-shell[data-home]::before { background: url(./worlds/s-bg.svg) center / cover; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { :root[data-theme="gta5"] .app-shell[data-home]::before { background-size: max(100vw, 217vh) auto; background-position: 50% 70%; } }   /* the sign on the hill stands above the doors */
 :root:not([data-theme="noir"]) .mu-hero { background: linear-gradient(to bottom, var(--cc-bg) 0, var(--cc-bg) calc(100% - 40px), transparent 100%); }
 
 /* ── bars ── room bar, player and phone dock belong to the theme, not to the cover that plays */
@@ -103,6 +107,11 @@
 :root[data-theme="wuxia"] .home-top h1 { position: relative; isolation: isolate; flex: 0 1 auto; margin-right: auto; }
 :root[data-theme="wuxia"] .home-top h1::after { content: ""; position: absolute; z-index: -1; left: -8px; right: -34px; bottom: -.16em; height: .42em; background: url(./worlds/w-stroke.svg) 0 / 100% 100% no-repeat; pointer-events: none; animation: w-brush .9s .25s cubic-bezier(.6, 0, .2, 1) backwards; }
 @keyframes w-brush { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* GTA 5: five stars blink beside the greeting when the page opens, then they are off */
+:root[data-theme="gta5"] .home::before { content: none; }
+:root[data-theme="gta5"] .home-top h1 { position: relative; flex: 0 1 auto; margin-right: auto; }
+:root[data-theme="gta5"] .home-top h1::after { content: ""; position: absolute; left: calc(100% + 18px); top: 50%; width: 120px; height: 24px; margin-top: -12px; background: url(./worlds/s-star.svg) 0 / contain no-repeat; opacity: 0; pointer-events: none; animation: w-wanted 3s steps(1); }
+@keyframes w-wanted { 0%, 34%, 68% { opacity: 1; } 17%, 51%, 90%, 100% { opacity: 0; } }
 /* Gothic: the light from the rose window sways once */
 :root[data-theme="gothic"] .home::before { top: 18%; left: 28%; width: 44%; height: 82%; opacity: .7; background: linear-gradient(rgba(226, 178, 122, .22), transparent 75%); box-shadow: none; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: w-sway 5s ease-in-out both; }
 @keyframes w-sway { 0% { transform: rotate(-9deg); } 60% { transform: rotate(6deg); } 100% { transform: none; } }
@@ -144,6 +153,16 @@
 :root[data-theme="wuxia"] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { background-clip: padding-box; }   /* no strip of paper outside the silk */
 :root[data-theme="wuxia"] .hub-paper .hub-crest { display: none; }   /* the tassel would hang over the paper's name */
 @media (max-width: 899px) { :root[data-theme="wuxia"] .home-tile.hub-paper .hub-name { font-size: min(15.5px, 4vw); letter-spacing: -.02em; white-space: nowrap; } }
+/* poster lettering: white, heavy, a black line around it */
+:root[data-theme="gta5"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 900; }
+:root[data-theme="gta5"] :is(.home-top h1, .ui-h1, .ui-ph-title) { -webkit-text-stroke: 5px #0b0c0e; paint-order: stroke fill; }
+:root[data-theme="gta5"] .home-tile { align-items: flex-start; text-align: left; }
+:root[data-theme="gta5"] .home-tile:not(.hub-paper) { padding-left: calc(var(--d-in) + 12px); }
+:root[data-theme="gta5"] .home-tile.hub-paper .hub-name { font-family: var(--font-title); font-size: clamp(18px, 1.7vw, 32px); }
+:root[data-theme="gta5"] .home-tile .hub-crest { left: auto; right: calc(var(--d-in) + 6px); top: calc(var(--d-in) + 6px); width: 110px; aspect-ratio: 5; transform: none; clip-path: inset(0 100% 0 0); }
+:root[data-theme="gta5"] .hub-paper .hub-crest { display: none; }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="gta5"] .home-tile.hub-paper .hub-name { font-size: clamp(22px, 2.8vw, 42px); } }
+@media (max-width: 899px) { :root[data-theme="gta5"] .home-tile.hub-paper .hub-name { font-size: min(13px, 3.25vw); letter-spacing: -.045em; white-space: nowrap; } :root[data-theme="gta5"] .home-tile:not(.hub-paper) { padding-left: calc(var(--d-in) + 7px); } }
 @media (max-width: 899px) { :root[data-theme="dune"] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; } :root[data-theme="dune"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
 :root[data-theme="dune"] .hub-name { margin-right: calc(var(--title-track) * -1); }   /* the space after the last letter pushed the word off centre */
 :root:not([data-theme]) .home-tile { --cut: calc(var(--frame-w) * .72); background: linear-gradient(135deg, transparent var(--cut), var(--plate) 0) 0 0 / 51% 51% no-repeat, linear-gradient(225deg, transparent var(--cut), var(--plate) 0) 100% 0 / 51% 51% no-repeat, linear-gradient(45deg, transparent var(--cut), var(--plate) 0) 0 100% / 51% 51% no-repeat, linear-gradient(315deg, transparent var(--cut), var(--plate) 0) 100% 100% / 51% 51% no-repeat; }
@@ -175,6 +194,7 @@
 :root[data-theme="wuxia"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.75) contrast(.84); }
 :root[data-theme="wuxia"] .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(170deg, #8a9f92, #45635d); mix-blend-mode: color; }
 :root[data-theme="wuxia"] .hub-screen img { filter: saturate(.86); }
+:root[data-theme="gta5"] .hub-pic { filter: saturate(1.25) contrast(1.16); }
 :root[data-theme="dune"] .hub-screen img { filter: sepia(.28) saturate(1.05); }
 /* pointing at a door: its frame lights up and the picture comes a little closer */
 @media (hover: hover) {
@@ -185,6 +205,10 @@
   :root:not([data-theme]) .home-tile:hover::after { filter: drop-shadow(0 0 7px rgba(53, 214, 255, .75)); }
   :root:not([data-theme="noir"]) .home-tile:hover .hub-art :is(.hub-pic, .hub-screen, .hub-covers) { transform: scale(1.035); }
   :root:not([data-theme="noir"]) .home-tile:hover .hub-name { color: var(--c-hover, var(--c-accent)); }
+  /* the door that is pointed at is the chosen line of the menu: white, and the stars come on one by one */
+  :root[data-theme="gta5"] .home-tile:hover { --c-hover: #0b0c0e; --c-ink-2: #3a3f44; --c-ink: #0b0c0e; --paper-ink: #0b0c0e; --plate: #ffffff; color: #0b0c0e; }
+  :root[data-theme="gta5"] .home-tile:hover .hub-crest { clip-path: inset(0); transition: clip-path .6s steps(5, end); }
+  :root[data-theme="gta5"] .home-tile:hover::after { filter: none; }
   :root[data-theme="cyberpunk"] .home-tile:hover { --plate: #f7e11e; --c-hover: #0b0910; --c-ink-2: #0b0910; color: #0b0910; }
   :root[data-theme="cyberpunk"] .home-tile.hub-paper:hover { --plate: var(--c-surface-1); --c-hover: #ff5fa4; --c-ink-2: #cdc4d6; color: var(--c-ink); }
 }

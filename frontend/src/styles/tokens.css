@@ -1,6 +1,6 @@
 /* ==================================================================
    Design tokens. Structure A1 "Bìa" (prototypes/redesign-2212), looks: prototypes/theme-worlds-2312/1-khung-cham.html.
-   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|noir"]). Frames, backdrops and
+   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|gta5|noir"]). Frames, backdrops and
    moving parts: worlds.css. theme.ts and the inline script in index.html set data-theme; keep the names in sync.
 
    Naming (every new component uses ONLY these; never a literal colour):
@@ -288,6 +288,38 @@
   --cc-sh: rgba(16, 46, 40, .4);
   --hub-screen: #3f756f; --hub-screen-2: #123431; --hub-shelf: #6b3a28;
   color-scheme: light;
+}
+
+/* GTA 5: the black, flat menu of the game over a sunset city; what is chosen turns white, money is green. */
+:root[data-theme="gta5"] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: -.03em;
+  --r-xs: 0; --r-s: 1px; --r-m: 2px; --r-l: 2px; --r-xl: 2px; --r-pill: 2px;
+  --c-bg: #101214;
+  --c-surface-1: #191c1f;
+  --c-surface-2: #25292d;
+  --c-surface-3: #32373c;
+  --c-ink: #ffffff;
+  --c-ink-2: #c6cbd0;
+  --c-ink-3: #b2b8be;
+  --c-line: rgba(255, 255, 255, .12);
+  --c-line-2: rgba(255, 255, 255, .24);
+  --c-line-3: rgba(255, 255, 255, .5);
+  --c-accent: #85d67c;
+  --c-on-accent: #07210a;
+  --c-danger: #ff8f85;
+  --c-on-danger: #2a0603;
+  --c-scrim: rgba(0, 0, 0, .7);
+  --c-glass: rgba(16, 18, 20, .95);
+  --c-tile-ring: rgba(255, 255, 255, .16);
+  --c-gloss: rgba(255, 255, 255, .06);
+  --c-skel: #1f2327;
+  --c-skel-2: #2a2f34;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .6);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .5), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(16, 18, 20, .06), rgba(16, 18, 20, .16));
+  --cc-sh: rgba(0, 0, 0, .6);
+  --hub-screen: #8a3468; --hub-screen-2: #35205c; --hub-shelf: #5a2a6b;
+  color-scheme: dark;
 }
 
 /* Noir: the first dark look of the app, kept as it was: system type, round corners, no carving; colour comes from the

@@ -1787,3 +1787,11 @@
 - Khung Gothic và Victoria hết vạch trắng: thanh khung kéo giãn, hoa văn lặp nằm ở tấm riêng.
 - Sửa phép kiểm: màu cửa đọc từ `--plate`; FE-A16 và FE-P10 không còn báo sai khi máy nặng tải.
 - `gate.sh` đạt. Bản trước ở tag `:rollback` (sha256:3a4dec5b). Chưa thử iPhone thật. Xem [[231226-theme-worlds-fe]].
+
+## 2026-12-23 — deploy — Dune, Neomorphism, Wuxia, GTA 5, tên phòng chỉ còn chữ
+
+- Bốn giao diện mới, hình tự vẽ bằng `frontend/scripts/worlds-art.py`. Neomorphism không khung, nằm ở `frontend/src/styles/neomorphism.css`, màu nhấn theo bìa đang phát.
+- Tùy chỉnh chỉ bày 6 giao diện, luôn có cái đang dùng; còn lại nằm sau nút "Xem cả … giao diện" (FE-A13 kiểm).
+- Tên phòng lật thành Trang chủ nay chỉ là chữ, không thẻ, cùng dòng với các tab, lệch không quá 1 px (FE-A19 kiểm).
+- Trang Bài hát: bốn nút sắp xếp rời gộp thành một thanh chọn; hàng bài thẳng với tên trang.
+- Dune, Neomorphism, Wuxia lên app trước (commit 4a9a2d3), GTA 5 lên sau. Mỗi lần đều qua `gate.sh`. Chưa thử iPhone thật. Xem [[231226-theme-worlds-fe]].

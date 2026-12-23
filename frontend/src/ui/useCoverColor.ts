@@ -8,7 +8,7 @@ import { toneFor, gridFromPixels, type CoverTone, type Hex, type ThemeName } fro
 // ── current theme as a React value (theme.ts writes data-theme on <html>) ──
 const readTheme = (): ThemeName => {
   const t = document.documentElement.getAttribute('data-theme')
-  return t === 'gothic' || t === 'victoria' || t === 'cyberpunk' || t === 'dune' || t === 'neomorphism' || t === 'wuxia' || t === 'noir' ? t : 'tron'
+  return t === 'gothic' || t === 'victoria' || t === 'cyberpunk' || t === 'dune' || t === 'neomorphism' || t === 'wuxia' || t === 'gta5' || t === 'noir' ? t : 'tron'
 }
 const themeListeners = new Set<() => void>()
 let themeObserver: MutationObserver | null = null
@@ -20,7 +20,7 @@ function subscribeTheme(fn: () => void) {
   }
   return () => { themeListeners.delete(fn); if (!themeListeners.size) { themeObserver?.disconnect(); themeObserver = null } }
 }
-/** 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'noir', re-renders when the theme changes. */
+/** 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'noir', re-renders when the theme changes. */
 export const useThemeName = (): ThemeName => useSyncExternalStore(subscribeTheme, readTheme, () => 'tron')
 
 // ── grid cache: memory + localStorage (bounded, oldest out first) ──

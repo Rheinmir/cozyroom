@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchLastfmStatus, type LastfmStatus } from '../api'
 import { API } from '../endpoints'
-import { setTheme, THEMES, type Theme } from '../theme'
+import { setTheme, themeName, THEMES, type Theme } from '../theme'
 import { setLanguage, type Lang } from '../i18n/i18n'
 import { useBgSounds } from '../BgSoundsContext'
 import { Button, Chip, Icon, Segmented, useThemeName } from '../ui'
@@ -12,7 +12,7 @@ import './Settings.css'
 
 // Settings as small pieces: Trang chủ shows them all in the sheet behind "Tùy chỉnh".
 
-/** Tron · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · Noir (theme.ts), each with a small picture of itself. */
+/** Tron · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Noir (theme.ts), each with a small picture of itself. */
 export function ThemeGrid({ list = THEMES }: { list?: Theme[] }) {
   const { t } = useTranslation()
   const theme = useThemeName()
@@ -20,7 +20,7 @@ export function ThemeGrid({ list = THEMES }: { list?: Theme[] }) {
     <div role="group" aria-label={t('settings.theme')} className="set-themes">
       {list.map(n => (
         <button key={n} type="button" className="set-theme" data-look={n} aria-pressed={n === theme} onClick={() => setTheme(n)}>
-          <i aria-hidden="true" /><span>{n[0].toUpperCase() + n.slice(1)}</span>
+          <i aria-hidden="true" /><span>{themeName(n)}</span>
         </button>
       ))}
     </div>

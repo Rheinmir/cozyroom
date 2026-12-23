@@ -2,8 +2,8 @@
    Why: the family reads these on a phone outdoors and on a dim laptop, so every mark must stand out
    from the card it sits on (non-text contrast ≥ 3:1, WCAG 1.4.11) in all three themes, and identity
    must survive colour-blindness (adjacent slots ΔE ≥ 8 deutan/protan/tritan).
-   Validated with the dataviz validator: dark slots vs --c-surface-1 of Tron #07131b, Gothic #171112, Cyberpunk #15111c and Noir #141417; light slots vs
-   Victoria #f8ecd2, Dune #f0d9b0 Neomorphism #e4e9f1 and Wuxia #f0f4ea: lightness band, chroma floor, CVD, normal-vision floor, 3:1.
+   Validated with the dataviz validator: dark slots vs --c-surface-1 of Tron #07131b, Gothic #171112, Cyberpunk #15111c, GTA 5 #191c1f and Noir #141417; light slots vs
+   Victoria #f8ecd2, Dune #f0d9b0, Neomorphism #e4e9f1 and Wuxia #f0f4ea: lightness band, chroma floor, CVD, normal-vision floor, 3:1.
    Text never wears a series colour: ticks, legends and labels use --c-ink-2 (≥ 6:1). */
 :root {
   --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05;

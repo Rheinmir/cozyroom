@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -164,6 +164,42 @@ b+='<rect y="760" width="1920" height="320" fill="url(#l)"/>'+''.join(f'<path d=
 b+='<g transform="translate(900 960)"><path d="M-92 2Q0 30 104 -8Q70 30 0 30T-92 2Z" fill="#10231f"/><path d="M8 14L16 -34Q22 -48 30 -34L36 12Z" fill="#1c3b36"/><path d="M4 -36L24 -54L44 -36Z" fill="#10231f"/><path d="M40 -66L58 40" stroke="#10231f" stroke-width="3"/></g>'
 b+=''.join(f'<path d="M{x-24*k} {y-6*k}Q{x-10*k} {y-15*k} {x} {y}Q{x+10*k} {y-16*k} {x+26*k} {y-9*k}Q{x+9*k} {y-7*k} {x+3*k} {y+5*k}L{x-3*k} {y+4*k}Q{x-9*k} {y-6*k} {x-24*k} {y-6*k}Z" fill="#17322d"/>' for x,y,k in ((930,64,1),(990,92,.8),(1046,70,.66),(880,104,.6)))
 svg('w-bg',1920,1080,b,gr+'<linearGradient id="s" x2="0" y2="1"><stop stop-color="#e9f0e6"/><stop offset=".6" stop-color="#dbe7de"/><stop offset="1" stop-color="#c3d6cc"/></linearGradient><linearGradient id="m" x2="0" y2="1"><stop stop-color="#e6efe5" stop-opacity="0"/><stop offset=".55" stop-color="#e6efe5" stop-opacity=".85"/><stop offset="1" stop-color="#e6efe5" stop-opacity="0"/></linearGradient><linearGradient id="l" x2="0" y2="1"><stop stop-color="#d2e1d8" stop-opacity="0"/><stop offset=".35" stop-color="#cfdfd6"/><stop offset="1" stop-color="#a9c6bc"/></linearGradient>','preserveAspectRatio="xMidYMid slice"')
+# GTA 5: a door is a panel of a comic poster, black with one white line; five stars; a sunset city we drew ourselves
+svg('s-frame',300,300,'<path d="M0 0H300V300H0ZM32 32V268H268V32Z" fill="#0b0c0e" fill-rule="evenodd"/><path d="M19 19H281V281H19Z" fill="none" stroke="#fff" stroke-width="6"/>')
+star=lambda x,y,r:''.join(('M' if i==0 else 'L')+f'{f(x+(r if i%2==0 else r*.44)*math.sin(i*math.pi/5))} {f(y-(r if i%2==0 else r*.44)*math.cos(i*math.pi/5))}' for i in range(10))+'Z'
+svg('s-star',150,30,f'<path d="{"".join(star(15+i*30,16,12) for i in range(5))}" fill="#fff" stroke="#0b0c0e" stroke-width="3.4" stroke-linejoin="round" paint-order="stroke"/>','','width="150" height="30"')
+random.seed(5); INK='#160d22'
+b=''.join(f'<rect y="{y}" width="1920" height="{h+2}" fill="{c}"/>' for y,h,c in ((0,120,'#35205c'),(120,90,'#5a2a6b'),(210,84,'#8a3468'),(294,76,'#bf4459'),(370,70,'#e4603f'),(440,66,'#f5853c'),(506,64,'#ffab4a'),(570,120,'#ffc968')))
+b+='<circle cx="470" cy="452" r="150" fill="#ffd97a"/><circle cx="470" cy="452" r="118" fill="#fff0b8"/>'
+b+=''.join(f'<path d="M{x} {y}h{w}q14 0 14 9t-14 9H{x-30}q-14 0-14-9t14-9z" fill="{c}"/>' for x,y,w,c in ((60,196,330,'#c1486a'),(250,236,420,'#e06a58'),(1240,182,360,'#b03f6c'),(1420,226,430,'#dc6258'),(1130,300,240,'#f08a52'),(20,330,250,'#f49a55')))
+# the hill with its sign: letters stand on the slope, each on two posts
+hill=[(300,640),(430,520),(560,392),(660,250),(742,150),(820,104),(960,88),(1096,100),(1180,146),(1268,240),(1380,366),(1520,500),(1700,640)]
+b+=f'<path d="M260 700L{"L".join(f"{x} {y}" for x,y in hill)}L1760 700Z" fill="#7a3a52" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>'
+b+='<path d="M960 88L1096 100L1180 146L1268 240L1380 366L1520 500L1700 640L1760 700H1180C1120 560 1140 420 1050 300S980 160 960 88ZM660 250L742 150L770 210L716 330L742 430L640 560L560 700H420L560 392Z" fill="#54284a"/><path d="M820 104L960 88L930 150L880 190L900 260L820 330L790 250L812 190Z" fill="#b0584f"/>'
+G={'C':'M34 10Q18 -4 8 12V44Q16 60 34 46','O':'M8 14Q20 -4 32 14V42Q20 60 8 42Z','Z':'M6 4H34L6 52H34','Y':'M5 4L20 28L35 4M20 28V52','R':'M8 52V4H24Q36 6 33 18Q30 28 10 28M20 28L35 52','M':'M4 52V4L20 32L36 4V52'}
+LT=''.join(f'<g transform="translate({f(734+i*56)} {f([164,154,147,143,142,146,153,163][i])}) rotate({(-9,-7,-4,-1,2,5,8,10)[i]})"><path d="M10 50v26M32 50v26" stroke="{INK}" stroke-width="4"/>%s</g>'%''.join(f'<path d="{G[c]}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linejoin="miter"/>' for col,w in ((INK,17),('#fff8ea',9.5))) for i,c in enumerate('COZYROOM'))
+b+=LT+f'<rect y="690" width="1920" height="220" fill="#4a2350"/><path d="M0 700H1920" stroke="{INK}" stroke-width="7"/>'+f'<path d="M958 88V22M948 88L958 40L968 88M951 62H965" fill="none" stroke="{INK}" stroke-width="4"/><circle cx="958" cy="20" r="5" fill="#ff4a3d"/>'
+def tower2(x,w,h,c,lit,top=0): # a block of flats, its right side in shadow, some windows lit
+    y=760-h; s=f'<path d="M{x} 780V{y}'+(f'L{x+w/2:.0f} {y-top}' if top else '')+f'H{x+w}V780Z" fill="{c}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/><path d="M{x+w*.62:.0f} {y+4}H{x+w-3}V780H{x+w*.62:.0f}Z" fill="{INK}" opacity=".34"/>'
+    return s+'<path d="'+''.join(f'M{x+12+i*17} {y+18+j*24}h8v12h-8z' for i in range(int((w-18)//17)) for j in range(int((h-30)//24)) if random.random()<lit)+'" fill="#ffd97a"/>'
+for x,w,h,tp in ((40,96,190,0),(130,120,260,0),(262,84,330,0),(344,110,410,46),(470,92,300,0),(566,120,236,0),(1230,110,214,0),(1336,96,300,0),(1440,124,380,0),(1560,92,454,40),(1662,120,322,0),(1790,130,240,0)): b+=tower2(x,w,h,random.choice(('#5b2a55','#4a2350','#6b3154')),.34,tp)
+# the freeway on its pillars, one car running
+b+=f'<path d="M0 800Q960 716 1920 800V864Q960 780 0 864Z" fill="#2a1a35" stroke="{INK}" stroke-width="7"/><path d="M0 816Q960 732 1920 816" fill="none" stroke="#ffc968" stroke-width="5" stroke-dasharray="46 34"/>'+''.join(f'<path d="M{x} {y}h54v260h-54z" fill="#22142e" stroke="{INK}" stroke-width="6"/>' for x,y in ((180,850),(620,808),(1240,808),(1690,850)))
+b+=f'<g transform="translate(842 690)"><path d="M0 62Q4 40 34 36L74 32Q98 2 130 2H172Q200 4 216 34L250 40Q264 46 262 66H0Z" fill="#e23b32" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/><path d="M88 32Q104 12 130 12H138V34ZM148 12H170Q190 14 200 34H148Z" fill="#9fdcf0" stroke="{INK}" stroke-width="4"/><path d="M250 48h11v8h-12zM2 52h12v7H1z" fill="#fff0b8"/><path d="M262 50L420 30V84L262 60Z" fill="#fff0b8" opacity=".4"/>'+''.join(f'<circle cx="{x}" cy="66" r="21" fill="{INK}"/><circle cx="{x}" cy="66" r="9" fill="#cfd3d8"/>' for x in (54,204))+'</g>'
+b+='<rect y="900" width="1920" height="180" fill="#1b1026"/><path d="M0 900H1920V914H0Z" fill="#3d2450"/>'
+def palm(x,y,h,k,lean): # trunk with rings, seven fronds cut like saws
+    X,Y=x+lean,y-h; s=f'<path d="M{x} {y}Q{f(x+lean*.2)} {f(y-h*.55)} {X} {Y}" fill="none" stroke="{INK}" stroke-width="{f(17*k)}"/>'
+    for a,l in ((-168,150),(-140,150),(-112,118),(-70,118),(-40,150),(-12,150),(20,116),(160,116)):
+        r=math.radians(a); L=l*k; dx,dy=math.cos(r),math.sin(r); ex,ey=X+dx*L,Y+dy*L+L*.42; cx,cy=X+dx*L*.6,Y+dy*L*.95-L*.12
+        up=[];dn=[]
+        for i in range(8):
+            u=i/8; px=(1-u)**2*X+2*u*(1-u)*cx+u*u*ex; py=(1-u)**2*Y+2*u*(1-u)*cy+u*u*ey; up.append((px,py-5*k)); g=(26*math.sin(math.pi*min(1,u+.12))+5)*k; dn+=[(px+dx*5*k,py+g),(px+dx*13*k,py+g*.34)]
+        s+=f'<path d="{P(up+[(ex,ey)]+dn[::-1],1)}" fill="{INK}"/>'
+    return s
+b+=palm(590,1080,960,1,-40)+palm(1360,1080,900,.9,36)+palm(1500,1080,1010,1.06,50)+palm(400,1080,700,.86,-20)+palm(1830,1080,860,1,-30)+palm(60,1080,640,.9,24)
+# the helicopter that looks for somebody
+b+=f'<g transform="translate(1130 34)"><path d="M26 34L-150 330H40Z" fill="#fff0b8" opacity=".2"/><path d="M0 22Q2 2 34 2H56Q70 4 76 16L148 12L156 -2L164 0L160 22L76 30Q66 40 40 40Q6 40 0 22Z" fill="{INK}"/><path d="M6 20Q10 8 28 8V24H6Z" fill="#9fdcf0"/><path d="M-46 -8H126M40 2V-8" stroke="{INK}" stroke-width="4"/><path d="M4 50H72M20 40V50M54 40V50" stroke="{INK}" stroke-width="4"/><circle cx="24" cy="38" r="5" fill="#fff0b8"/></g>'
+svg('s-bg',1920,1080,b,'','preserveAspectRatio="xMidYMid slice"')
 svg('c-crest',120,60,f'<path d="M4 14H104L116 26V46H4Z" fill="{Y}"/>'+''.join(f'<path d="M{x} 20V40" stroke="{K}" stroke-width="{w}"/>' for x,w in ((14,4),(20,2),(26,5),(33,2),(38,2),(44,5),(51,3),(57,2),(63,5),(70,2)))+f'<path d="M80 24H104M80 31H98M80 38H104" stroke="{K}" stroke-width="3"/>','',CREST)
 svg('v-crest',120,60,f'<path d="{leaf(40,33,math.pi+.12,36,8)}{leaf(42,29,math.pi+.5,26,7)}{leaf(42,38,math.pi-.3,24,6)}{leaf(80,33,-.12,36,8)}{leaf(78,29,-.5,26,7)}{leaf(78,38,.3,24,6)}" fill="{B1}" stroke="#4b2c0b" stroke-width="1.8"/><ellipse cx="60" cy="32" rx="25" ry="19" fill="#4b2c0b"/><ellipse cx="60" cy="32" rx="23" ry="17" fill="url(#b)"/><ellipse cx="60" cy="32" rx="16.5" ry="11.5" fill="#7d2418" stroke="#4b2c0b" stroke-width="2"/><path d="M50 27Q60 21 70 27" fill="none" stroke="#f3b79a" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>',BR,CREST)
 # ── arch heads: 200x190, opening left transparent ──

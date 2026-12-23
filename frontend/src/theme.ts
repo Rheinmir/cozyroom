@@ -1,7 +1,9 @@
 // App theme: 'tron' is the :root default, the others are :root[data-theme="..."] in styles/tokens.css + worlds.css.
 // The saved choice is applied before first paint by the inline script in index.html (keep both lists in sync).
-export type Theme = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'noir'
-export const THEMES: Theme[] = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'noir']
+export type Theme = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'noir'
+export const THEMES: Theme[] = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'gta5', 'noir']
+/** The name on its card: a proper name, the same in every language. */
+export const themeName = (t: Theme) => t === 'gta5' ? 'GTA 5' : t[0].toUpperCase() + t.slice(1)
 const KEY = 'cozyroom-theme'
 /** Choices saved before 23/12/2026: dark lives on as Noir, light and warm became Victoria. */
 const OLD: Record<string, Theme> = { dark: 'noir', light: 'victoria', warm: 'victoria' }
