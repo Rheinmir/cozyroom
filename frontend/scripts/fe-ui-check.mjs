@@ -72,6 +72,14 @@ const API = [
   [/^\/lyrics\/tc_\w+$/, () => ({ cached: true, sources: [], results: [{ source: 'lrclib', plain: LINES.join('\n'), synced: LINES.map((text, i) => ({ time: i * 4, text })) }] })],
   [/^\/lyrics\/\w+$/, () => ({ cached: true, sources: [], results: [{ source: 'lrclib', plain: LINES.join('\n'), synced: LINES.map((text, i) => ({ time: 10 + i * 20, text })) }] })],
 ]
+// The two sources of the tabs arXiv and Top 10, in the shape nginx passes on (/feeds/). DAIR.AI has no file for this year yet, as in the first days of January.
+const ago = h => new Date(Date.now() - h * 3600_000).toISOString().slice(0, 19) + 'Z', YEAR = new Date().getFullYear()
+const entry = (n, h, title, cat, more = '') => `<entry><id>http://arxiv.org/abs/2612.${String(n).padStart(5, '0')}v1</id><title>${title}</title><published>${ago(h)}</published><summary>We present a system. ${'It works on real machines and costs less than before. '.repeat(8)}${more}</summary>${['An Nguyen', 'Bo Li', 'Cy Diaz', 'Di Roy', 'Ed Fox'].map(a => `<author><name>${a}</name></author>`).join('')}<arxiv:primary_category term="${cat}"/></entry>`
+const arxivFeed = (topic, page) => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">${page ? entry(1, 1, 'Newest paper: a \\textbf{fast} agent', 'cs.SE') + entry(900 + page, 90, 'An older paper', 'cs.RO') : [
+  entry(1, 1, 'Newest paper: a \\textbf{fast} agent', 'cs.SE', 'Code: https://github.com/lab/agent.'), entry(2, 2, 'A theorem about groups', 'math.GR'),
+  entry(3, 3, '&lt;img src=x onerror="window.hacked=1"&gt; in a title', 'cs.CR'), ...Array.from({ length: 24 }, (_, i) => entry(10 + i, 20 + i * 2, `${topic} paper ${i} with a title that runs over two lines on a phone`, 'cs.AI'))].join('')}</feed>`
+const weekRows = w => Array.from({ length: 10 }, (_, i) => `| ${i + 1}) **${w} paper ${i + 1}** - What the paper asks and what it found, in two plain sentences. It is short.${i < 7 ? ' <br>● Results: 40% cheaper.  <br>● Why it matters: Less waiting. ' : ''} | [Paper](https://academy.dair.ai/papers/p-2612.0000${i}), [Tweet](https://x.com/a/status/${i}) |`).join('\n')
+const DAIR = ['December 14 - December 20', 'December 7 - December 13'].map((d, i) => `## Top AI Papers of the Week (${d}) - ${YEAR - 1}\n| **Paper**  | **Links** |\n| --- | --- |\n${weekRows(['New', 'Old'][i])}\n`).join('\n')
 const COVER = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#c84"/></svg>'
 // Real PNG covers that stress the cover-colour engine (album c_<kind>, track tc_<kind>); c_none has no cover at all.
 const png = (w, h, px) => {
@@ -111,6 +119,8 @@ const server = http.createServer((q, s) => {
     const hit = API.find(([re]) => re.test(p))
     return send(200, 'application/json', JSON.stringify(hit ? hit[1](u) : []))
   }
+  const feed = u.pathname.match(/^\/feeds\/(?:arxiv\/(\w+)\/(\d)|dair\/(\d+))$/)
+  if (feed) return feed[1] ? send(200, 'application/atom+xml', arxivFeed(feed[1], +feed[2])) : +feed[3] === YEAR - 1 ? send(200, 'text/plain; charset=utf-8', DAIR) : send(404, 'text/plain', '')
   let f = path.join(DIST, decodeURIComponent(u.pathname))
   if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, 'index.html')
   send(200, TYPES[path.extname(f)] ?? 'application/octet-stream', fs.readFileSync(f))
@@ -754,7 +764,7 @@ const CHECKS = {
     bug: { css: '.app-main > *{max-width:1336px!important}' },
     run: async bug => {
       // chat, notes sign-in and film keep a chosen width (line length, form, window height)
-      const routes = ['/', '/music', '/music/discover', '/music/tracks', '/music/albums', '/music/artists', '/music/albums/al1', '/music/playlists', '/music/search?q=bai', '/music/stats', '/video', '/read/books', '/read/comics', '/explore/news', '/explore/reports', '/explore/trending', '/ai/stats', '/system/tools']
+      const routes = ['/', '/music', '/music/discover', '/music/tracks', '/music/albums', '/music/artists', '/music/albums/al1', '/music/playlists', '/music/search?q=bai', '/music/stats', '/video', '/read/books', '/read/comics', '/explore/news', '/explore/reports', '/explore/trending', '/explore/arxiv', '/explore/top', '/ai/stats', '/system/tools']
       return (await Promise.all(routes.flatMap(r => [1920, 2560].map(width => withPage(r, { device: { viewport: { width, height: 1240 } }, bug, wait: '.app-main h1' }, async p => {
         const [main, used, over] = await p.evaluate(() => {
           const m = document.querySelector('.app-main'), s = getComputedStyle(m.firstElementChild)
@@ -819,9 +829,42 @@ const CHECKS = {
           await p.waitForSelector('.np-lead .photo.is-live', { timeout: 5000 }).catch(() => null)
           return [...(await p.locator('.np-lead canvas').count() && await moves(p) ? ['the photo moves although the system asks for less motion'] : []), ...(await p.locator('.np-motion').count() ? ['the motion button is shown although nothing moves'] : [])]
         }),
-        ...LOOKS.flatMap(theme => ['/explore/news', '/explore/reports'].map((r, n) => withPage(r, { device: n ? DESKTOP : PHONE, theme, bug, wait: '.np-mast' }, async p => (await weak(p)).map(x => `${theme} ${r}: ${x}`)))),
+        ...LOOKS.flatMap(theme => ['/explore/news', '/explore/reports', '/explore/arxiv', '/explore/top'].map((r, n) => withPage(r, { device: n % 2 ? DESKTOP : PHONE, theme, bug, wait: n < 2 ? '.np-mast' : '.np-credit' }, async p => (await weak(p)).map(x => `${theme} ${r}: ${x}`)))),
       ])).flat()
     },
+  },
+  // 23/12/2026: two tabs that fill themselves from arXiv and DAIR.AI; what comes from outside is text, never markup
+  'FE-A22 arXiv and Top 10 fill themselves: newest first, technology only, ten a week, older weeks, and a readable message with a retry when a source is down': {
+    bug: { js: "const f = window.fetch; window.fetch = (u, o) => String(u).startsWith('/feeds/') ? Promise.resolve(new Response('<!doctype html><title>x</title>', { headers: { 'content-type': 'text/html' } })) : f(u, o)" },
+    run: async bug => (await Promise.all([PHONE, DESKTOP].flatMap(device => [
+      withPage('/explore/arxiv', { device, bug, wait: '.np-credit, .np-wait .np-copy' }, async p => {
+        const at = devName(device), bad = [], titles = () => p.locator('.np-paper h3').allTextContents(), first = await titles()
+        if (!first.length) return [`${at}: arXiv shows no paper`]
+        if (first[0] !== 'Newest paper: a fast agent') bad.push(`${at}: arXiv opens on "${first[0]}"`)
+        if (first.some(x => x.includes('theorem'))) bad.push(`${at}: a paper on pure mathematics is in the list`)
+        if (!first.some(x => x.startsWith('<img')) || await p.evaluate(() => window.hacked)) bad.push(`${at}: markup in a title is not shown as plain text`)
+        if (await p.locator('.np-paper').first().locator('a[href="https://github.com/lab/agent"]').count() !== 1) bad.push(`${at}: the link to the code is missing`)
+        await p.getByRole('button', { name: 'Xem thêm bài cũ hơn' }).click()
+        if (!await p.getByText('An older paper').first().waitFor({ timeout: 5000 }).then(() => 1, () => 0)) bad.push(`${at}: "Xem thêm" brings nothing`)
+        const all = await titles(); if (all.filter(x => x === first[0]).length !== 1) bad.push(`${at}: a paper is listed twice`)
+        await p.getByRole('link', { name: 'Robot', exact: true }).click()
+        if (!await p.getByText('robots paper 0').first().waitFor({ timeout: 5000 }).then(() => 1, () => 0)) bad.push(`${at}: the topic Robot does not change the list`)
+        return bad
+      }),
+      withPage('/explore/top', { device, bug, wait: '.np-credit, .np-wait .np-copy' }, async p => {
+        const at = devName(device), bad = [], names = () => p.locator('.np-rank h2').allTextContents(), now = await names()
+        if (now.length !== 10 || now[0] !== 'New paper 1') return [`${at}: Top 10 shows ${now.length} papers, the first is "${now[0]}"`]
+        await p.locator('.np-rank summary').first().click()
+        if (!await p.getByText('40% cheaper.').first().isVisible()) bad.push(`${at}: the key points do not open`)
+        await p.getByRole('button', { name: 'Tuần trước' }).click(); await p.waitForTimeout(200)
+        if ((await names())[0] !== 'Old paper 1' || !p.url().includes('week=')) bad.push(`${at}: "Tuần trước" does not open the week before`)
+        return bad
+      }),
+      withPage('/explore/arxiv', { device, bug: { js: "const f = window.fetch; window.fetch = (u, o) => String(u).startsWith('/feeds/') && !window.back ? Promise.resolve(new Response('', { status: 502 })) : f(u, o)" }, wait: '.np-wait .np-copy' }, async p => {
+        await p.evaluate(() => { window.back = 1 }); await p.locator('.np-wait .np-copy').click()
+        return await p.locator('.np-paper').first().waitFor({ timeout: 5000 }).then(() => [], () => [`${devName(device)}: "Thử lại" does not bring the papers back`])
+      }),
+    ]))).flat(),
   },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
   // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own

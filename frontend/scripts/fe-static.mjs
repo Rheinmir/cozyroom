@@ -147,7 +147,11 @@ const nginx = path.join(ROOT, '..', 'nginx.conf')
 if (fs.existsSync(nginx)) {
   const s = read(nginx).replace(/#.*/g, ''), types = s.match(/gzip_types([^;]*);/)?.[1] ?? ''
   if (!/\bgzip\s+on\s*;/.test(s) || !/javascript/.test(types) || !/text\/css/.test(types)) fails.push('FE-P12 nginx.conf does not gzip JavaScript and CSS')
-} else console.log('note: nginx.conf not found, FE-P12 not checked here')
+  // ── FE-A22 ── a topic the page offers and nginx does not know is a tab that can only fail
+  const list = x => x.split(/[|,\s']+/).filter(Boolean).sort().join(' '), page = list(read(path.join(ROOT, 'src/paper/feeds.ts')).match(/TOPICS = \[([^\]]*)\]/)?.[1] ?? '')
+  const route = list(s.match(/\?<feed_topic>([^)]*)\)/)?.[1] ?? ''), query = list([...(s.match(/map \$feed_topic[^{]*{([^}]*)}/)?.[1] ?? '').matchAll(/^\s*(\w+)\s+"/gm)].map(m => m[1]).join(' '))
+  if (!page || page !== route || page !== query) fails.push(`FE-A22 the arXiv topics differ: feeds.ts [${page}], nginx.conf location [${route}], nginx.conf map [${query}]`)
+} else console.log('note: nginx.conf not found, FE-P12 and FE-A22 not checked here')
 
 if (debt < cap) console.log(`Known text debt went down (${cap} -> ${debt}). Run with --write to lock it in.`)
 if (fails.length) { console.log(fails.map(f => 'FAIL ' + f).join('\n')); console.log(`\nfe-static: ${fails.length} violation(s)`); process.exit(1) }

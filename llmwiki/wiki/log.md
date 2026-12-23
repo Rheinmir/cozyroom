@@ -1812,3 +1812,9 @@
 ## 2026-12-23 — propose — tab arXiv và Top 10 của DAIR.AI
 
 - Viết [[231226-papers-arxiv-dair-fe]] và trang `llmwiki/html/231226-papers-arxiv-dair-seq.html`. Cả hai nguồn đọc được từ bản frontend đang chạy. Chờ chủ nhà duyệt, chưa viết code.
+
+## 2026-12-24 — deploy — tab arXiv và Top 10 của DAIR.AI
+
+- Nhật Báo có thêm hai tab tự có bài: `/explore/arxiv` (10 mục công nghệ, mở đầu ở "Có mã nguồn") và `/explore/top` (10 bài mỗi tuần của DAIR.AI). Máy chủ web đọc hộ hai nguồn qua `/feeds/`, giữ 1 giờ, nguồn hỏng thì dùng bản gần nhất.
+- Luật mới FE-A22; `gate.sh` nay mở thử `nginx.conf` thật trước khi cho đưa lên. Lần kiểm đầu bắt được nút chủ đề hẹp dưới 44 px trên điện thoại, đã sửa.
+- Không đụng database, không khởi động lại backend. Chưa thử iPhone thật. Xem [[231226-papers-arxiv-dair-fe]].

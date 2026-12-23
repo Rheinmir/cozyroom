@@ -329,6 +329,12 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
+### FE-A22 — Hai tab arXiv và Top 10 tự có bài, không bao giờ trắng trang
+- **Vì sao:** Bài lấy từ ngoài (arXiv, DAIR.AI) nên có lúc nguồn hỏng, trả danh sách rỗng, hoặc chứa ký hiệu lạ. Chủ nhà muốn bài thiên về công nghệ, không phải toán hay vật lý.
+- **Đo / ngưỡng:** arXiv: bài mới nhất ở trên, chỉ nhóm công nghệ, không bài nào hiện hai lần, có link mã nguồn khi bài có. Top 10: đủ 10 bài, mở được ý chính và tuần trước; đầu năm chưa có tệp mới thì dùng năm cũ. Chữ từ nguồn chỉ hiện dạng chữ. Nguồn hỏng thì có lời giải thích và nút thử lại (fail). Danh sách chủ đề ở `feeds.ts` và `nginx.conf` phải trùng nhau. `/feeds/` chỉ nhận địa chỉ đã khai, còn lại 404.
+- **Kiểm:** [máy] `feeds.check.ts`, `fe-static.mjs`, `fe-ui-check.mjs`; `gate.sh` mở thử `nginx.conf` thật.
+- **Baseline:** 0 lỗi. Đạt.
+
 ---
 
 ## 5. PWA, iOS và mobile (M)

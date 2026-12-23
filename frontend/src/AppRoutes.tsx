@@ -26,6 +26,8 @@ const VideosPage = lazyPage(() => import('./pages/VideosPage'))
 const VideoPlayerPage = lazyPage(() => import('./pages/VideoPlayerPage'))
 const PaperNewsPage = lazyPage(() => import('./pages/PaperNewsPage'))
 const PaperReportsPage = lazyPage(() => import('./pages/PaperReportsPage'))
+const PaperArxivPage = lazyPage(() => import('./pages/PaperArxivPage'))
+const PaperTopPage = lazyPage(() => import('./pages/PaperTopPage'))
 const TrendingPage = lazyPage(() => import('./pages/TrendingPage'))
 const EbooksPage = lazyPage(() => import('./pages/EbooksPage'))
 const EbookReaderPage = lazyPage(() => import('./pages/EbookReaderPage'))
@@ -71,6 +73,8 @@ export default function AppRoutes() {
           <Route path={ROUTES.video}   element={<VideoPlayerPage />} />
           <Route path={ROUTES.news}        element={<PaperNewsPage />} />
           <Route path={ROUTES.reports}     element={<PaperReportsPage />} />
+          <Route path={ROUTES.arxiv}       element={<PaperArxivPage />} />
+          <Route path={ROUTES.top}         element={<PaperTopPage />} />
           <Route path={ROUTES.trending}    element={<TrendingPage />} />
           <Route path={ROUTES.ebooks}      element={<EbooksPage />} />
           <Route path={ROUTES.ebook}   element={<EbookReaderPage />} />

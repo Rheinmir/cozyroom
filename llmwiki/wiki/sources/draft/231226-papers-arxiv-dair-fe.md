@@ -13,12 +13,18 @@ task:
 **Tags:** paper, arxiv, dair, nginx, fe
 **Proposed:** 2026-12-23
 **Nhánh:** `kiluz/fe-bia`
+**Tiến độ:** chủ nhà đồng ý 23/12/2026, đã lên app 24/12/2026
 **Sequence diagram:** [231226-papers-arxiv-dair-seq.html](../../../html/231226-papers-arxiv-dair-seq.html)
 
 ## What
 Nhật Báo có thêm hai tab. **arXiv** liệt kê bài nghiên cứu AI mới nhất, luôn tươi. **Top 10** là danh sách 10 bài của tuần do DAIR.AI chọn, kèm các tuần trước.
 
-Yêu cầu của chủ nhà ngày 23/12/2026: "thêm 1 tab riêng cho các bài mới trên arxiv nữa và riêng mục top 10 của dair.ai".
+Yêu cầu của chủ nhà ngày 23/12/2026: "thêm 1 tab riêng cho các bài mới trên arxiv nữa và riêng mục top 10 của dair.ai". Khi trả lời bản đề xuất, chủ nhà thêm: "có arxiv thì tổng hợp bài thiên về công nghệ".
+
+## Khác với bản đề xuất đầu
+- arXiv mở rộng từ 4 nhóm AI ra 10 mục công nghệ: Có mã nguồn (mở đầu), Tất cả, AI, Ngôn ngữ, Hình ảnh, Phần mềm, Robot, Bảo mật, Hệ thống, Phần cứng. Bài mà nhóm chính là toán, vật lý, sinh học hoặc lý thuyết thuần thì bỏ.
+- Mở đầu ở "Có mã nguồn" vì đó là những bài dùng được ngay, và chỉ vài bài mỗi ngày thay vì vài trăm. Mỗi bài có nút lấy mã nguồn.
+- Khi bản đọc quá 1 giờ, người mở đầu tiên chờ khoảng 1 đến 4 giây để lấy bản mới, thay vì thấy bản cũ. Nguồn hỏng thì dùng bản cũ, kể cả khi mất hẳn mạng ra ngoài (đã thử bằng cách cắt mạng của một bản thử).
 
 ## Context
 - [[UrlPathStandard]]: mọi địa chỉ trang khai ở `frontend/src/routes.ts`, tab của phòng khai ở `frontend/src/shell/rooms.ts`. Không đặt tiền tố trùng `/mcp`, `/api`, `/stream`, `/hls`, `/metrics`. `/explore/*` là Nhật Báo, `/bao/*` là tệp số báo.
@@ -57,14 +63,14 @@ Yêu cầu của chủ nhà ngày 23/12/2026: "thêm 1 tab riêng cho các bài 
 - Một tab "Nghiên cứu" chứa cả hai: hàng tab ngắn hơn nhưng khó tìm.
 
 ## Plan
-- [ ] **T1. Máy chủ web đọc hộ hai nguồn.** Thêm vào `nginx.conf` các địa chỉ cố định `/feeds/arxiv/<nhóm>/<trang>` và `/feeds/dair/<năm>`, giữ 1 giờ, dùng bản cũ khi nguồn hỏng. `gate.sh` thêm bước mở thử `nginx.conf` thật trước khi cho qua.
-- [ ] **T2. Tab arXiv** ở `/explore/arxiv`: danh sách mới nhất theo ngày, bốn nhóm chủ đề, nút xem thêm.
-- [ ] **T3. Tab Top 10** ở `/explore/top`: 10 bài của tuần mới nhất, chọn được tuần cũ. Sau đó chạy `gate.sh`, đưa lên, kiểm trên app thật.
+- [x] **T1. Máy chủ web đọc hộ hai nguồn.** Thêm vào `nginx.conf` các địa chỉ cố định `/feeds/arxiv/<nhóm>/<trang>` và `/feeds/dair/<năm>`, giữ 1 giờ, dùng bản cũ khi nguồn hỏng. `gate.sh` thêm bước mở thử `nginx.conf` thật trước khi cho qua.
+- [x] **T2. Tab arXiv** ở `/explore/arxiv`: danh sách mới nhất theo ngày, mười mục công nghệ, nút xem thêm.
+- [x] **T3. Tab Top 10** ở `/explore/top`: 10 bài của tuần mới nhất, chọn được tuần cũ. Sau đó chạy `gate.sh`, đưa lên, kiểm trên app thật.
 
 ## Requirements (FR)
 - **FR-001**: Hệ thống PHẢI có hai tab riêng "arXiv" và "Top 10" trong Nhật Báo, mở được trên máy tính và điện thoại.
 - **FR-002**: Tab arXiv PHẢI xếp bài mới nhất lên đầu và chia theo ngày. Mỗi bài có tên, tác giả (3 người đầu, còn lại ghi số), chủ đề, giờ gửi và phần tóm tắt thu gọn.
-- **FR-003**: Tab arXiv PHẢI lọc được theo: Tất cả AI, Trí tuệ nhân tạo (`cs.AI`), Ngôn ngữ (`cs.CL`), Học máy (`cs.LG`), Hình ảnh (`cs.CV`). Mỗi lần xem thêm nạp 100 bài, tối đa 1.000.
+- **FR-003**: Tab arXiv PHẢI chỉ lấy bài công nghệ và lọc được theo 10 mục ở trên. Mỗi lần xem thêm nạp 100 bài, tối đa 1.000.
 - **FR-004**: Tab Top 10 PHẢI hiện đúng 10 bài theo thứ tự của DAIR.AI, có tên, tóm tắt và các ý chính mở ra khi bấm.
 - **FR-005**: Tab Top 10 PHẢI cho mở lại các tuần trước trong năm. Đầu năm mới, khi chưa có tệp của năm mới, trang tự dùng năm trước.
 - **FR-006**: Mỗi bài PHẢI có link tới bản gốc. Mỗi trang PHẢI ghi nguồn: arXiv, hoặc DAIR.AI kèm link repo.
@@ -82,7 +88,7 @@ Bằng chứng ở tầng máy: `feeds.check.ts` chạy trên mẫu thật của
 
 ## Assumptions
 - (default) Hai tab riêng, tên "arXiv" và "Top 10".
-- (default) Chỉ lấy 4 nhóm AI của arXiv, mở đầu ở "Tất cả AI".
+- (default) Mở đầu ở mục "Có mã nguồn".
 - (default) Nội dung giữ nguyên tiếng Anh, nút và nhãn theo ngôn ngữ của app.
 - (default) Giữ bản đọc 1 giờ. Tuần của DAIR.AI cũng 1 giờ.
 - (default) Kiểu dáng theo tờ Nhật Báo đang có và 17 giao diện hiện tại: phông, nét kẻ, đầu báo dùng lại. arXiv là một cột danh sách có mốc ngày; Top 10 là bảng xếp hạng đánh số lớn, bài số 1 rộng nhất.
@@ -91,9 +97,9 @@ Bằng chứng ở tầng máy: `feeds.check.ts` chạy trên mẫu thật của
 ## Agent Task Assignment
 | Task | Agent (CLI) | Lý do chọn | Status |
 |---|---|---|---|
-| T1 | Claude | Sửa tệp mà cả app phụ thuộc để mở được | pending |
-| T2 | Claude | Dùng chung kiểu dáng Nhật Báo, phải nhìn bằng mắt trên 17 giao diện | pending |
-| T3 | Claude | Nối tiếp T2, dùng chung tệp đọc dữ liệu | pending |
+| T1 | Claude | Sửa tệp mà cả app phụ thuộc để mở được | done |
+| T2 | Claude | Dùng chung kiểu dáng Nhật Báo, phải nhìn bằng mắt trên 17 giao diện | done |
+| T3 | Claude | Nối tiếp T2, dùng chung tệp đọc dữ liệu | done |
 
 Giao cả cho một agent vì ba việc nối nhau và cùng sửa vài tệp chung, tách ra dễ đụng nhau.
 

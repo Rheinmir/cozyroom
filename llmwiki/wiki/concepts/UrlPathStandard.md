@@ -16,7 +16,7 @@ Every UI URL is defined once in `frontend/src/routes.ts`. Scheme: `/<module>/<co
 | music | `/music` (Artists), `/music/artists/:id`, `/music/albums`, `/music/albums/:id`, `/music/tracks`, `/music/playlists`, `/music/discover`, `/music/search?q=`, `/music/stats` |
 | video | `/video`, `/video/:id` |
 | read | `/read/books`, `/read/books/:id`, `/read/comics` |
-| explore (Nhật Báo) | `/explore/news` (`?so=YYYY-MM-DD` opens one issue), `/explore/reports`, `/explore/trending` (GitHub). Files, not pages: `/bao.md`, `/bao/index.json`, `/bao/<date>.json`, `/bao/<date>.md` |
+| explore (Nhật Báo) | `/explore/news` (`?so=YYYY-MM-DD` opens one issue), `/explore/reports`, `/explore/trending` (GitHub), `/explore/arxiv` (`?topic=software`), `/explore/top` (DAIR.AI's ten, `?week=YYYY-MM-DD`). Files, not pages: `/bao.md`, `/bao/index.json`, `/bao/<date>.json`, `/bao/<date>.md` |
 | ai / notes | `/ai`, `/ai/stats`, `/notes` |
 | system | `/system/tools`, `/system/debug` |
 | root | `/` = home hub (`pages/HomePage.tsx`): greeting, eight doors (rooms), "Tùy chỉnh" |
@@ -36,7 +36,8 @@ Every UI URL is defined once in `frontend/src/routes.ts`. Scheme: `/<module>/<co
 
 ## Gotchas
 - nginx `rewrite` runs before `location` matching; the URI passed to the backend is the rewritten, decoded one.
-- nginx `location /mcp` is a prefix match; no new UI prefix may start with `/mcp`, `/api`, `/stream`, `/hls`, `/metrics`.
+- nginx `location /mcp` is a prefix match; no new UI prefix may start with `/mcp`, `/api`, `/stream`, `/hls`, `/metrics`, `/feeds`.
+- `/feeds/arxiv/<topic>/<0-9>` and `/feeds/dair/<year>` are answered by nginx itself (it reads arXiv and GitHub, keeps one hour, falls back to the last good answer). Any other `/feeds/` address is 404. The topic list is in `nginx.conf` and `frontend/src/paper/feeds.ts`; `fe-static.mjs` compares them (FE-A22).
 - Prefix checks like `pathname.startsWith('/music/albums')` would also match the detail page. Use `isRoute()`.
 - RadialNav "active" check treats `ROUTES.music` as exact-only (else it is active on every `/music/*` page).
 
