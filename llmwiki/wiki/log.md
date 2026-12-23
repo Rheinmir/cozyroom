@@ -1745,3 +1745,8 @@
 ## 2026-12-23 — propose — Trang chủ thay thanh bên
 
 - [[231226-home-hub-no-sidebar-fe]]: bỏ thanh bên dùng chung, Trang chủ là tám phòng. Bản mẫu `home-hub-2312/`, 3 bố cục. Ba trang mẫu Nhật Báo cũng bỏ thanh bên, có nút Trang chủ. Chờ duyệt.
+
+## 2026-12-23 — deploy — Trang chủ là tám phòng, bỏ thanh bên
+
+- [[231226-home-hub-no-sidebar-fe]]: đã lên app. Chỉ đổi giao diện, không đụng dữ liệu. Ảnh chạy trước đó giữ ở tag `:rollback` (sha256:441a1d07).
+- Luật mới FE-A14, `fe-ui-check.mjs` canh: đủ tám phòng vừa một màn hình, mọi trang tới được từ Trang chủ, mỗi phòng chỉ có menu của mình, nút về nhà ở chỗ cố định. `gate.sh` đạt cả phần tự thử bắt lỗi. Sau khi lên: 3 máy phục vụ đều trả đủ file, mở thật trên laptop và điện thoại không lỗi. Chưa thử iPhone thật.

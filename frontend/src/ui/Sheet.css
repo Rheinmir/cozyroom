@@ -31,8 +31,8 @@
 @keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
 
 @media (min-width: 900px) {
-  /* centred over the content column, above the player bar */
-  .ui-sheet { left: calc(50% + var(--side-w) / 2); right: auto; width: 420px; transform: translateX(-50%);
+  /* centred, above the player bar */
+  .ui-sheet { left: 50%; right: auto; width: 420px; transform: translateX(-50%);
     bottom: calc(var(--bar-h) + 16px); animation: ui-fade var(--dur-fast) ease both; }
   .ui-sheet--pop { right: auto; bottom: auto; transform: none; border-radius: var(--r-l); padding: 6px; }
   .ui-sheet--pop .ui-menu-item { min-height: 44px; border-radius: var(--r-m); font-size: var(--fs-body); }

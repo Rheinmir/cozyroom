@@ -270,9 +270,15 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Baseline:** 1.240 trên 2.304 px ở Khám phá.
 
 ### FE-A13 — Thứ hiếm khi đổi thì gập lại
-- **Vì sao:** Nút đổi giao diện và ngôn ngữ chiếm hai hàng cố định ở thanh bên, dù gần như chỉ chọn một lần.
-- **Đo / ngưỡng:** Lúc mở app, thanh bên không hiện hai nút này; bấm "Tùy chỉnh" thì hiện cả hai và dùng được (fail).
+- **Vì sao:** Nút đổi giao diện và ngôn ngữ từng chiếm hai hàng cố định ở thanh bên, dù gần như chỉ chọn một lần.
+- **Đo / ngưỡng:** Lúc mở app, Trang chủ không hiện hai nút này; bấm "Tùy chỉnh" thì hiện cả hai và dùng được (fail).
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
+
+### FE-A14 — Trang chủ là nơi chọn chức năng, không có menu dùng chung
+- **Vì sao:** Thanh bên chiếm 256 px ở mọi trang và lặp lại Trang chủ. Bỏ nó đi thì Trang chủ là lối duy nhất sang phòng khác, nên một trang bị quên ở đó là mất hẳn với cả nhà.
+- **Đo / ngưỡng:** Mọi trang trong `routes.ts` vào được từ Trang chủ rồi menu của phòng; menu của một phòng không dẫn sang phòng khác; nút Trang chủ ≥ 44 px nằm góc trên bên trái (máy tính) hoặc góc dưới bên trái (điện thoại); tám ô vừa một màn hình ở 1.366×768 và iPhone khi đang có bài (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
 
 ---
 

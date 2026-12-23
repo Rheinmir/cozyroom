@@ -24,7 +24,7 @@
 .sf-clear .ui-icon { width: 20px; height: 20px; }
 .sf-clear:hover { color: var(--c-ink); }
 
-/* desktop sidebar: a little shorter, same look */
-.app-shell .sf--side .sf-input { height: 46px; font-size: 16px; }   /* iPad: still ≥ 16 px */
-/* room for the clear button only once there is text (a short sidebar field keeps its whole placeholder) */
+/* desktop room bar: a little shorter, same look */
+.app-shell .sf--bar .sf-input { height: 44px; font-size: 16px; }   /* iPad: still ≥ 16 px */
+/* room for the clear button only once there is text (a short field keeps its whole placeholder) */
 .app-shell .sf-input:placeholder-shown { padding-right: 14px; }

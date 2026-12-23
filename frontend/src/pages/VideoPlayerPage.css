@@ -23,7 +23,7 @@
 .vp-ep--here .sh-tile-s { color: var(--c-accent); font-weight: var(--fw-semibold); }
 
 @media (min-width: 900px) {
-  .vp-page { max-width: max(1196px, calc((100dvh - var(--bar-h) - 170px) * 16 / 9 + 96px)); margin: 0 auto; padding: 32px 48px 48px; }
+  .vp-page { max-width: max(1196px, calc((100dvh - var(--bar-h) - var(--room-h) - 170px) * 16 / 9 + 96px)); margin: 0 auto; padding: 32px 48px 48px; }
   .vp-head .ui-ph-title { font-size: 30px; }
   .vp-frame { margin: 8px 0 0; border-radius: var(--r-l); box-shadow: var(--sh-2); }
   .vp-frame--fail { aspect-ratio: 16 / 9; }

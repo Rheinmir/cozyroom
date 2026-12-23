@@ -1,0 +1,43 @@
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Icon } from '../ui'
+import { ROUTES } from '../routes'
+import type { Room } from './rooms'
+import { SearchField } from './SearchField'
+import './RoomBar.css'
+
+// Routes that are a prefix of another page's route: only exact matches mark them current.
+const END = new Set<string>([ROUTES.music, ROUTES.ai])
+
+/** The pages of ONE room. More than fit: the row scrolls sideways and brings the current page into view. */
+export function RoomTabs({ room }: { room: Room }) {
+  const { t } = useTranslation()
+  const { pathname } = useLocation()
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const row = ref.current, on = row?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2
+  }, [pathname])
+  return (
+    <nav className="room-tabs" aria-label={t('rooms.pages_of', { room: t(room.label) })} ref={ref}>
+      {room.pages.map(p => <NavLink key={p.to} to={p.to} end={END.has(p.to)} className="room-tab">{t(p.label)}</NavLink>)}
+    </nav>
+  )
+}
+
+/**
+ * Desktop (≥ 900 px): the one bar above a room. Trang chủ button, the room's own pages, and search where the
+ * room has something to search. Other rooms are reached through Trang chủ, so the page keeps the whole width.
+ */
+export function RoomBar({ room }: { room?: Room }) {
+  const { t } = useTranslation()
+  return (
+    <header className="room-bar">
+      <Link to={ROUTES.home} className="room-home"><Icon name="home" /><span>{t('shell.home')}</span></Link>
+      {room?.named && <span className="room-name">{t(room.label)}</span>}
+      {room && room.pages.length > 1 ? <RoomTabs room={room} /> : <span className="room-gap" />}
+      {room?.search && <SearchField variant="bar" />}
+    </header>
+  )
+}

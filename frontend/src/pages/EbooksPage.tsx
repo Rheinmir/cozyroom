@@ -20,7 +20,7 @@ type Open = { kind: 'collection' | 'rating'; at: HTMLElement } | { kind: 'book';
 
 // Sách (/read/books): the book shelf. Filters: collection, and 18+ content (hidden by default; showing it
 // needs the owner password). Each book has one "⋯" (owner jobs: mark 18+, set its collection).
-// ?q= (desktop sidebar search) filters by title or author, without diacritics.
+// ?q= (desktop search field) filters by title or author, without diacritics.
 export default function EbooksPage() {
   const { t, i18n } = useTranslation()
   const { toast } = useDialogs()

@@ -51,6 +51,9 @@ const API = [
   [/^\/playlists$/, () => [{ id: 'p1', name: 'Đi ngủ', track_ids: ['t2'] }, { id: 'p2', name: 'Nấu ăn', track_ids: [] }]],
   [/^\/playlists\/\w+\/tracks$/, () => TRACKS.slice(0, 12)],
   [/^\/lastfm\/status$/, () => ({ connected: false, username: '', configured: false })],
+  [/^\/stats\/plays$/, () => ({ top: TRACKS.slice(0, 10).map(x => ({ id: x.id, title: x.title, artist_name: x.artist_name, album_title: x.album_title, cover_url: `/api/covers/${x.album_id}`, plays: 9 })), daily: [] })],
+  [/^\/trending\/dates$/, () => ['2026-12-22', '2026-12-21']],
+  [/^\/trending$/, () => Array.from({ length: 6 }, (_, i) => ({ id: `o/repo${i}`, name: `chu-so-huu-ten-dai/du-an-ten-kha-dai-${i}`, url: 'https://github.com/o/r', language: 'Python', topics: ['ai'], stars: 1000 * (9 - i), star_delta: 100, problem_solved: 'Thay thế hoàn toàn cục bộ cho dịch vụ giọng nói, mã nguồn mở, chạy được trên máy nhà.', tech_used: 'Python', simple_flow: 'Nghe, dịch, đọc lại.', impact_score: 8, impact_label: 'significant' }))],
   // Phim / Sách / Truyện tranh: a film series, a shelf of books, and as many comics as the server discovers (~4,000)
   [/^\/videos$/, () => Array.from({ length: 24 }, (_, i) => ({ id: `v${i}`, title: `Xem Phim Arcane Vietsub - Arcane - Ep${i + 1}`, duration_s: 0, size_bytes: 5e8, created_at: 0, group_name: i < 20 ? 'Arcane' : '' }))],
   [/^\/ebooks$/, () => Array.from({ length: 140 }, (_, i) => ({ id: `b${i}`, title: nameOf(i, 3), author: i % 4 ? `Tác giả ${i % 7}` : 'Unknown Author', format: i % 5 ? 'epub' : 'pdf', size_bytes: 1e6 + i, cover_url: i % 3 ? `/api/ebook-covers/b${i}` : '', is_nsfw: i % 9 === 0, collection: i % 6 ? '' : 'Tiên hiệp', progress: '' }))],
@@ -147,7 +150,7 @@ const load = async (p, route, bug, wait, theme, device) => {
   p.api = {}
   p.errors = []
   p.on('pageerror', e => p.errors.push(e.message.split('\n')[0]))
-  p.on('request', r => { const u = new URL(r.url()); if (/^\/api\//.test(u.pathname) && r.method() === 'GET') p.api[u.pathname] = (p.api[u.pathname] ?? 0) + 1 })
+  p.on('request', r => { const u = new URL(r.url()); if (/^\/api\//.test(u.pathname) && r.method() === 'GET') { const w = u.searchParams.get('w'), k = u.pathname + (w ? `?w=${w}` : ''); p.api[k] = (p.api[k] ?? 0) + 1 } })   // a cover in another size is another picture
   await p.goto(BASE + route)
   if (bug.css) await p.addStyleTag({ content: bug.css })
   await p.locator(wait).first().waitFor({ state: 'attached' })
@@ -278,7 +281,7 @@ const CHECKS = {
     }))))).flat(),
   },
   'FE-A08 a phone screen shows one search box': {
-    bug: { css: '.app-side{display:flex!important}' },
+    bug: { js: "new MutationObserver(() => { const m = document.querySelector('.app-dock'); if (m && !m.querySelector('.twice')) m.insertAdjacentHTML('beforeend', '<input type=search class=twice><input type=search class=twice>') }).observe(document, { subtree: true, childList: true })" },
     run: async bug => (await Promise.all(ROUTES.map(async r => {
       const p = await open(r, { bug, wait: firstOf[r] })
       const n = await p.locator('input[type=search]').evaluateAll(l => l.filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().width > 0).map(e => e.className))
@@ -616,61 +619,100 @@ const CHECKS = {
     },
   },
   // ── App shell (A1). Not rule ids yet: they guard the navigation model of the redesign. ──
-  'shell: the phone tab bar has 4 tabs of at least 44 px, each opening its page': {
+  'shell: the music room has a phone tab bar of 4 tabs of at least 44 px, each opening its page': {
     bug: { css: '.app-tab{height:36px!important}' },
     run: async bug => {
       const p = await open('/music/albums/al1', { bug })
       const tabs = await p.locator('.app-tabs .app-tab').evaluateAll(l => l.filter(e => e.checkVisibility()).map(e => { const q = e.getBoundingClientRect(); return [e.dataset.tab, Math.round(q.width), Math.round(q.height)] }))
-      const want = { home: '/', library: '/music', tracks: '/music/tracks', search: '/music/search' }
+      // Trang chủ last: it leaves the music room, and the tab bar with it
+      const want = { library: '/music', tracks: '/music/tracks', search: '/music/search', home: '/' }
       const bad = tabs.length === 4 ? [] : [`${tabs.length} tabs, expected 4`]
       for (const [k, w, h] of tabs) if (w < 44 || h < 44) bad.push(`tab ${k} is ${w}x${h}px`)
-      for (const [k] of tabs) {
+      for (const k of Object.keys(want)) {
         await p.locator(`.app-tab[data-tab="${k}"]`).click()
         await p.waitForTimeout(250)
-        const at = new URL(p.url()).pathname, cur = await p.locator('.app-tab[aria-current="page"]').getAttribute('data-tab', { timeout: 2000 }).catch(() => null)
+        const at = new URL(p.url()).pathname
         if (at !== want[k]) bad.push(`tab ${k} opened ${at}, expected ${want[k]}`)
+        if (k === 'home') { if (await p.locator('.app-tabs').count()) bad.push('the music tab bar is still there on Trang chủ'); continue }
+        const cur = await p.locator('.app-tab[aria-current="page"]').getAttribute('data-tab', { timeout: 2000 }).catch(() => null)
         if (cur !== k) bad.push(`after tapping ${k} the highlighted tab is ${cur}`)
       }
       await p.context().close(); return bad
     },
   },
-  'shell: every page in routes.ts is reachable by clicking (Trang chủ on the phone, sidebar on desktop) and opens without an error': {
-    bug: { js: "new MutationObserver(() => document.querySelectorAll('a[href=\"/notes\"]').forEach(a => a.remove())).observe(document, { subtree: true, childList: true })" },
+  // 23/12/2026: the shared sidebar went; Trang chủ is the only way from one room to another, so a page it cannot reach is lost
+  'shell: every page is reachable from Trang chủ (door, then that room\'s own menu), opens without an error, and has the way back in its fixed place': {
+    bug: { js: "new MutationObserver(() => document.querySelectorAll('a[href=\"/ai/stats\"]').forEach(a => a.remove())).observe(document, { subtree: true, childList: true })" },
     run: async bug => {
       // every list page of ROUTES (pages with an :id are reached from their list)
       const src = fs.readFileSync(path.join(HERE, '../src/routes.ts'), 'utf8')
-      const pages = [...src.slice(src.indexOf('export const ROUTES'), src.indexOf('} as const')).matchAll(/^\s*(\w+):\s*'([^']+)'/gm)].map(m => m[2]).filter(r => !r.includes(':'))
+      const pages = [...src.slice(src.indexOf('export const ROUTES'), src.indexOf('} as const')).matchAll(/^\s*(\w+):\s*'([^']+)'/gm)].map(m => m[2]).filter(r => !r.includes(':') && r !== '/')
       const bad = pages.length < 15 ? [`only ${pages.length} routes read from routes.ts`] : []
-      const [phone, desk] = await Promise.all([PHONE, DESKTOP].map(device => open('/', { device, bug, wait: '.home-tile' })))
-      const hrefs = async (p, sel) => new Set(await p.locator(sel).evaluateAll(l => l.map(a => a.getAttribute('href'))))
-      const onPhone = await hrefs(phone, '.app-main a[href], .app-tabs a[href]'), onDesk = await hrefs(desk, '.app-side a[href]')
-      for (const r of pages) {
-        if (!onPhone.has(r)) bad.push(`phone: no link to ${r} on Trang chủ or the tab bar`)
-        // desktop reaches the Search page through the sidebar's search field (tested below), not a link
-        if (!onDesk.has(r) && r !== '/music/search') bad.push(`desktop: no link to ${r} in the sidebar`)
-      }
-      // click every sidebar link in turn: each page must render something and throw nothing
-      for (const r of pages) {
-        const link = desk.locator(`.app-side a[href="${r}"]`).first()
-        if (!await link.count()) continue
-        const before = desk.errors.length
-        await link.click()
-        await desk.waitForTimeout(400)
-        const at = new URL(desk.url()).pathname, kids = await desk.locator('.app-main').evaluate(m => m.childElementCount)
-        if (at !== r) bad.push(`sidebar link ${r} opened ${at}`)
-        if (!kids) bad.push(`${r} rendered nothing`)
-        if (desk.errors.length > before) bad.push(`${r}: ${desk.errors.slice(before).join('; ')}`)
-      }
-      // the one search field drives /music/search?q= on both layouts
-      await phone.locator('.app-tab[data-tab="search"]').click()
-      for (const [p, field, name] of [[phone, '.app-dock input[type=search]', 'phone'], [desk, '.app-side input[type=search]', 'desktop']]) {
-        await p.locator(field).fill('bai'); await p.locator(field).press('Enter'); await p.waitForTimeout(300)
+      await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {
+        const name = devName(device), seen = new Set(), path0 = () => new URL(p.url()).pathname
+        const menu = () => p.locator('.room-tabs a[href], .app-tabs a[href], .room-bar a[href]').evaluateAll(l => l.map(a => a.getAttribute('href')))
+        const goHome = async from => {
+          const b = p.locator(device === DESKTOP ? '.room-home' : '.app-home-btn, .app-tab[data-tab="home"]')
+          if (await b.count() !== 1) { bad.push(`${name} ${from}: ${await b.count()} Trang chủ buttons, expected 1`); await p.goto(BASE + '/'); await p.locator('.home-tile').first().waitFor(); return }
+          const q = await b.boundingBox(), v = p.viewportSize()
+          const placed = q && q.width >= 44 && q.height >= 44 && q.x < 60 && (device === DESKTOP ? q.y < 30 : q.y + q.height > v.height - 12)
+          if (!placed) bad.push(`${name} ${from}: the Trang chủ button is not in its place (${JSON.stringify(q)})`)
+          await b.click(); await p.locator('.home-tile').first().waitFor()
+          if (path0() !== '/') bad.push(`${name} ${from}: Trang chủ opened ${path0()}`)
+        }
+        const doors = await p.locator('.home-tile').evaluateAll(l => l.map(a => a.getAttribute('href')))
+        for (const door of doors) {
+          await p.locator(`.home-tile[href="${door}"]`).click(); await p.waitForTimeout(300)
+          const own = [...new Set([door, ...await menu()])].filter(h => h !== '/'), root = '/' + door.split('/')[1]
+          const other = own.filter(h => !h.startsWith(root)); if (other.length) bad.push(`${name} ${door}: the room's menu leads to another room (${other.join(', ')})`)
+          for (const h of own) {
+            const before = p.errors.length
+            if (path0() !== h) { await p.locator(`.room-tabs a[href="${h}"], .app-tabs a[href="${h}"]`).first().click(); await p.waitForTimeout(300) }
+            if (path0() !== h) bad.push(`${name}: the link ${h} opened ${path0()}`)
+            if (!await p.locator('.app-main').evaluate(m => m.childElementCount)) bad.push(`${name}: ${h} rendered nothing`)
+            if (p.errors.length > before) bad.push(`${name} ${h}: ${p.errors.slice(before).join('; ')}`)
+            seen.add(h)
+            // from a page whose room menu is hidden on the phone (Tìm kiếm) go back to the door
+            if (!await p.locator('.room-tabs').count() && own.length > 1) { await p.goBack(); await p.waitForTimeout(200) }
+          }
+          await goHome(door)
+        }
+        for (const r of pages) if (!seen.has(r) && !(device === DESKTOP && r === '/music/search')) bad.push(`${name}: ${r} cannot be reached from Trang chủ`)
+        // the one search field of the music room drives /music/search?q= on both layouts
+        await p.locator('.home-tile[href="/music"]').click()
+        if (device === PHONE) await p.locator('.app-tab[data-tab="search"]').click()
+        const field = p.locator(device === PHONE ? '.app-dock input[type=search]' : '.room-bar input[type=search]')
+        await field.fill('bai'); await field.press('Enter'); await p.waitForTimeout(300)
         const u = new URL(p.url())
         if (u.pathname !== '/music/search' || u.searchParams.get('q') !== 'bai') bad.push(`${name}: searching "bai" opened ${u.pathname}${u.search}`)
-      }
-      await Promise.all([phone, desk].map(p => p.context().close()))
+      })))
       return bad
     },
+  },
+  'home: all 8 doors fit on one screen with a song loaded (laptop, iPhone), their text is readable in 3 themes, and they still open when the server gives no data': {
+    bug: { css: '.home-tile{min-height:270px!important}.hub-line{color:#b99!important}' },
+    run: async bug => (await Promise.all([
+      ...[{ viewport: { width: 1366, height: 768 } }, PHONE].flatMap(device => ['dark', 'light', 'warm'].map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
+        const bad = [], doors = [...document.querySelectorAll('.home-tile')], end = Math.min(...[...document.querySelectorAll('.pbar, .mini')].map(e => e.getBoundingClientRect().top).filter(Boolean), innerHeight)
+        const lum = s => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, [r, g, b] = s.match(/[\d.]+/g).map(Number); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
+        if (doors.length !== 8) bad.push(`${doors.length} doors, expected 8`)
+        for (const d of doors) {
+          const q = d.getBoundingClientRect(), bg = lum(getComputedStyle(d).backgroundColor)
+          if (q.bottom > end || q.top < 0) bad.push(`${innerWidth}px: "${d.dataset.room}" ends at ${Math.round(q.bottom)}, the screen at ${Math.round(end)}`)
+          for (const e of d.querySelectorAll('.hub-name, .hub-line')) {
+            const k = lum(getComputedStyle(e).color), c = (Math.max(k, bg) + .05) / (Math.min(k, bg) + .05), b = e.getBoundingClientRect()
+            if (c < 4.5) bad.push(`"${e.textContent}" ${c.toFixed(2)}:1`)
+            if (b.bottom > q.bottom || e.scrollWidth > e.clientWidth + 1) bad.push(`${innerWidth}px: "${e.textContent}" is cut off`)
+          }
+        }
+        return bad
+      })))),
+      withPage('/', { device: PHONE, wait: '.home-tile', bug: { ...bug, js: "const f = window.fetch; window.fetch = (u, o) => /\\/(stats|videos|ebooks|trending)/.test(String(u?.url ?? u)) ? Promise.reject(new TypeError('offline')) : f(u, o)" } }, async p => {
+        const empty = await p.locator('.home-tile').evaluateAll(l => l.filter(d => [...d.querySelectorAll('.hub-name, .hub-line')].some(e => !e.textContent.trim())).map(d => d.dataset.room))
+        await p.locator('.home-tile[href="/read/books"]').click(); await p.waitForTimeout(300)
+        return [...(empty.length ? [`no data: ${empty.join(', ')} without text`] : []), ...(new URL(p.url()).pathname === '/read/books' ? [] : ['no data: the Sách door does not open'])]
+      }),
+    ])).flat(),
   },
   'shelves: Phim, Sách, Truyện tranh are windowed (3,000 comics ≤ 3,000 nodes), every phone control is ≥ 44 px, the comics reader closes with Esc and gives focus back': {
     bug: { css: '.sh-tile-act .ui-icon-btn { width: 22px !important; height: 22px !important; }' },
@@ -715,29 +757,32 @@ const CHECKS = {
       }))))).flat()
     },
   },
-  'FE-A13 the sidebar keeps theme and language folded; one click shows both, and they work': {
-    bug: { css: '.side-set{display:none!important}' },
-    run: bug => withPage('/', { device: DESKTOP, bug, wait: '.home-tile' }, async p => {
-      const bad = [], sw = p.locator('.app-side .ui-seg'), btn = p.locator('.side-set-btn')
-      if (await sw.count()) bad.push('the switches show before anyone asked for them')
-      await btn.click()
+  'FE-A13 theme and language stay behind "Tùy chỉnh" on Trang chủ; one click shows both, and they work': {
+    bug: { css: '.home-sheet{display:none!important}' },
+    run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {
+      const bad = [], sw = p.locator('.home-sheet .ui-seg'), btn = p.locator('.home-custom')
+      if (await p.locator('.ui-seg').count()) bad.push('the switches show before anyone asked for them')
+      await btn.click(); await p.waitForTimeout(500)
       const n = await sw.evaluateAll(l => l.filter(e => e.checkVisibility()).length)
       if (n !== 2) return [...bad, `${n} switches visible after opening, expected 2`]
+      const q = await p.locator('.home-sheet').boundingBox(), v = p.viewportSize()
+      if (q.y < 0 || q.x < 0 || q.x + q.width > v.width || q.y + q.height > v.height) bad.push(`the sheet runs off the screen (${JSON.stringify(q)})`)
       await sw.first().locator('button').nth(1).click()
       const theme = await p.evaluate(() => document.documentElement.dataset.theme)
       if (theme !== 'light') bad.push(`chose Sáng, but the theme is ${theme}`)
-      await btn.click()
-      if (await sw.count()) bad.push('a second click does not fold them')
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200)
+      if (await sw.count()) bad.push('Esc does not close them')
       return bad
-    }),
+    })))).flat(),
   },
-  'FE-I03 <html lang> follows the language chosen in Cài đặt': {
+  'FE-I03 <html lang> follows the language chosen in Tùy chỉnh': {
     bug: { js: "Object.defineProperty(HTMLElement.prototype, 'lang', { configurable: true, get() { return this.getAttribute('lang') ?? '' }, set() {} })" },
     run: async bug => {
       const bad = []
       const p = await open('/', { bug, wait: '.home-tile' })
       const lang = () => p.evaluate(() => document.documentElement.lang)
       if (await lang() !== 'vi') bad.push(`Vietnamese UI, but <html lang="${await lang()}">`)
+      await p.locator('.home-custom').click()
       for (const [name, want] of [['English', 'en'], ['Tiếng Việt', 'vi']]) {
         await p.locator('.home-set [role=group] button', { hasText: name }).click()
         await p.waitForTimeout(150)

@@ -16,7 +16,7 @@ import './TracksPage.css'
 
 // Bài hát: every song (~2,900) in ONE windowed list (FE-P13): only the rows on screen are in the DOM.
 // Sort chips, A–Z sections with a header that stays on top, the right-edge scrubber to jump, one ⋯ menu.
-// Tapping a row plays it with the whole shown list as the queue (as before). The desktop sidebar's search
+// Tapping a row plays it with the whole shown list as the queue (as before). The desktop search field
 // field filters this list through ?q= (the phone has no second search box here, FE-A08).
 type SortKey = 'title' | 'artist' | 'album' | 'long'
 const SORTS: SortKey[] = ['title', 'artist', 'album', 'long']

@@ -43,9 +43,9 @@
 @keyframes dlg-fade { from { opacity: 0; } to { opacity: 1; } }
 
 @media (min-width: 900px) {
-  .dlg { left: calc(50% + var(--side-w) / 2); right: auto; bottom: auto; top: 50%; width: 440px; transform: translate(-50%, -50%); animation: dlg-fade var(--dur-fast) ease both; }
+  .dlg { left: 50%; right: auto; bottom: auto; top: 50%; width: 440px; transform: translate(-50%, -50%); animation: dlg-fade var(--dur-fast) ease both; }
   .dlg-body { padding: 24px 24px 20px; }
   .dlg-act { display: flex; justify-content: flex-end; }
   .dlg-act .ui-btn { min-height: 48px; }
-  .dlg-toasts { left: calc(50% + var(--side-w) / 2); bottom: calc(var(--bar-h) + 16px); }
+  .dlg-toasts { left: 50%; bottom: calc(var(--bar-h) + 16px); }
 }

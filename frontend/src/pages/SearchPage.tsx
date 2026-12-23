@@ -16,7 +16,7 @@ import { useTrackMenu } from '../music/TrackMenu'
 import './SearchPage.css'
 
 // Tìm kiếm (/music/search?q=). The ONE search field is the shell's (bottom of the screen on the phone,
-// top of the sidebar on desktop); this page shows what it finds. Same API calls as before: /search?q=,
+// the room bar on desktop); this page shows what it finds. Same API calls as before: /search?q=,
 // YouTube search, genres. Results grouped Bài hát · Nghệ sĩ · Album · Playlist · YouTube, the matching
 // part underlined. Empty field: recent searches + genres to browse.
 type SearchResult = {

@@ -14,7 +14,7 @@ import './VideosPage.css'
 
 // Phim (/video): films grouped by series. Every episode of a series has the same frame as its poster and a
 // long title ("Xem Phim Arcane- Liên Minh … - Arcane - Ep1"), so a tile leads with the episode ("Tập 1") and
-// episodes run in number order (Ep2 before Ep10). ?q= (desktop sidebar search) filters.
+// episodes run in number order (Ep2 before Ep10). ?q= (desktop search field) filters.
 export default function VideosPage() {
   const { t, i18n } = useTranslation()
   const { data: videos = [], isLoading, isError, refetch } = useQuery({ queryKey: ['videos'], queryFn: fetchVideos, staleTime: LIBRARY_STALE_TIME })

@@ -1,14 +1,15 @@
 import { useRef, type ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlayer } from '../PlayerContext'
 import { useBgSounds } from '../BgSoundsContext'
 import { useScrollRestoration } from '../useScrollRestoration'
 import { ROUTES, isRoute } from '../routes'
-import { IconButton, Sheet, useCoverAccent } from '../ui'
+import { Icon, IconButton, Sheet, useCoverAccent } from '../ui'
 import NowPlaying from '../nowplaying/NowPlaying'
 import { NpQueue } from '../nowplaying/NpQueue'
-import { DesktopSidebar } from './DesktopSidebar'
+import { RoomBar, RoomTabs } from './RoomBar'
+import { roomFor } from './rooms'
 import { TabBar } from './TabBar'
 import { MiniPlayer } from './MiniPlayer'
 import { PlayerBar } from './PlayerBar'
@@ -21,10 +22,12 @@ import './AppShell.css'
 /**
  * The app frame. Pages render as `children` inside `<main class="app-main">`, the ONE scroll container
  * (scroll restoration and BackButton use it). Phone (< 900 px): content + bottom dock = [search field on
- * the Search screen] + mini player + 4-tab bar; `--dock-h` on .app-shell is the dock's height, pages get
- * it as bottom padding automatically. Desktop: sidebar | content, player bar along the bottom.
+ * the Search screen] + [Trang chủ button] mini player + 4-tab bar; `--dock-h` on .app-shell is the dock's height,
+ * pages get it as bottom padding automatically. Desktop: room bar, content, player bar, each the full width.
+ * There is no menu shared by all pages: Trang chủ is where a room is chosen (rooms.ts). On a phone the tab bar
+ * belongs to the music room; every other room has the Trang chủ button at the same bottom-left place.
  * Now Playing: usePlayer().setNpoOpen(true) (also setNpoTab('lyrics') for the lyrics view).
- * The sidebar stays mounted on phones (hidden by CSS); the dock / player bar mount per layout (useDesktop).
+ * Room bar, dock and player bar mount per layout (useDesktop).
  */
 export default function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
@@ -38,17 +41,26 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const searchRef = useRef<SearchFieldHandle>(null)
   const desktop = useDesktop()
   const mini = !!track && !npoOpen && !desktop
+  const atHome = isRoute(pathname, ROUTES.home), room = roomFor(pathname)
+  const tabs = room?.key === 'music', homeBtn = !atHome && !tabs
+  // phone: the room's pages on its list screens, not above an album or an artist
+  const phoneTabs = !desktop && room && room.pages.length > 1 && room.pages.some(p => isRoute(pathname, p.to))
 
   return (
-    <div className="app-shell" data-mini={mini ? '' : undefined} data-search={onSearch ? '' : undefined} data-bar={track ? '' : undefined}>
-      <DesktopSidebar />
-      <main className="app-main" ref={mainRef}>{children}</main>
+    <div className="app-shell" data-mini={mini ? '' : undefined} data-search={onSearch ? '' : undefined} data-bar={track ? '' : undefined} data-dock={tabs ? 'tabs' : homeBtn ? 'home' : undefined}>
+      {desktop && !atHome && <RoomBar room={room} />}
+      <main className="app-main" ref={mainRef}>{phoneTabs && <RoomTabs room={room} />}{children}</main>
       {/* mounted per layout (not just hidden) so a hidden lazy cover never waits forever */}
       {desktop ? <PlayerBar /> : (
         <div className="app-dock">
           {onSearch && <div className="app-dock-search"><SearchField ref={searchRef} variant="dock" /></div>}
-          {mini && <MiniPlayer />}
-          <TabBar onSearchAgain={() => searchRef.current?.focus()} />
+          {(mini || homeBtn) && (
+            <div className="app-dock-row">
+              {homeBtn && <Link to={ROUTES.home} className="app-home-btn" aria-label={t('rooms.back_home')}><Icon name="home" /></Link>}
+              {mini && <MiniPlayer />}
+            </div>
+          )}
+          {tabs && <TabBar onSearchAgain={() => searchRef.current?.focus()} />}
         </div>
       )}
 

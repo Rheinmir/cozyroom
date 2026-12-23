@@ -1,7 +1,7 @@
 ---
 type: draft
 title: Trang chủ là nơi chọn chức năng, bỏ thanh bên dùng chung
-status: proposed
+status: approved
 tags: [shell, navigation, home, fe]
 timestamp: 2026-12-23
 task:
@@ -9,7 +9,7 @@ task:
 
 # 231226-home-hub-no-sidebar-fe
 **Type:** draft
-**Status:** proposed
+**Status:** approved (chủ nhà: "deploy luôn", 23/12/2026)
 **Tags:** shell, navigation, home, fe
 **Proposed:** 2026-12-23
 **Nhánh:** `kiluz/fe-bia`
@@ -64,10 +64,10 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 **Cái giá chung:** đang ở phòng này muốn sang phòng khác phải bấm hai lần thay vì một. Đổi lại, trang nào cũng rộng thêm 256 px trên máy tính.
 
 ## Plan
-- [ ] T1. Khung app: bỏ thanh bên, thêm thanh đầu phòng (nút Trang chủ, tên phòng, trang con, ô tìm nhạc trong phòng Nhạc).
-- [ ] T2. Trang chủ mới theo bố cục 1, dữ liệu thật; "Tùy chỉnh" chứa giao diện, ngôn ngữ, Last.fm, âm thanh nền, cài app.
-- [ ] T3. Điện thoại: thanh bốn tab chỉ còn ở phòng Nhạc; phòng khác có nút Trang chủ ở góc dưới bên trái, cạnh trình phát nhỏ.
-- [ ] T4. Sửa bài kiểm tra và luật: `fe-ui-check.mjs`, FE-A13, `MobileUI.md`.
+- [x] T1. Khung app: bỏ thanh bên, thêm thanh đầu phòng (nút Trang chủ, tên phòng, trang con, ô tìm nhạc trong phòng Nhạc).
+- [x] T2. Trang chủ mới theo bố cục 1, dữ liệu thật; "Tùy chỉnh" chứa giao diện, ngôn ngữ, Last.fm, âm thanh nền, cài app.
+- [x] T3. Điện thoại: thanh bốn tab chỉ còn ở phòng Nhạc; phòng khác có nút Trang chủ ở góc dưới bên trái, cạnh trình phát nhỏ.
+- [x] T4. Sửa bài kiểm tra và luật: `fe-ui-check.mjs`, FE-A13, `MobileUI.md`.
 
 ## Requirements (FR)
 - **FR-001**: Trên máy tính, hệ thống PHẢI không còn thanh bên dùng chung ở bất kỳ trang nào.
@@ -96,10 +96,10 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 ## Agent Task Assignment
 | Task | Agent (CLI) | Lý do chọn | Status |
 |---|---|---|---|
-| T1 | Claude | Đụng khung app, mọi trang đều chịu ảnh hưởng | pending |
-| T2 | Claude | Cùng mã giao diện với T1 | pending |
-| T3 | Claude | Cùng file khung app với T1 | pending |
-| T4 | Claude | Bài kiểm tra phải đi cùng thay đổi | pending |
+| T1 | Claude | Đụng khung app, mọi trang đều chịu ảnh hưởng | done |
+| T2 | Claude | Cùng mã giao diện với T1 | done |
+| T3 | Claude | Cùng file khung app với T1 | done |
+| T4 | Claude | Bài kiểm tra phải đi cùng thay đổi | done |
 
 ## Affected
 - `frontend/src/shell/AppShell.tsx`, `AppShell.css`: bỏ cột thanh bên.
@@ -123,10 +123,17 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 4. (thêm) Bấm Trang chủ: về `/`, đúng chỗ cũ.
 5. (chặn) Tải số liệu lỗi: ô chỉ hiện tên phòng.
 
+## Khác với bản mẫu
+- Ô Nhật Báo hiện dự án GitHub nổi trong ngày, vì tờ báo mỗi sáng chưa có. Trang bên trong vẫn là "Xu hướng trên GitHub".
+- Bìa ở ô Nhạc là các album được nghe nhiều nhất 90 ngày.
+- Phim, Sách không hiện lại tên phòng trên thanh đầu, vì tiêu đề trang ngay dưới đã nói.
+- Không có hiệu ứng ô phóng to thành phòng.
+- Lề trang tính lại: nội dung rộng tối đa 2.464 px thay cho 2.304 px.
+
 ## Self-review
 - Phủ yêu cầu: bỏ thanh bên ở T1; Trang chủ dẫn tới chức năng ở T2; điện thoại ở T3.
 - Đã thử bản mẫu: mở và về từ cả tám phòng, đổi giao diện, nút lùi, đi vòng qua Nhật Báo rồi về, ở hai cỡ màn hình và cả ba bố cục: 0 lỗi.
-- Chưa thử: iPhone thật, mã thật của app.
+- Mã thật: `gate.sh` có thêm hai bài kiểm (FE-A14 và tám ô vừa màn hình). Chưa thử: iPhone thật.
 
 ## Origin
 - **Draft:** `wiki/sources/draft/231226-home-hub-no-sidebar-fe.md`

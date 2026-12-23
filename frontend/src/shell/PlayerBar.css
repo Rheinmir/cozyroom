@@ -1,4 +1,4 @@
-/* Desktop player bar: the playing cover's colour, full width under sidebar + content. */
+/* Desktop player bar: the playing cover's colour, full width under the content. */
 .pbar {
   position: relative; isolation: isolate; z-index: var(--z-dock);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 24px;

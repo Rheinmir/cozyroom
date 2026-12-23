@@ -10,41 +10,40 @@ import { Button, Chip, Icon, Segmented, useThemeName } from '../ui'
 import { useInstallState, promptInstall } from './installPrompt'
 import './Settings.css'
 
-// Everything the old Sidebar/Header/InstallBanner carried, as small pieces: Trang chủ shows them all in
-// its "Cài đặt" section; the desktop sidebar footer shows ThemeSwitch + LanguageSwitch `compact`.
+// Settings as small pieces: Trang chủ shows them all in the sheet behind "Tùy chỉnh".
 
 /** Tối · Sáng · Ấm. Same storage key and <html data-theme> as before (theme.ts). */
-export function ThemeSwitch({ compact }: { compact?: boolean }) {
+export function ThemeSwitch() {
   const { t } = useTranslation()
   const theme = useThemeName()
   return (
     <Segmented<Theme>
-      label={t('settings.theme')} value={theme} onChange={setTheme} className={compact ? 'set-seg--compact' : undefined}
+      label={t('settings.theme')} value={theme} onChange={setTheme}
       options={[
-        { value: 'dark', label: t('settings.theme_dark'), icon: compact ? undefined : 'moon' },
-        { value: 'light', label: t('settings.theme_light'), icon: compact ? undefined : 'sun' },
-        { value: 'warm', label: t('settings.theme_warm'), icon: compact ? undefined : 'lamp' },
+        { value: 'dark', label: t('settings.theme_dark'), icon: 'moon' },
+        { value: 'light', label: t('settings.theme_light'), icon: 'sun' },
+        { value: 'warm', label: t('settings.theme_warm'), icon: 'lamp' },
       ]}
     />
   )
 }
 
 /** VI · EN. Also keeps <html lang> in sync (i18n.ts, FE-I03). */
-export function LanguageSwitch({ compact }: { compact?: boolean }) {
+export function LanguageSwitch() {
   const { t, i18n } = useTranslation()
   return (
     <Segmented<Lang>
       label={t('settings.language')} value={i18n.language === 'en' ? 'en' : 'vi'} onChange={setLanguage}
-      className={compact ? 'set-seg--compact' : undefined}
+     
       options={[
-        { value: 'vi', label: compact ? t('settings.lang_vi_short') : t('settings.lang_vi') },
-        { value: 'en', label: compact ? t('settings.lang_en_short') : t('settings.lang_en') },
+        { value: 'vi', label: t('settings.lang_vi') },
+        { value: 'en', label: t('settings.lang_en') },
       ]}
     />
   )
 }
 
-/** Last.fm status / connect / disconnect: same endpoints and flow as the old sidebar. Nothing is written until the user acts. */
+/** Last.fm status / connect / disconnect: same endpoints and flow as before. Nothing is written until the user acts. */
 export function LastfmSettings() {
   const { t } = useTranslation()
   const qc = useQueryClient()

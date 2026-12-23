@@ -6,6 +6,8 @@ type: concept
 
 # Mobile UI
 
+> Navigation below is history. Since 2026-12-23: breakpoint 900 px, no sidebar, Trang chủ picks the room. See [[UrlPathStandard]] "Home hub" and `frontend/src/shell/AppShell.tsx`.
+
 ## What was built
 
 At `≤640px` (phone-sized viewports) the app switches from the desktop sidebar+player layout to a mobile-native three-layer design:

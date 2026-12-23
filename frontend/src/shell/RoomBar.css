@@ -1,0 +1,28 @@
+/* One slim bar above a room (desktop), same side margins as the pages below it. */
+.room-bar {
+  display: flex; align-items: center; gap: var(--sp-5); min-width: 0; height: var(--room-h); padding: 0 var(--gutter);
+  background: var(--c-bg); border-bottom: 1px solid var(--c-line); font-size: var(--fs-body); line-height: var(--lh-snug);
+}
+.room-home {
+  flex: none; display: inline-flex; align-items: center; gap: 9px; height: var(--tap); padding: 0 18px 0 14px; border-radius: var(--r-pill);
+  background: var(--c-surface-2); color: var(--c-ink); font-weight: var(--fw-semibold); white-space: nowrap;
+}
+.room-home .ui-icon { width: 21px; height: 21px; }
+.room-name { flex: none; font-size: var(--fs-lead); font-weight: var(--fw-heavy); letter-spacing: var(--ls-tight); white-space: nowrap; }
+.room-gap { flex: 1; }
+.room-bar .sf { flex: none; width: clamp(200px, 20vw, 320px); }
+
+/* the row is its own offset parent: RoomTabs reads offsetLeft to centre the current page */
+.room-tabs { position: relative; flex: 1; min-width: 0; display: flex; gap: var(--sp-1); overflow-x: auto; overscroll-behavior-x: contain; }
+.room-tab {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); height: var(--tap); padding: 0 14px;
+  border-radius: var(--r-pill); color: var(--c-ink-2); font-weight: var(--fw-semibold); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+}
+.room-tab[aria-current="page"] { background: var(--c-ink); color: var(--c-bg); }
+.room-tab:focus-visible { outline-offset: -3px; }   /* the row clips sideways: draw the ring inside */
+@media (hover: hover) {
+  .room-home:hover { background: var(--c-surface-3); }
+  .room-tab:not([aria-current="page"]):hover { color: var(--c-ink); background: var(--c-surface-2); }
+}
+/* phone: the row is the first thing in the page and scrolls away with it */
+@media (max-width: 899px) { .room-tabs { padding: 8px 12px 0; font-size: var(--fs-body); } }

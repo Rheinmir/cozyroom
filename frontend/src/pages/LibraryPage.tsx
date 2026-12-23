@@ -10,7 +10,7 @@ import { useDesktop, useWide } from '../shell/useDesktop'
 import { usePlaylists } from '../music/playlists'
 import { AlbumTile, ArtistBubble, PlaylistTile, SectionHead, TileSkeleton } from '../music/tiles'
 import { useWidth } from '../music/useWindowed'
-import { ResumeCard } from './HomePage'
+import { ResumeCard } from '../music/ResumeCard'
 import type { Album, Artist } from '../types'
 
 // Thư viện (/music): the library at a glance for one thumb. "Nghe tiếp" (only when something is loaded),

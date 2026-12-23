@@ -8,7 +8,7 @@ import { generatePath, matchPath } from 'react-router-dom'
 //   explore /explore/trending     system  /system/tools, /system/debug
 //   ai      /ai, /ai/stats        notes   /notes
 export const ROUTES = {
-  home:       '/',                       // Trang chủ: Nghe tiếp, every module, Cài đặt
+  home:       '/',                       // Trang chủ: the rooms (shell/rooms.ts), Tùy chỉnh
   music:      '/music',                  // Thư viện: library home (Nghe tiếp, artists, albums, playlists)
   discover:   '/music/discover',
   artists:    '/music/artists',          // full Artists list (A–Z, windowed)

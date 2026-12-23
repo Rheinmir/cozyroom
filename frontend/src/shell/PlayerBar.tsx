@@ -12,7 +12,7 @@ const NEXT_SHUFFLE: Record<ShuffleMode, ShuffleMode> = { off: 'smart', smart: 's
 const NEXT_REPEAT: Record<RepeatMode, RepeatMode> = { off: 'all', all: 'one', one: 'off' }
 
 /**
- * Desktop bottom player bar (≥ 900 px), full width under sidebar + content, in the playing cover's colour.
+ * Desktop bottom player bar (≥ 900 px), full width under the content, in the playing cover's colour.
  * Left: cover + title (click = Now Playing) · centre: transport + seek · right: favourite, Lời, Hàng chờ,
  * background sounds. Phone uses MiniPlayer instead (CSS hides this bar below 900 px).
  */

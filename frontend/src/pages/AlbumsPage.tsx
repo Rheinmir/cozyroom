@@ -14,7 +14,7 @@ import { sectionHeads, stuckHead, useWidth, useWindowed } from '../music/useWind
 import type { Album } from '../types'
 
 // Album (/music/albums): ~1,600 albums A–Z as a windowed grid (rows of tiles; FE-P13 / FE-P01), with the
-// A–Z headers and the right-edge scrubber of the old A–Z rail. ?q= (desktop sidebar search) filters.
+// A–Z headers and the right-edge scrubber of the old A–Z rail. ?q= (desktop search field) filters.
 type Row = { sec: string } | { items: Album[] }
 // text under a tile: 9 gap + 40 title (2 lines) + 18 artist (fixed in music.css)
 const TEXT_H = 67

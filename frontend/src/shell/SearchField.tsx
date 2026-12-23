@@ -9,12 +9,12 @@ export type SearchFieldHandle = { focus: () => void }
 
 /**
  * THE search field (one per screen, FE-A08). Phone: docked at the bottom of the Search screen above the
- * mini player (thumb reach). Desktop: top of the sidebar. Both write `?q=` to the URL, so deep links
+ * mini player (thumb reach). Desktop: the room bar. Both write `?q=` to the URL, so deep links
  * like /music/search?q=thuy keep working and Back steps through searches.
  * Desktop only: on the Albums / Tracks / Artists / Books / Films lists it filters that list (`?q=` on the list's
  * own URL, as the old header did); everywhere else it searches the music library.
  */
-export const SearchField = forwardRef<SearchFieldHandle, { variant: 'dock' | 'side' }>(function SearchField({ variant }, ref) {
+export const SearchField = forwardRef<SearchFieldHandle, { variant: 'dock' | 'bar' }>(function SearchField({ variant }, ref) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -25,14 +25,14 @@ export const SearchField = forwardRef<SearchFieldHandle, { variant: 'dock' | 'si
   const [text, setText] = useState(urlQ)
   useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), [])
 
-  const ctx = variant === 'side' && (
+  const ctx = variant === 'bar' && (
     isRoute(pathname, ROUTES.albums) ? { path: ROUTES.albums, place: t('shell.albums') } :
     isRoute(pathname, ROUTES.tracks) ? { path: ROUTES.tracks, place: t('shell.tracks') } :
     isRoute(pathname, ROUTES.artists) ? { path: ROUTES.artists, place: t('shell.artists') } :
     isRoute(pathname, ROUTES.ebooks) ? { path: ROUTES.ebooks, place: t('shell.books') } :
     isRoute(pathname, ROUTES.videos) ? { path: ROUTES.videos, place: t('shell.films') } : null
   ) || { path: ROUTES.search, place: '' }
-  const placeholder = ctx.place ? t('shell.search_in', { place: ctx.place }) : variant === 'side' ? t('shell.search_side') : t('shell.search_placeholder')
+  const placeholder = ctx.place ? t('shell.search_in', { place: ctx.place }) : variant === 'bar' ? t('shell.search_side') : t('shell.search_placeholder')
 
   // Follow the URL when it changes from outside (Back, a link, another page) and the user is not typing.
   useEffect(() => { if (document.activeElement !== input.current) setText(urlQ) }, [urlQ, pathname])

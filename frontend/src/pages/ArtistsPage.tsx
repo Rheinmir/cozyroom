@@ -15,7 +15,7 @@ import { sectionHeads, stuckHead, useWidth, useWindowed } from '../music/useWind
 
 // Nghệ sĩ (/music/artists): all ~1,000 artists A–Z in one windowed list with the right-edge scrubber,
 // in as many columns of ≥ 420 px as fit (phone: one).
-// ?q= (from the desktop sidebar search) filters by name.
+// ?q= (from the desktop search field) filters by name.
 const ROW = 62
 type Row = { sec: string } | { items: Artist[] }
 

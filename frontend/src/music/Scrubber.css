@@ -21,6 +21,6 @@
 /* short phones: the buckets still fit between the top and the dock */
 @media (max-height: 700px) and (max-width: 899px) { .mu-scrub { bottom: calc(var(--dock-h, 60px) + 6px); } }
 @media (min-width: 900px) {
-  .mu-scrub { right: 24px; bottom: auto; top: calc(50% - var(--bar-h) / 2); transform: translateY(-50%); }
+  .mu-scrub { right: 24px; bottom: auto; top: calc(50% + (var(--room-h) - var(--bar-h)) / 2); transform: translateY(-50%); }
   .mu-scrub-bubble { right: 86px; }
 }

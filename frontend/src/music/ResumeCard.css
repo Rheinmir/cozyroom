@@ -1,0 +1,28 @@
+/* ── Nghe tiếp (cover colour; text contrast proven by coverColor.check.ts) ── */
+.resume {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 10px 12px 10px 10px;
+  border-radius: var(--r-l);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .1) inset, 0 24px 48px -20px var(--cc-sh), 0 3px 8px rgba(0, 0, 0, .18);
+}
+.resume.ui-tone::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(80% 140% at 0% 0%, var(--cc-g1), transparent 65%), radial-gradient(70% 120% at 100% 100%, var(--cc-g2), transparent 70%);
+}
+.resume-main {
+  flex: 1; min-width: 0; min-height: 76px; display: flex; align-items: center; gap: 14px;
+  padding: 0; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.resume-cover { border-radius: 13px; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .7); }
+.resume-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.resume-eyebrow { font-size: 11.5px; font-weight: var(--fw-heavy); letter-spacing: .11em; text-transform: uppercase; line-height: 1.3; color: var(--cc-mu); }
+.resume-title { margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-lead); font-weight: var(--fw-bold); line-height: var(--lh-snug); letter-spacing: -.01em; }
+.resume-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-small); line-height: 1.35; color: var(--cc-mu); }
+.resume-bar { display: block; height: 4px; margin-top: 9px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--cc-fg) 20%, transparent); }
+.resume-bar i { display: block; height: 100%; width: var(--pct, 0%); border-radius: 2px; background: var(--cc-fg); }
+@media (min-width: 900px) {
+  .resume { max-width: 780px; padding: 16px 20px 16px 16px; }
+  .resume-main { min-height: 104px; }
+  .resume-cover { width: 104px !important; height: 104px !important; border-radius: 16px; }
+  .resume-title { font-size: 24px; }
+}
