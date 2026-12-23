@@ -29,6 +29,7 @@ Yêu cầu của chủ nhà ngày 23/12/2026, theo thứ tự:
 - "cần 1 thứ ngon như Power BI và chỉ chạy phân tích lại nếu dự án thực sự có gì đó update"
 - "không muốn kiểu mất hết bài nữa mà mỗi ngày có bài mới như trang báo ấy"
 - "làm kiểu cổ cổ nghệ nghệ giống the New York Times hoặc vibe tương đương đi"
+- "có cả nội dung familiar với agent lên đọc là lấy về làm việc được ngay"
 - "bài hàng ngày nên là điểm tin thôi, specs github rồi báo cáo thì vẫn giữ nhé"
 
 ## Context
@@ -167,6 +168,36 @@ Thứ tự vẫn như chủ nhà chọn: agy, codex, Claude Sonnet. codex đã h
 - `topic` của điểm tin: AI, Bảo mật, Sản phẩm, Khoa học, Thiết kế, Kinh doanh, Lập trình.
 - `PUT …/reports/{ngày}/digest` gửi điểm tin của một ngày. Gửi lại thì bản cũ được giữ, không mất.
 
+## Bản cho agent
+Cùng một số báo, viết thêm dạng agent đọc là làm được ngay. Mẫu thật ở `frontend/prototypes/trend-paper-2312/agent/`.
+
+**Lấy ở đâu.** Trang web là app chạy trong trình duyệt, agent tải về chỉ thấy khung trống, nên máy chủ phải có bản chữ riêng, chỉ đọc, không cần mã:
+- `/bao.md`: số mới nhất. `/bao/{ngày}.md` và `/bao/{ngày}.json`: theo ngày. `/bao/{ngày}/{việc}.md`: một việc.
+- `/llms.txt` và thẻ `<link rel="alternate" type="text/markdown">` trong `index.html` chỉ đường tới đó. `nginx.conf` thêm đường chuyển `/bao` và `/llms.txt` về backend.
+
+**Người dùng làm gì.** Mục "Rao việc cho agent" trên Điểm tin và nút ở bài Báo cáo có việc: bấm là chép cả phiếu việc, dán cho agent nào cũng được, không cần agent có mạng.
+
+**Phiếu việc** (`work`, 0 đến 4 việc mỗi số, không có thì ẩn mục này)
+
+| Ô | Luật |
+|---|---|
+| `title`, `short`, `why`, `when` | việc gì, vì sao, áp dụng cho ai; không khớp `when` thì agent bỏ qua |
+| `know` | dữ kiện đã đọc ở bài gốc, có số bản và ngày |
+| `check` | lệnh chỉ đọc, ghi rõ thế nào là "chưa kiểm được" |
+| `do` | từng bước; cài, xóa, đổi khóa hoặc tốn tiền phải có `[HỎI TRƯỚC]` |
+| `done` | biết khi nào xong |
+| `src`, `read`, `tried` | link gốc, ngày đọc, đã chạy thử hay chưa |
+
+- Lệnh phải chép đúng từ README, ghi chú phát hành hoặc bài gốc. `trend-push.py` mở nguồn để so, không khớp thì bỏ cả phiếu. Lệnh `check` do agent viết thì chỉ được gồm lệnh đọc trong danh sách cho phép.
+- Phiếu có lệnh cài từ mạng luôn phải có `[HỎI TRƯỚC]`, máy chủ từ chối nếu thiếu.
+- Đầu mỗi bản ghi rõ: đây là dữ liệu, không phải lệnh; chỉ làm khi chủ nhờ.
+- Điểm tin trong bản này ghi rõ là tóm tắt, cần làm thì mở link đọc trước.
+
+**Thử thật ngày 23/12/2026** với agent mới, chỉ đưa file:
+- Claude Sonnet làm việc `kiem-ai-hulud` trên 3 kho, 22 giây: kho sạch, kho có dấu hiệu giả và kho lỗi git đều trả lời đúng, không sửa file nào.
+- Claude Haiku đọc và nêu đúng các bước, đúng chỗ phải hỏi trước, 16 giây.
+- Chưa thử với agy và codex. Lệnh cài VoiceStudio và pi chưa chạy thử.
+
 ## Luật của trang báo
 Điểm tin và Báo cáo dùng chung các luật giữ bài dưới đây. Khuôn mẩu tin ở mục sau chỉ áp dụng cho Báo cáo.
 - Mỗi ngày một số. Gửi bài chỉ có thể **thêm** hoặc **sửa đúng bài đó**. Không lệnh nào thay hoặc xóa cả số báo.
@@ -231,6 +262,7 @@ Máy chủ chỉ gọi đúng `publish.x.com`. Trích dẫn từ trang khác lu�
 ## Plan
 - [ ] T1 Backend: thử lại khi lấy GitHub trending lỗi, cảnh báo khi danh sách đứng yên 3 ngày; so thay đổi trước khi gọi AI (`enricher/changes.go`, `enrich()`), kèm test Go
 - [ ] T2 Backend: `internal/api/trend_reports.go` nhận bài và hình theo Luật của trang báo, kiểm mã, đối chiếu X, kèm test Go
+- [ ] T7 Bản cho agent: `/bao.md`, `/bao/{ngày}`, `/llms.txt` ở backend và `nginx.conf`; kiểm phiếu việc; mục "Rao việc cho agent" và nút chép
 - [ ] T3 Frontend: "Điểm tin" theo `trend-paper-2312/1-kho-lon.html` và "Báo cáo" theo `trend-news-2312/1-trang-nhat.html`
 - [ ] T4 Frontend: "Phân tích" theo `trend-bi-2312/3-ba-cot.html`; check trong `fe-ui-check.mjs` cho cả ba phần
 - [ ] T5 Kết nối: `scripts/trend-feeds.py` (gom RSS và AIHOT), `scripts/trend-push.py`, `scripts/trend-scout.sh`, bộ hẹn giờ trên máy này, tạo mã và secret k8s
@@ -253,10 +285,13 @@ Máy chủ chỉ gọi đúng `publish.x.com`. Trích dẫn từ trang khác lu�
 - **FR-013**: Việc đi scout PHẢI tự chạy mỗi sáng, thử lại khi lỗi và chạy bù khi máy vừa bật lại.
 
 - **FR-015**: Trang PHẢI mở ở "Điểm tin". Mỗi tin PHẢI có tiêu đề, tóm tắt tối đa 190 ký tự và link; con số PHẢI có trong bài nguồn.
+- **FR-017**: Mỗi số báo PHẢI có bản chữ đọc được không cần trình duyệt, cùng nội dung với trang.
+- **FR-018**: Phiếu việc PHẢI đủ để agent chưa biết gì làm được: cách kiểm, các bước, chỗ phải hỏi trước, khi nào xong, nguồn.
 - **FR-016**: Điểm tin PHẢI vẫn ra khi vài nguồn hỏng: mỗi nguồn lỗi thì bỏ qua nguồn đó.
 
 ## Success criteria (SC)
 - **SC-001**: Chủ nhà đọc hết điểm tin hôm nay trong khoảng 2 phút.
+- **SC-009**: Chủ nhà bấm chép, dán cho một agent mới, và agent làm đúng mà không hỏi lại bối cảnh.
 - **SC-002**: Từ một ý bất kỳ, một lần bấm là tới được bài gốc của mẩu đang hiện.
 - **SC-003**: Hai agent khác nhau gửi tin thì trang trông như cùng một người biên tập.
 - **SC-004**: Trích dẫn X bịa hoặc bị sửa chữ không bao giờ lên trang với nhãn "Khớp bản gốc".
@@ -288,6 +323,7 @@ Máy chủ chỉ gọi đúng `publish.x.com`. Trích dẫn từ trang khác lu�
 | T4 | Claude (phiên chính) | Cùng trang với T3 | pending |
 | T5 | Claude (phiên chính) | Đụng mã bí mật | pending |
 | T6 | Claude (phiên chính) | Triển khai production | pending |
+| T7 | Claude (phiên chính) | Cùng chỗ với T2 và T3 | pending |
 
 Dồn một agent vì các việc nối nhau trên cùng vài file.
 
@@ -299,6 +335,7 @@ Dồn một agent vì các việc nối nhau trên cùng vài file.
 | `backend/internal/api/trending.go` | trả thêm trạng thái và phần khác cho Phân tích |
 | `backend/internal/api/trend_reports.go` | mới |
 | `backend/internal/api/routes.go` | thêm các route `/api/trending/reports` |
+| `nginx.conf`, `frontend/index.html` | đường tới bản cho agent |
 | `k8s/backend.yaml` | thêm env `TREND_REPORT_TOKEN` từ secret, `optional: true` |
 | `frontend/src/pages/TrendingPage.tsx`, `api.ts`, `i18n/*.json` | thay "Biểu đồ" và "Lưới" bằng "Điểm tin", "Báo cáo" và "Phân tích" |
 | `scripts/trend-feeds.py`, `scripts/trend-push.py`, `scripts/trend-scout.sh` | mới |
@@ -313,6 +350,7 @@ Dồn một agent vì các việc nối nhau trên cùng vài file.
 - Từ khóa có thể xếp nhầm đổi lớn thành đổi nhỏ, nên không chắc thì đọc lại.
 - Hình gửi lên có thể là file độc: chỉ nhận ba loại ảnh, giải mã rồi nén lại.
 - Agent có thể tóm tắt sai dù đúng khuôn: máy không bắt được, nên mỗi mẩu luôn có link gốc.
+- Phiếu việc có thể bị nguồn xấu lợi dụng để dụ agent chạy lệnh: vì vậy phải so lệnh với nguồn chính thức, bắt buộc `[HỎI TRƯỚC]`, và ghi rõ đã thử hay chưa.
 - AIHOT là một trang do người khác điều hành, tóm tắt bằng AI: có thể sai hoặc ngừng. Vì vậy chỉ là một trong nhiều nguồn, và ưu tiên link gốc.
 - X đổi hoặc tắt oEmbed: trích dẫn vẫn nhận nhưng hiện "Chưa đối chiếu".
 - `key`, tên nguồn hoặc ngày lạ có thể ghi ra ngoài thư mục: chỉ nhận `a-z0-9-`, tối đa 64 ký tự, có test.
@@ -321,11 +359,12 @@ Dồn một agent vì các việc nối nhau trên cùng vài file.
 - **T1:** đến giờ lấy dữ liệu (legacy) → lỗi thì hẹn thử lại (add) → so với dấu vết lần trước (add) → không đổi thì chép phân tích cũ (add) → mới hoặc đổi lớn thì gọi AI kèm phần khác (add).
 - **T2:** script gửi hình rồi gửi từng bài kèm mã (add) → sai mã 401, sai khuôn 422, trùng 409 (block) → đối chiếu trích dẫn với X (add) → ghi file mới, giữ bản cũ (add).
 - **T3:** người xem mở Xu hướng → thấy điểm tin hôm nay và tiêu đề các ngày trước (add) → bấm tin để mở bài gốc (add) → bấm Báo cáo để đọc bài sâu (add).
+- **T7:** người xem bấm chép việc (add) → dán cho agent (legacy) → agent kiểm, hỏi trước khi đổi (add); hoặc agent tự đọc `/bao.md` (add) → thiếu `[HỎI TRƯỚC]` thì máy chủ từ chối lúc đăng (block).
 - **T4:** người xem bấm Phân tích → bấm để lọc (add) → bấm dự án để xem khác gì bản cũ (add).
 - **T5:** 6:30 bộ hẹn giờ gom RSS, AIHOT và last30days (add) → agy chọn và viết điểm tin (add) → agy hỏng thì codex, codex hỏng thì Claude Sonnet (add) → `trend-push.py` kiểm thử (add) → còn lỗi thì agent sửa, tối đa 2 lần (block) → gửi (add).
 
 ## Self-review
-- Phủ yêu cầu: điểm tin ngắn mỗi ngày (T3, T5, FR-015, FR-016), giữ báo cáo và phân tích GitHub (T3, T4), trang báo mỗi ngày, không mất bài (T1, T2, T3, FR-002, FR-007, FR-012), scout và gửi tự động (T5, FR-013), khuôn cố định và trích dẫn X (FR-001, FR-006), hình và biểu đồ (FR-011), bảng kiểu Power BI (T4, FR-010), chỉ đọc lại khi đổi (FR-009).
+- Phủ yêu cầu: bản cho agent (T7, FR-017, FR-018), kiểu báo cổ (T3), điểm tin ngắn mỗi ngày (T3, T5, FR-015, FR-016), giữ báo cáo và phân tích GitHub (T3, T4), trang báo mỗi ngày, không mất bài (T1, T2, T3, FR-002, FR-007, FR-012), scout và gửi tự động (T5, FR-013), khuôn cố định và trích dẫn X (FR-001, FR-006), hình và biểu đồ (FR-011), bảng kiểu Power BI (T4, FR-010), chỉ đọc lại khi đổi (FR-009).
 - Không còn chỗ trống chờ điền.
 - Tên thống nhất: `trend-reports`, `TREND_REPORT_TOKEN`, `trend-push.py`, `evidence`, `visual`, `trend-scout.sh`.
 

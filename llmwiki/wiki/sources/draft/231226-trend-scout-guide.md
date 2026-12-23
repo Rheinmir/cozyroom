@@ -48,6 +48,13 @@ python3 scripts/trend-push.py nhap/           # kiểm rồi đăng
 
 BleepingComputer và The Next Web chặn máy đọc nên không dùng.
 
+## Phiếu việc cho agent
+Sau khi chọn tin, tìm tối đa 4 việc mà một agent khác có thể làm ngay: kiểm lỗ hổng, cập nhật, thử tính năng mới. Mở bài gốc và README trước khi viết. Mẫu: `frontend/prototypes/trend-paper-2312/work.json`.
+- Lệnh chép đúng nguồn. Chưa chạy thử thì ghi "Chưa chạy thử".
+- Lệnh kiểm phải phân biệt "không thấy gì" với "không chạy được". Lần thử đầu, kho lỗi git cũng im lặng như kho sạch.
+- Cài, xóa, đổi khóa, tốn tiền: ghi `[HỎI TRƯỚC]`.
+- Không có việc đáng làm thì để trống.
+
 Các mục dưới đây dành cho **báo cáo**.
 
 ## Một bài báo cáo mẫu

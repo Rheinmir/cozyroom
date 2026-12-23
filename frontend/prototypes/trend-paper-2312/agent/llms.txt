@@ -1,0 +1,6 @@
+# Cozyroom Nhật Báo
+> Điểm tin công nghệ, báo cáo có nguồn và việc làm được ngay, tiếng Việt, ra mỗi sáng. Trang web cần trình duyệt, agent đọc các file dưới đây.
+
+- [Số mới nhất](https://music.giatbh.io.vn/bao.md): việc làm được ngay, điểm tin, báo cáo
+- [Theo ngày](https://music.giatbh.io.vn/bao/2026-12-23.md): đổi ngày trong địa chỉ, dạng NĂM-THÁNG-NGÀY
+- [Dạng JSON](https://music.giatbh.io.vn/bao/2026-12-23.json): cùng nội dung

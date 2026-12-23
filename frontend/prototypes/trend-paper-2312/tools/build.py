@@ -1,6 +1,6 @@
 # The digest printed like an old broadsheet. Same words as trend-digest-2312/data.json, one file per layout. python3 tools/build.py
 import json,pathlib,sys
-sys.path.insert(0,str(pathlib.Path(__file__).parent)); from paper import PAPER,mast
+sys.path.insert(0,str(pathlib.Path(__file__).parent)); from paper import PAPER,mast,JOBCSS,JOBJS,SHEETS,jobs
 P=pathlib.Path(__file__).resolve().parents[2]
 exec((P/'trend-media-2312/tools/build.py').read_text().split('def row(')[0].replace("['claims']",".get('claims')").replace("(D/'data.json')","(P/'trend-digest-2312/data.json')"))
 common=(P/'trend-media-2312/tools/build.py').read_text().split("common='''")[1].split("'''")[0].split('.tr-mode')[0]
@@ -21,10 +21,10 @@ def st(c,k='',h='h3',pic=False):
 MORE='''<button aria-expanded="false" onclick="const o=this.closest('.dy').classList.toggle('op');this.setAttribute('aria-expanded',o);this.textContent=o?'Thu gọn':'Đọc tóm tắt'">Đọc tóm tắt</button>'''
 back='<section class="bk"><h2>Các số báo trước</h2><div class="ds">'+''.join(f'<div class="dy"><div class="dt"><h3>{"Hôm qua, " if n==0 else ""}{i["name"]}</h3>{MORE}</div><div class="ls">{"".join(st(c,h="h4") for c in i["items"])}</div></div>' for n,i in enumerate(I[1:]))+'</div></section>'
 def page(n,t,css,inner):
-    (D/f'{n}.html').write_text(f'''<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title><script>const q=new URLSearchParams(location.search).get('theme');if(q)document.documentElement.dataset.theme=q</script><style>{base}{common}{PAPER}{CSS}{css}</style></head><body>
+    (D/f'{n}.html').write_text(f'''<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title><link rel="alternate" type="text/markdown" href="../trend-paper-2312/agent/bao.md" title="Bản cho agent"><script>const q=new URLSearchParams(location.search).get('theme');if(q)document.documentElement.dataset.theme=q</script><style>{base}{common}{PAPER}{CSS}{JOBCSS}{css}</style></head><body>
 <div class="side"><b>cozyroom</b><span>Trang chủ</span><span>Thư viện</span><span>Phim</span><span>Sách</span><span class="on">Xu hướng</span></div>
 <main class="tr-page paper">{mast('Điểm tin','Ra mỗi sáng,<br>lúc 6 giờ 30',f'{len(A)} tin,<br>đọc khoảng {mins(I[0])} phút',['Số 3','Thứ Tư, 23 tháng 12, 2026'])}
-{inner}{back}</main></body></html>''')
+{inner}{jobs()}{back}</main>{SHEETS}<script>{JOBJS}</script></body></html>''')
 DS='.ds{display:grid;gap:26px}@media(min-width:900px){.ds{grid-template-columns:1fr 1fr;gap:0 48px}.dy+.dy{position:relative}.dy+.dy::before{content:"";position:absolute;inset:0 auto 0 -24px;border-left:1px solid var(--c-line-2)}}@media(min-width:1500px){.ls{columns:2;column-gap:28px}.dy .ls .st:first-child{border-top:0}}'
 # 1. broadsheet: the lead story with its picture in the wide middle column, shorter stories in ruled columns on both sides
 page('1-kho-lon','Khổ lớn',DS+'''.fp{display:grid}.fp>div{min-width:0}.fp .st:first-child{border-top:0;padding-top:0}

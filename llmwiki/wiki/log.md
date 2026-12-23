@@ -1737,3 +1737,7 @@
 ## 2026-12-23 — propose (sửa) — Xu hướng theo kiểu báo giấy cổ
 
 - [[231226-trend-reports-be-fe]]: Điểm tin, Báo cáo và Phân tích dùng chung kiểu báo giấy. Bản xem thử mới `trend-paper-2312/`, 3 bố cục. Vẫn chờ duyệt.
+
+## 2026-12-23 — propose (sửa) — bản cho agent
+
+- [[231226-trend-reports-be-fe]]: mỗi số báo có thêm bản chữ và phiếu việc để agent làm được ngay, mục "Rao việc cho agent" trên trang. Đã thử với hai agent mới, làm đúng. Vẫn chờ duyệt.

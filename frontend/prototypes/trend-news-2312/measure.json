@@ -2,7 +2,7 @@
  "pass": true,
  "variants": {
   "1-trang-nhat.html": {
-   "sha": "399542f72a84bd37",
+   "sha": "bb4846e753ad967b",
    "laptop": {
     "visuals": 8,
     "visualsFirst": 1,
@@ -12,8 +12,8 @@
     "claimsFirst": 1,
     "evidenceFirst": 3,
     "hidden": 0,
-    "screens": 3.8,
-    "gap": 194,
+    "screens": 3.9,
+    "gap": 197,
     "overflow": 0
    },
    "wide": {
@@ -26,7 +26,7 @@
     "evidenceFirst": 4,
     "hidden": 0,
     "screens": 2.4,
-    "gap": 197,
+    "gap": 200,
     "overflow": 0
    },
    "phone": {
@@ -38,13 +38,13 @@
     "claimsFirst": 1,
     "evidenceFirst": 2,
     "hidden": 0,
-    "screens": 6.3,
-    "gap": 198,
+    "screens": 6.5,
+    "gap": 202,
     "overflow": 0
    }
   },
   "2-dong-chay.html": {
-   "sha": "00407d9016765dfe",
+   "sha": "06f8ab9ec4024b61",
    "laptop": {
     "visuals": 8,
     "visualsFirst": 1,
@@ -54,7 +54,7 @@
     "claimsFirst": 1,
     "evidenceFirst": 1,
     "hidden": 0,
-    "screens": 6.4,
+    "screens": 6.7,
     "gap": 218,
     "overflow": 0
    },
@@ -67,7 +67,7 @@
     "claimsFirst": 2,
     "evidenceFirst": 3,
     "hidden": 0,
-    "screens": 4.6,
+    "screens": 4.8,
     "gap": 218,
     "overflow": 0
    },
@@ -80,13 +80,13 @@
     "claimsFirst": 1,
     "evidenceFirst": 3,
     "hidden": 0,
-    "screens": 6.3,
+    "screens": 6.5,
     "gap": 214,
     "overflow": 0
    }
   },
   "3-ke-bao.html": {
-   "sha": "77bc3b92695adcd7",
+   "sha": "0666d2594c2c34b2",
    "laptop": {
     "visuals": 8,
     "visualsFirst": 2,
@@ -122,7 +122,7 @@
     "claimsFirst": 1,
     "evidenceFirst": 1,
     "hidden": 7,
-    "screens": 3.5,
+    "screens": 3.7,
     "gap": null,
     "overflow": 0
    }
