@@ -161,3 +161,4 @@
 | [sources/draft/231226-trend-scout-guide.md](sources/draft/231226-trend-scout-guide.md) | draft | Hướng dẫn agent scout bài, viết theo khuôn và đăng lên Xu hướng; chờ duyệt |
 | [sources/draft/231226-home-hub-no-sidebar-fe.md](sources/draft/231226-home-hub-no-sidebar-fe.md) | draft | Trang chủ là nơi chọn chức năng, bỏ thanh bên dùng chung; bản mẫu `home-hub-2312/`; đã duyệt, đã lên app 23/12/2026 |
 | [sources/draft/231226-theme-worlds-fe.md](sources/draft/231226-theme-worlds-fe.md) | draft | Giao diện Tron, Gothic, Victoria (kiểu Khung chạm), Cyberpunk, Dune, Neomorphism, Wuxia, GTA 5, Mediterranean, European, Asian, American, African, Microsoft, macOS, GNOME và Noir (bản Tối ban đầu); đã lên app 23/12/2026 |
+| [sources/draft/231226-papers-arxiv-dair-fe.md](sources/draft/231226-papers-arxiv-dair-fe.md) | draft | SPEC Nhật Báo thêm tab arXiv (bài AI mới nhất) và tab Top 10 của DAIR.AI, máy chủ web đọc hộ và giữ 1 giờ; chờ duyệt |

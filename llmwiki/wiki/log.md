@@ -1808,3 +1808,7 @@
 - Ba giao diện theo ba màn hình máy tính: ô gạch màu phẳng (Microsoft), cửa sổ trắng ba nút tròn (macOS), màn hình tổng quan có biểu tượng dưới mỗi ảnh (GNOME). Kiểu dáng ở `frontend/src/styles/desktops.css`; hình nền và biểu tượng tự vẽ, không dùng logo hay hình nền của hãng, không thêm phông chữ.
 - FE-A17 kiểm thêm: ba màn hình này có hình nền riêng và không mang khung chạm. Xem [[231226-theme-worlds-fe]].
 - Đã lên app 23/12/2026. Lần `gate.sh` đầu hỏng một kiểm tra (FE-A16, ảnh động ở Nhật Báo) vì máy bận quá 5 giây; chạy riêng 3 lần trên đúng bản đó đều đạt, nên nới giờ chờ lên 15 giây. Chưa thử iPhone thật.
+
+## 2026-12-23 — propose — tab arXiv và Top 10 của DAIR.AI
+
+- Viết [[231226-papers-arxiv-dair-fe]] và trang `llmwiki/html/231226-papers-arxiv-dair-seq.html`. Cả hai nguồn đọc được từ bản frontend đang chạy. Chờ chủ nhà duyệt, chưa viết code.

@@ -1,0 +1,168 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T1 · Máy chủ web đọc hộ hai nguồn",
+  "output": "231226-papers-arxiv-dair-t1.html",
+  "viewBox": [
+   820,
+   600
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "fresh",
+    "label": "Lần đọc bình thường",
+    "focus": [
+     "page",
+     "web",
+     "keep",
+     "src"
+    ],
+    "note": "Máy chủ đọc nguồn rồi giữ lại 1 giờ."
+   },
+   {
+    "id": "broken",
+    "label": "Khi nguồn hỏng",
+    "focus": [
+     "src",
+     "web",
+     "keep",
+     "page"
+    ],
+    "note": "Người đọc vẫn thấy bản gần nhất."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "page",
+   "type": "frontend",
+   "label": "Nhật Báo",
+   "sublabel": "trình duyệt"
+  },
+  {
+   "id": "web",
+   "type": "backend",
+   "label": "Máy chủ web",
+   "sublabel": "nginx, 3 bản"
+  },
+  {
+   "id": "keep",
+   "type": "database",
+   "label": "Bản đọc",
+   "sublabel": "giữ 1 giờ"
+  },
+  {
+   "id": "src",
+   "type": "external",
+   "label": "Nguồn",
+   "sublabel": "arXiv, GitHub"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "ask",
+   "from": "page",
+   "to": "web",
+   "y": 170,
+   "label": "xin danh sách",
+   "variant": "emphasis"
+  },
+  {
+   "id": "look",
+   "from": "web",
+   "to": "keep",
+   "y": 206,
+   "label": "có bản dưới 1 giờ?",
+   "variant": "default"
+  },
+  {
+   "id": "miss",
+   "from": "keep",
+   "to": "web",
+   "y": 242,
+   "label": "chưa có",
+   "variant": "return"
+  },
+  {
+   "id": "fetch",
+   "from": "web",
+   "to": "src",
+   "y": 278,
+   "label": "đọc nguồn",
+   "variant": "emphasis"
+  },
+  {
+   "id": "data",
+   "from": "src",
+   "to": "web",
+   "y": 314,
+   "label": "dữ liệu mới",
+   "variant": "return"
+  },
+  {
+   "id": "save",
+   "from": "web",
+   "to": "keep",
+   "y": 350,
+   "label": "giữ lại",
+   "variant": "emphasis"
+  },
+  {
+   "id": "give",
+   "from": "web",
+   "to": "page",
+   "y": 386,
+   "label": "danh sách",
+   "variant": "return"
+  },
+  {
+   "id": "down",
+   "from": "src",
+   "to": "web",
+   "y": 422,
+   "label": "nguồn hỏng",
+   "variant": "security"
+  },
+  {
+   "id": "old",
+   "from": "keep",
+   "to": "web",
+   "y": 458,
+   "label": "bản gần nhất",
+   "variant": "return"
+  },
+  {
+   "id": "giveold",
+   "from": "web",
+   "to": "page",
+   "y": 494,
+   "label": "bản gần nhất",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "page",
+   "from": 164,
+   "to": 502,
+   "type": "frontend"
+  },
+  {
+   "participant": "web",
+   "from": 164,
+   "to": 502,
+   "type": "backend"
+  },
+  {
+   "participant": "keep",
+   "from": 200,
+   "to": 466,
+   "type": "database"
+  }
+ ],
+ "cards": []
+}

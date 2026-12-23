@@ -1,0 +1,159 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T2 · Tab arXiv",
+  "output": "231226-papers-arxiv-dair-t2.html",
+  "viewBox": [
+   820,
+   600
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "read",
+    "label": "Đọc danh sách",
+    "focus": [
+     "user",
+     "page",
+     "web"
+    ],
+    "note": "Bài mới nhất nằm trên cùng."
+   },
+   {
+    "id": "leave",
+    "label": "Ra bản gốc",
+    "focus": [
+     "user",
+     "ax"
+    ],
+    "note": "Bấm vào bài thì mở trang arXiv."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "user",
+   "type": "external",
+   "label": "Người đọc",
+   "sublabel": "điện thoại, máy tính"
+  },
+  {
+   "id": "page",
+   "type": "frontend",
+   "label": "Tab arXiv",
+   "sublabel": "/explore/arxiv"
+  },
+  {
+   "id": "web",
+   "type": "backend",
+   "label": "Máy chủ web",
+   "sublabel": "bản đọc 1 giờ"
+  },
+  {
+   "id": "ax",
+   "type": "external",
+   "label": "arXiv",
+   "sublabel": "trang gốc"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "open",
+   "from": "user",
+   "to": "page",
+   "y": 170,
+   "label": "mở tab",
+   "variant": "default"
+  },
+  {
+   "id": "ask",
+   "from": "page",
+   "to": "web",
+   "y": 206,
+   "label": "Tất cả AI, trang 0",
+   "variant": "emphasis"
+  },
+  {
+   "id": "list",
+   "from": "web",
+   "to": "page",
+   "y": 242,
+   "label": "100 bài mới",
+   "variant": "return"
+  },
+  {
+   "id": "show",
+   "from": "page",
+   "to": "user",
+   "y": 278,
+   "label": "danh sách theo ngày",
+   "variant": "return"
+  },
+  {
+   "id": "topic",
+   "from": "user",
+   "to": "page",
+   "y": 314,
+   "label": "chọn Ngôn ngữ",
+   "variant": "default"
+  },
+  {
+   "id": "ask2",
+   "from": "page",
+   "to": "web",
+   "y": 350,
+   "label": "nhóm cs.CL",
+   "variant": "emphasis"
+  },
+  {
+   "id": "list2",
+   "from": "web",
+   "to": "page",
+   "y": 386,
+   "label": "100 bài cs.CL",
+   "variant": "return"
+  },
+  {
+   "id": "fail",
+   "from": "web",
+   "to": "page",
+   "y": 422,
+   "label": "chưa đọc được",
+   "variant": "security"
+  },
+  {
+   "id": "retry",
+   "from": "page",
+   "to": "user",
+   "y": 458,
+   "label": "báo rõ, thử lại",
+   "variant": "return"
+  },
+  {
+   "id": "go",
+   "from": "user",
+   "to": "ax",
+   "y": 494,
+   "label": "bấm vào bài",
+   "variant": "default"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "page",
+   "from": 164,
+   "to": 466,
+   "type": "frontend"
+  },
+  {
+   "participant": "web",
+   "from": 200,
+   "to": 430,
+   "type": "backend"
+  }
+ ],
+ "cards": []
+}

@@ -1,0 +1,160 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T3 · Tab Top 10 của DAIR.AI",
+  "output": "231226-papers-arxiv-dair-t3.html",
+  "viewBox": [
+   820,
+   600
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "week",
+    "label": "Tuần mới nhất",
+    "focus": [
+     "user",
+     "page",
+     "web"
+    ],
+    "note": "Mở ra là thấy đủ 10 bài."
+   },
+   {
+    "id": "past",
+    "label": "Tuần cũ và bản gốc",
+    "focus": [
+     "user",
+     "page",
+     "paper"
+    ],
+    "note": "Đổi tuần không phải tải lại."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "user",
+   "type": "external",
+   "label": "Người đọc",
+   "sublabel": "điện thoại, máy tính"
+  },
+  {
+   "id": "page",
+   "type": "frontend",
+   "label": "Tab Top 10",
+   "sublabel": "/explore/top"
+  },
+  {
+   "id": "web",
+   "type": "backend",
+   "label": "Máy chủ web",
+   "sublabel": "bản đọc 1 giờ"
+  },
+  {
+   "id": "paper",
+   "type": "external",
+   "label": "Bài gốc",
+   "sublabel": "link của DAIR.AI"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "open",
+   "from": "user",
+   "to": "page",
+   "y": 170,
+   "label": "mở tab",
+   "variant": "default"
+  },
+  {
+   "id": "ask",
+   "from": "page",
+   "to": "web",
+   "y": 206,
+   "label": "danh sách năm nay",
+   "variant": "emphasis"
+  },
+  {
+   "id": "noyear",
+   "from": "web",
+   "to": "page",
+   "y": 242,
+   "label": "năm mới chưa có",
+   "variant": "security"
+  },
+  {
+   "id": "prev",
+   "from": "page",
+   "to": "web",
+   "y": 278,
+   "label": "danh sách năm trước",
+   "variant": "emphasis"
+  },
+  {
+   "id": "weeks",
+   "from": "web",
+   "to": "page",
+   "y": 314,
+   "label": "các tuần, mỗi tuần 10",
+   "variant": "return"
+  },
+  {
+   "id": "show",
+   "from": "page",
+   "to": "user",
+   "y": 350,
+   "label": "10 bài tuần này",
+   "variant": "return"
+  },
+  {
+   "id": "more",
+   "from": "user",
+   "to": "page",
+   "y": 386,
+   "label": "mở các ý chính",
+   "variant": "default"
+  },
+  {
+   "id": "old",
+   "from": "user",
+   "to": "page",
+   "y": 422,
+   "label": "chọn tuần cũ",
+   "variant": "default"
+  },
+  {
+   "id": "showold",
+   "from": "page",
+   "to": "user",
+   "y": 458,
+   "label": "10 bài tuần đó",
+   "variant": "return"
+  },
+  {
+   "id": "go",
+   "from": "user",
+   "to": "paper",
+   "y": 494,
+   "label": "bấm vào bài",
+   "variant": "default"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "page",
+   "from": 164,
+   "to": 466,
+   "type": "frontend"
+  },
+  {
+   "participant": "web",
+   "from": 200,
+   "to": 322,
+   "type": "backend"
+  }
+ ],
+ "cards": []
+}
