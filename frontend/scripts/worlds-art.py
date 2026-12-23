@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -305,4 +305,165 @@ def motif(cx,cy,k,col):
     return s+f'<path d="{"".join(leaf(cx,cy-20*k,-math.pi/2+j*.36,(70-abs(j)*9)*k,8*k) for j in range(-3,4))}{leaf(cx,cy+60*k,math.pi/2,50*k,9*k)}" fill="{col}"/><circle cx="{cx}" cy="{cy-14*k}" r="{7*k}" fill="{col}"/>'
 W='#6a3323'; svg('v-wall',240,360,f'<rect width="240" height="360" fill="#451f15"/>'+motif(120,90,.86,W)+''.join(motif(x,y,.86,W) for x,y in ((0,270),(240,270))))
 svg('v-paper',240,360,motif(120,90,.86,'#e8d5ac')+''.join(motif(x,y,.86,'#e8d5ac') for x,y in ((0,270),(240,270))))
+# ── five regions: a place and a craft each, told by its houses and its patterns ──
+def band(a,b,col): return f'<path d="M{a} {a}H{300-a}V{300-a}H{a}ZM{b} {b}V{300-b}H{300-b}V{b}Z" fill="{col}" fill-rule="evenodd"/>'
+def line4(a,col,w): return f'<path d="M{a} {a}H{300-a}V{300-a}H{a}Z" fill="none" stroke="{col}" stroke-width="{w}"/>'
+def four(s): return ''.join(f'<g transform="rotate({k*90} 150 150)">{s}</g>' for k in range(4))
+R=random.Random(12); ri,ru=R.randint,R.uniform
+SLICE='preserveAspectRatio="xMidYMid slice"'
+def lg(n,*st): return f'<linearGradient id="{n}" x2="0" y2="1">'+''.join(f'<stop offset="{o}" stop-color="{c}"'+(f' stop-opacity="{q[0]}"' if q else '')+'/>' for o,c,*q in st)+'</linearGradient>'
+
+# Mediterranean: white walls, blue domes, the sea; the frame is a row of painted tiles
+CO='#1d4fa3'
+def tile(x,y,s): return f'<g transform="translate({x} {y}) scale({s})"><path d="M-10-10H10V10H-10Z" fill="#fff"/><path d="'+''.join(leaf(0,0,math.pi/4+i*math.pi/2,12.5,4.4) for i in range(4))+f'" fill="{CO}"/><path d="M-10 0L-6-3V3ZM10 0L6-3V3ZM0-10L-3-6H3ZM0 10L-3 6H3Z" fill="#e7a83a"/><circle r="2.1" fill="#e7a83a"/></g>'
+svg('m-frame',300,300,band(0,40,'#eaf1f8')+line4(2.5,CO,5)+line4(37.5,CO,4)+four(tile(20,20,1.42)))
+svg('m-orn',300,300,four(''.join(tile(x,20,1.42) for x in (117,150,183))))
+svg('m-crest',120,60,'<path d="M8 20Q40 30 60 27T114 40" fill="none" stroke="#3f6b39" stroke-width="3"/>'+''.join(f'<path d="{leaf(x,y,a,11,3.4)}" fill="#4f8145"/>' for x,y,a in ((26,25,-.9),(48,28,1.1),(74,28,-.7),(98,35,1.3),(14,22,1.2)))+''.join(f'<g transform="translate({x} {y}) rotate({r})"><path d="M0-8Q7-4 0 1Q-7-4 0-8ZM7 4Q2 8 0 1Q6-2 7 4ZM-7 4Q-6-2 0 1Q-2 8-7 4Z" fill="{c}"/><circle r="1.6" fill="#fff3c4"/></g>' for x,y,r,c in ((36,22,0,'#d4267e'),(44,34,40,'#b81b6b'),(57,24,15,'#e2458f'),(68,36,70,'#d4267e'),(82,27,20,'#b81b6b'),(90,40,0,'#e2458f'),(104,34,50,'#d4267e'))),'',CREST)
+def house(x,y,w,h,sh='#cfdcea'): # a white cube, its left side in shade, a blue door or window
+    s=f'<path d="M{x} {y}H{x+w}V{y+h}H{x}Z" fill="#fbfdff"/><path d="M{x} {y}H{x+w*.3:.0f}V{y+h}H{x}Z" fill="{sh}"/><path d="M{x-3} {y-6}H{x+w+3}V{y+4}H{x-3}Z" fill="#fff"/><path d="M{x-3} {y+4}H{x+w+3}V{y+8}H{x-3}Z" fill="#b9cbde"/>'
+    k=ri(0,2); X=x+w*.62; Y=y+h*.36
+    if k==0: s+=f'<path d="M{f(X-11)} {f(Y+34)}V{f(Y)}a11 11 0 0 1 22 0V{f(Y+34)}Z" fill="{CO}"/>'
+    elif k==1: s+=f'<path d="M{f(X-20)} {f(Y-8)}h15v22h-15zM{f(X+6)} {f(Y-8)}h15v22h-15z" fill="#2f69bd"/>'
+    else: s+=f'<path d="M{f(X-9)} {f(Y-10)}h18v26h-18z" fill="{CO}"/><path d="M{f(X-15)} {f(Y+16)}h30v5h-30z" fill="#d4267e"/>'
+    return s
+def dome(x,y,r): return f'<path d="M{x-r} {y}V{y+r*1.1:.0f}H{x+r}V{y}Z" fill="#fbfdff"/><path d="M{x-r} {y}V{y+r*1.1:.0f}H{x-r*.4:.0f}V{y}Z" fill="#cfdcea"/><path d="M{x-r-4} {y}A{r+4} {r*1.08:.0f} 0 0 1 {x+r+4} {y}Z" fill="#2a63bd"/><path d="M{x-r-4} {y}A{r+4} {r*1.08:.0f} 0 0 1 {x-r*.2:.0f} {y-r*1.05:.0f}Q{x-r*.7:.0f} {y-r*.5:.0f} {x-r*.5:.0f} {y}Z" fill="#1a4790"/><path d="M{x} {y-r*1.08:.0f}v-26M{x-8} {y-r*1.08-16:.0f}h16" stroke="#fbfdff" stroke-width="5"/>'+''.join(f'<path d="M{f(x-r*.62+i*r*.42)} {f(y+r*.72)}v{f(-r*.34)}a5 5 0 0 1 10 0v{f(r*.34)}z" fill="{CO}"/>' for i in range(4))
+b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="560" cy="250" r="86" fill="#fff6d2" opacity=".95"/><circle cx="560" cy="250" r="140" fill="#fff6d2" opacity=".28"/>'
+b+=''.join(f'<path d="M{x} {y}q{w*.2:.0f} -26 {w*.45:.0f} -10q{w*.2:.0f} -20 {w*.55:.0f} 10z" fill="#fff" opacity="{o}"/>' for x,y,w,o in ((60,150,330,.8),(700,90,260,.7),(300,330,420,.55),(860,250,240,.6)))
+b+='<path d="M0 470Q160 430 330 462T640 470H0ZM420 470Q560 446 760 470Z" fill="#7fa9cf"/><rect y="466" width="1920" height="614" fill="url(#w)"/>'
+b+='<path d="'+''.join(f'M{x} {y}h{w}' for x,y,w in ((ri(0,1100),ri(480,1060),ri(20,130)) for _ in range(90)))+'" stroke="#bfe2f2" stroke-width="3" opacity=".6" stroke-linecap="round"/>'
+b+=''.join(f'<g transform="translate({x} {y}) scale({k})"><path d="M-30 0H34L22 14H-20Z" fill="{CO}"/><path d="M0-4V-74L34-8ZM-5-8V-58L-28-8Z" fill="#fff"/></g>' for x,y,k in ((250,560,1),(520,510,.6),(690,640,1.35),(130,760,1.9)))
+b+='<path d="M880 1080Q900 860 1010 760T1140 520T1290 330T1500 220T1920 190V1080Z" fill="#c9a878"/><path d="M880 1080Q900 860 1010 760L1100 1080Z" fill="#a98557"/>'
+hs=[]
+for row in range(9):
+    y=210+row*92; x0=1330-row*48-(row>4)*30; x=x0
+    while x<1920: w=ri(78,132); hs.append((x,y+ri(-22,18),w,ri(96,130))); x+=w-ri(-4,14)
+b+=dome(1380,120,60)+house(1450,110,120,150)+dome(1650,86,74)+house(1740,110,150,160)
+for k,h in enumerate(hs):
+    b+=house(*h)
+    if k in (6,17,31): b+=dome(h[0]+50,h[1]-6,38)
+b+='<g transform="translate(1130 470)"><path d="M-34 120L-26 0H26L34 120Z" fill="#fbfdff"/><path d="M-34 120L-26 0H-8L-12 120Z" fill="#cfdcea"/><path d="M-32 2Q0-52 32 2Z" fill="#8a5a34"/><g stroke="#8a5a34" stroke-width="4">'+''.join(f'<path d="M0 0L{f(86*math.cos(i*math.pi/4+.3))} {f(86*math.sin(i*math.pi/4+.3))}"/>' for i in range(8))+'</g>'+''.join(f'<path d="M{f(34*math.cos(q))} {f(34*math.sin(q))}L{f(84*math.cos(q))} {f(84*math.sin(q))}L{f(80*math.cos(q+.3))} {f(80*math.sin(q+.3))}Z" fill="#fff"/>' for q in (i*math.pi/4+.3 for i in range(8)))+'</g>'
+def bloom(pts,n,sp): return ''.join(f'<path d="{leaf(x+ru(-sp,sp),y+ru(-sp*.6,sp),ru(0,6.3),ri(14,24),6)}" fill="{R.choice(("#3f6b39","#5a8d4c"))}"/>' for x,y in pts for _ in range(n//2))+''.join(f'<circle cx="{f(x+ru(-sp,sp))}" cy="{f(y+ru(-sp*.6,sp))}" r="{f(ru(5,11))}" fill="{R.choice(("#d4267e","#b81b6b","#ea5a9f","#c92374"))}"/>' for x,y in pts for _ in range(n))
+b+=bloom([(700+i*52,8+18*math.sin(i*1.1)+(abs(i-5)*5)) for i in range(11)],20,42)+bloom([(1880,520+i*50) for i in range(9)],16,46)+bloom([(20,880+i*40) for i in range(5)],22,60)
+svg('m-bg',1920,1080,b,lg('s',(0,'#4d9fdd'),(.3,'#94cbee'),(.46,'#dff1f8'))+lg('w',(0,'#3a93c8'),(.3,'#1f6fb4'),(1,'#174f94')),SLICE)
+
+# European: slate roofs on an early morning; the frame is white panelling with gilded leaves
+GO='#c79a45'
+def gild(s): return f'<g fill="{GO}" stroke="#6d4b16" stroke-width="1.2">{s}</g>'
+svg('e-frame',300,300,framed(lambda h,v,k:arms('#efe9dc',((0,3,.55),(3,13,1.02),(13,16,.72),(16,28,.94),(28,31,.6)),h,v),lambda k:rails('#efe9dc',((0,3,.55),(3,13,1.02),(13,16,.72),(16,28,.94),(28,31,.6)),k,99.5,200.5))+line4(33,GO,4)+four(gild(''.join(f'<path d="{leaf(12,12,q,l,w)}"/>' for q,l,w in ((.06,64,8),(math.pi/2-.06,64,8),(.36,46,8),(math.pi/2-.36,46,8),(math.pi/4,52,9)))+f'<path d="{leaf(66,18,-.25,24,5)}{leaf(66,18,.55,18,4)}{leaf(18,66,math.pi/2+.25,24,5)}{leaf(18,66,math.pi/2-.55,18,4)}"/><circle cx="14" cy="14" r="9"/>')))
+svg('e-crest',120,60,gild(''.join(f'<path d="{leaf(60,42,-math.pi/2+q,l,5.6)}"/>' for q,l in ((-1.25,24),(1.25,24),(-.84,29),(.84,29),(-.42,33),(.42,33),(0,36)))+''.join(f'<path d="{leaf(60+s*8,42,(0 if s>0 else math.pi)-s*.18,40,5.4)}{leaf(60+s*30,40,(0 if s>0 else math.pi)+s*.5,20,4)}"/>' for s in (-1,1))+'<circle cx="60" cy="42" r="7"/>'),'',CREST)
+def mansard(x,y,w,h,c,far=0): # a slate roof with windows in it, a stone front below, chimneys on top
+    rh=h*.36; d='#54677a' if not far else '#8c9caa'; st=f'<path d="M{x} {y+rh:.0f}H{x+w}V1080H{x}Z" fill="{c}"/><path d="M{x+4} {y+rh:.0f}L{x+18} {y+8}Q{x+22} {y} {x+34} {y}H{x+w-34}Q{x+w-22} {y} {x+w-18} {y+8}L{x+w-4} {y+rh:.0f}Z" fill="{d}"/><path d="M{x+w*.66:.0f} {y}H{x+w-34}Q{x+w-22} {y} {x+w-18} {y+8}L{x+w-4} {y+rh:.0f}H{x+w*.7:.0f}Z" fill="#33475a" opacity=".35"/><path d="M{x-4} {y+rh-3:.0f}h{w+8}v8h{-w-8}z" fill="#fbf7ee" opacity="{.5 if far else .95}"/>'
+    if far: return st
+    n=max(2,int(w//58)); g=w/n
+    for i in range(n):
+        X=x+g*(i+.5); st+=f'<path d="M{f(X-11)} {f(y+rh-8)}v-26a11 9 0 0 1 22 0v26z" fill="#f4efe4"/><path d="M{f(X-7)} {f(y+rh-10)}v-22a7 6 0 0 1 14 0v22z" fill="{R.choice(("#2d3b49","#2d3b49","#f2c877"))}"/>'
+        for j in range(4): st+=f'<path d="M{f(X-9)} {f(y+rh+26+j*66)}h18v36h-18z" fill="{R.choice(("#5b6b7a","#6f7f8c","#5b6b7a","#eec27a"))}"/><path d="M{f(X-13)} {f(y+rh+62+j*66)}h26" stroke="#3b4653" stroke-width="3"/>'
+    for _ in range(max(1,n//2)):
+        X=x+ri(40,max(41,w-60)); st+=f'<path d="M{X} {y+4}V{y-30}h34v34z" fill="#b98b74"/><path d="M{X+4} {y-30}v-11h7v11zM{X+15} {y-30}v-14h7v14zM{X+25} {y-30}v-10h6v10z" fill="#c4633f"/>'
+    return st
+b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="1440" cy="250" r="96" fill="#fff4dc"/><circle cx="1440" cy="250" r="170" fill="#fff0d2" opacity=".4"/>'
+b+=''.join(f'<path d="M{x} {y}q{w*.16:.0f} -30 {w*.36:.0f} -14q{w*.2:.0f} -34 {w*.42:.0f} 0q{w*.16:.0f} -8 {w*.22:.0f} 14z" fill="#fff" opacity="{o}"/>' for x,y,w,o in ((90,130,420,.75),(1000,96,360,.7),(1560,150,420,.65),(420,270,520,.5),(1180,330,460,.45)))
+# an iron tower far away and a domed church
+b+='<g fill="none" stroke="#8795a5" stroke-width="7"><path d="M560 640Q640 470 652 60M744 640Q664 470 652 60M590 540H714M606 460H698M622 360H682M634 250H670"/><path d="M582 566L698 460M722 566L606 460M606 460L682 360M698 460L622 360M622 360L670 250M682 360L634 250M636 250L660 150M668 250L644 150" stroke-width="3.4"/><path d="M652 60V24" stroke-width="5"/></g>'
+b+='<g transform="translate(1010 40)"><path d="M-120 520V250H120V520Z" fill="#cfd0cd"/><path d="M-86 250V176H86V250Z" fill="#dddcd6"/><path d="'+''.join(f'M{-76+i*22} 246V186h12v60z' for i in range(8))+'" fill="#93a0ab"/><path d="M-90 176Q-84 40 0 26Q84 40 90 176Z" fill="#7d90a0"/><path d="M20 30Q84 46 90 176H46Q50 80 20 30Z" fill="#5b7083"/><path d="M-60 176Q-54 70-10 30M-26 176Q-24 80-3 28M26 176Q24 80 3 28M60 176Q54 70 10 30" fill="none" stroke="#a9b8c3" stroke-width="3"/><path d="M-20 28V2H20V28Z" fill="#dddcd6"/><path d="M-22 2Q0-26 22 2Z" fill="#c79a45"/><path d="M0-14V-38" stroke="#c79a45" stroke-width="5"/><path d="M-150 260H150L120 226H-120Z" fill="#b9bdbd"/></g>'
+b+=''.join(mansard(x,y,w,300,'#d3d3d0',1) for x,y,w in ((-20,430,210),(200,470,190),(400,440,170),(760,470,200),(1130,450,190),(1330,410,220),(1560,440,190),(1760,400,200)))+'<rect y="330" width="1920" height="380" fill="url(#m)"/>'
+b+=''.join(mansard(x,y,w,360,c) for x,y,w,c in ((-30,560,300,'#e8dfcd'),(262,620,250,'#ddd2bd'),(506,580,280,'#ece4d4'),(1090,600,290,'#e8dfcd'),(1376,550,260,'#ddd2bd'),(1630,590,320,'#ece4d4')))
+b+='<path d="M0 900H1920V1080H0Z" fill="#7f9aa8"/><path d="M0 888H1920V912H0Z" fill="#e6dfd0"/><path d="M640 1010V900Q960 800 1280 900V1010H1230Q1210 930 1130 930T1034 1010H1000Q990 916 960 916T920 1010H886Q870 930 790 930T690 1010Z" fill="#e3dac8" stroke="#9c927f" stroke-width="4"/><path d="M630 896Q960 792 1290 896" fill="none" stroke="#fbf7ee" stroke-width="12"/>'+'<path d="'+''.join(f'M{x} {y}h{w}' for x,y,w in ((ri(0,1840),ri(1020,1072),ri(30,140)) for _ in range(50)))+'" stroke="#dbe7ea" stroke-width="3" opacity=".6"/>'
+b+='<g transform="translate(1290 84)"><path d="M0-66Q54-66 54-14Q54 24 14 56H-14Q-54 24-54-14Q-54-66 0-66Z" fill="#8c2d45"/><path d="M0-66Q22-60 22-14Q22 26 6 56H-6Q-22 26-22-14Q-22-60 0-66Z" fill="#f0d9a0"/><path d="M-54-14Q0 8 54-14" fill="none" stroke="#c79a45" stroke-width="5"/><path d="M-13 56L-8 76M13 56L8 76" stroke="#54402a" stroke-width="2.4"/><path d="M-11 76H11V90H-11Z" fill="#7a5532"/></g>'
+b+=''.join(f'<path d="M{x-20*k} {y-5*k}Q{x-8*k} {y-13*k} {x} {y}Q{x+9*k} {y-14*k} {x+21*k} {y-7*k}Q{x+8*k} {y-6*k} {x} {y+5*k}Q{x-7*k} {y-5*k} {x-20*k} {y-5*k}Z" fill="#54677a"/>' for x,y,k in ((820,70,.9),(860,96,.7),(446,60,.8),(500,84,.6),(1700,60,.8)))
+svg('e-bg',1920,1080,b,lg('s',(0,'#b9cbd8'),(.28,'#dfe3e2'),(.5,'#f6e6d2'))+lg('m',(0,'#efe6d8',0),(.5,'#efe6d8',.75),(1,'#efe6d8',0)),SLICE)
+
+# Asian: an old town at night, paper lanterns over a river; the frame is red lacquer with a gold key pattern
+LA,GD='#8e1b16','#e3b04b'
+fret=lambda x:f'<path d="M{x-13} 27V11H{x+13}V27H{x-6}V18H{x+6}" fill="none" stroke="{GD}" stroke-width="3.2"/>'
+svg('a-frame',300,300,framed(lambda h,v,k:arms(LA,((0,4,.45),(4,32,1),(32,36,.5)),h,v),lambda k:rails(LA,((0,4,.45),(4,32,1),(32,36,.5)),k,99.5,200.5))+line4(5.5,GD,2.6)+line4(38,GD,4)+four(f'<path d="M12 88V12H88M22 74V22H74V32H32V74Z" fill="none" stroke="{GD}" stroke-width="3.4"/><path d="M42 78Q42 62 56 60Q50 48 62 44Q74 40 78 50Q80 42 90 42" fill="none" stroke="{GD}" stroke-width="3"/>'))
+svg('a-orn',300,300,four(''.join(fret(x) for x in (118,150,182))))
+def lantern(x,y,k,c='#d8321f'): return f'<g transform="translate({f(x)} {f(y)}) scale({k})"><circle r="62" fill="#ff9a3d" opacity=".16"/><path d="M0-44V-28" stroke="#c99a45" stroke-width="2.4"/><path d="M-11-29H11V-22H-11ZM-11 22H11V29H-11Z" fill="#e3b04b"/><path d="M-11-22H11Q34-12 34 0T11 22H-11Q-34 12-34 0T-11-22Z" fill="{c}"/><path d="M-6-22Q-17 0-6 22H6Q17 0 6-22Z" fill="#ffcf70" opacity=".8"/><path d="M-11-22Q-30 0-11 22M11-22Q30 0 11 22M0-22V22" fill="none" stroke="#5c0f0a" stroke-width="1.4" opacity=".6"/><path d="M0 29V38M-4 38H4L6 58H-6Z" fill="#e3b04b" stroke="#e3b04b"/></g>'
+svg('a-crest',120,60,'<path d="M60 8V20" stroke="#e3b04b" stroke-width="2"/><path d="M53 19H67V23H53ZM53 45H67V49H53Z" fill="#e3b04b"/><path d="M53 23H67Q82 28 82 34T67 45H53Q38 40 38 34T53 23Z" fill="#d8321f" stroke="#5c0f0a" stroke-width="1.6"/><path d="M56 23Q48 34 56 45H64Q72 34 64 23Z" fill="#ffd98a"/><path d="M57 49H63L64 60H56Z" fill="#e3b04b"/>','',CREST)
+def eaves(x,y,w,h,wall,tone): # a tiled roof whose corners turn up, wooden front with lit paper windows
+    r=h*.3; s=f'<path d="M{x+18} {y+r:.0f}H{x+w-18}V1080H{x+18}Z" fill="{wall}"/>'
+    n=max(2,int(w//64)); g=(w-36)/n
+    for j in range(3):
+        for i in range(n):
+            X=x+18+g*i+g*.16; Y=y+r+26+j*104
+            if Y<940: s+=f'<path d="M{f(X)} {f(Y)}h{f(g*.68)}v62h{f(-g*.68)}z" fill="{R.choice(("#f2b04e","#e9963a","#3a1712","#f7c86c"))}"/><path d="M{f(X+g*.17)} {f(Y)}v62M{f(X+g*.34)} {f(Y)}v62M{f(X+g*.51)} {f(Y)}v62M{f(X)} {f(Y+20)}h{f(g*.68)}M{f(X)} {f(Y+42)}h{f(g*.68)}" stroke="#2a0d0a" stroke-width="3"/>'
+        if j<2: s+=f'<path d="M{x+4} {y+r+100+j*104:.0f}H{x+w-4}V{y+r+110+j*104:.0f}H{x+4}Z" fill="#2a0d0a"/>'
+    s+=f'<path d="M{x-30} {y+r-24:.0f}Q{x+8} {y+r-4:.0f} {x+34} {y+14}Q{x+40} {y} {x+56} {y}H{x+w-56}Q{x+w-40} {y} {x+w-34} {y+14}Q{x+w-8} {y+r-4:.0f} {x+w+30} {y+r-24:.0f}Q{x+w+6} {y+r+16:.0f} {x+w-20} {y+r+12:.0f}H{x+20}Q{x-6} {y+r+16:.0f} {x-30} {y+r-24:.0f}Z" fill="{tone}"/><path d="'+''.join(f'M{f(x+56+i*17)} {y+6}L{f(x+34+i*(17+44/max(1,(w-112)/17)))} {y+r+8:.0f}' for i in range(int((w-112)//17)+1))+f'" stroke="#1a0a10" stroke-width="3" opacity=".55"/><path d="M{x+44} {y-7}H{x+w-44}V{y+3}H{x+44}Z" fill="#1a0a10"/><path d="M{x+44} {y-7}q-14-2-16-16q14 2 26 16zM{x+w-44} {y-7}q14-2 16-16q-14 2-26 16z" fill="#c99a45"/>'
+    return s
+b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="1240" cy="150" r="112" fill="#ffedc2"/><circle cx="1240" cy="150" r="176" fill="#ffd98a" opacity=".12"/><path d="M1170 96q26-14 50 2t34-4M1262 196q20 8 44-6" stroke="#ecc98a" stroke-width="7" fill="none" opacity=".7"/>'
+b+=''.join(f'<circle cx="{ri(0,1920)}" cy="{ri(0,340)}" r="{f(ru(1,2.6))}" fill="#ffe9bd" opacity="{f(ru(.3,.9))}"/>' for _ in range(90))
+b+='<path d="M0 470Q180 330 360 430T760 390T1130 440T1500 360T1920 450V700H0Z" fill="#331226"/>'
+# a tower with three roofs in the distance
+b+=''.join(f'<path d="M{880-w*.32:.0f} {y+20}H{880+w*.32:.0f}V{y+110}H{880-w*.32:.0f}Z" fill="#4a1720"/><path d="M{880-w*.12:.0f} {y+44}h{w*.24:.0f}v50h{-w*.24:.0f}z" fill="#e9963a"/><path d="M{880-w*.72:.0f} {y+14}Q{880-w*.4:.0f} {y+20} {880-w*.26:.0f} {y-24}H{880+w*.26:.0f}Q{880+w*.4:.0f} {y+20} {880+w*.72:.0f} {y+14}Q{880+w*.5:.0f} {y+42} {880+w*.4:.0f} {y+34}H{880-w*.4:.0f}Q{880-w*.5:.0f} {y+42} {880-w*.72:.0f} {y+14}Z" fill="#23101f"/>' for y,w in ((386,250),(280,200),(180,150)))+'<path d="M880 158V96M870 128h20M873 114h14" stroke="#c99a45" stroke-width="5"/>'
+b+=''.join(eaves(x,y,w,300,c,q) for x,y,w,c,q in ((1040,470,260,'#4d1914','#2c1324'),(560,500,230,'#561d15','#2c1324'),(250,450,300,'#5e2117','#341626'),(1320,440,290,'#5e2117','#341626'),(-60,400,300,'#6d2a1a','#3d1a29'),(1620,390,340,'#6d2a1a','#3d1a29')))
+b+='<rect y="880" width="1920" height="200" fill="url(#w)"/><path d="M0 866H1920V890H0Z" fill="#2a0d0a"/><path d="M700 890Q960 740 1220 890" fill="none" stroke="#6d2a1a" stroke-width="26"/><path d="M700 866Q960 712 1220 866" fill="none" stroke="#c99a45" stroke-width="7"/><path d="'+''.join(f'M{x} {f(866-154*.5*(1-((x-960)/260)**2))}v26' for x in range(740,1200,40))+'" stroke="#c99a45" stroke-width="5"/>'
+b+='<path d="'+''.join(f'M{x} {y}h{w}' for x,y,w in ((ri(0,1840),ri(900,1072),ri(16,90)) for _ in range(110)))+'" stroke="#f2a24a" stroke-width="3" opacity=".42" stroke-linecap="round"/>'+''.join(f'<g transform="translate({x} {y})"><ellipse rx="34" ry="8" fill="#ffb14e" opacity=".3"/><path d="M-13 0L-9-22H9L13 0Z" fill="#ffcf70"/><path d="M-20 2Q0 12 20 2L12-3H-12Z" fill="#e65a7a"/></g>' for x,y in ((160,970),(420,1030),(600,950),(1330,1000),(1560,940),(1790,1030),(960,1040)))
+for x0,y0,x1,y1,sg,n in ((-40,26,760,8,92,7),(640,-6,1500,20,78,7),(1400,10,1980,40,86,5)):
+    b+=f'<path d="M{x0} {y0}Q{(x0+x1)/2} {(y0+y1)/2+sg*1.1:.0f} {x1} {y1}" fill="none" stroke="#1a0a10" stroke-width="4"/>'
+    for i in range(1,n+1): u=i/(n+1); b+=lantern((1-u)**2*x0+2*u*(1-u)*(x0+x1)/2+u*u*x1,(1-u)**2*y0+2*u*(1-u)*((y0+y1)/2+sg*1.1)+u*u*y1+34,.8,('#d8321f','#e2842a','#c22a4c')[i%3])
+svg('a-bg',1920,1080,b,lg('s',(0,'#1d1030'),(.3,'#45183a'),(.55,'#8a2d3a'))+lg('w',(0,'#4a1a2c'),(1,'#1d1030')),SLICE)
+
+# American: New York in the jazz years; stepped lines of gold and a fan in every corner
+DE,DG='#0d1f1b','#dcb860'
+fan=lambda x,y,r0,r1,a0,a1,n,w:''.join((lambda q:f'<path d="M{f(x+r0*math.cos(q))} {f(y+r0*math.sin(q))}L{f(x+r1*math.cos(q))} {f(y+r1*math.sin(q))}" stroke="{DG}" stroke-width="{w}"/>')(a0+(a1-a0)*i/(n-1)) for i in range(n))
+svg('n-frame',300,300,band(0,34,'#07120f')+line4(5,DG,5)+four(f'<path d="M100 16H50V33H33V50H16V100M100 24H60V43H43V60H24V100" fill="none" stroke="{DG}" stroke-width="3"/><path d="M99.500 16H200.500M99.500 24H200.500" stroke="{DG}" stroke-width="3"/>'+fan(8,8,12,34,.05,math.pi/2-.05,6,3)))
+svg('n-crest',120,60,f'<path d="M24 44A36 36 0 0 1 96 44Z" fill="{DE}" stroke="{DG}" stroke-width="3"/>'+fan(60,44,12,35,-math.pi,0,11,2.4)+f'<path d="M48 44A12 12 0 0 1 72 44Z" fill="{DG}"/><path d="M8 44H112M18 50H102" stroke="{DG}" stroke-width="3"/>','',CREST)
+b='<rect width="1920" height="1080" fill="url(#s)"/><g fill="#dcb860">'+''.join(f'<path d="M960 1000L{f(960+2200*math.cos(q))} {f(1000+2200*math.sin(q))}L{f(960+2200*math.cos(q+.045))} {f(1000+2200*math.sin(q+.045))}Z" opacity="{.2 if i%2 else .1}"/>' for i,q in enumerate(-math.pi+i*math.pi/28 for i in range(29)))+'</g>'
+b+=''.join(f'<circle cx="960" cy="1000" r="{r}" fill="none" stroke="#dcb860" stroke-width="3" opacity=".35"/>' for r in (430,446,700,716,732))
+def deco(x,y,w,steps,c,ed,lit=1): # a tower that steps back as it climbs, with standing ribs
+    s=''; H=1080-y; cx=x+w/2; hw=w/2; tops=[]
+    for i,(p,q) in enumerate(steps): # (part of the width, part of the height at which it begins)
+        a,yy=hw*p,y+H*q; tops.append((a,yy))
+    d=f'M{f(cx-hw)} 1080'; 
+    for a,yy in tops[::-1]: d+=f'V{f(yy)}H{f(cx-a)}' if 0 else f'L{f(cx-a)} {f(yy+0)}'
+    # stepped outline, built from the bottom up
+    pts=[]; 
+    for i in range(len(tops)-1,-1,-1):
+        a,yy=tops[i]; nxt=tops[i+1][1] if i+1<len(tops) else 1080; pts+=[(cx-a,nxt),(cx-a,yy)]
+    o=pts+[(2*cx-px,py) for px,py in pts[::-1]]
+    s+=f'<path d="{P(o,1)}" fill="{c}" stroke="{ed}" stroke-width="3.4"/>'
+    s+=f'<path d="'+''.join(f'M{f(cx+a*g)} {f(yy+16)}V{f((tops[i+1][1] if i+1<len(tops) else 1080)-8)}' for i,(a,yy) in enumerate(tops) for g in (-.6,-.2,.2,.6))+f'" stroke="{ed}" stroke-width="2.4" opacity=".55"/>'
+    if lit: s+='<path d="'+''.join(f'M{f(cx+a*g-3)} {f(yy+20+j*22)}h6v11h-6z' for i,(a,yy) in enumerate(tops) for g in (-.8,-.4,0,.4,.8) for j in range(int(((tops[i+1][1] if i+1<len(tops) else 1080)-yy-24)//22)) if R.random()<.36)+'" fill="#ffe3a0"/>'
+    return s
+ST=((.3,0),(.52,.12),(.76,.3),(1,.5)); S2=((.46,0),(.7,.1),(1,.26))
+b+=''.join(deco(x,y,w,s,'#16332d','#7d7a4a',0) for x,y,w,s in ((60,330,150,S2),(270,240,130,ST),(470,300,160,S2),(700,220,120,ST),(1110,250,130,ST),(1290,320,150,S2),(1480,230,130,ST),(1700,300,160,S2)))
+b+=''.join(deco(x,y,w,s,'#0f2521','#b99a50') for x,y,w,s in ((-40,430,200,S2),(170,330,190,ST),(390,470,180,S2),(580,360,170,ST),(1180,390,180,ST),(1390,480,190,S2),(1590,320,200,ST),(1800,440,190,S2)))
+# the tall one with a crown of arches, and the one with a mast
+b+=deco(840,300,240,((.62,0),(.8,.16),(1,.34)),'#0a1916','#dcb860')+''.join(f'<path d="M{960-r} {304-i*46}A{r} {r*1.15:.0f} 0 0 1 {960+r} {304-i*46}Z" fill="#0a1916" stroke="#dcb860" stroke-width="4"/>'+''.join(f'<path d="M{f(960+r*.8*math.cos(q))} {f(300-i*46+r*.86*math.sin(q))}l-7-15h14z" fill="#ffe3a0"/>' for q in (-2.5,-2.03,-1.57,-1.11,-.64)) for i,r in enumerate((74,58,43,29)))+'<path d="M950 134L960 14L970 134Z" fill="#dcb860"/>'
+b+=''.join(f'<path d="M{x} {y}V{y-h}" stroke="#dcb860" stroke-width="{w}"/>' for x,y,h,w in ((335,240,130,6),(760,220,120,5),(1175,250,150,6),(1545,230,140,5),(265,330,70,5),(1690,320,90,6)))
+b+='<g transform="translate(1350 66)"><path d="M-130 0Q-110-40 0-40T140 0Q110 40 0 40T-130 0Z" fill="#cfd6c4" stroke="#dcb860" stroke-width="4"/><path d="M-130 0Q0-14 140 0M-120-14Q0-34 126-12M-120 14Q0 34 126 12" fill="none" stroke="#6d7a66" stroke-width="3"/><path d="M-104-22L-156-46V-6L-122-4ZM-104 22L-156 46V6L-122 4Z" fill="#dcb860"/><path d="M-26 40H40L30 56H-18Z" fill="#16332d" stroke="#dcb860" stroke-width="3"/></g>'
+b+='<path d="M0 1010H1920V1080H0Z" fill="#07120f"/><path d="M0 1010H1920M0 1022H1920" stroke="#dcb860" stroke-width="4"/>'
+svg('n-bg',1920,1080,b,lg('s',(0,'#0a1b18'),(.55,'#1c4038'),(.95,'#7b7a44')),SLICE)
+
+# African: indigo cloth, a woven border in strips of colour, the savanna under a great sun
+IN,OC='#171b45','#e8a12f'
+KE=('#e8a12f','#c8371f','#2f8a4a','#f4e6c4')
+svg('f-frame',300,300,band(0,36,'#120d12')+line4(3.5,OC,5)+line4(36,OC,4)+four(''.join(f'<path d="M{a} {a}H{40-a}V{40-a}H{a}Z" fill="{c}"/>' for a,c in ((7,KE[1]),(11.5,'#120d12'),(14.5,KE[3]),(17.5,KE[2])))+f'<path d="M44 8H92V32H44Z" fill="{KE[0]}"/><path d="M44 32L56 8L68 32ZM68 32L80 8L92 32Z" fill="{KE[2]}"/><path d="M8 44H32V92H8Z" fill="{KE[1]}"/><path d="M8 44L32 56L8 68ZM8 68L32 80L8 92Z" fill="{KE[3]}"/>'))
+svg('f-orn',300,300,four(f'<path d="M104 8H124V32H104Z" fill="{KE[2]}"/><path d="M104 14H124M104 20H124M104 26H124" stroke="{KE[0]}" stroke-width="3"/><path d="M128 8H172V32H128Z" fill="{KE[1]}"/><path d="M128 20L139 8L150 20L139 32ZM150 20L161 8L172 20L161 32Z" fill="{KE[0]}"/><path d="M134 20L139 14.500L144 20L139 25.500ZM156 20L161 14.500L166 20L161 25.500Z" fill="#120d12"/><path d="M176 8H196V32H176Z" fill="{KE[3]}"/><path d="M176 8H186V20H176ZM186 20H196V32H186Z" fill="#120d12"/>'))
+svg('f-crest',120,60,f'<path d="M24 26Q60 52 96 26" fill="none" stroke="#120d12" stroke-width="7"/><path d="M24 26Q60 52 96 26" fill="none" stroke="{OC}" stroke-width="3"/>'+''.join(f'<circle cx="{f((1-u)**2*24+2*u*(1-u)*60+u*u*96)}" cy="{f((1-u)**2*26+2*u*(1-u)*52+u*u*26)}" r="{6.4 if i%2 else 4.8}" fill="{KE[(1,2,3)[i%3]]}" stroke="#120d12" stroke-width="1.8"/>' for i,u in ((i,i/10) for i in range(11)) if i!=5)+f'<path d="M60 32L70 45L60 59L50 45Z" fill="{OC}" stroke="#120d12" stroke-width="2"/><circle cx="60" cy="45" r="4" fill="#c8371f"/>','',CREST)
+SI='#150e24'
+b='<rect width="1920" height="1080" fill="url(#s)"/>'+''.join(f'<circle cx="1010" cy="330" r="{r}" fill="#ffd27a" opacity="{o}"/>' for r,o in ((420,.08),(330,.12),(260,.2)))+'<circle cx="1010" cy="330" r="200" fill="url(#o)"/>'
+b+=''.join(f'<path d="M{x} {y}h{w}q12 0 12 7t-12 7H{x-24}q-12 0-12-7t12-7z" fill="{c}" opacity=".7"/>' for x,y,w,c in ((120,210,420,'#a03a56'),(1300,250,460,'#c2553f'),(420,300,360,'#d9703a'),(1450,340,380,'#e58a3c'),(0,370,300,'#e58a3c'),(1080,390,330,'#f3b255')))
+# the snow-topped mountain
+b+='<path d="M120 640Q360 560 500 400Q560 340 640 344Q720 340 790 410Q930 570 1200 640Z" fill="#5b3160"/><path d="M500 400Q560 340 640 344Q720 340 790 410L766 432L738 412L712 446L680 414L650 452L618 416L590 448L560 414L530 430Z" fill="#fbeee0"/><path d="M640 344Q720 340 790 410Q930 570 1200 640H800Q780 480 640 344Z" fill="#3d2050" opacity=".55"/>'
+b+='<path d="M0 640Q300 604 700 630T1400 616T1920 640V1080H0Z" fill="#b5532c"/><path d="M0 720Q420 676 900 710T1920 700V1080H0Z" fill="#8a3a28"/><path d="M0 830Q500 776 1000 822T1920 806V1080H0Z" fill="#4c2030"/>'
+def acacia(x,y,k): return f'<g transform="translate({x} {y}) scale({k})" fill="{SI}"><path d="M-7 0Q-4-60-10-92L-56-140L-50-146L-8-112L-4-150H4L6-108L52-150L58-144L12-88Q6-50 9 0Z"/><path d="M-120-140Q-100-176-40-172Q0-196 44-176Q104-180 124-142Q60-152 0-146T-120-140ZM-70-172Q-30-206 24-196Q60-196 76-178Q0-172-70-172Z"/></g>'
+b+=acacia(330,660,.8)+acacia(1180,650,.62)+acacia(820,652,.42)
+def giraffe(x,y,k): return f'<g transform="translate({x} {y}) scale({k})" fill="{SI}"><path d="M-34 0V-62Q-36-88-16-92L18-100Q30-150 40-186L36-196L42-198L46-190L64-182Q68-176 60-174L50-174Q44-130 38-92Q36-74 30-62V0H22V-56H-8L-24-56V0Z"/><path d="M-34-84Q-46-70-44-44" fill="none" stroke="{SI}" stroke-width="4"/></g>'
+b+=giraffe(560,728,.8)+giraffe(650,734,.62)
+def elephant(x,y,k): return f'<g transform="translate({x} {y}) scale({k})" fill="{SI}"><path d="M-70 0V-50Q-76-100-20-104Q30-110 48-92Q80-100 88-66Q92-40 86-8Q84 4 76 0Q80-30 72-48Q60-40 48-44V0H26V-30H-28V0Z"/><path d="M70-50Q86-40 100-44Q90-32 72-40Z" fill="#fbeee0"/><path d="M36-88Q20-74 28-50Q44-44 52-60Z" fill="#2c1c3c"/></g>'
+b+=elephant(1300,742,.95)+elephant(1440,748,.6)
+# the baobab: a trunk like a tower, bare branches like roots
+def limb(x,y,a,l,w,dp):
+    X,Y=x+l*math.cos(a),y+l*math.sin(a); s=f'<path d="M{f(x)} {f(y)}Q{f(x+l*.5*math.cos(a-.16))} {f(y+l*.5*math.sin(a-.16))} {f(X)} {f(Y)}" stroke-width="{f(w)}"/>'
+    if dp: return s+''.join(limb(X,Y,a+d,l*ru(.6,.78),w*.58,dp-1) for d in ((-.62,.05,.6) if dp>1 else (-.5,.42)))
+    T[0]+=f'<ellipse cx="{f(X)}" cy="{f(Y)}" rx="{ri(18,32)}" ry="{ri(8,13)}"/>'; return s
+T=['']; br=''.join(limb(1690+dx,470,a,130,46,3) for dx,a in ((-56,-2.5),(-24,-1.95),(24,-1.3),(58,-.7)))
+b+=f'<g fill="none" stroke="{SI}" stroke-linecap="round">{br}</g><g fill="#2a3a2a">{T[0]}</g><path d="M1590 900Q1624 780 1606 640Q1596 520 1624 450H1760Q1790 520 1776 640Q1764 790 1806 900Z" fill="{SI}"/><path d="M1650 880Q1668 700 1652 480M1700 880Q1704 700 1700 480M1744 880Q1732 700 1744 490" fill="none" stroke="#33203f" stroke-width="5"/>'
+b+='<path d="M0 900Q600 858 1200 896T1920 880V1080H0Z" fill="#150e24"/><path d="'+''.join(f'M{x} {900+ri(-8,20)}q{ri(-10,10)} -{ri(20,40)} {ri(-16,20)} -{ri(40,74)}' for x in range(0,1920,13))+f'" fill="none" stroke="{SI}" stroke-width="3.4"/>'
+# along the ground runs a strip of the same cloth as the frames
+b+=''.join(f'<g transform="translate({x} 1022)"><path d="M0 0H80V58H0Z" fill="{KE[i%3]}"/><path d="M0 29L20 0L40 29L20 58ZM40 29L60 0L80 29L60 58Z" fill="#150e24"/><path d="M10 29L20 14L30 29L20 44ZM50 29L60 14L70 29L60 44Z" fill="{KE[3]}"/></g>' for i,x in enumerate(range(0,1920,80)))
+b+=''.join(f'<path d="M{x-22*k} {y-6*k}Q{x-9*k} {y-14*k} {x} {y}Q{x+10*k} {y-15*k} {x+24*k} {y-8*k}Q{x+8*k} {y-6*k} {x} {y+5*k}Q{x-8*k} {y-5*k} {x-22*k} {y-6*k}Z" fill="{SI}"/>' for x,y,k in ((700,70,1),(752,92,.8),(800,66,.7),(840,100,.6),(1180,60,.8)))
+svg('f-bg',1920,1080,b,lg('s',(0,'#262a66'),(.2,'#5b2f6e'),(.38,'#b84a4a'),(.52,'#ee8a3a'),(.62,'#fbc564'))+'<radialGradient id="o"><stop stop-color="#fff3c8"/><stop offset=".75" stop-color="#ffd980"/><stop offset="1" stop-color="#ffbd55"/></radialGradient>',SLICE)
+# ── end regions ──
 print(sorted((p.name,p.stat().st_size//1024) for p in O.iterdir()))

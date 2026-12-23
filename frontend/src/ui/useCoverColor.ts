@@ -3,12 +3,12 @@
 // the tone for the CURRENT theme (re-computed when data-theme changes). Pure maths: coverColor.ts.
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { MEDIA } from '../endpoints'
-import { toneFor, gridFromPixels, type CoverTone, type Hex, type ThemeName } from './coverColor'
+import { THEMES, toneFor, gridFromPixels, type CoverTone, type Hex, type ThemeName } from './coverColor'
 
 // ── current theme as a React value (theme.ts writes data-theme on <html>) ──
 const readTheme = (): ThemeName => {
-  const t = document.documentElement.getAttribute('data-theme')
-  return t === 'gothic' || t === 'victoria' || t === 'cyberpunk' || t === 'dune' || t === 'neomorphism' || t === 'wuxia' || t === 'gta5' || t === 'noir' ? t : 'tron'
+  const t = document.documentElement.getAttribute('data-theme') ?? ''
+  return t in THEMES ? t as ThemeName : 'tron'
 }
 const themeListeners = new Set<() => void>()
 let themeObserver: MutationObserver | null = null
@@ -20,7 +20,7 @@ function subscribeTheme(fn: () => void) {
   }
   return () => { themeListeners.delete(fn); if (!themeListeners.size) { themeObserver?.disconnect(); themeObserver = null } }
 }
-/** 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'noir', re-renders when the theme changes. */
+/** The name of the current theme; re-renders when the theme changes. */
 export const useThemeName = (): ThemeName => useSyncExternalStore(subscribeTheme, readTheme, () => 'tron')
 
 // ── grid cache: memory + localStorage (bounded, oldest out first) ──

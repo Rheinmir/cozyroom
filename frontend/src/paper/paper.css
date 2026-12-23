@@ -18,6 +18,11 @@
 :root[data-theme="neomorphism"] .np { --paper-bg: #e4e9f1; --paper-ink: #1b2336; --np-ink-2: #414c64; --np-line: rgba(52, 70, 104, .34); --np-mark: #2a62a8; }
 :root[data-theme="wuxia"] .np { --paper-bg: #e9efe4; --paper-ink: #10211d; --np-ink-2: #3a4e47; --np-line: rgba(24, 62, 54, .36); --np-mark: #a5271a; }
 :root[data-theme="gta5"] .np { --paper-bg: #15181a; --paper-ink: #ffffff; --np-ink-2: #c6cbd0; --np-line: rgba(255, 255, 255, .3); --np-mark: #85d67c; }
+:root[data-theme="mediterranean"] .np { --paper-bg: #f6fafd; --paper-ink: #10264a; --np-ink-2: #3a5275; --np-line: rgba(23, 72, 154, .34); --np-mark: #b3265e; }
+:root[data-theme="european"] .np { --paper-bg: #f6f2e7; --paper-ink: #22252b; --np-ink-2: #4a4c50; --np-line: rgba(70, 60, 40, .36); --np-mark: #7a1f3a; }
+:root[data-theme="asian"] .np { --paper-bg: #1f0d16; --paper-ink: #fbeed6; --np-ink-2: #d6bd9f; --np-line: rgba(240, 189, 85, .32); --np-mark: #c8372c; }
+:root[data-theme="american"] .np { --paper-bg: #0c1b18; --paper-ink: #f7f0da; --np-ink-2: #cbc6a8; --np-line: rgba(220, 184, 96, .34); --np-mark: #dcb860; }
+:root[data-theme="african"] .np { --paper-bg: #171a3b; --paper-ink: #fdf1d8; --np-ink-2: #d3c7ba; --np-line: rgba(240, 200, 140, .32); --np-mark: #e2632f; }
 :root[data-theme="noir"] .np { --paper-bg: #14110d; --paper-ink: #eee5d3; --np-ink-2: #c0b59f; --np-line: rgba(238, 229, 211, .3); --np-mark: #4a8ad0; }
 :root[data-theme="victoria"] .np { --paper-bg: #f5ead0; --paper-ink: #24140a; --np-ink-2: #573c20; --np-line: rgba(70, 40, 12, .36); --np-mark: #1f5a9a; }
 .np * { font-variant-numeric: lining-nums; }   /* the faces draw old-style figures otherwise: 385 looked like letters */

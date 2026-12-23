@@ -120,6 +120,7 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 - Thêm cùng ngày theo lời chủ nhà: giao diện thứ tư **Noir** là bản Tối ban đầu (không khung chạm, màu theo bìa nhạc). FR-001 thành bốn lựa chọn, FR-003 đổi: Tối thành Noir. Khung của ba giao diện kia vẽ lại cho rõ nét, có ánh sáng một phía.
 - Thêm cùng ngày theo lời chủ nhà: giao diện thứ năm **Cyberpunk** (vàng cảnh báo trên nền tím đen, phố mưa có bảng hiệu tự vẽ, cửa vát góc). FR-001 thành năm lựa chọn. Màn hình dựng dọc có bố cục riêng (FE-A21), hộp thoại luôn ở giữa (FE-A20), tên phòng là bảng lật về Trang chủ (FE-A19).
 - Thêm cùng ngày theo lời chủ nhà: **Dune** (sa mạc, đá cắt bậc), **Neomorphism** (nền xám nhạt, thứ bấm được thì nổi, thứ đang chọn thì lún), **Wuxia** (cuộn tranh sơn thủy, trục gỗ, tua đỏ, nét cọ dưới lời chào), **GTA 5** (khung truyện đen viền trắng, hoàng hôn, năm ngôi sao). FR-001 thành chín lựa chọn; Tùy chỉnh bày 6, còn lại ở cửa sổ riêng. Tên phòng chỉ còn chữ, không thẻ.
+- Thêm cùng ngày theo lời chủ nhà: **Mediterranean**, **European**, **Asian**, **American**, **African** (năm nơi, `regions.css`). FR-001 thành mười bốn lựa chọn.
 
 ## Origin
 - **Draft:** `wiki/sources/draft/231226-theme-worlds-fe.md`

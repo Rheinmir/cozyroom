@@ -1,6 +1,6 @@
 /* ==================================================================
    Design tokens. Structure A1 "Bìa" (prototypes/redesign-2212), looks: prototypes/theme-worlds-2312/1-khung-cham.html.
-   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|gta5|noir"]). Frames, backdrops and
+   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Mediterranean · European · Asian · American · African · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|gta5|mediterranean|european|asian|american|african|noir"]). Frames, backdrops and
    moving parts: worlds.css. theme.ts and the inline script in index.html set data-theme; keep the names in sync.
 
    Naming (every new component uses ONLY these; never a literal colour):
@@ -322,6 +322,158 @@
   color-scheme: dark;
 }
 
+/* >> regions */
+:root[data-theme="mediterranean"] {
+  --font-sans: var(--font-system); --font-title: "Newsreader Sign", var(--font-serif); --title-scale: 1.08; --title-track: 0;
+  --r-xs: 4px; --r-s: 8px; --r-m: 12px; --r-l: 14px; --r-xl: 16px; --r-pill: 999px;
+  --c-bg: #edf4fa;
+  --c-surface-1: #ffffff;
+  --c-surface-2: #dce8f3;
+  --c-surface-3: #cbdcec;
+  --c-ink: #10264a;
+  --c-ink-2: #3a5275;
+  --c-ink-3: #43597b;
+  --c-line: rgba(23, 72, 154, .18);
+  --c-line-2: rgba(23, 72, 154, .32);
+  --c-line-3: rgba(23, 72, 154, .55);
+  --c-accent: #17489a;
+  --c-on-accent: #ffffff;
+  --c-danger: #a3123f;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(16, 38, 74, .54);
+  --c-glass: rgba(237, 244, 250, .95);
+  --c-tile-ring: rgba(23, 72, 154, .28);
+  --c-gloss: rgba(255, 255, 255, .2);
+  --c-skel: #dbe7f2;
+  --c-skel-2: #e7eff7;
+  --sh-1: 0 1px 2px rgba(16, 38, 74, .18);
+  --sh-2: 0 2px 6px rgba(16, 38, 74, .18), 0 20px 44px -14px rgba(16, 38, 74, .5);
+  --amb-wash: linear-gradient(rgba(237, 244, 250, .1), rgba(237, 244, 250, .24));
+  --cc-sh: rgba(16, 38, 74, .36);
+  --hub-screen: #2f86b8; --hub-screen-2: #123a78; --hub-shelf: #1d4fa3;
+  color-scheme: light;
+}
+:root[data-theme="european"] {
+  --font-sans: var(--font-system); --font-title: "Playfair Display", var(--font-serif); --title-scale: .94; --title-track: .05em;
+  --r-xs: 1px; --r-s: 2px; --r-m: 3px; --r-l: 4px; --r-xl: 4px; --r-pill: 4px;
+  --c-bg: #e9e5db;
+  --c-surface-1: #f8f5ec;
+  --c-surface-2: #dcd6c8;
+  --c-surface-3: #cec7b7;
+  --c-ink: #22252b;
+  --c-ink-2: #4a4c50;
+  --c-ink-3: #505257;
+  --c-line: rgba(70, 60, 40, .18);
+  --c-line-2: rgba(70, 60, 40, .32);
+  --c-line-3: rgba(70, 60, 40, .55);
+  --c-accent: #7a1f3a;
+  --c-on-accent: #ffffff;
+  --c-danger: #9c2a10;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(50, 42, 30, .54);
+  --c-glass: rgba(233, 229, 219, .95);
+  --c-tile-ring: rgba(70, 60, 40, .28);
+  --c-gloss: rgba(255, 255, 255, .2);
+  --c-skel: #dbd5c7;
+  --c-skel-2: #e6e1d5;
+  --sh-1: 0 1px 2px rgba(50, 42, 30, .18);
+  --sh-2: 0 2px 6px rgba(50, 42, 30, .18), 0 20px 44px -14px rgba(50, 42, 30, .5);
+  --amb-wash: linear-gradient(rgba(233, 229, 219, .1), rgba(233, 229, 219, .24));
+  --cc-sh: rgba(50, 42, 30, .36);
+  --hub-screen: #6f7f95; --hub-screen-2: #2c3444; --hub-shelf: #7b5a3a;
+  color-scheme: light;
+}
+:root[data-theme="asian"] {
+  --font-sans: Alegreya, var(--font-serif); --font-title: Alegreya, var(--font-serif); --title-scale: 1.14; --title-track: .02em;
+  --r-xs: 2px; --r-s: 3px; --r-m: 4px; --r-l: 5px; --r-xl: 6px; --r-pill: 4px;
+  --c-bg: #170a12;
+  --c-surface-1: #24101a;
+  --c-surface-2: #331824;
+  --c-surface-3: #44222f;
+  --c-ink: #fbeed6;
+  --c-ink-2: #dcc3a4;
+  --c-ink-3: #c9ae90;
+  --c-line: rgba(240, 189, 85, .16);
+  --c-line-2: rgba(240, 189, 85, .32);
+  --c-line-3: rgba(240, 189, 85, .55);
+  --c-accent: #f0bd55;
+  --c-on-accent: #2a1206;
+  --c-danger: #ff9a86;
+  --c-on-danger: #2c0803;
+  --c-scrim: rgba(0, 0, 0, .7);
+  --c-glass: rgba(23, 10, 18, .95);
+  --c-tile-ring: rgba(240, 189, 85, .2);
+  --c-gloss: rgba(255, 255, 255, .06);
+  --c-skel: #2b1420;
+  --c-skel-2: #391d2a;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .6);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .5), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(23, 10, 18, .06), rgba(23, 10, 18, .16));
+  --cc-sh: rgba(0, 0, 0, .6);
+  --hub-screen: #8e2a2c; --hub-screen-2: #3a1026; --hub-shelf: #7a2a1c;
+  color-scheme: dark;
+}
+:root[data-theme="american"] {
+  --font-sans: var(--font-system); --font-title: "Newsreader Sign", var(--font-serif); --title-scale: .94; --title-track: .08em;
+  --r-xs: 0px; --r-s: 1px; --r-m: 2px; --r-l: 2px; --r-xl: 2px; --r-pill: 2px;
+  --c-bg: #081412;
+  --c-surface-1: #0f211d;
+  --c-surface-2: #19302a;
+  --c-surface-3: #243f38;
+  --c-ink: #f7f0da;
+  --c-ink-2: #cfcaac;
+  --c-ink-3: #bbb798;
+  --c-line: rgba(220, 184, 96, .16);
+  --c-line-2: rgba(220, 184, 96, .32);
+  --c-line-3: rgba(220, 184, 96, .55);
+  --c-accent: #dcb860;
+  --c-on-accent: #171204;
+  --c-danger: #ff9c8a;
+  --c-on-danger: #2a0a03;
+  --c-scrim: rgba(0, 0, 0, .7);
+  --c-glass: rgba(8, 20, 18, .95);
+  --c-tile-ring: rgba(220, 184, 96, .2);
+  --c-gloss: rgba(255, 255, 255, .06);
+  --c-skel: #142822;
+  --c-skel-2: #1e352e;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .6);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .5), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(8, 20, 18, .06), rgba(8, 20, 18, .16));
+  --cc-sh: rgba(0, 0, 0, .6);
+  --hub-screen: #1f6a5a; --hub-screen-2: #0c2b2a; --hub-shelf: #6a4a1e;
+  color-scheme: dark;
+}
+:root[data-theme="african"] {
+  --font-sans: Alegreya, var(--font-serif); --font-title: Alegreya, var(--font-serif); --title-scale: 1; --title-track: .02em;
+  --r-xs: 3px; --r-s: 5px; --r-m: 8px; --r-l: 10px; --r-xl: 12px; --r-pill: 10px;
+  --c-bg: #12142f;
+  --c-surface-1: #1b1e44;
+  --c-surface-2: #272b5a;
+  --c-surface-3: #34396f;
+  --c-ink: #fdf1d8;
+  --c-ink-2: #d8ccbe;
+  --c-ink-3: #c4b9b4;
+  --c-line: rgba(240, 200, 140, .16);
+  --c-line-2: rgba(240, 200, 140, .32);
+  --c-line-3: rgba(240, 200, 140, .55);
+  --c-accent: #f0a93a;
+  --c-on-accent: #1f1204;
+  --c-danger: #ff9d84;
+  --c-on-danger: #2a0a03;
+  --c-scrim: rgba(0, 0, 0, .7);
+  --c-glass: rgba(18, 20, 47, .95);
+  --c-tile-ring: rgba(240, 200, 140, .2);
+  --c-gloss: rgba(255, 255, 255, .06);
+  --c-skel: #20244e;
+  --c-skel-2: #2d3264;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .6);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .5), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(18, 20, 47, .06), rgba(18, 20, 47, .16));
+  --cc-sh: rgba(0, 0, 0, .6);
+  --hub-screen: #a8452f; --hub-screen-2: #3b1f55; --hub-shelf: #7c3b1e;
+  color-scheme: dark;
+}
+/* << regions */
 /* Noir: the first dark look of the app, kept as it was: system type, round corners, no carving; colour comes from the
    covers (useCoverAccent, the player bar) and from the doors of Trang chủ. Its doors: styles/noir.css. */
 :root[data-theme="noir"] {

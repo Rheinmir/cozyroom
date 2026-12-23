@@ -1,5 +1,5 @@
 // Run: node frontend/src/ui/coverColor.check.ts   (Node ≥ 22.6 strips the types)
-// Proves the cover-colour engine keeps text readable for ANY cover in Tron, Gothic, Victoria, Cyberpunk and Noir (FE-A01/A06),
+// Proves the cover-colour engine keeps text readable for ANY cover in every theme (FE-A01/A06),
 // and that the theme constants in coverColor.ts match src/styles/tokens.css.
 import { THEMES, toneFor, contrast, mix, fallbackArt, gridFromPixels, hashString, type ThemeName, type Hex } from './coverColor.ts'
 
@@ -16,17 +16,7 @@ const themes = Object.keys(THEMES) as ThemeName[]
 const css = readFileSync(new URL('../styles/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const block = (sel: RegExp) => { const m = css.match(sel); if (!m) throw new Error('tokens.css: block not found ' + sel); return m[1] }
 const vars = (s: string) => Object.fromEntries([...s.matchAll(/(--c-[\w-]+)\s*:\s*(#[0-9a-f]{6})\s*;/gi)].map(m => [m[1], m[2].toLowerCase()]))
-const tok: Record<ThemeName, Record<string, string>> = {
-  tron: vars(block(/^:root\s*\{([\s\S]*?)\n\}/m)),
-  gothic: vars(block(/:root\[data-theme="gothic"\]\s*\{([\s\S]*?)\n\}/)),
-  cyberpunk: vars(block(/:root\[data-theme="cyberpunk"\]\s*\{([\s\S]*?)\n\}/)),
-  dune: vars(block(/:root\[data-theme="dune"\]\s*\{([\s\S]*?)\n\}/)),
-  neomorphism: vars(block(/:root\[data-theme="neomorphism"\]\s*\{([\s\S]*?)\n\}/)),
-  wuxia: vars(block(/:root\[data-theme="wuxia"\]\s*\{([\s\S]*?)\n\}/)),
-  gta5: vars(block(/:root\[data-theme="gta5"\]\s*\{([\s\S]*?)\n\}/)),
-  noir: vars(block(/:root\[data-theme="noir"\]\s*\{([\s\S]*?)\n\}/)),
-  victoria: vars(block(/:root\[data-theme="victoria"\]\s*\{([\s\S]*?)\n\}/)),
-}
+const tok = Object.fromEntries(themes.map(t => [t, vars(block(t === 'tron' ? /^:root\s*\{([\s\S]*?)\n\}/m : new RegExp(`:root\\[data-theme="${t}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`)))])) as Record<ThemeName, Record<string, string>>
 for (const t of themes) {
   const v = tok[t], th = THEMES[t]
   for (const [k, c] of [['--c-bg', th.bg], ['--c-surface-2', th.surface2], ['--c-ink', th.ink], ['--c-ink-2', th.ink2]] as const)

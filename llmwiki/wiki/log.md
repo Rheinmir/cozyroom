@@ -1795,3 +1795,10 @@
 - Tên phòng lật thành Trang chủ nay chỉ là chữ, không thẻ, cùng dòng với các tab, lệch không quá 1 px (FE-A19 kiểm).
 - Trang Bài hát: bốn nút sắp xếp rời gộp thành một thanh chọn; hàng bài thẳng với tên trang.
 - Dune, Neomorphism, Wuxia lên app trước (commit 4a9a2d3), GTA 5 lên sau. Mỗi lần đều qua `gate.sh`. Chưa thử iPhone thật. Xem [[231226-theme-worlds-fe]].
+
+## 2026-12-23 — deploy — Mediterranean, European, Asian, American, African
+
+- Năm giao diện mới, mỗi cái một nơi: làng trắng bên biển, Paris buổi sớm, phố cổ đèn lồng, New York thời nhạc jazz, thảo nguyên lúc mặt trời lặn. Hình tự vẽ bằng `frontend/scripts/worlds-art.py`, kiểu dáng ở `frontend/src/styles/regions.css`. Không thêm phông chữ nào.
+- Danh sách giao diện để kiểm nay đọc thẳng từ `frontend/src/theme.ts`, nên giao diện thêm sau này tự được kiểm (FE-A06, FE-A17).
+- Phông Newsreader nằm cao trong dòng nên tên trang viết hoa bị cắt mất dấu; chữ tiêu đề dùng bản hạ thấp "Newsreader Sign".
+- Qua `gate.sh` trước khi lên app. Chưa thử iPhone thật. Xem [[231226-theme-worlds-fe]].

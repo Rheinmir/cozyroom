@@ -41,11 +41,21 @@
 .set-theme[data-look="dune"] i::after { border-image: url(../styles/worlds/d-frame.svg) 100 / 20px stretch; }
 .set-theme[data-look="neomorphism"] i { background: #e4e9f1; }
 .set-theme[data-look="neomorphism"] i::after { inset: 13px 16px; border: 0; border-radius: 12px; background: #e4e9f1; box-shadow: 4px 4px 9px #aab7cb, -4px -4px 9px #fff; }
-.home-sheet .set-theme[data-look="neomorphism"] span { display: block; font-size: 11.5px; letter-spacing: -.03em; white-space: nowrap; }
+.home-sheet .set-theme:is([data-look="neomorphism"], [data-look="mediterranean"]) span { display: block; font-size: 11.5px; letter-spacing: -.03em; white-space: nowrap; }
 .set-theme[data-look="wuxia"] i { background: url(../styles/worlds/w-bg.svg) 92% 0 / 190px; }
 .set-theme[data-look="wuxia"] i::after { border-image: url(../styles/worlds/w-frame.svg) 100 / 20px stretch; }
 .set-theme[data-look="gta5"] i { background: url(../styles/worlds/s-bg.svg) 50% 6% / 240px; }
 .set-theme[data-look="gta5"] i::after { border-image: url(../styles/worlds/s-frame.svg) 100 / 22px stretch; }
+.set-theme[data-look="mediterranean"] i { background: url(../styles/worlds/m-bg.svg) 62% 40% / 240px; }
+.set-theme[data-look="mediterranean"] i::after { border-image: url(../styles/worlds/m-frame.svg) 100 / 22px stretch; }
+.set-theme[data-look="european"] i { background: url(../styles/worlds/e-bg.svg) 50% 34% / 240px; }
+.set-theme[data-look="european"] i::after { border-image: url(../styles/worlds/e-frame.svg) 100 / 20px stretch; }
+.set-theme[data-look="asian"] i { background: url(../styles/worlds/a-bg.svg) 30% 60% / 240px; }
+.set-theme[data-look="asian"] i::after { border-image: url(../styles/worlds/a-frame.svg) 100 / 22px stretch; }
+.set-theme[data-look="american"] i { background: url(../styles/worlds/n-bg.svg) 50% 40% / 240px; }
+.set-theme[data-look="american"] i::after { border-image: url(../styles/worlds/n-frame.svg) 100 / 20px stretch; }
+.set-theme[data-look="african"] i { background: url(../styles/worlds/f-bg.svg) 62% 60% / 240px; }
+.set-theme[data-look="african"] i::after { border-image: url(../styles/worlds/f-frame.svg) 100 / 22px stretch; }
 .set-theme[data-look="noir"] i { background: #0b0b0d; }
 .set-theme[data-look="noir"] i::after { border: 0; border-radius: 8px; background: linear-gradient(90deg, #e3a94f 0 48%, transparent 0 54%, #f7f3e9 0) 0 0 / 100% 58% no-repeat, linear-gradient(90deg, #d8cdb6 0 30%, transparent 0 36%, #f2d34b 0 64%, transparent 0 70%, #f4c6b8 0) 0 100% / 100% 32% no-repeat; }
 .set-theme[aria-pressed="true"] { color: var(--c-ink); font-weight: var(--fw-heavy); }

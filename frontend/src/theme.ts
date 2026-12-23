@@ -1,7 +1,7 @@
 // App theme: 'tron' is the :root default, the others are :root[data-theme="..."] in styles/tokens.css + worlds.css.
 // The saved choice is applied before first paint by the inline script in index.html (keep both lists in sync).
-export type Theme = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'noir'
-export const THEMES: Theme[] = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'gta5', 'noir']
+export type Theme = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'noir'
+export const THEMES: Theme[] = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'gta5', 'mediterranean', 'european', 'asian', 'american', 'african', 'noir']
 /** The name on its card: a proper name, the same in every language. */
 export const themeName = (t: Theme) => t === 'gta5' ? 'GTA 5' : t[0].toUpperCase() + t.slice(1)
 const KEY = 'cozyroom-theme'

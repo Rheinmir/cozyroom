@@ -8,7 +8,7 @@
 //   fg on bg/g1/g2 ≥ 7:1, mu on them ≥ 4.5:1, page ink-2 on the page ambient ≥ 4.5:1.
 // Ported from prototypes/redesign-2212/a-skins/a1-bia.html (toneOf, governed, setAccent, cover()).
 
-export type ThemeName = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'noir'
+export type ThemeName = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'noir'
 export type Hex = string
 
 export type CoverTone = {
@@ -33,6 +33,11 @@ export const THEMES: Record<ThemeName, {
   neomorphism: { mode: 'light', bg: '#e4e9f1', surface2: '#dbe2ec', ink: '#1b2336', ink2: '#414c64', toneInk: '#141b2b', toward: '#ffffff', accentToward: '#101a2e', limits: { page: 0.6, npo: 0.5 } },
   wuxia: { mode: 'light', bg: '#dde7df', surface2: '#cfdcd2', ink: '#10211d', ink2: '#324640', toneInk: '#0c1a17', toward: '#f4f8ef', accentToward: '#07282f', limits: { page: 0.55, npo: 0.5 } },
   gta5: { mode: 'dark', bg: '#101214', surface2: '#25292d', ink: '#ffffff', ink2: '#c6cbd0', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  mediterranean: { mode: 'light', bg: '#edf4fa', surface2: '#dce8f3', ink: '#10264a', ink2: '#3a5275', toneInk: '#0c1a33', toward: '#ffffff', accentToward: '#071a3d', limits: { page: 0.6, npo: 0.5 } },
+  european: { mode: 'light', bg: '#e9e5db', surface2: '#dcd6c8', ink: '#22252b', ink2: '#4a4c50', toneInk: '#17191d', toward: '#fbf8ef', accentToward: '#2a0b15', limits: { page: 0.57, npo: 0.5 } },
+  asian: { mode: 'dark', bg: '#170a12', surface2: '#331824', ink: '#fbeed6', ink2: '#dcc3a4', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  american: { mode: 'dark', bg: '#081412', surface2: '#19302a', ink: '#f7f0da', ink2: '#cfcaac', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  african: { mode: 'dark', bg: '#12142f', surface2: '#272b5a', ink: '#fdf1d8', ink2: '#d8ccbe', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   noir: { mode: 'dark', bg: '#0b0b0d', surface2: '#1e1e23', ink: '#f6f5f2', ink2: '#c3c1ba', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   victoria: { mode: 'light', bg: '#f0dfbc', surface2: '#e4cfa4', ink: '#2a160a', ink2: '#553517', toneInk: '#1c1209', toward: '#fff3da', accentToward: '#1c1006', limits: { page: 0.6, npo: 0.5 } },
 }
