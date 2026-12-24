@@ -67,7 +67,7 @@
 @media (max-width: 899px) {
   :root[data-theme="neomorphism"] .home-tile { --up: 5px 5px 11px var(--lo), -5px -5px 11px var(--hi); border-radius: 22px; }
   :root[data-theme="neomorphism"] .home-tile:not(.hub-paper) .hub-art { border-radius: 16px; }
-  :root[data-theme="neomorphism"] .home-tile.hub-paper .hub-name { font-size: min(14px, 3.55vw); letter-spacing: -.035em; white-space: nowrap; }
+  :root[data-theme="neomorphism"] .home-tile.hub-paper .hub-name { font-size: min(13.6px, 3.4vw); letter-spacing: -.035em; white-space: nowrap; }
 }
 @media (hover: hover) {
   :root[data-theme="neomorphism"] .home-tile { transition: box-shadow var(--dur-base) var(--ease-out); }

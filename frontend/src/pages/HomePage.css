@@ -76,6 +76,8 @@
 .hub-notes, .hub-ai, .hub-system { grid-column: span 2; min-height: 112px; padding: 12px; }
 .hub-notes .hub-name, .hub-ai .hub-name, .hub-system .hub-name { font-size: 15px; }
 .hub-notes .hub-line, .hub-ai .hub-line, .hub-system .hub-line { font-size: var(--fs-micro); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* iPhone mini and SE: three doors in a row leave room for a tight line only */
+@media (max-width: 380px) { :root .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-line { font-size: 12px; letter-spacing: -.045em; } }
 
 @media (hover: hover) {
   .home-custom:hover { background: var(--c-surface-3); }

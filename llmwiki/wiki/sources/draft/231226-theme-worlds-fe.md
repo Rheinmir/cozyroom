@@ -122,6 +122,7 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 - Thêm cùng ngày theo lời chủ nhà: **Dune** (sa mạc, đá cắt bậc), **Neomorphism** (nền xám nhạt, thứ bấm được thì nổi, thứ đang chọn thì lún), **Wuxia** (cuộn tranh sơn thủy, trục gỗ, tua đỏ, nét cọ dưới lời chào), **GTA 5** (khung truyện đen viền trắng, hoàng hôn, năm ngôi sao). FR-001 thành chín lựa chọn; Tùy chỉnh bày 6, còn lại ở cửa sổ riêng. Tên phòng chỉ còn chữ, không thẻ.
 - Thêm cùng ngày theo lời chủ nhà: **Mediterranean**, **European**, **Asian**, **American**, **African** (năm nơi, `regions.css`). FR-001 thành mười bốn lựa chọn.
 - Thêm cùng ngày theo lời chủ nhà: **Microsoft**, **macOS**, **GNOME** (ba màn hình máy tính, `desktops.css`). FR-001 thành mười bảy lựa chọn.
+- Thêm 24/12/2026 theo lời chủ nhà: **Liquid Glass** (tấm kính trên nền giọt màu, thanh nổi) và **Golden Gate** (cầu thép đỏ cam trong sương, mỗi khung có dáng cầu), cùng ở `glass-gate.css`. FR-001 thành mười chín lựa chọn. Kính chỉ làm mờ thật ở Trang chủ để không giật.
 
 ## Origin
 - **Draft:** `wiki/sources/draft/231226-theme-worlds-fe.md`

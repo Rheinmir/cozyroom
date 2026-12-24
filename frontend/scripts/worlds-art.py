@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -505,4 +505,62 @@ IC=(('#e5406f','#b01f4d','<path d="M38 66V30l28-7v36" fill="none" stroke="#fff" 
 ('#5f7284','#394857',f'<g transform="translate(48 48)"><path d="{"".join(f"M-5-27H5V-16H-5Z" for _ in range(1))}" fill="#fff"/>'+''.join(f'<path d="M-5.500-28H5.500L7-15H-7Z" fill="#fff" transform="rotate({i*45})"/>' for i in range(8))+'<circle r="19" fill="#fff"/><circle r="8.500" fill="#5f7284"/></g>'))
 svg('o-icons',768,96,''.join(f'<g transform="translate({i*96} 0)"><rect x="6" y="9" width="84" height="84" rx="22" fill="{d}"/><rect x="6" y="5" width="84" height="84" rx="22" fill="{c}"/>{g}</g>' for i,(c,d,g) in enumerate(IC)))
 # ── end desktops ──
+# ── Golden Gate: the steel of the bridge for a frame, the bridge in the morning fog for a backdrop ──
+IO,ID,IL='#bf3f22','#7d2413','#e2714d'
+rib=lambda w,c,*ys:f'<path d="'+''.join(f'M99.500 {y}H200.500' for y in ys)+f'" stroke="{c}" stroke-width="{w}"/>'
+STEP='M0 0H100V34H78V44H62V52H52V62H44V78H34V100H0Z'
+svg('b-frame',300,300,band(0,34,IO)+four(rib(5,IL,3.5)+rib(3,ID,10,24)+rib(2,IL,12.5,26.5)+rib(4,ID,32)+
+ f'<path d="{STEP}" fill="{IO}"/><path d="M100 32H76V42H60V50H50V60H42V76H32V100" fill="none" stroke="{ID}" stroke-width="4"/><path d="M100 26.500H70V36H54V44H44V54H36V70H26.500V100M100 12.500H12.500V100" fill="none" stroke="{IL}" stroke-width="2"/><path d="M100 24H68V34H52V42H42V52H34V68H24V100M100 10H10V100" fill="none" stroke="{ID}" stroke-width="3"/><path d="M100 3.500H3.500V100" fill="none" stroke="{IL}" stroke-width="5"/>'
+ +''.join(f'<circle cx="{x}" cy="{y}" r="3.600" fill="{ID}"/><circle cx="{x-.8}" cy="{y-1}" r="2.500" fill="{IL}"/>' for x,y in ((18,18),(33,18),(18,33),(48,18),(18,48),(63,18),(18,63),(34,34))))+line4(1,ID,2))
+# a tower: two legs that step in as they rise, tied by four panelled struts
+def tower(x,top,deck,base,k,near=1):
+    A,B,C=(IO,ID,IL) if near else ('#cf7a63','#b0604d','#dc9682'); H=deck-top; g=46*k; s=''
+    T=((0,13),(.23,17),(.47,21),(.72,25)); Y=lambda q:top+H*q
+    for m in (-1,1):
+        for i,(q,w) in enumerate(T):
+            y0=Y(q); y1=Y(T[i+1][0]) if i<3 else base; w=w*k; cx=x+m*g
+            s+=f'<path d="M{f(cx-w)} {f(y0)}H{f(cx+w)}V{f(y1)}H{f(cx-w)}Z" fill="{A}"/><path d="M{f(cx+w*.45)} {f(y0)}H{f(cx+w)}V{f(y1)}H{f(cx+w*.45)}Z" fill="{B}"/><path d="M{f(cx-w*.9)} {f(y0)}V{f(y1)}M{f(cx-w*.2)} {f(y0+8*k)}V{f(y1)}" stroke="{C}" stroke-width="{f(3*k)}"/><path d="M{f(cx-w-3*k)} {f(y0)}H{f(cx+w+3*k)}" stroke="{B}" stroke-width="{f(5*k)}"/>'
+    for i,(q,w) in enumerate(T):
+        y=Y(q)+(10*k if i==0 else 0); h=(44+i*7)*k; a=x-g+w*k*.9; b=x+g-w*k*.9; n=5
+        s+=f'<path d="M{f(a)} {f(y)}H{f(b)}V{f(y+h)}L{f(b-9*k)} {f(y+h)}V{f(y+h-9*k)}H{f(a+9*k)}V{f(y+h)}H{f(a)}Z" fill="{A}"/><path d="'+''.join(f'M{f(a+(b-a)*(j+.5)/n)} {f(y+7*k)}V{f(y+h-14*k)}' for j in range(n))+f'" stroke="{B}" stroke-width="{f(4*k)}"/><path d="M{f(a)} {f(y+2*k)}H{f(b)}" stroke="{C}" stroke-width="{f(3*k)}"/>'
+    a,b=x-g+20*k,x+g-20*k; h=(base-deck)/2
+    for j in range(2): s+=f'<path d="M{f(a)} {f(deck+12*k+h*j)}L{f(b)} {f(deck+h*(j+1))}M{f(b)} {f(deck+12*k+h*j)}L{f(a)} {f(deck+h*(j+1))}" stroke="{B}" stroke-width="{f(9*k)}"/>'
+    return s
+svg('b-crest',120,60,f'<path d="M0 46Q34 42 52 12M120 46Q86 42 68 12" fill="none" stroke="{ID}" stroke-width="6"/><path d="M0 46Q34 42 52 12M120 46Q86 42 68 12" fill="none" stroke="{IL}" stroke-width="2.500"/><path d="M10 45V54M20 43V54M30 38V54M40 30V54M110 45V54M100 43V54M90 38V54M80 30V54" stroke="{ID}" stroke-width="1.800"/><path d="M0 52H120V58H0Z" fill="{IO}"/><path d="M0 52H120" stroke="{IL}" stroke-width="1.500"/><path d="M45 58V22H47V10H49V3H56V10H64V3H71V10H73V22H75V58H65V44H55V58Z" fill="{IO}" stroke="{ID}" stroke-width="2.500"/><path d="M55 14H65V22H55ZM55 28H65V37H55Z" fill="#dfe7e6" stroke="{ID}" stroke-width="2"/><path d="M49.500 12V56M70.500 12V56" stroke="{IL}" stroke-width="2"/>','',CREST)
+# the edge of the bars: one span of the main cable after another
+cab=lambda x:2+8*(1-((x-60)/60)**2)
+svg('b-cable',120,14,f'<path d="{P([(x,cab(x)) for x in range(0,121,5)])}" fill="none" stroke="{IO}" stroke-width="1.800"/><path d="'+''.join(f'M{x} {f(cab(x))}V12' for x in range(10,120,10))+f'" stroke="{IO}" stroke-width=".9"/><path d="M0 12.500H120" stroke="{IO}" stroke-width="3"/><path d="M0 0V14M120 0V14" stroke="{ID}" stroke-width="5"/>','','width="120" height="14"')
+R.seed(1937); X1,X2,TOP1,TOP2=430,1560,70,300
+dk=lambda x:742-(x-0)*.034                      # the road, falling away to the right
+def cable(x):                                    # main span, and the side spans beyond each tower
+    if x<X1: return TOP1+20+(X1-x)*1.02
+    if x>X2: return TOP2+12+(x-X2)*1.02
+    t=(x-X1)/(X2-X1); return (1-t)*(TOP1+20)+t*(TOP2+12)+4*t*(1-t)*(dk((X1+X2)/2)-30-(TOP1+TOP2+32)/2)
+def ridge(y,a,ph,n,col,o=1): q=wave(y,a,ph,n); return f'<path d="{smooth(q)}V1080H-80Z" fill="{col}" opacity="{o}"/>'
+def fog(y,h,ph,n,o,i): q=wave(y,h,ph,n); return f'<path d="{smooth(q)}V{f(y+h*7)}H-80Z" fill="url(#f{i})" opacity="{o}"/>'
+b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="1130" cy="330" r="560" fill="url(#u)"/><circle cx="1130" cy="330" r="74" fill="#fff8e6" opacity=".9"/>'
+b+=ridge(610,44,1.2,1.1,'#a9bfc6',.75)+ridge(668,40,3.9,.9,'#86a3ad',.8)+fog(600,26,.6,1.3,.8,0)
+b+='<rect y="800" width="1920" height="280" fill="url(#w)"/><path d="'+''.join(f'M{R.randint(0,1900)} {y}h{R.randint(60,420)}' for y in range(816,1076,7) for _ in range(3))+'" stroke="#f3f7f5" stroke-width="2" opacity=".32"/><path d="'+''.join(f'M{1130-R.randint(20,150)} {y}h{R.randint(60,240)}' for y in range(806,1070,9))+'" stroke="#ffe9cf" stroke-width="3" opacity=".7"/>'
+# the far headland, then the far tower in the fog
+b+='<path d="M1290 806Q1380 700 1470 676T1640 590Q1730 520 1820 500T2000 470V812Z" fill="#5f8089"/><path d="M1440 806Q1560 742 1660 700T1850 610L2000 570V812Z" fill="#456a72"/>'
+b+=tower(X2,TOP2,dk(X2),800,.62,0)
+xs=[x for x in range(-20,1941,30)]
+b+=f'<path d="{"".join(f"M{x} {f(cable(x))}V{f(dk(x))}" for x in xs if cable(x)<dk(x)-6)}" stroke="#9a3a22" stroke-width="2.200" opacity=".72"/><path d="{P([(x,min(cable(x),dk(x))) for x in range(-40,1961,20)])}" fill="none" stroke="{ID}" stroke-width="13"/><path d="{P([(x,min(cable(x),dk(x))-3) for x in range(-40,1961,20)])}" fill="none" stroke="{IL}" stroke-width="4"/>'
+b+=f'<path d="M-40 {f(dk(-40))}L1960 {f(dk(1960))}V{f(dk(1960)+20)}L-40 {f(dk(-40)+34)}Z" fill="{ID}"/><path d="{"".join(f"M{x} {f(dk(x)+4)}L{x+17} {f(dk(x)+30-x*.006)}L{x+34} {f(dk(x)+4)}" for x in range(-40,1960,34))}" fill="none" stroke="{IL}" stroke-width="3"/><path d="M-40 {f(dk(-40)-3)}L1960 {f(dk(1960)-3)}" stroke="{IO}" stroke-width="9"/>'
+b+=fog(716,34,2.2,1.2,.92,1)+tower(X1,TOP1,dk(X1),1010,1.36)
+b+=fog(830,34,4.4,1.5,.85,0)
+b+='<path d="M-20 1080V846Q80 858 150 902T330 966Q420 990 520 1080Z" fill="#20444b"/><path d="M-20 1080V930Q100 936 200 984T400 1080Z" fill="#15343b"/><path d="M1500 1080Q1600 1010 1720 994T1940 930V1080Z" fill="#20444b"/>'
+b+=fog(985,24,1.4,1.8,.75,1)
+svg('b-bg',1920,1080,b,lg('s',(0,'#a9c0ca'),(.32,'#d3dfe1'),(.56,'#f4e6d6'),(.74,'#e6ebe8'))+lg('w',(0,'#a5bfc5'),(1,'#5d828b'))+lg('f0',(0,'#f7faf8',.95),(.45,'#f0f5f4',.55),(1,'#eef4f4',0))+lg('f1',(0,'#fdfdfa',1),(.5,'#f3f7f6',.6),(1,'#eef4f4',0))+'<radialGradient id="u"><stop stop-color="#ffeccd" stop-opacity=".95"/><stop offset=".4" stop-color="#ffe6cb" stop-opacity=".5"/><stop offset="1" stop-color="#fbe9d8" stop-opacity="0"/></radialGradient>',SLICE)
+# ── Liquid Glass: drops of coloured light with a wet rim, for the panes in front to bend ──
+def blob(cx,cy,r,ph,sx=1,sy=1,n=40):
+    q=[(cx+sx*r*(1+.13*math.sin(2*t+ph)+.08*math.sin(3*t+ph*2.1)+.04*math.sin(5*t+ph*.7))*math.cos(t),cy+sy*r*(1+.13*math.sin(2*t+ph)+.08*math.sin(3*t+ph*2.1)+.04*math.sin(5*t+ph*.7))*math.sin(t)) for t in (math.tau*i/n for i in range(n))]
+    m=[((q[i][0]+q[(i+1)%n][0])/2,(q[i][1]+q[(i+1)%n][1])/2) for i in range(n)]
+    return f'M{f(m[-1][0])} {f(m[-1][1])}'+''.join(f'Q{f(q[i][0])} {f(q[i][1])} {f(m[i][0])} {f(m[i][1])}' for i in range(n))+'Z'
+DR=((250,250,330,.4,1.25,.95,'#1fb6c9','#0a4f8c'),(1560,190,380,2.1,1.2,.85,'#7a5cf0','#2c1d86'),(960,610,360,3.6,1.5,.8,'#e8567c','#6a1d77'),(300,910,300,5.1,1.3,.9,'#f08a4b','#a02f5c'),(1640,860,360,1.2,1.15,.95,'#19a99a','#0b4a7c'),(860,120,120,4.4,1.2,.9,'#3f8cf0','#1c3aa0'),(1230,930,96,2.9,1.1,1,'#8f6bf5','#3a249c'),(660,900,64,.9,1,1,'#39c4d0','#0e5c93'))
+b='<rect width="1920" height="1080" fill="url(#s)"/>'
+for i,(x,y,r,ph,sx,sy,c,d) in enumerate(DR):
+    e=blob(x,y,r,ph,sx,sy)
+    b+=f'<path d="{blob(x+10,y+r*.14,r*1.03,ph,sx,sy)}" fill="#05061a" opacity=".38"/><path d="{e}" fill="url(#d{i})"/><path d="{e}" fill="url(#h)"/><path d="{blob(x,y,r*.965,ph,sx,sy)}" fill="none" stroke="url(#k)" stroke-width="{f(max(5,r*.07))}" opacity=".16"/><path d="{e}" fill="none" stroke="url(#k)" stroke-width="{f(max(3,r*.02))}"/>'
+svg('l-bg',1920,1080,b,'<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0c1440"/><stop offset=".55" stop-color="#191046"/><stop offset="1" stop-color="#07203f"/></linearGradient><radialGradient id="h" cx=".28" cy=".16" r=".62"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".4" stop-color="#fff" stop-opacity=".12"/><stop offset=".75" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient>'+''.join(f'<linearGradient id="d{i}" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="{q[6]}"/><stop offset="1" stop-color="{q[7]}"/></linearGradient>' for i,q in enumerate(DR)),SLICE)
 print(sorted((p.name,p.stat().st_size//1024) for p in O.iterdir()))

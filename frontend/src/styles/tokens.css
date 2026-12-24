@@ -1,6 +1,6 @@
 /* ==================================================================
    Design tokens. Structure A1 "Bìa" (prototypes/redesign-2212), looks: prototypes/theme-worlds-2312/1-khung-cham.html.
-   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Mediterranean · European · Asian · American · African · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|gta5|mediterranean|european|asian|american|african|noir"]). Frames, backdrops and
+   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Mediterranean · European · Asian · American · African · Liquid Glass · Golden Gate · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|gta5|mediterranean|european|asian|american|african|liquidglass|goldengate|noir"]). Frames, backdrops and
    moving parts: worlds.css. theme.ts and the inline script in index.html set data-theme; keep the names in sync.
 
    Naming (every new component uses ONLY these; never a literal colour):
@@ -569,6 +569,66 @@
 /* << desktops */
 /* Noir: the first dark look of the app, kept as it was: system type, round corners, no carving; colour comes from the
    covers (useCoverAccent, the player bar) and from the doors of Trang chủ. Its doors: styles/noir.css. */
+:root[data-theme="liquidglass"] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1.04; --title-track: -.02em;
+  --r-xs: 8px; --r-s: 12px; --r-m: 18px; --r-l: 24px; --r-xl: 30px; --r-pill: 999px;
+  --c-bg: #0c1030;
+  --c-surface-1: #181e47;
+  --c-surface-2: #232a5c;
+  --c-surface-3: #333b78;
+  --c-ink: #ffffff;
+  --c-ink-2: #d3d8f2;
+  --c-ink-3: #c2c9ea;
+  --c-line: rgba(255, 255, 255, .16);
+  --c-line-2: rgba(255, 255, 255, .3);
+  --c-line-3: rgba(255, 255, 255, .55);
+  --c-accent: #8fd8ff;
+  --c-on-accent: #04203a;
+  --c-danger: #ffa3b1;
+  --c-on-danger: #33040d;
+  --c-scrim: rgba(5, 7, 28, .68);
+  --c-glass: rgba(12, 16, 48, .95);
+  --c-tile-ring: rgba(255, 255, 255, .28);
+  --c-gloss: rgba(255, 255, 255, .1);
+  --c-skel: #1d2350;
+  --c-skel-2: #29306a;
+  --sh-1: 0 1px 2px rgba(3, 5, 24, .5);
+  --sh-2: 0 2px 6px rgba(3, 5, 24, .4), 0 22px 48px -14px rgba(3, 5, 24, .85);
+  --amb-wash: linear-gradient(rgba(12, 16, 48, .06), rgba(12, 16, 48, .16));
+  --cc-sh: rgba(3, 5, 24, .55);
+  --hub-screen: #3b3a8c; --hub-screen-2: #161a4a; --hub-shelf: #6a5bd8;
+  color-scheme: dark;
+}
+:root[data-theme="goldengate"] {
+  --font-sans: var(--font-system); --font-title: "Chakra Petch", var(--font-system); --title-scale: 1.08; --title-track: .02em;
+  --r-xs: 2px; --r-s: 3px; --r-m: 4px; --r-l: 5px; --r-xl: 6px; --r-pill: 999px;
+  --c-bg: #e9eeed;
+  --c-surface-1: #f8faf8;
+  --c-surface-2: #d8e1e1;
+  --c-surface-3: #ced9da;
+  --c-ink: #12292f;
+  --c-ink-2: #3a5157;
+  --c-ink-3: #42595f;
+  --c-line: rgba(24, 58, 66, .18);
+  --c-line-2: rgba(24, 58, 66, .34);
+  --c-line-3: rgba(24, 58, 66, .55);
+  --c-accent: #a23416;
+  --c-on-accent: #ffffff;
+  --c-danger: #a3123f;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(15, 36, 42, .56);
+  --c-glass: rgba(233, 238, 237, .95);
+  --c-tile-ring: rgba(24, 58, 66, .28);
+  --c-gloss: rgba(255, 255, 255, .2);
+  --c-skel: #d9e2e1;
+  --c-skel-2: #e5ebea;
+  --sh-1: 0 1px 2px rgba(15, 36, 42, .2);
+  --sh-2: 0 2px 6px rgba(15, 36, 42, .18), 0 20px 44px -14px rgba(15, 36, 42, .5);
+  --amb-wash: linear-gradient(rgba(233, 238, 237, .1), rgba(233, 238, 237, .24));
+  --cc-sh: rgba(15, 36, 42, .34);
+  --hub-screen: #5f8089; --hub-screen-2: #15343b; --hub-shelf: #a23416;
+  color-scheme: light;
+}
 :root[data-theme="noir"] {
   --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: var(--ls-tight);
   --r-xs: 6px; --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px;

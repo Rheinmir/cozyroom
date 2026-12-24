@@ -10,6 +10,7 @@ import './styles/regions.css'
 import './styles/noir.css'
 import './styles/neomorphism.css'
 import './styles/desktops.css'
+import './styles/glass-gate.css'
 import './i18n/i18n'
 
 const queryClient = new QueryClient()

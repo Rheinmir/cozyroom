@@ -1838,3 +1838,11 @@
 - Tóm tắt mới nằm ở ConfigMap `paper-digests`, gắn vào `bao/live/` của app (`k8s/frontend.yaml`); `nginx.conf` ưu tiên bản này, chưa có thì dùng bản trong image. `gate.sh` thử cả hai trường hợp.
 - Agent dự phòng: Claude Sonnet chạy được ngoài phiên; codex báo hết lượt trả tiền nên hiện bị bỏ qua.
 - Mục nào trông như mã khoá, có link hoặc thẻ thì bị bỏ, vì bản gốc là chữ của người lạ. Không đụng database, không khởi động lại backend. Xem [[231226-papers-arxiv-dair-fe]].
+
+## 2026-12-24 — feature — Giao diện Liquid Glass và Golden Gate
+- Chủ nhà đặt thêm hai giao diện, tổng cộng 19. Tệp `glass-gate.css`, hình vẽ sinh từ `worlds-art.py` (`l-bg`, `b-*`). Liquid Glass là ngoại lệ được dùng kính theo đúng tên của nó, ghi trong `RULES.md`.
+- Vòng kiểm bắt được tên "Cozyroom Nhật Báo" bị cụt trên điện thoại ở Liquid Glass. Kiểm tra Trang chủ nay đo thêm iPhone 375 px và cả dấu ba chấm lệch nửa điểm ảnh; nhờ vậy sửa luôn chữ cụt ở Neomorphism, GTA 5, Mediterranean, European, American và macOS.
+- Không đụng database, không khởi động lại backend. Xem [[231226-theme-worlds-fe]].
+
+## 2026-12-24 — propose — form-builder
+- SPEC trang tạo biểu mẫu (link trả lời, câu trả lời, PDF để in): [[241226-form-builder-be-fe]], trang xem `html/241226-form-builder-seq.html` với sáu sơ đồ. Chưa viết code; chờ chủ nhà chốt bốn điều về quyền xem, nơi giữ dữ liệu và tệp người lạ gửi.

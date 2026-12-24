@@ -1,0 +1,78 @@
+/* Liquid Glass (clear panes with a wet rim over drops of coloured light) and Golden Gate (the steel of the bridge in the morning
+   fog). Loaded after desktops.css. Colours are in tokens.css; the drawings are our own (scripts/worlds-art.py). */
+
+/* ── Liquid Glass ── no carved frame. A pane = blurred light (::before) + a rim that brightens what lies behind it (::after).
+   Real blur stands only on Trang chủ, over a picture that never moves; every other surface is solid enough to read on. */
+:root[data-theme="liquidglass"] {
+  --rim: inset 0 1.5px 0 rgba(255, 255, 255, .62), inset 1px 0 0 rgba(255, 255, 255, .24), inset -1px 0 0 rgba(255, 255, 255, .2), inset 0 -1px 0 rgba(255, 255, 255, .34);
+  --pane: rgba(14, 18, 54, .56); --lens: 7px; --pane-r: 34px;
+  --frame: none; --orn: none; --crest: none; --frame-in: 11px; --fine: var(--rim); --bar-edge: none; --bar-edge-h: 2px; --plate: transparent;
+}
+:root[data-theme="liquidglass"] .app-shell::before { background: linear-gradient(rgba(12, 16, 48, .84), rgba(12, 16, 48, .92)), url(./worlds/l-bg.svg) center / cover; }
+:root[data-theme="liquidglass"] .app-shell[data-home]::before { background: url(./worlds/l-bg.svg) center / cover; }
+:root[data-theme="liquidglass"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 700; }
+:root[data-theme="liquidglass"] .home::before { content: none; }
+:root[data-theme="liquidglass"] .home-tile { border-radius: var(--pane-r); box-shadow: 0 18px 36px -16px rgba(3, 5, 24, .85); animation: lg-drop .55s cubic-bezier(.2, .9, .3, 1) backwards; }
+@keyframes lg-drop { from { transform: scale(.94, .86); } 60% { transform: scale(1.008, 1.012); } }
+:root[data-theme="liquidglass"] .home-tile::before { inset: 0; z-index: -2; height: auto; border: 0; border-image: none; border-radius: inherit; background: linear-gradient(165deg, rgba(255, 255, 255, .2), transparent 38%), var(--pane); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+:root[data-theme="liquidglass"] .home-tile::after {
+  content: ""; inset: 0; border: 0; border-image: none; border-radius: inherit; padding: var(--lens); box-shadow: var(--rim); -webkit-backdrop-filter: brightness(1.45) saturate(1.1); backdrop-filter: brightness(1.45) saturate(1.1);
+}
+/* the picture lies in the pane, its corners round the same centre */
+:root[data-theme="liquidglass"] .home-tile:not(.hub-paper) .hub-art { border-radius: calc(var(--pane-r) - var(--frame-in)); }
+:root[data-theme="liquidglass"] .home-tile.hub-paper .hub-pic { border-radius: 14px; }
+:root[data-theme="liquidglass"] .home-tile.hub-paper { padding-left: 20px; padding-right: 20px; }
+:root[data-theme="liquidglass"] .home-tile.hub-paper .hub-name { border-bottom: 1px solid rgba(255, 255, 255, .45); font: 700 clamp(17px, 1.68vw, 32px)/1.3 var(--font-title); white-space: nowrap; }
+:root[data-theme="liquidglass"] .home-tile .hub-line { color: #e6e9fb; }
+/* what floats: the greeting, the room bar, the player */
+:root[data-theme="liquidglass"] .home-top h1 { flex: 0 1 auto; margin-right: auto; padding: 9px 20px; }
+:root[data-theme="liquidglass"] :is(.home-top h1, .home-custom) { border-radius: 999px; background: linear-gradient(165deg, rgba(255, 255, 255, .22), transparent 55%), rgba(14, 18, 54, .7); box-shadow: var(--rim), 0 10px 22px -10px rgba(3, 5, 24, .8); }
+:root[data-theme="liquidglass"] :is(.pbar, .mini, .app-home-btn, .app-tabs) { background: linear-gradient(170deg, rgba(255, 255, 255, .14), transparent 60%), var(--c-surface-1); box-shadow: var(--rim), 0 14px 28px -12px rgba(3, 5, 24, .85); }
+:root[data-theme="liquidglass"] :is(.pbar, .room-bar)::after { content: none; }
+:root[data-theme="liquidglass"] .app-home-btn { color: var(--c-ink); }
+:root[data-theme="liquidglass"] .mini { border-radius: 26px; }
+/* controls are drops: capsules with the same rim */
+:root[data-theme="liquidglass"] :is(.ui-chip:not(.ui-chip--round), .ui-seg, .ui-seg-btn, .ui-tone .ui-seg, .ui-tone .ui-seg-btn, .pbar-x, .mu-hero-chip, .mu-scrub, .mu-scrub button) { border-radius: 999px; }
+:root[data-theme="liquidglass"] :is(.ui-chip, .ui-btn--soft, .ui-seg, .pbar-x, .ui-icon-btn--soft) { box-shadow: var(--rim); }
+:root[data-theme="liquidglass"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: linear-gradient(170deg, #c9ecff, var(--c-accent) 60%); color: var(--c-on-accent); box-shadow: inset 0 1.5px 0 #fff, 0 4px 12px -4px rgba(143, 216, 255, .7); }
+:root[data-theme="liquidglass"] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--rim); }
+@media (min-width: 900px) {
+  :root[data-theme="liquidglass"] { --room-h: 74px; }   /* the bars float: the gap around them counts in their height */
+  :root[data-theme="liquidglass"] .room-bar { height: calc(var(--room-h) - 10px + var(--safe-t)); margin: 10px 14px 0; border-radius: 999px; background: linear-gradient(170deg, rgba(255, 255, 255, .12), transparent 60%), var(--c-surface-1); box-shadow: var(--rim), 0 12px 24px -14px rgba(3, 5, 24, .8); }
+  :root[data-theme="liquidglass"] .pbar { height: calc(var(--bar-h) - 12px + var(--safe-b)); margin: 0 14px 12px; border-radius: 40px; }
+}
+@media (max-width: 899px) {
+  :root[data-theme="liquidglass"] { --pane-r: 24px; --frame-in: 7px; --lens: 5px; }
+  :root[data-theme="liquidglass"] .home-tile::before { -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); }
+  :root[data-theme="liquidglass"] .home-top h1 { padding: 7px 15px; }
+  :root[data-theme="liquidglass"] .home-tile.hub-paper .hub-name { font-size: min(14px, 3.5vw); letter-spacing: -.03em; }
+  :root[data-theme="liquidglass"] .home-tile.hub-paper { padding-left: 13px; padding-right: 13px; }
+}
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  :root[data-theme="liquidglass"] .home-tile::after { -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+}
+
+/* ── Golden Gate ── */
+:root[data-theme="goldengate"] { --frame: url(./worlds/b-frame.svg); --frame-w: 40px; --frame-in: 13px; --crest: url(./worlds/b-crest.svg); --crest-w: 92px; --crest-y: 3px; --fine: inset 0 0 0 1px #7d2413, inset 0 0 0 4px #bf3f22, inset 0 0 0 5px #7d2413; --bar-edge: url(./worlds/b-cable.svg) 0 0 / 120px 14px repeat-x; --bar-edge-h: 14px; }
+@media (max-width: 899px) { :root[data-theme="goldengate"] { --frame-w: 26px; --frame-in: 9px; --crest-w: 60px; --crest-y: 2px; } }
+:root[data-theme="goldengate"] .app-shell::before { background: linear-gradient(rgba(233, 238, 237, .88), rgba(233, 238, 237, .94)), url(./worlds/b-bg.svg) center / cover; }
+:root[data-theme="goldengate"] .app-shell[data-home]::before { background: radial-gradient(420px 110px at 130px 34px, rgba(226, 235, 237, .92) 30%, rgba(226, 235, 237, 0)), url(./worlds/b-bg.svg) center / cover; }
+/* on a tall screen the crop holds the near tower */
+@media (max-aspect-ratio: 1/1) { :root[data-theme="goldengate"] .app-shell[data-home]::before { background-position: 0 0, 14% 50%; } }
+:root[data-theme="goldengate"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 700; font-variant-caps: small-caps; }
+:root[data-theme="goldengate"] .home-tile.hub-paper .hub-name { font-family: var(--font-title); }
+:root[data-theme="goldengate"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+:root[data-theme="goldengate"] .hub-pic { filter: saturate(.86); }
+/* steel plates: no round control on the bridge */
+:root[data-theme="goldengate"] :is(.room-tab, .sf-input, .ui-icon-btn, .home-custom, .pbar-x, .ui-row-more, .npo-fav, .np-chip, .fav-pill, .as-react-btn, .as-field-box, .as-input, .as-ghost, .ui-empty-ill, .nt-gate-ill, .rl-gate-ill, .ui-seg-btn, .app-tab-ic) { border-radius: var(--r-m); }
+:root[data-theme="goldengate"] .room-name { font-size: calc(var(--fs-lead) * 1.24); }
+@media (min-width: 900px) { :root[data-theme="goldengate"] { --room-h: 74px; --bar-h: 102px; } }   /* the cable takes 14 px */
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="goldengate"] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.7vw, 40px); } :root[data-theme="liquidglass"] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.7vw, 40px); } }
+@media (max-width: 899px) { :root[data-theme="goldengate"] .home-tile.hub-paper .hub-name { font-size: min(15.5px, 3.85vw); white-space: nowrap; } :root[data-theme="goldengate"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-line { letter-spacing: min(-.03em, calc((100vw - 430px) * .012)); } }
+@media (hover: hover) {
+  :root[data-theme="liquidglass"] .home-tile:hover { --pane: rgba(40, 48, 110, .5); }
+  :root[data-theme="goldengate"] .home-tile:hover { box-shadow: 0 16px 28px -14px rgba(15, 36, 42, .6); }
+}
+/* one bank of fog drifts through behind the doors when the page opens */
+:root[data-theme="goldengate"] .home::before { top: 8%; left: -70%; width: 70%; height: 80%; opacity: 1; box-shadow: none; background: radial-gradient(50% 34% at 40% 40%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0)), radial-gradient(46% 26% at 64% 62%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0)); animation: gg-fog 6s ease-in-out both; }
+@keyframes gg-fog { from { transform: none; } 99% { opacity: 1; } to { transform: translateX(260%); opacity: 0; } }

@@ -278,7 +278,7 @@ const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' 
 
 // every theme, read from the app itself: a new one is checked without touching this file
 const LOOKS = fs.readFileSync(path.join(HERE, '../src/theme.ts'), 'utf8').match(/THEMES: Theme\[\] = \[([^\]]+)\]/)[1].match(/[\w-]+/g)
-const DESKS = ['microsoft', 'macos', 'gnome']   // three desktops: a background of their own and no carved frame
+const DESKS = ['microsoft', 'macos', 'gnome', 'liquidglass']   // three desktops and Liquid Glass: a background of their own and no carved frame
 const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', ...DESKS].includes(t))   // the ones with a frame and a backdrop
 
 const CHECKS = {
@@ -710,19 +710,22 @@ const CHECKS = {
   'home: all 8 doors fit on one screen with a song loaded (laptop, iPhone), their text is readable in 3 themes, and they still open when the server gives no data': {
     bug: { css: '.home-tile{min-height:270px!important}.hub-line{color:#b99!important}' },
     run: async bug => (await Promise.all([
-      ...[{ viewport: { width: 1366, height: 768 } }, PHONE].flatMap(device => LOOKS.map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
+      ...[{ viewport: { width: 1366, height: 768 } }, PHONE, { ...PHONE, viewport: { width: 375, height: 812 } }].flatMap(device => LOOKS.map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
         const bad = [], doors = [...document.querySelectorAll('.home-tile')], end = Math.min(...[...document.querySelectorAll('.pbar, .mini')].map(e => e.getBoundingClientRect().top).filter(Boolean), innerHeight)
         const lum = s => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, [r, g, b] = s.match(/[\d.]+/g).map(Number); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
         if (doors.length !== 8) bad.push(`${doors.length} doors, expected 8`)
         for (const d of doors) {
           const probe = d.appendChild(Object.assign(document.createElement('i'), { style: 'display:none;background-color:var(--plate)' })), own = getComputedStyle(d).backgroundColor
+          // the 375 px phone is here for cut words only: it is short, a small scroll there is fine
           // a door with cut corners has no colour of its own, its plate is painted as an image: read the plate
           const q = d.getBoundingClientRect(), bg = lum(/, 0\)$/.test(own) ? getComputedStyle(probe).backgroundColor : own); probe.remove()
-          if (q.bottom > end || q.top < 0) bad.push(`${innerWidth}px: "${d.dataset.room}" ends at ${Math.round(q.bottom)}, the screen at ${Math.round(end)}`)
+          if (innerWidth !== 375 && (q.bottom > end || q.top < 0)) bad.push(`${innerWidth}px ${document.documentElement.dataset.theme}: "${d.dataset.room}" ends at ${Math.round(q.bottom)}, the screen at ${Math.round(end)}`)
           for (const e of d.querySelectorAll('.hub-name, .hub-line')) {
             const k = lum(getComputedStyle(e).color), c = (Math.max(k, bg) + .05) / (Math.min(k, bg) + .05), b = e.getBoundingClientRect()
             if (c < 4.5) bad.push(`"${e.textContent}" ${c.toFixed(2)}:1`)
-            if (b.bottom > q.bottom || e.scrollWidth > e.clientWidth + 1) bad.push(`${innerWidth}px: "${e.textContent}" is cut off`)
+            const words = document.createRange(); words.selectNodeContents(e)
+            // an ellipsis starts at half a pixel, scrollWidth is rounded and hides it
+            if (b.bottom > q.bottom || e.scrollWidth > e.clientWidth + 1 || (getComputedStyle(e).textOverflow === 'ellipsis' && words.getBoundingClientRect().width > b.width + .2)) bad.push(`${innerWidth}px ${document.documentElement.dataset.theme}: "${e.textContent}" is cut off`)
           }
         }
         return bad
@@ -886,7 +889,7 @@ const CHECKS = {
   },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
   // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own
-  'FE-A17 the themes that are a place (all but Neomorphism, Noir and the three desktops) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
+  'FE-A17 the themes that are a place (all but Neomorphism, Noir, Liquid Glass and the three desktops) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
     bug: { css: ':root .home-tile::after{border-image:none!important}' },
     run: async bug => {
       const seen = {}, bad = [], desks = []
