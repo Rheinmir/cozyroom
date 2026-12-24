@@ -1874,3 +1874,8 @@
 
 - Danh sách mới về trước, điểm về sau một đến hai phút, mà trang chỉ nhìn một lần nên đứng yên. Giờ trang đang mở tự nhìn lại mỗi 10 giây tới khi đủ điểm và nói rõ là đang chấm; bấm làm mới mà không có gì mới thì cũng nói ra (FE-D11).
 - `frontend/scripts/trending-day.sh` (mới) lấy danh sách của ngày vào 7:10, thử lại 9:10 và 12:10, cài qua `papers-schedule.sh`. Trước đó máy chủ đọc lúc 2 giờ sáng và ghi theo ngày UTC nên buổi sáng vẫn mang ngày hôm trước.
+
+## 2026-12-24 — fix — trang đề xuất biểu mẫu dựng lại bằng bộ dựng HTML đã sửa
+
+- Lỗi trong ảnh (sơ đồ tư duy chữ bé và mũi tên lệch, icon chữ cái, dải nền có mép, khung sơ đồ mang cả thanh nút) sửa ở bộ dựng của overstack, không sửa tay trên trang. Bộ dựng có thêm luật tự bắt từng lỗi.
+- `llmwiki/html/241226-form-builder-seq.html` dựng lại, dòng trạng thái đổi thành "đã được duyệt".
