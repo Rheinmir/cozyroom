@@ -1,0 +1,58 @@
+/* Rio: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. Scene after "rio-heights" of Fragma UI, MIT, see LICENSE-fragma-ui.txt. */
+:root[data-theme="g-rio"][data-theme] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: -.02em;
+  --r-xs: 5px; --r-s: 8px; --r-m: 13px; --r-l: 16px; --r-xl: 21px; --r-pill: 999px; --door-r: 16px;
+  --c-bg: #f0f8ec; --c-surface-1: #fafdf9; --c-surface-2: #eeead1; --c-surface-3: #ece0bf;
+  --c-ink: #242018; --c-ink-2: #45433a; --c-ink-3: #626158;
+  --c-line: rgba(36,32,24,0.15); --c-line-2: rgba(36,32,24,0.3); --c-line-3: rgba(36,32,24,0.52);
+  --c-accent: #0b6156; --c-on-accent: #ffffff; --c-danger: #b01f1f; --c-on-danger: #ffffff;
+  --c-scrim: rgba(36,32,24,0.5); --c-glass: rgba(240,248,236,0.95); --c-tile-ring: rgba(36,32,24,0.24); --c-gloss: rgba(255, 255, 255, 0.22);
+  --c-skel: #eeead1; --c-skel-2: #ece0bf;
+  --sh-1: 0 1px 2px rgba(36,32,24,0.18); --sh-2: 0 2px 6px rgba(36,32,24,0.16), 0 20px 44px -14px rgba(36,32,24,0.46);
+  --amb-wash: linear-gradient(rgba(240,248,236,0.08), rgba(240,248,236,0.2)); --cc-sh: rgba(36,32,24,0.32);
+  --hub-screen: #b36e18; --hub-screen-2: #0b6156; --hub-shelf: #9d6115;
+  --plate: #fafdf9; color-scheme: light;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-rio"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-rio"][data-theme] .home-tile::after, :root[data-theme="g-rio"][data-theme] .home-tile::before, :root[data-theme="g-rio"][data-theme] .home::before { content: none; }
+:root[data-theme="g-rio"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-rio"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-rio"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-rio"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-rio"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-rio"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-rio"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-rio"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-rio"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-rio"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-rio"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-rio"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-rio"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-rio"][data-theme] .app-shell::before { background: linear-gradient(rgba(240,248,236,0.9), rgba(240,248,236,0.93)), url(/looks/rio-heights.webp) center / cover no-repeat; }
+:root[data-theme="g-rio"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(240,248,236,0.52) 46%, rgba(240,248,236,0)), url(/looks/rio-heights.webp) 50% 0 / cover no-repeat, #0b1727; }
+@media (min-width: 900px) { :root[data-theme="g-rio"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(240,248,236,0.52) 46%, rgba(240,248,236,0)), linear-gradient(rgba(11,23,39,0), #0b1727) 0 calc(35.50vw + 1px) / 100% 14vw no-repeat, url(/looks/rio-heights.webp) 50% -6.75vw / 100% auto no-repeat, #0b1727; } }
+:root[data-theme="g-rio"][data-theme] .home-custom { background: #eeead1; }
+@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
+  :root[data-theme="g-rio"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
+  :root[data-theme="g-rio"][data-theme] .hub { flex: 1 1 494px; min-height: 494px; }
+}
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-rio"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
+/* the doors: poster */
+:root[data-theme="g-rio"][data-theme] { --frame-in: 0px; --paper-top: 14px; }
+:root[data-theme="g-rio"][data-theme] .home-tile { box-shadow: none; }
+:root[data-theme="g-rio"][data-theme] .hub-music { --plate: #0f5f57; --c-ink: #ffffff; --c-ink-2: #ffffff; --paper-bg: #0f5f57; --paper-ink: #ffffff; --c-hover: #ffffff; }
+:root[data-theme="g-rio"][data-theme] .hub-paper { --plate: #fff7dc; --c-ink: #141414; --c-ink-2: #141414; --paper-bg: #fff7dc; --paper-ink: #141414; --c-hover: #141414; }
+:root[data-theme="g-rio"][data-theme] .hub-films { --plate: #f2c14e; --c-ink: #141414; --c-ink-2: #141414; --paper-bg: #f2c14e; --paper-ink: #141414; --c-hover: #141414; }
+:root[data-theme="g-rio"][data-theme] .hub-books { --plate: #e4572e; --c-ink: #141414; --c-ink-2: #141414; --paper-bg: #e4572e; --paper-ink: #141414; --c-hover: #141414; }
+:root[data-theme="g-rio"][data-theme] .hub-comics { --plate: #17806d; --c-ink: #ffffff; --c-ink-2: #ffffff; --paper-bg: #17806d; --paper-ink: #ffffff; --c-hover: #ffffff; }
+:root[data-theme="g-rio"][data-theme] .hub-notes { --plate: #f6d8a8; --c-ink: #141414; --c-ink-2: #141414; --paper-bg: #f6d8a8; --paper-ink: #141414; --c-hover: #141414; }
+:root[data-theme="g-rio"][data-theme] .hub-ai { --plate: #2b4a78; --c-ink: #ffffff; --c-ink-2: #ffffff; --paper-bg: #2b4a78; --paper-ink: #ffffff; --c-hover: #ffffff; }
+:root[data-theme="g-rio"][data-theme] .hub-system { --plate: #8bc6a2; --c-ink: #141414; --c-ink-2: #141414; --paper-bg: #8bc6a2; --paper-ink: #141414; --c-hover: #141414; }
+:root[data-theme="g-rio"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: var(--door-r) var(--door-r) 0 0; }
+:root[data-theme="g-rio"][data-theme] { --bar-edge: linear-gradient(90deg, #0f5f57 0% 12.5%, #fff7dc 12.5% 25%, #f2c14e 25% 37.5%, #e4572e 37.5% 50%, #17806d 50% 62.5%, #f6d8a8 62.5% 75%, #2b4a78 75% 87.5%, #8bc6a2 87.5% 100%); --bar-edge-h: 5px; }
+:root[data-theme="g-rio"][data-theme] .np { --paper-bg: #fafdf9; --paper-ink: #242018; --np-ink-2: #45433a; --np-line: rgba(36,32,24,0.32); --np-mark: #0b6156; }
+:root[data-theme="g-rio"][data-theme] .npo-bg::after { background: linear-gradient(rgba(255, 255, 255, .12), transparent 40%, rgba(255, 255, 255, .2)); }
+:root[data-theme="g-rio"][data-theme] .npl-line.is-on .npl-o { text-shadow: none; }
+:root[data-theme="g-rio"][data-theme] .rl-page { --rl-ok: #245016; --rl-caution: #5a4200; --rl-warn: #7a3304; }
+:root[data-theme="g-rio"][data-theme] { --viz-1: #2064bd; --viz-2: #b0480c; --viz-3: #00715e; --viz-4: #805a00; --viz-5: #b02a64; --viz-6: #2a701b; --viz-7: #6246d6; --viz-8: #b63133;
+  --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced; --viz-heat: #2370cd; --viz-ok: #2f7d1f; }

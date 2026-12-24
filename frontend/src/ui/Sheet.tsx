@@ -50,10 +50,9 @@ function SheetOpen({ onClose, label, header, cancelLabel, anchor, children, clas
     if (!pop || !anchor) return
     const a = anchor.getBoundingClientRect(), h = panel.current?.offsetHeight ?? 0, w = 320
     const below = a.bottom + 6 + h <= innerHeight - 8
-    setPos({
-      left: Math.max(8, Math.min(innerWidth - w - 8, a.right - w)), width: w,
-      top: below ? a.bottom + 6 : Math.max(8, a.top - 6 - h),
-    })
+    const top = below ? a.bottom + 6 : Math.max(8, a.top - 6 - h)
+    // what arrives later (a list from the server) makes it scroll, not run off the screen
+    setPos({ left: Math.max(8, Math.min(innerWidth - w - 8, a.right - w)), width: w, top, maxHeight: innerHeight - top - 8 })
   }, [pop, anchor])
 
   useEffect(() => {

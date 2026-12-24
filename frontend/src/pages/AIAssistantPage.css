@@ -8,8 +8,8 @@
 .as-chat { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .as-page--wide { gap: 32px; }
 .as-side {
-  flex: none; width: 280px; position: sticky; top: 0; align-self: flex-start; max-height: calc(100dvh - var(--bar-h) - var(--room-h)); overflow-y: auto;
-  padding: 32px 0 24px; overscroll-behavior: contain;
+  flex: none; width: 304px; margin: 0 -12px; position: sticky; top: 0; align-self: flex-start; max-height: calc(100dvh - var(--bar-h) - var(--room-h)); overflow-y: auto;
+  padding: 32px 12px 24px; overscroll-behavior: contain;   /* the sides leave room for the glow of the button (FE-S07) */
 }
 @media (min-width: 900px) {
   .as-page { min-height: 100%; margin-bottom: 0; padding: 0 var(--gutter); }
@@ -28,7 +28,8 @@
   border: 0; border-radius: var(--r-m); background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer;
 }
 .as-hist-item:hover, .as-hist-item:active { background: var(--c-surface-2); }
-.as-hist-item[aria-current] { background: var(--c-surface-2); box-shadow: inset 3px 0 0 var(--c-accent); }
+.as-hist-item[aria-current] { background: var(--c-surface-3); }
+.as-hist-item[aria-current] .as-hist-title { font-weight: var(--fw-heavy); }
 .as-hist-title { font-size: var(--fs-body); font-weight: var(--fw-semibold); line-height: var(--lh-snug); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .as-hist-meta { font-size: var(--fs-caption); color: var(--c-ink-2); }
 
@@ -66,7 +67,7 @@
 .as-md code { padding: 1px 5px; border-radius: var(--r-xs); background: var(--c-surface-2); font-family: var(--font-mono); font-size: .88em; }
 .as-md pre { padding: 12px 14px; border-radius: var(--r-m); background: var(--c-surface-2); overflow-x: auto; font-size: var(--fs-small); line-height: var(--lh-body); }
 .as-md pre code { padding: 0; background: none; font-size: inherit; }
-.as-md blockquote { padding-left: 12px; border-left: 3px solid var(--c-line-3); color: var(--c-ink-2); }
+.as-md blockquote { padding-left: 16px; color: var(--c-ink-2); }
 .as-md hr { border: 0; border-top: 1px solid var(--c-line-2); margin: 14px 0; }
 
 /* thinking… (dots move only while an answer is on its way) */

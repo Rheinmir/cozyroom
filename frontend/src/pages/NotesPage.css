@@ -51,7 +51,7 @@
 
 /* ── boards + filters ── */
 .nt-boards {
-  display: flex; align-items: center; gap: 8px; margin: 4px -16px 10px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none;
+  display: flex; align-items: center; gap: 8px; margin: -4px -16px 0; padding: 10px 16px 12px; overflow-x: auto; scrollbar-width: none;
 }
 .nt-boards::-webkit-scrollbar { display: none; }
 .nt-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }

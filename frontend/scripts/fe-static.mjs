@@ -11,6 +11,8 @@
 // FE-P10  an animation that never ends moves in steps(), so it redraws a few times a second, not 60
 // FE-A20  a dialog is placed by ui/Sheet.css only (the middle of the window); a page never moves its own
 // FE-A16  every issue of Nhật Báo in public/bao can be opened: files there, newest first, a lead photo, links to the source
+// FE-S06  no coloured stripe along one edge of a row, a card or the chosen item
+// FE-A24  every look of the gallery has its css, its scene and its photograph; every look stands on a shelf; the licence of the scenes is there
 // FE-P12  nginx.conf compresses JS and CSS
 import fs from 'node:fs'
 import path from 'node:path'
@@ -115,6 +117,37 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
     if (list.length > max) fails.push(`${rule} ${f}: ${list.length} ${why}, allowed ${max}\n${list.map(s => `         ${f}:${s}`).join('\n')}`)
   }
   cap += Object.values(limits[k] ?? {}).reduce((a, b) => a + b, 0)
+}
+
+// ── FE-S06 ── (a chosen item says so with its whole surface; a stripe down one side of a rounded box is the mark of a template)
+{
+  // the only edges of 2 px and more that may stay: spines of drawn books, a chevron, and the line under a square tab of Windows
+  const KEEP = [/\.hub-shelf (i|\.hub-book)$/, /\.tr-date::after$/, /\[data-theme="microsoft"\] \.room-tab\[aria-current="page"\]$/]
+  const chosen = /aria-(current|selected|pressed|checked)|\.(is-|on\b|active\b|selected\b)|:checked/, wide = v => parseFloat(v) >= 2
+  const looks = fs.existsSync(path.join(ROOT, 'public/looks')) ? fs.readdirSync(path.join(ROOT, 'public/looks')).filter(f => f.endsWith('.css')).map(f => 'public/looks/' + f) : []
+  const seen = (f, s, sel, body, at) => {
+    const stripe = []
+    for (const [d, x, y, blur = '0'] of body.matchAll(/inset\s+(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?(?:\s+(-?[\d.]+)(?:px)?)?/g)) {
+      const a = Math.abs(x), b = Math.abs(y); if (parseFloat(blur) > 1) continue   // a soft inner shadow is light, not a stripe
+      if (a >= 2 && !b || b >= 2 && !a && chosen.test(sel)) stripe.push(d)
+    }
+    for (const [d, side, v] of body.matchAll(/border-(left|right|inline-start|inline-end|top|bottom)(?:-width)?\s*:\s*([^;}]*)/g))
+      if (wide(v.match(/[\d.]+(?=px)/)?.[0] ?? '0') && (!/top|bottom/.test(side) || chosen.test(sel))) stripe.push(d)
+    if (/::?(before|after)\s*$/.test(sel) && /(^|[;\s])width\s*:\s*[2-6](\.\d+)?px/.test(body) && /accent/.test(body) && /top\s*:|inset\s*:|height\s*:\s*100%/.test(body)) stripe.push('a narrow bar in the accent colour')
+    if (stripe.length && !sel.split(',').every(q => KEEP.some(k => k.test(q.trim())))) fails.push(`FE-S06 ${f}:${lineAt(s, at)} ${sel.trim().slice(-70)}: "${stripe[0].trim()}" is a stripe along one edge. Use the whole surface, an even ring, or an icon with a word`)
+  }
+  for (const f of [...css, ...looks]) { const s = texts.get(f) ?? read(path.join(ROOT, f)); for (const m of s.matchAll(/([^{};]*)\{([^{}]*)\}/g)) seen(f, s, m[1].trim(), m[2], m.index + m[0].indexOf('{')) }
+  for (const f of code) { const s = texts.get(f); for (const m of s.matchAll(/border(Left|Right|InlineStart|InlineEnd)(Width)?\s*:\s*(['"`]?)([\d.]+)/g)) if (wide(m[4])) fails.push(`FE-S06 ${f}:${lineAt(s, m.index)} ${m[0]}: a stripe along one edge`) }
+}
+
+// ── FE-A24 ── (a look without its files is a card that does nothing)
+{
+  const at = f => path.join(ROOT, f), has = f => fs.existsSync(at(f)), bad = m => fails.push(`FE-A24 ${m}`)
+  const keys = [...read(at('src/gallery.gen.ts')).matchAll(/^ {2}\['(g-\w+)'/gm)].map(m => m[1]), old = read(at('src/theme.ts')).match(/THEMES: Theme\[\] = \[([^\]]+)\]/)[1].match(/[\w-]+/g)
+  for (const k of keys) if (!has(`public/looks/${k}.css`)) bad(`public/looks/${k}.css is missing: run scripts/gallery/build.mjs`)
+    else for (const [, u] of read(at(`public/looks/${k}.css`)).matchAll(/url\("?(\/[^")]+)/g)) if (!has('public' + u)) bad(`${k}.css asks for ${u}, which is not in public/`)
+  for (const k of [...old, ...keys]) if (!has(`public/looks/t/${k}.webp`)) bad(`no photograph of ${k}: run scripts/gallery/thumbs.mjs`)
+  if (!/Permission is hereby granted/.test(has('public/looks/LICENSE-fragma-ui.txt') ? read(at('public/looks/LICENSE-fragma-ui.txt')) : '')) bad('public/looks/LICENSE-fragma-ui.txt must stay beside the scenes (MIT)')
 }
 
 // ── FE-A16 ── (an issue that is half there would show as an empty paper, or as a story without its photo)

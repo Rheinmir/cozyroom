@@ -1,0 +1,42 @@
+/* Gingerbread: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. Scene after "cookie-crumb" of Fragma UI, MIT, see LICENSE-fragma-ui.txt. */
+:root[data-theme="g-gingerbread"][data-theme] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: -.02em;
+  --r-xs: 6px; --r-s: 9px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px; --door-r: 26px;
+  --c-bg: #5a0f1c; --c-surface-1: #641c26; --c-surface-2: #6f2a30; --c-surface-3: #793739;
+  --c-ink: #fffdf9; --c-ink-2: #d8c4c4; --c-ink-3: #d1bbbc;
+  --c-line: rgba(255,253,249,0.15); --c-line-2: rgba(255,253,249,0.3); --c-line-3: rgba(255,253,249,0.52);
+  --c-accent: #ffd9a0; --c-on-accent: #2d080e; --c-danger: #ffb1ad; --c-on-danger: #2a0506;
+  --c-scrim: rgba(36,6,11,0.74); --c-glass: rgba(90,15,28,0.95); --c-tile-ring: rgba(255,253,249,0.24); --c-gloss: rgba(255, 255, 255, 0.06);
+  --c-skel: #6f2a30; --c-skel-2: #793739;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5); --sh-2: 0 2px 6px rgba(0, 0, 0, .4), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(90,15,28,0.08), rgba(90,15,28,0.2)); --cc-sh: rgba(0, 0, 0, .55);
+  --hub-screen: #a16e3b; --hub-screen-2: #ffd9a0; --hub-shelf: #8d6134;
+  --plate: #7d3d16; color-scheme: dark;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-gingerbread"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-gingerbread"][data-theme] .home-tile::after, :root[data-theme="g-gingerbread"][data-theme] .home-tile::before, :root[data-theme="g-gingerbread"][data-theme] .home::before { content: none; }
+:root[data-theme="g-gingerbread"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-gingerbread"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-gingerbread"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); --c-ink: #fff3e2; --c-ink-2: #f6dfc4; --c-hover: #fff3e2; --paper-bg: #7d3d16; --paper-ink: #fff3e2; }
+:root[data-theme="g-gingerbread"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-gingerbread"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-gingerbread"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-gingerbread"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-gingerbread"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-gingerbread"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-gingerbread"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-gingerbread"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-gingerbread"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-gingerbread"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-gingerbread"][data-theme] .app-shell::before { background: linear-gradient(rgba(90,15,28,0.84), rgba(90,15,28,0.87)), url(/looks/cookie-crumb.webp) center / cover no-repeat; }
+:root[data-theme="g-gingerbread"][data-theme] .app-shell[data-home]::before { background: url(/looks/cookie-crumb.webp) 50% 0 / cover no-repeat, #b21f31; }
+@media (min-width: 900px) { :root[data-theme="g-gingerbread"][data-theme] .app-shell[data-home]::before { background: url(/looks/cookie-crumb.webp) center / cover no-repeat, #b21f31; } }
+:root[data-theme="g-gingerbread"][data-theme] .home-custom { background: #6f2a30; }
+/* the doors: stitch */
+:root[data-theme="g-gingerbread"][data-theme] .home-tile { background: linear-gradient(165deg, rgba(255, 255, 255, .1), transparent 40%, rgba(0, 0, 0, .14)), var(--plate); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3), 0 3px 0 rgba(0, 0, 0, .34), 0 16px 22px -12px rgba(0, 0, 0, .6); }
+:root[data-theme="g-gingerbread"][data-theme] .home-tile::after { content: ""; position: absolute; z-index: 1; border: 0; border-image: none; pointer-events: none; inset: 5px; border: 2px dashed var(--thread); border-radius: max(0px, var(--door-r) - 5px); }
+:root[data-theme="g-gingerbread"][data-theme] { --thread: #ffe3b8; --frame-in: 15px; --paper-top: 6px; }
+@media (max-width: 899px) { :root[data-theme="g-gingerbread"][data-theme] { --frame-in: 11px; } }
+:root[data-theme="g-gingerbread"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(2px, var(--door-r) - 14px); }
+:root[data-theme="g-gingerbread"][data-theme] { --bar-edge: repeating-linear-gradient(90deg, var(--thread) 0 8px, transparent 8px 14px) 0 0 / 100% 2px no-repeat; --bar-edge-h: 5px; }
+:root[data-theme="g-gingerbread"][data-theme] .np { --paper-bg: #641c26; --paper-ink: #fffdf9; --np-ink-2: #d8c4c4; --np-line: rgba(255,253,249,0.32); --np-mark: #ffd9a0; }

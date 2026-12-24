@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
-import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','k-frame','k2-frame','k3-frame','k-crest','k-awning','k-plane','k-bg','r-frame','r-crest','r-bg','h-bg','h-cat','h-lights','u-wood','u-leather','u-linen','i-star','y-bg','z-bg','j-stars','x-bg','q2-bg','at-globe','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+import math,random,pathlib,re,sys
+O=pathlib.Path(sys.argv[1]); USED={'ba-frame','ba-orn','ba-crest','ba-bg','in-frame','in-orn','in-crest','in-bg','t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','k-frame','k2-frame','k3-frame','k-crest','k-awning','k-plane','k-bg','r-frame','r-crest','r-bg','h-bg','h-cat','h-lights','u-wood','u-leather','u-linen','i-star','y-bg','z-bg','j-stars','x-bg','q2-bg','at-globe','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -705,4 +705,125 @@ for i in range(1500):
     if z<-.05: continue
     lit=any(math.dist((x,y,z),[v/math.hypot(p,q,s) for v in (p,q,s)])<d for p,q,s,d in LAND); edge=1-max(z,0); o=(.8 if lit else .2)*(.55+.45*edge); k=(round(o,1),'#8fb0dc' if edge>.72 else '#e6edf6'); rows.setdefault(k,[]).append(f'M{f(500+x*470)} {f(500+y*470)}h0')
 svg('at-globe',1000,1000,'<circle cx="500" cy="500" r="498" fill="url(#g)"/><g fill="none" stroke-linecap="round" stroke-width="4.200">'+''.join(f'<path d="{"".join(v)}" stroke="{c}" opacity="{o}"/>' for (o,c),v in sorted(rows.items()))+'</g>','<radialGradient id="g"><stop offset=".6" stop-color="#7fa6d8" stop-opacity=".02"/><stop offset=".93" stop-color="#7fa6d8" stop-opacity=".12"/><stop offset="1" stop-color="#7fa6d8" stop-opacity="0"/></radialGradient>')
+# ── two rooms: Baroque and Indochine ──
+# Baroque: a gilded hall by candlelight; the frame is carved and gilded wood, a shell in every corner, acanthus running along the sides
+BG1='#cf9a3c'; GILT=((0,3,.24),(3,7,1.34),(7,10,.66),(10,26,.36),(26,30,1.5),(30,33,.86),(33,36,.22))
+def lit(col,k): # brighter than 1: towards candlelight, never a raw yellow
+    if k<=1: return mul(col,max(.2,k))
+    t=min(1,(k-1)*1.25); return '#'+''.join(f'{round(int(col[i:i+2],16)*(1-t)+int("ffedbe"[i-1:i+1],16)*t):02x}' for i in (1,3,5))
+def grails(rows,k,x0,x1,m=0): return ''.join(f'<path d="M{(a if m else x0)} {a}H{x1}V{b}H{(b if m else x0)}Z" fill="{lit(BG1,k*v)}"/>' for a,b,v in rows)
+def garms(h,v): return grails(GILT,h,0,100.5,1)+f'<g transform="matrix(0 1 1 0 0 0)">{grails(GILT,v,0,100.5,1)}</g>'
+def shell(x,y,a,r,n,spread,k,col=BG1): # a scallop: ribs that fan out from one point, light on one side of each
+    s=f'<path d="{P([(x,y)]+[pol(x,y,r*(1.07 if i%2 else .97),a-spread-.12+(2*spread+.24)*i/(2*n)) for i in range(2*n+1)],True)}" fill="{lit(col,.24)}" stroke="{lit(col,.24)}" stroke-width="4" stroke-linejoin="round"/>'
+    for i in range(n):
+        q=a-spread+2*spread*i/(n-1); s+=f'<path d="{leaf(x,y,q,r,r*.17)}" fill="{lit(col,k*(1.25-.5*i/(n-1)))}"/><path d="{leaf(x,y,q-.05,r*.9,r*.045)}" fill="{lit("#ffe9ae",k*(1.05-.35*i/(n-1)))}"/>'
+    return s
+AC={}
+def acanth(x,y,a,L,hand,k,w=4.6):
+    key='a'+re.sub(r'\W','_',f'{a}_{L}_{hand}_{w}')
+    if key not in AC: AC[key]=''.join(f'<g id="{key}{t}">{scroll(0,0,a,L,hand,1,"leaf","currentColor",w+e)}</g>' for t,e in (('d',3.4),('l',0)))
+    return f'<g transform="translate({x} {y})"><use href="#{key}d" color="{lit(BG1,.22)}"/><use href="#{key}l" color="{lit(BG1,k*1.06)}"/><path d="{leaf(0,0,a-hand*.1,L*.34,2)}" fill="{lit("#ffe9ae",k)}"/></g>'
+def acd(b): return ''.join(v for k,v in AC.items() if '#'+k+'d' in b)
+def acanth0(x,y,a,L,hand,k,w=4.6): return scroll(x,y,a,L,hand,1,'leaf',lit(BG1,.22),w+3.4)+scroll(x,y,a,L,hand,1,'leaf',lit(BG1,k*1.12),w)+f'<path d="{leaf(x,y,a-hand*.1,L*.34,2)}" fill="{lit("#ffe9ae",k)}"/>'
+def corner(h,v,k):
+    m=(h+v)/2
+    return garms(h,v)+acanth(38,18,-.1,62,1,h)+f'<g transform="matrix(0 1 1 0 0 0)">{acanth(38,18,-.1,62,1,v)}</g>'+f'<path d="{leaf(30,30,math.pi/4,42,12)}" fill="{lit(BG1,.24)}"/><path d="{leaf(30,30,math.pi/4,36,8.5)}" fill="{lit(BG1,m*1.2)}"/>'+shell(9,9,math.pi/4,41,7,.98,m)+f'<circle cx="11" cy="11" r="8.4" fill="{lit(BG1,.24)}"/><circle cx="11" cy="11" r="6.4" fill="{lit(BG1,m*1.3)}"/><circle cx="9.4" cy="9.4" r="2.4" fill="#fff0c4"/>'
+def orn(k): # two leaves lean away from a small flower; stays clear of the ends of the tile
+    s=''
+    for d in (1,-1): s+=f'<g transform="translate(150 18) scale({d} 1)"><path d="{leaf(6,0,0,38,6.6)}{leaf(12,2,.42,20,3.8)}{leaf(12,-2,-.42,20,3.8)}{leaf(26,2,.38,16,3)}{leaf(26,-2,-.38,16,3)}" fill="{lit(BG1,k*1.16)}"/><path d="{leaf(8,-1,0,32,1.6)}" fill="{lit("#ffe9ae",k)}"/></g>'
+    return s+f'<circle cx="150" cy="18" r="6" fill="{lit(BG1,k*1.4)}"/><circle cx="150" cy="18" r="2.4" fill="#7d1524"/>'
+z=framed(corner,lambda k:grails(GILT,k,99.5,200.5)); svg('ba-frame',300,300,z,acd(z)); svg('ba-orn',300,300,framed(lambda *a:'',orn))
+z=(''.join(f'<g transform="translate(60 40) scale({d} 1)">{acanth(6,4,-.34,46,1,1.05,4)}</g>' for d in (1,-1))+shell(60,46,-math.pi/2,33,9,1.2,1.1)+f'<circle cx="60" cy="46" r="9.4" fill="{lit(BG1,.24)}"/><circle cx="60" cy="46" r="7.4" fill="{lit(BG1,1.3)}"/><circle cx="60" cy="46" r="4.6" fill="#8f1730"/><circle cx="58.4" cy="44.4" r="1.5" fill="#ffd9d0"/>'); svg('ba-crest',120,60,z,acd(z),CREST)
+def swag(x,w,h,top=0): # velvet hung between two points, folds and a gold fringe
+    s=f'<path d="M{x} {top}H{x+w}Q{x+w*.86:.0f} {top+h*.9:.0f} {x+w/2:.0f} {top+h}Q{x+w*.14:.0f} {top+h*.9:.0f} {x} {top}Z" fill="url(#v)"/>'
+    for i in range(1,6): t=i/6; s+=f'<path d="M{f(x+w*.02*i)} {top}Q{f(x+w*(.16+.02*i))} {f(top+h*t*.92)} {f(x+w/2)} {f(top+h*t)}T{f(x+w-w*.02*i)} {top}" fill="none" stroke="{"#4a0a15" if i%2 else "#b22a3f"}" stroke-width="{f(h*.045)}" opacity="{.75 if i%2 else .5}"/>'
+    q=[(x+w*u,top+h*(1-abs(2*u-1)**2.6)) for u in (j/36 for j in range(37))]
+    return s+f'<path d="{P(q)}" fill="none" stroke="#8a5f1c" stroke-width="11"/><path d="{P(q)}" fill="none" stroke="#e2b04c" stroke-width="5"/><path d="'+''.join(f'M{f(a)} {f(b+4)}v15' for a,b in q)+'" stroke="#c8922f" stroke-width="5"/>'
+def tassel(x,y,k): return f'<g transform="translate({x} {y}) scale({k})"><path d="M0-60V0" stroke="#c8922f" stroke-width="7"/><circle r="13" fill="#e2b04c"/><circle cx="-4" cy="-4" r="4" fill="#fff0c4"/><path d="M-12 10H12L19 74H-19Z" fill="#c8922f"/><path d="M-9 14L-13 72M-3 14L-4 72M4 14L5 72M10 14L14 72" stroke="#7a4c17" stroke-width="3"/><path d="M-13 9H13V19H-13Z" fill="#8f1730"/></g>'
+def twist(x,w,y0,y1): # a column that turns like a rope, vine of gilded leaves in the hollow
+    n=int((y1-y0)/84); s=f'<path d="M{x-w*.5} {y0}H{x+w*.5}V{y1}H{x-w*.5}Z" fill="#2a0f12"/>'
+    for i in range(-1,n+1):
+        y=y0+i*84; s+=f'<path d="M{f(x-w*.56)} {y+92}C{f(x-w*.66)} {y+40} {f(x-w*.2)} {y+58} {f(x+w*.56)} {y}C{f(x+w*.68)} {y+44} {f(x+w*.3)} {y+34} {f(x-w*.56)} {y+92}Z" fill="url(#c)"/><path d="M{f(x-w*.42)} {y+70}Q{f(x)} {y+42} {f(x+w*.46)} {y+12}" fill="none" stroke="#f1c9b4" stroke-width="5" opacity=".4"/><path d="{leaf(x-w*.2,y+88,-.5,w*.34,8)}{leaf(x+w*.06,y+72,-.6,w*.32,8)}{leaf(x+w*.1,y+76,.5,w*.2,6)}" fill="#cf9a3c"/>'
+    cap=lambda y,d:f'<path d="M{f(x-w*.8)} {y}h{f(w*1.6)}v{16*d}h{f(-w*1.6)}z" fill="#e2b04c"/><path d="M{f(x-w*.7)} {y+16*d}h{f(w*1.4)}l{f(-w*.12)} {54*d}h{f(-w*1.16)}z" fill="#a8752a"/>'+f'<path d="{"".join(leaf(x+w*(-.52+.26*j),y+68*d,-math.pi/2*d,56,11) for j in range(5))}" fill="#f0cc78"/>'
+    return s+cap(y0-20,1)+cap(y1+20,-1)
+def candle(x,y,k): return f'<g transform="translate({f(x)} {f(y)}) scale({k})"><circle cy="-46" r="60" fill="url(#h)"/><path d="M-6-34H6V0H-6Z" fill="#fff3d6"/><path d="M0-66Q11-48 0-38Q-11-48 0-66Z" fill="#ffd56e"/><path d="M0-56Q5-48 0-41Q-5-48 0-56Z" fill="#fffbe6"/><path d="M-14 0H14L8 9H-8Z" fill="#e2b04c"/></g>'
+DM='#3d1116'
+b='<rect width="1920" height="1080" fill="url(#s)"/><g opacity=".85">'+''.join(f'<use href="#dm" x="{x}" y="{y}"/>' for x,y in ((x+(150 if j%2 else 0),130+j*190) for j in range(5) for x in range(60,1960,300)))+'</g><rect width="1920" height="1080" fill="url(#h2)"/>'
+# gilded panels on the wall
+for x,w in ((200,440),(1280,440)):
+    b+=f'<path d="M{x} 250Q{x+30} 250 {x+30} 220H{x+w-30}Q{x+w-30} 250 {x+w} 250V800Q{x+w-30} 800 {x+w-30} 830H{x+30}Q{x+30} 800 {x} 800Z" fill="none" stroke="#6d4614" stroke-width="16"/><path d="M{x} 250Q{x+30} 250 {x+30} 220H{x+w-30}Q{x+w-30} 250 {x+w} 250V800Q{x+w-30} 800 {x+w-30} 830H{x+30}Q{x+30} 800 {x} 800Z" fill="none" stroke="#d9a748" stroke-width="7"/>'+shell(x+w/2,250,-math.pi/2,62,9,1.15,1)+''.join(f'<g transform="translate({x+w/2} 236) scale({d} 1)">{acanth(20,0,-.2,120,1,1,7)}</g>' for d in (1,-1))
+# the painting on the ceiling comes down behind the chandelier: clouds in an oval
+b+='<ellipse cx="960" cy="120" rx="330" ry="250" fill="#6d4614"/><ellipse cx="960" cy="120" rx="318" ry="238" fill="#e2b04c"/><ellipse cx="960" cy="120" rx="300" ry="222" fill="url(#k)"/>'+''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*.42:.0f}" fill="{c}" opacity="{o}"/>' for x,y,r,c,o in ((800,230,120,'#f3d9b8',.8),(880,270,130,'#ffeed2',.8),(1080,262,140,'#f3d9b8',.75),(1160,200,90,'#ffeed2',.7),(760,150,70,'#ffeed2',.6),(1000,300,150,'#fff6e4',.7)))
+# the floor: marble squares
+hy=930; b+=f'<rect y="{hy}" width="1920" height="150" fill="#2b1512"/>'
+ys=[hy+150*(j/6)**1.5 for j in range(7)]
+for j in range(6):
+    for i in range(-13,13):
+        if (i+j)%2: continue
+        g=lambda i,y:960+i*(90+(y-hy)*.75); b+=f'<path d="M{f(g(i,ys[j]))} {f(ys[j])}L{f(g(i+1,ys[j]))} {f(ys[j])}L{f(g(i+1,ys[j+1]))} {f(ys[j+1])}L{f(g(i,ys[j+1]))} {f(ys[j+1])}Z" fill="#c9a27a" opacity="{.3+.07*j:.2f}"/>'
+b+=f'<path d="M0 {hy-34}H1920V{hy}H0Z" fill="#8a5f1c"/><path d="M0 {hy-34}H1920V{hy-26}H0Z" fill="#f0cc78"/>'+twist(70,92,150,930)+twist(1850,92,150,930)
+b+=''.join(swag(x,w,h) for x,w,h in ((-40,420,150),(340,360,128),(1220,360,128),(1540,420,150)))+''.join(tassel(x,y,k) for x,y,k in ((360,70,1),(700,62,.9),(1220,62,.9),(1560,70,1)))
+# the chandelier
+b+='<path d="M960 0V96" stroke="#c8922f" stroke-width="9"/>'+''.join(f'<path d="M960 {190-j*22}Q{960+d*60} {250-j*30} {960+d*r} {176-j*40}" fill="none" stroke="#7a4c17" stroke-width="13"/><path d="M960 {190-j*22}Q{960+d*60} {250-j*30} {960+d*r} {176-j*40}" fill="none" stroke="#f0cc78" stroke-width="6"/>' for d in (1,-1) for j,r in ((0,190),(0,120),(1,80)))
+b+='<path d="M960 90Q1000 130 972 170Q990 210 960 236Q930 210 948 170Q920 130 960 90Z" fill="#d9a748" stroke="#7a4c17" stroke-width="4"/>'+''.join(f'<path d="{leaf(960+d*(30+i*32),214-i*9,math.pi/2,24,5)}" fill="#fff6e4" opacity=".85"/>' for d in (1,-1) for i in range(5))+''.join(candle(960+d*r,172-j*40,1) for d in (1,-1) for j,r in ((0,190),(0,120),(1,80)))
+svg('ba-bg',1920,1080,b,acd(b)+f'<g id="dm">{motif(0,0,1.05,DM)}</g>'+lg('s',(0,'#1b0a0c'),(.6,'#3a1016'),(1,'#22090c'))+lg('v',(0,'#6d1022'),(.6,'#96192f'),(1,'#5a0c1b'))+lg('k',(0,'#6f93b0'),(.6,'#b9c4bf'),(1,'#f0c992'))+'<linearGradient id="c"><stop stop-color="#5a2a24"/><stop offset=".35" stop-color="#c98a6e"/><stop offset=".7" stop-color="#8a463a"/><stop offset="1" stop-color="#3f1a18"/></linearGradient><radialGradient id="h"><stop stop-color="#ffdf94" stop-opacity=".8"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><radialGradient id="h2" cx=".5" cy=".12" r=".7"><stop stop-color="#ffb347" stop-opacity=".34"/><stop offset="1" stop-color="#1b0a0c" stop-opacity=".3"/></radialGradient>',SLICE)
+
+# Indochine: a yellow villa with green shutters, a fan on the ceiling, patterned cement tiles; the frame is rosewood with woven cane
+RW='#6b3a22'; CANE='#dcb878'; TL='#1f6a5e'; BK='#a8452c'; OC='#e3b04b'
+WOODI=((0,2.5,.42),(2.5,6,1.42),(6,9,.95),(9,27,.6),(27,30.5,1.36),(30.5,34,.8),(34,36,.4))
+def cane(x0,x1,y0,y1,k): # woven cane: two diagonals over uprights and cross strands, a dark hole in between
+    s=f'<path d="M{x0} {y0}H{x1}V{y1}H{x0}Z" fill="{mul(CANE,.98*k)}"/>'; h=''; g=5.6; n=int((x1-x0)/g); m=int((y1-y0)/g); X=(x1-x0)/n; Y=(y1-y0)/m
+    for i in range(n):
+        for j in range(m): cx,cy=x0+X*(i+.5),y0+Y*(j+.5); h+=f'M{f(cx-1.7)} {f(cy-.8)}l.9-.9h1.6l.9.9v1.6l-.9.9h-1.6l-.9-.9z'
+    return s+f'<path d="{h}" fill="{mul("#5b2f1a",1)}"/><path d="M{x0} {y0}H{x1}V{y1}H{x0}Z" fill="none" stroke="{mul(RW,.5)}" stroke-width="1.6"/><path d="M{x0} {y0+.9}H{x1}" stroke="#3a1c0f" stroke-width="1.8" opacity=".5"/>'
+def fret(k): # the corner block: a square key pattern in brass on dark wood
+    d='M7 7H33V33H13V13H27V27H20V20'
+    return f'<path d="M0 0H41V41H0Z" fill="{mul(RW,.46)}"/><path d="M2 2H39V39H2Z" fill="{mul(RW,k)}" stroke="{mul(RW,1.5)}" stroke-width="1.6"/><path d="{d}" transform="translate(.8 1)" fill="none" stroke="#2c140a" stroke-width="3.6"/><path d="{d}" fill="none" stroke="{mul("#d9ab55",min(1.15,k+.15))}" stroke-width="2.7"/>'
+def corner(h,v,k): return arms(RW,WOODI,h,v)+cane(46,97,11.5,24.5,h)+f'<g transform="matrix(0 1 1 0 0 0)">{cane(46,97,11.5,24.5,v)}</g>'+f'<g transform="rotate({-90*k} 20.500 20.500)">{fret((h+v)/2)}</g>'+both(f'<path d="M41 36H64L41 59Z" fill="{mul(RW,.7)}"/>')
+svg('in-frame',300,300,framed(corner,lambda k:rails(RW,WOODI,k,99.5,200.5)))
+svg('in-orn',300,300,framed(lambda *a:'',lambda k:cane(104,147,11.5,24.5,k)+cane(153,196,11.5,24.5,k)))
+def lotus(x,y,k,c1='#f3c7c0',c2='#d9786f',c3='#fff1ea'):
+    s=''
+    for q,l,w,c in ((-1.32,30,7,c2),(1.32,30,7,c2),(-.98,35,8.4,c1),(.98,35,8.4,c1),(-.52,38,9,c2),(.52,38,9,c2),(-.26,37,9.4,c1),(.26,37,9.4,c1),(0,38,9.6,c3)): s+=f'<path d="{leaf(0,0,-math.pi/2+q,l,w)}" fill="{c}" stroke="#8c3b36" stroke-width="1.2"/>'
+    return f'<g transform="translate({f(x)} {f(y)}) scale({k})">{s}</g>'
+svg('in-crest',120,60,''.join(f'<path d="M60 44Q{60+d*22} 52 {60+d*50} 38Q{60+d*40} 30 {60+d*24} 34Q{60+d*12} 37 60 44Z" fill="{c}" stroke="#123f38" stroke-width="1.6"/><path d="M60 44Q{60+d*26} 45 {60+d*47} 38" fill="none" stroke="#7fb6a2" stroke-width="1.4"/>' for d,c in ((1,TL),(-1,'#27796b')))+lotus(60,47,1.02),'',CREST)
+def ctile(cx,cy,q): # one cement tile seen flat, drawn through q(u,v) -> screen
+    p=lambda *a:P([q(u,v) for u,v in a],True)
+    return f'<path d="{p((-1,-1),(1,-1),(1,1),(-1,1))}" fill="#ecdcb4"/><path d="{p((-1,-1),(-.3,-1),(-1,-.3))}{p((1,-1),(.3,-1),(1,-.3))}{p((1,1),(.3,1),(1,.3))}{p((-1,1),(-.3,1),(-1,.3))}" fill="{TL}"/><path d="{p((0,-.86),(.24,-.24),(.86,0),(.24,.24),(0,.86),(-.24,.24),(-.86,0),(-.24,-.24))}" fill="{BK}"/><path d="{p((0,-.34),(.34,0),(0,.34),(-.34,0))}" fill="{OC}"/>'
+def louvre(x,y,w,h,k=1,n=0): # a green shutter: frame, slats, light on each slat
+    n=n or int(h/17); s=f'<path d="M{x} {y}h{w}v{h}h{-w}z" fill="{mul(TL,.55*k)}"/><path d="M{x+3} {y+3}h{w-6}v{h-6}h{6-w}z" fill="{mul(TL,1.05*k)}"/>'
+    for a,b in ((y+12,y+h*.47),(y+h*.5,y+h-12)):
+        m=max(3,int((b-a)/15)); g=(b-a)/m
+        s+=f'<path d="M{x+11} {f(a)}h{w-22}v{f(b-a)}h{22-w}z" fill="{mul(TL,.42*k)}"/><path d="'+''.join(f'M{x+11} {f(a+i*g+g*.32)}h{w-22}v{f(g*.62)}h{22-w}z' for i in range(m))+f'" fill="{mul(TL,1.0*k)}"/><path d="'+''.join(f'M{x+11} {f(a+i*g+g*.36)}h{w-22}' for i in range(m))+f'" stroke="{mul(TL,1.7*k)}" stroke-width="2.4"/>'
+    return s
+def banana(x,y,a,l,w,c): # a long leaf torn along its veins
+    ca,sa=math.cos(a),math.sin(a); q=lambda u,v:f'{f(x+u*ca-v*sa)} {f(y+u*sa+v*ca)}'
+    top=[(l*t,-w*math.sin(math.pi*min(1,t*1.04))**.6) for t in (i/12 for i in range(13))]; bot=[(u,-v) for u,v in reversed(top)]
+    return f'<path d="M{"L".join(q(u,v) for u,v in top+bot)}Z" fill="{c}"/><path d="'+''.join(f'M{q(l*t,0)}L{q(l*(t+.09),-w*.86*math.sin(math.pi*t)**.6)}M{q(l*t,0)}L{q(l*(t+.09),w*.86*math.sin(math.pi*t)**.6)}' for t in (i/9 for i in range(1,8)))+f'" stroke="#0f3b2c" stroke-width="2" opacity=".5"/><path d="M{q(0,0)}L{q(l,0)}" stroke="#cfe08a" stroke-width="4"/>'
+def bay(x,w,top,base): # an arched opening onto the garden
+    r=w/2; s=f'<path d="M{x-22} {base}V{top+r}A{r+22} {r+22} 0 0 1 {x+w+22} {top+r}V{base}Z" fill="#f8ebc6"/><path d="M{x-22} {base}V{top+r}A{r+22} {r+22} 0 0 1 {x+w*.3:.0f} {top-14}Q{x-6} {top+30} {x-6} {top+r}V{base}Z" fill="#fff8e2"/><clipPath id="a{x}"><path d="M{x} {base}V{top+r}A{r} {r} 0 0 1 {x+w} {top+r}V{base}Z"/></clipPath><g clip-path="url(#a{x})"><rect x="{x}" y="{top}" width="{w}" height="{base-top}" fill="url(#g)"/>'
+    s+=''.join(f'<path d="M{x+w*a:.0f} {top+h2:.0f}q{ww*.2:.0f} {-hh:.0f} {ww*.5:.0f} {-hh:.0f}t{ww*.5:.0f} {hh:.0f}z" fill="{c}"/>' for a,h2,ww,hh,c in ((-.1,r*1.5,w*.6,r*.9,'#8fb7a4'),(.35,r*1.5,w*.8,r*.66,'#7aa896')))+f'<path d="M{x} {top+r*1.45:.0f}h{w}V{base}h{-w}z" fill="#6f9a5c"/><path d="M{x} {top+r*1.62:.0f}h{w}v14h{-w}zM{x} {top+r*1.9:.0f}h{w}v18h{-w}z" fill="#b9c97a"/>'
+    for i in range(9): s+=banana(x+(w*.08 if i%2 else w*.92),base-60,-math.pi/2+(ru(.05,.9) if i%2 else ru(-.9,-.05)),ri(230,400),ri(28,42),R.choice(('#2f7a4b','#3c8d54','#246342','#57a05c')))
+    return s+f'</g><path d="M{x} {top+r}H{x+w}M{x+r} {top}V{top+r}M{x+r} {top+r}L{x+r*.3:.0f} {top+r*.3:.0f}M{x+r} {top+r}L{x+w-r*.3:.0f} {top+r*.3:.0f}" stroke="{TL}" stroke-width="9"/><path d="M{x} {top+r}A{r} {r} 0 0 1 {x+w} {top+r}" fill="none" stroke="{TL}" stroke-width="12"/>'
+b='<rect width="1920" height="1080" fill="url(#s)"/>'+''.join(f'<path d="M{ri(0,1900)} {ri(160,860)}q{ri(20,80)} {ri(-20,20)} {ri(90,200)} {ri(-14,14)}" stroke="#c98f35" stroke-width="{ri(10,34)}" opacity=".1" stroke-linecap="round" fill="none"/>' for _ in range(46))
+# ceiling: dark beams, the line where wall and ceiling meet
+b+='<path d="M0 0H1920V96H0Z" fill="#f6ead0"/>'+''.join(f'<path d="M{x} 0h34l-{(x-960)*.05:.0f} 84h-34z" fill="#5b3220"/><path d="M{x} 0h8l-{(x-960)*.05:.0f} 84h-8z" fill="#8a5432"/>' for x in range(-20,1930,190))+'<path d="M0 84H1920V104H0Z" fill="#fff8e2"/><path d="M0 104H1920V112H0Z" fill="#b98232"/>'
+b+=bay(330,330,190,900)+bay(795,330,170,900)+bay(1260,330,190,900)
+for x in (330,795,1260): b+=louvre(x-104,350,96,540,1.05)+louvre(x+338,350,96,540,.86)
+b+='<path d="M0 760H1920V900H0Z" fill="#8a5432" opacity="0"/>'+louvre(-20,250,150,650,1.1)+louvre(1790,250,150,650,.9)
+b+=f'<path d="M0 872H1920V906H0Z" fill="{RW}"/><path d="M0 872H1920V879H0Z" fill="#a8683c"/>'
+ys=[906+174*(j/4)**1.35 for j in range(5)]
+g=lambda i,y:960+i*(150+(y-906)*.62)
+for j in range(4):
+    for i in range(-8,8):
+        a,c=ys[j],ys[j+1]; q=lambda u,v:((lambda y:(g(i+.5+u*.5,y),y))(a+(c-a)*(v+1)/2)); b+=ctile(0,0,q)
+b+='<path d="M0 906H1920V1080H0Z" fill="url(#f)"/>'
+# potted palm, a rattan lamp, the fan
+b+='<path d="M960 0V62" stroke="#4a2716" stroke-width="10"/><path d="M930 56H990L978 92H942Z" fill="#c99a45"/>'+''.join(f'<path d="M960 80L{960+d*150} {80+e}L{960+d*430} {80+e*2.6-10:.0f}L{960+d*436} {80+e*2.6+16:.0f}L{960+d*150} {80+e+22}Z" fill="{c}"/><path d="M{960+d*150} {80+e}L{960+d*430} {80+e*2.6-10:.0f}" stroke="#c98a52" stroke-width="3"/>' for d,e,c in ((1,-12,'#6b3a22'),(-1,-12,'#7a4529'),(1,16,'#5b3220'),(-1,16,'#6b3a22')))+'<circle cx="960" cy="100" r="25" fill="#fff3cf"/><circle cx="960" cy="100" r="60" fill="#fff3cf" opacity=".3"/>'
+for x,k in ((210,1),(1710,1)):
+    b+=f'<g transform="translate({x} 0)"><path d="M0 104V214" stroke="#4a2716" stroke-width="4"/><path d="M-50 266Q-46 214 0 212Q46 214 50 266Q30 300 0 302Q-30 300-50 266Z" fill="#e6bf78"/><path d="M-50 266H50M-46 246H46M-36 228H36M-42 284H42M-24 214Q-40 260-20 300M0 212V302M24 214Q40 260 20 300" stroke="#9a6a30" stroke-width="3" fill="none"/><circle cy="262" r="76" fill="#ffedb8" opacity=".25"/></g>'
+for x,d in ((150,1),(1770,-1)):
+    for i in range(9): q=-math.pi/2+(-1.25+i*.31); b+=banana(x,900,q,ri(200,300),ri(13,20),R.choice(('#2f7a4b','#3c8d54','#1f5c40')))
+    b+=f'<path d="M{x-54} 890H{x+54}L{x+38} 1010H{x-38}Z" fill="#2b5f78"/><path d="M{x-54} 890H{x+54}V908H{x-54}Z" fill="#f2ead6"/><path d="M{x-46} 940q23-20 46 0t46 0M{x-42} 968q21-18 42 0t42 0" stroke="#f2ead6" stroke-width="6" fill="none"/>'
+svg('in-bg',1920,1080,b,lg('s',(0,'#edc66b'),(.6,'#e2b152'),(1,'#d09a3e'))+lg('g',(0,'#a9d3dc'),(.3,'#e8f0d8'),(.6,'#cfe0b0'))+lg('f',(0,'#5b3220',.4),(.3,'#5b3220',.04),(1,'#fff3cf',.12)),SLICE)
 print(sorted((p.name,p.stat().st_size//1024) for p in O.iterdir()))

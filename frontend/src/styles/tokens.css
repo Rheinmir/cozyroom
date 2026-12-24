@@ -474,6 +474,70 @@
   --hub-screen: #a8452f; --hub-screen-2: #3b1f55; --hub-shelf: #7c3b1e;
   color-scheme: dark;
 }
+:root[data-theme="baroque"] {
+  --font-sans: Alegreya, var(--font-serif); --font-title: "Playfair Display", var(--font-serif); --title-scale: 1.04; --title-track: .02em;
+  --r-xs: 3px; --r-s: 5px; --r-m: 8px; --r-l: 10px; --r-xl: 12px; --r-pill: 999px;
+  --c-bg: #1a0a0c;
+  --c-surface-1: #2b1013;
+  --c-surface-2: #401a1c;
+  --c-surface-3: #562727;
+  --c-ink: #fbeed4;
+  --c-ink-2: #dcc6a8;
+  --c-ink-3: #cbb394;
+  --c-line: rgba(226, 176, 76, .16);
+  --c-line-2: rgba(226, 176, 76, .34);
+  --c-line-3: rgba(226, 176, 76, .56);
+  --c-accent: #e6b854;
+  --c-on-accent: #221005;
+  --c-danger: #ff9d8c;
+  --c-on-danger: #2a0705;
+  --c-scrim: rgba(8, 2, 3, .74);
+  --c-glass: rgba(26, 10, 12, .95);
+  --c-tile-ring: rgba(226, 176, 76, .24);
+  --c-gloss: rgba(255, 236, 190, .07);
+  --c-skel: #341517;
+  --c-skel-2: #4a2021;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .6);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .5), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(26, 10, 12, .06), rgba(26, 10, 12, .16));
+  --cc-sh: rgba(0, 0, 0, .6);
+  --hub-screen: #8f1730;
+  --hub-screen-2: #2b0d1a;
+  --hub-shelf: #8a5f1c;
+  color-scheme: dark;
+}
+:root[data-theme="indochine"] {
+  --font-sans: var(--font-system); --font-title: "Newsreader Sign", var(--font-serif); --title-scale: 1.1; --title-track: .035em;
+  --r-xs: 2px; --r-s: 3px; --r-m: 5px; --r-l: 6px; --r-xl: 8px; --r-pill: 8px;
+  --c-bg: #f3e7ca;
+  --c-surface-1: #fcf5e2;
+  --c-surface-2: #e6d5ac;
+  --c-surface-3: #d9c594;
+  --c-ink: #23271f;
+  --c-ink-2: #494a3c;
+  --c-ink-3: #4d4e40;
+  --c-line: rgba(74, 46, 22, .18);
+  --c-line-2: rgba(74, 46, 22, .34);
+  --c-line-3: rgba(74, 46, 22, .58);
+  --c-accent: #17584e;
+  --c-on-accent: #ffffff;
+  --c-danger: #94250c;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(46, 28, 14, .56);
+  --c-glass: rgba(243, 231, 202, .95);
+  --c-tile-ring: rgba(74, 46, 22, .28);
+  --c-gloss: rgba(255, 255, 255, .2);
+  --c-skel: #e6d7b2;
+  --c-skel-2: #f0e4c6;
+  --sh-1: 0 1px 2px rgba(46, 28, 14, .2);
+  --sh-2: 0 2px 6px rgba(46, 28, 14, .2), 0 20px 44px -14px rgba(46, 28, 14, .55);
+  --amb-wash: linear-gradient(rgba(243, 231, 202, .1), rgba(243, 231, 202, .24));
+  --cc-sh: rgba(46, 28, 14, .36);
+  --hub-screen: #1f6a5e;
+  --hub-screen-2: #5b3220;
+  --hub-shelf: #6b3a22;
+  color-scheme: light;
+}
 /* << regions */
 /* >> desktops */
 :root[data-theme="microsoft"] {

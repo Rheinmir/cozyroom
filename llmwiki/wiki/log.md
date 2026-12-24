@@ -1901,3 +1901,8 @@
 - Nay: mỗi PASS ghi ngay vào `~/.cache/cozyroom-fe-ui`, chạy lại cùng lệnh thì làm tiếp; chỉ dùng cho đúng bản dựng đó và đúng phiên bản bộ kiểm, tối đa một ngày. Bị ngắt in STOPPED, mã thoát 2. `--fresh` để chạy lại hết.
 - Canh: `frontend/scripts/resume-test.sh`, chạy trong `gate.sh`.
 - Sửa thêm: phép kiểm đọc nhầm nền đen đặc `rgb(0, 0, 0)` thành trong suốt.
+
+## 2026-12-24 — frontend — bộ sưu tập 80 giao diện, phòng trưng bày, hết vạch màu một cạnh
+- 80 giao diện từ kho Fragma UI (MIT), thêm Baroque và Indochine vẽ tay, tổng 118; chọn trong 12 kệ, có tìm không dấu. Luật FE-A24, FE-A25. Chi tiết: [[231226-theme-worlds-fe]].
+- Chủ nhà bắt được vạch màu ở mép ô đang chọn (lịch sử trò chuyện). Sửa 9 chỗ ở 4 trang, chặn từ lúc đóng gói bằng FE-S06.
+- Trong cùng ảnh: quầng sáng của nút tròn bị hàng cuộn cắt vuông. Sửa mọi hàng cuộn, FE-S07 canh ở mọi giao diện.

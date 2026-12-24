@@ -152,6 +152,18 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `fe-static.mjs`, chạy trong `Dockerfile.frontend`.
 - **Baseline:** 3 biến, 7 chỗ dùng. Đã sửa.
 
+### FE-S06 — Không có vạch màu dính một cạnh
+- **Vì sao:** Vạch màu ở mép trái của một ô bo góc là dấu hiệu của giao diện làm theo khuôn: góc bo bẻ cong vạch, và chỗ đang chọn nói bằng 3 px thay vì bằng cả ô. Chủ nhà bắt được ở lịch sử trò chuyện ngày 24/12/2026. Trang HTML do pipeline sinh đã có luật này, app thì chưa.
+- **Đo / ngưỡng:** 0 vạch từ 2 px trở lên ở một cạnh (viền, bóng trong, thanh hẹp) trên mọi ô ở mép trái hoặc phải, và trên thứ đang chọn ở cả bốn mép (fail). Đang chọn thì tô cả ô hoặc viền đều bốn cạnh; tốt hay hỏng thì nói bằng biểu tượng và chữ. Ngoại lệ ghi sẵn trong `fe-static.mjs`: gáy sách vẽ, và gạch chân của tab vuông kiểu Windows.
+- **Kiểm:** [máy] `fe-static.mjs`, chạy trong `Dockerfile.frontend`.
+- **Baseline:** 9 chỗ ở 4 trang. Đã sửa.
+
+### FE-S07 — Quầng sáng quanh nút không bị khung chứa cắt vuông
+- **Vì sao:** Hàng nào cuộn được thì cũng cắt những gì tràn ra ngoài. Nút tròn "Chat" vì thế nằm giữa một ô vuông mờ.
+- **Đo / ngưỡng:** Khung cuộn chừa đủ chỗ cho bóng sáng của nút bên trong, ở mọi giao diện, máy tính và điện thoại (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
+- **Baseline:** hàng trang của mọi phòng và cột lịch sử trò chuyện. Đã sửa.
+
 ---
 
 ## 3. Dữ liệu và request (D)
@@ -311,7 +323,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A17 — Mỗi giao diện là một thế giới riêng, không chỉ đổi màu
 - **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Mỗi giao diện (trừ Neomorphism, Noir, Minimalism, Chill, Liquid Glass, ba màn hình máy tính và nhóm phong cách trong `movements.css`) phải nhận ra ngay từ một ảnh chụp.
-- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Microsoft, macOS, GNOME là ba màn hình máy tính: hình nền riêng, không khung chạm, không dùng logo hay hình nền của hãng. Liquid Glass cũng có hình nền riêng và không khung chạm: tấm kính trong có viền sáng; chỉ Trang chủ làm mờ thật, vì nền ở đó đứng yên; các mặt khác đủ đặc để đọc. Nhóm phong cách (Skeuomorphism, Glassmorphism, Web Brutalism, Neobrutalism, Y2K, Frutiger Aero, Flat Design, Claymorphism, Vernacular Web, Aqua, Windows Aero, YouTube, Atlas) không khung chạm: nhận ra nhau bằng chất liệu của cánh cửa, không hai giao diện nào chung một chất liệu; không dùng logo hay hình của hãng. Chill có cảnh nền riêng, không khung chạm. Minimalism không khung, không thẻ, không bóng, không cảnh nền: ảnh, tên, khoảng trống và một chấm đỏ. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
+- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Microsoft, macOS, GNOME là ba màn hình máy tính: hình nền riêng, không khung chạm, không dùng logo hay hình nền của hãng. Liquid Glass cũng có hình nền riêng và không khung chạm: tấm kính trong có viền sáng; chỉ Trang chủ làm mờ thật, vì nền ở đó đứng yên; các mặt khác đủ đặc để đọc. Nhóm phong cách (Skeuomorphism, Glassmorphism, Web Brutalism, Neobrutalism, Y2K, Frutiger Aero, Flat Design, Claymorphism, Vernacular Web, Aqua, Windows Aero, YouTube, Atlas) không khung chạm: nhận ra nhau bằng chất liệu của cánh cửa, không hai giao diện nào chung một chất liệu; không dùng logo hay hình của hãng. Chill có cảnh nền riêng, không khung chạm. Minimalism không khung, không thẻ, không bóng, không cảnh nền: ảnh, tên, khoảng trống và một chấm đỏ. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Bộ sưu tập (tên bắt đầu bằng `g-`) không khung chạm: mỗi cái có một cảnh nền riêng và một kiểu cửa hợp với cảnh, xem FE-A24, FE-A25. Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -349,6 +361,19 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Chủ nhà muốn đọc bài đã được agent tổng hợp, không phải tự đọc tóm tắt gốc tiếng Anh.
 - **Đo / ngưỡng:** Bài agent đã đọc mở đầu bằng "có gì mới", "Dùng vào việc gì" và tên agent; bản gốc cách một lần bấm; chữ của agent chỉ hiện dạng chữ. Bài chưa đọc giữ tóm tắt gốc (fail). Con số không có trong bản gốc thì `papers-digest.py` bỏ cả mục.
 - **Kiểm:** [máy] `fe-ui-check` FE-A23.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A24 — Phòng trưng bày giao diện: lướt theo kệ, tìm là thấy
+- **Vì sao:** Hơn một trăm giao diện mà xếp một danh sách thì không ai chọn nổi. Chủ nhà muốn lướt theo chủ đề cho sướng, và gõ là ra.
+- **Đo / ngưỡng:** Mỗi giao diện đứng đúng một lần trên một kệ, có ảnh chụp thật của nó; nút tên kệ đưa tới đúng kệ; gõ không dấu vẫn ra ("phu si" ra Fuji), gõ sai thì có lời gợi ý; bấm là đổi ngay, tải lại trang vẫn còn; tải hỏng thì giữ giao diện cũ và nói rõ (fail). CSS của bộ sưu tập chỉ tải khi được chọn, không nằm trong gói chính.
+- **Thêm giao diện:** một dòng trong `scripts/gallery/specs.mjs`, chạy `scenes.py`, `build.mjs`, `vite build`, `thumbs.mjs`. Bìa trong ảnh chụp là hình tự vẽ, không dùng bìa đĩa của nhà. Cảnh nền lấy từ Fragma UI (MIT): `LICENSE-fragma-ui.txt` phải nằm cạnh ảnh.
+- **Kiểm:** [máy] `fe-static.mjs` (đủ tệp), `fe-ui-check.mjs`, `gate.sh` (địa chỉ `/looks/`).
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A25 — Giao diện nào trong bộ sưu tập cũng dùng được thật
+- **Vì sao:** Giao diện sinh từ công thức nên một công thức sai làm hỏng cả chục cái cùng lúc, mà không ai mở hết tám mươi cái để xem.
+- **Đo / ngưỡng:** Với từng cái: cảnh nền tải được, tên phòng không bị cắt hay xuống dòng, đủ tám cửa trong một màn hình ở 375x812, 1366x768 và 1080x1830; chữ đạt tương phản trên mọi nền kể cả màu lấy từ bìa đĩa (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`, `coverColor.check.ts`.
 - **Baseline:** 0 lỗi. Đạt.
 
 ---
@@ -525,6 +550,8 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-S02 | overlay đóng = inert/unmount | máy (npo) + cần viết | đạt (npo) |
 | FE-S03 | Esc + trả focus | cần viết | chưa đo |
 | FE-S04 | menu mở phải đục | máy (ui-check) | **fail**, đã sửa |
+| FE-S06 | không vạch màu một cạnh | máy (static) | **fail**, đã sửa |
+| FE-S07 | quầng sáng không bị cắt | máy (ui-check) | **fail**, đã sửa |
 | FE-S05 | biến CSS có khai báo | máy (static) | **fail**, đã sửa |
 | FE-D01 | GET trùng = 0 | máy | **fail**: playlists, npo, trending |
 | FE-D02 | request lỗi = 0 | máy | đạt |
@@ -547,6 +574,8 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A11 | chữ mini player | máy (ui-check) | **fail**, đã sửa |
 | FE-A12 | dùng hết màn rộng | máy (ui-check) | **fail**, đã sửa |
 | FE-A13 | gập nút hiếm dùng | máy (ui-check) | **fail**, đã sửa |
+| FE-A24 | phòng trưng bày giao diện | máy (static, ui-check, gate) | đạt |
+| FE-A25 | 80 giao diện bộ sưu tập | máy (ui-check, check.ts) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

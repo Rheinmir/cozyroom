@@ -1,0 +1,47 @@
+/* Acid: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. Scene after "liquid-chrome" of Fragma UI, MIT, see LICENSE-fragma-ui.txt. */
+:root[data-theme="g-acid"][data-theme] {
+  --font-sans: var(--font-system); --font-title: "Chakra Petch", var(--font-system); --title-scale: 1; --title-track: 0;
+  --r-xs: 5px; --r-s: 7px; --r-m: 11px; --r-l: 14px; --r-xl: 18px; --r-pill: 999px; --door-r: 14px;
+  --c-bg: #f1ffcf; --c-surface-1: #faffef; --c-surface-2: #e4f9b8; --c-surface-3: #dbf6a8;
+  --c-ink: #1e2314; --c-ink-2: #3e4531; --c-ink-3: #626a50;
+  --c-line: rgba(30,35,20,0.15); --c-line-2: rgba(30,35,20,0.3); --c-line-3: rgba(30,35,20,0.52);
+  --c-accent: #3c5800; --c-on-accent: #ffffff; --c-danger: #b01f1f; --c-on-danger: #ffffff;
+  --c-scrim: rgba(30,35,20,0.5); --c-glass: rgba(241,255,207,0.95); --c-tile-ring: rgba(30,35,20,0.24); --c-gloss: rgba(255, 255, 255, 0.22);
+  --c-skel: #e4f9b8; --c-skel-2: #dbf6a8;
+  --sh-1: 0 1px 2px rgba(30,35,20,0.18); --sh-2: 0 2px 6px rgba(30,35,20,0.16), 0 20px 44px -14px rgba(30,35,20,0.46);
+  --amb-wash: linear-gradient(rgba(241,255,207,0.08), rgba(241,255,207,0.2)); --cc-sh: rgba(30,35,20,0.32);
+  --hub-screen: #72aa16; --hub-screen-2: #3c5800; --hub-shelf: #649414;
+  --plate: #faffef; color-scheme: light;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-acid"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-acid"][data-theme] .home-tile::after, :root[data-theme="g-acid"][data-theme] .home-tile::before, :root[data-theme="g-acid"][data-theme] .home::before { content: none; }
+:root[data-theme="g-acid"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-acid"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-acid"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-acid"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-acid"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-acid"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-acid"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-acid"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-acid"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-acid"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-acid"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-acid"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-acid"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-acid"][data-theme] .app-shell::before { background: linear-gradient(rgba(241,255,207,0.84), rgba(241,255,207,0.87)), url(/looks/liquid-chrome.webp) center / cover no-repeat; }
+:root[data-theme="g-acid"][data-theme] .app-shell[data-home]::before { background: url(/looks/liquid-chrome.webp) 50% 0 / cover no-repeat, #c9fa64; }
+@media (min-width: 900px) { :root[data-theme="g-acid"][data-theme] .app-shell[data-home]::before { background: url(/looks/liquid-chrome.webp) center / cover no-repeat, #c9fa64; } }
+:root[data-theme="g-acid"][data-theme] .home-custom { background: #e4f9b8; }
+/* the doors: slab */
+:root[data-theme="g-acid"][data-theme] { --fine: inset 0 0 0 2px var(--c-ink); --frame-in: 0px; --paper-top: 12px; }
+:root[data-theme="g-acid"][data-theme] .home-tile { padding: 0 12px 10px; border: 3px solid var(--c-ink); box-shadow: 6px 6px 0 #8fd41c; }
+:root[data-theme="g-acid"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + 6px); border-radius: max(0px, var(--door-r) - 3px) max(0px, var(--door-r) - 3px) 0 0; border-bottom: 3px solid var(--c-ink); }
+:root[data-theme="g-acid"][data-theme] .hub { padding: 0 6px 6px 0; }
+:root[data-theme="g-acid"][data-theme] :is(.ui-btn, .home-custom) { box-shadow: 3px 3px 0 #8fd41c, inset 0 0 0 2px var(--c-ink); }
+:root[data-theme="g-acid"][data-theme] { --bar-edge: linear-gradient(var(--c-ink), var(--c-ink)); --bar-edge-h: 3px; }
+:root[data-theme="g-acid"][data-theme] .np { --paper-bg: #faffef; --paper-ink: #1e2314; --np-ink-2: #3e4531; --np-line: rgba(30,35,20,0.32); --np-mark: #3c5800; }
+:root[data-theme="g-acid"][data-theme] .npo-bg::after { background: linear-gradient(rgba(255, 255, 255, .12), transparent 40%, rgba(255, 255, 255, .2)); }
+:root[data-theme="g-acid"][data-theme] .npl-line.is-on .npl-o { text-shadow: none; }
+:root[data-theme="g-acid"][data-theme] .rl-page { --rl-ok: #245016; --rl-caution: #5a4200; --rl-warn: #7a3304; }
+:root[data-theme="g-acid"][data-theme] { --viz-1: #2064bd; --viz-2: #b0480c; --viz-3: #00715e; --viz-4: #805a00; --viz-5: #b02a64; --viz-6: #2a701b; --viz-7: #6246d6; --viz-8: #b63133;
+  --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced; --viz-heat: #2370cd; --viz-ok: #2f7d1f; }

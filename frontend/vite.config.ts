@@ -14,7 +14,13 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         navigateFallbackDenylist: [/^\/bao(\/|\.md$)/],   // /bao.md is a file an agent or a person opens, not a page of the app
+        globIgnores: ['**/node_modules/**/*', 'looks/**'],   // 80 looks: only the chosen one is kept on the device (below)
         runtimeCaching: [
+          {
+            urlPattern: /\/looks\//,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'looks', expiration: { maxEntries: 300 }, cacheableResponse: { statuses: [200] } },
+          },
           {
             // Cover images — cache aggressively, but fall back to network if cache miss
             urlPattern: /\/(api|media)\/covers\//,

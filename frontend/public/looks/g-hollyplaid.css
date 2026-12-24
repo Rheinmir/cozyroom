@@ -1,0 +1,42 @@
+/* Holly Plaid: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. Scene after "holly-market" of Fragma UI, MIT, see LICENSE-fragma-ui.txt. */
+:root[data-theme="g-hollyplaid"][data-theme] {
+  --font-sans: var(--font-system); --font-title: "Newsreader Sign", var(--font-serif); --title-scale: 1.08; --title-track: 0;
+  --r-xs: 3px; --r-s: 4px; --r-m: 6px; --r-l: 8px; --r-xl: 10px; --r-pill: 999px; --door-r: 8px;
+  --c-bg: #0b3024; --c-surface-1: #1a372c; --c-surface-2: #293f34; --c-surface-3: #38463c;
+  --c-ink: #fefdf8; --c-ink-2: #bac4bd; --c-ink-3: #aab6ae;
+  --c-line: rgba(254,253,248,0.15); --c-line-2: rgba(254,253,248,0.3); --c-line-3: rgba(254,253,248,0.52);
+  --c-accent: #f5d886; --c-on-accent: #061812; --c-danger: #ff9c98; --c-on-danger: #2a0506;
+  --c-scrim: rgba(4,19,14,0.74); --c-glass: rgba(11,48,36,0.95); --c-tile-ring: rgba(254,253,248,0.24); --c-gloss: rgba(255, 255, 255, 0.06);
+  --c-skel: #293f34; --c-skel-2: #38463c;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5); --sh-2: 0 2px 6px rgba(0, 0, 0, .4), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(11,48,36,0.08), rgba(11,48,36,0.2)); --cc-sh: rgba(0, 0, 0, .55);
+  --hub-screen: #862828; --hub-screen-2: #f5d886; --hub-shelf: #762323;
+  --plate: #1a372c; color-scheme: dark;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-hollyplaid"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-hollyplaid"][data-theme] .home-tile::after, :root[data-theme="g-hollyplaid"][data-theme] .home-tile::before, :root[data-theme="g-hollyplaid"][data-theme] .home::before { content: none; }
+:root[data-theme="g-hollyplaid"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-hollyplaid"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-hollyplaid"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-hollyplaid"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-hollyplaid"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-hollyplaid"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-hollyplaid"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-hollyplaid"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-hollyplaid"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-hollyplaid"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-hollyplaid"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-hollyplaid"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-hollyplaid"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-hollyplaid"][data-theme] .app-shell::before { background: linear-gradient(rgba(11,48,36,0.84), rgba(11,48,36,0.87)), url(/looks/holly-market.webp) center / cover no-repeat; }
+:root[data-theme="g-hollyplaid"][data-theme] .app-shell[data-home]::before { background: url(/looks/holly-market.webp) 50% 0 / cover no-repeat, #0a3c2e; }
+@media (min-width: 900px) { :root[data-theme="g-hollyplaid"][data-theme] .app-shell[data-home]::before { background: url(/looks/holly-market.webp) center / cover no-repeat, #0a3c2e; } }
+:root[data-theme="g-hollyplaid"][data-theme] .home-custom { background: #293f34; }
+/* the doors: stitch */
+:root[data-theme="g-hollyplaid"][data-theme] .home-tile { background: linear-gradient(165deg, rgba(255, 255, 255, .1), transparent 40%, rgba(0, 0, 0, .14)), var(--plate); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3), 0 3px 0 rgba(0, 0, 0, .34), 0 16px 22px -12px rgba(0, 0, 0, .6); }
+:root[data-theme="g-hollyplaid"][data-theme] .home-tile::after { content: ""; position: absolute; z-index: 1; border: 0; border-image: none; pointer-events: none; inset: 5px; border: 2px dashed var(--thread); border-radius: max(0px, var(--door-r) - 5px); }
+:root[data-theme="g-hollyplaid"][data-theme] { --thread: #f8e2a4; --frame-in: 15px; --paper-top: 6px; }
+@media (max-width: 899px) { :root[data-theme="g-hollyplaid"][data-theme] { --frame-in: 11px; } }
+:root[data-theme="g-hollyplaid"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(2px, var(--door-r) - 14px); }
+:root[data-theme="g-hollyplaid"][data-theme] { --bar-edge: repeating-linear-gradient(90deg, var(--thread) 0 8px, transparent 8px 14px) 0 0 / 100% 2px no-repeat; --bar-edge-h: 5px; }
+:root[data-theme="g-hollyplaid"][data-theme] .np { --paper-bg: #1a372c; --paper-ink: #fefdf8; --np-ink-2: #bac4bd; --np-line: rgba(254,253,248,0.32); --np-mark: #f5d886; }

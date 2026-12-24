@@ -36,5 +36,7 @@
 }
 /* an upright screen (1080 px): seven music tabs still fit next to the search field */
 @media (min-width: 900px) and (max-width: 1200px) { .room-bar { gap: var(--sp-3); } .room-tab { padding: 0 9px; } }
+/* a row that scrolls also cuts: room for the glow around the current page, taken back by the margin (FE-S07) */
+@media (min-width: 900px) { .room-tabs { margin: -10px -12px; padding: 10px 12px; } }
 /* phone: the row is the first thing in the page and scrolls away with it */
-@media (max-width: 899px) { .room-tabs { padding: 8px 12px 0; font-size: var(--fs-body); } }
+@media (max-width: 899px) { .room-tabs { margin-bottom: -12px; padding: 8px 12px 12px; font-size: var(--fs-body); } }

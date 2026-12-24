@@ -21,7 +21,7 @@
 .ms-spot-n b { color: var(--c-ink); font-size: 28px; font-weight: var(--fw-heavy); line-height: 1.15; font-variant-numeric: tabular-nums; }
 
 .ms-insight {
-  margin: 16px 0 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--c-accent);
+  margin: 16px 0 0; padding: 0; max-width: 68ch;
   color: var(--c-ink); font-size: var(--fs-body); line-height: var(--lh-loose);
 }
 .ms-grid { margin-top: 20px; }

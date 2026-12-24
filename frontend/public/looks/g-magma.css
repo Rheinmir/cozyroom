@@ -1,0 +1,50 @@
+/* Magma: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. Scene after "magma-lock" of Fragma UI, MIT, see LICENSE-fragma-ui.txt. */
+:root[data-theme="g-magma"][data-theme] {
+  --font-sans: var(--font-system); --font-title: "Chakra Petch", var(--font-system); --title-scale: 1; --title-track: .02em;
+  --r-xs: 1px; --r-s: 2px; --r-m: 3px; --r-l: 4px; --r-xl: 5px; --r-pill: 4px; --door-r: 4px;
+  --c-bg: #170b09; --c-surface-1: #251512; --c-surface-2: #331f1b; --c-surface-3: #412824;
+  --c-ink: #fff9f6; --c-ink-2: #beb6b4; --c-ink-3: #a79f9c;
+  --c-line: rgba(255,249,246,0.15); --c-line-2: rgba(255,249,246,0.3); --c-line-3: rgba(255,249,246,0.52);
+  --c-accent: #ff9d70; --c-on-accent: #0c0605; --c-danger: #ff8f8a; --c-on-danger: #2a0506;
+  --c-scrim: rgba(9,4,4,0.74); --c-glass: rgba(23,11,9,0.95); --c-tile-ring: rgba(255,249,246,0.24); --c-gloss: rgba(255, 255, 255, 0.06);
+  --c-skel: #331f1b; --c-skel-2: #412824;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5); --sh-2: 0 2px 6px rgba(0, 0, 0, .4), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(23,11,9,0.08), rgba(23,11,9,0.2)); --cc-sh: rgba(0, 0, 0, .55);
+  --hub-screen: #84220e; --hub-screen-2: #ff9d70; --hub-shelf: #741d0d;
+  --plate: #251512; color-scheme: dark;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-magma"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-magma"][data-theme] .home-tile::after, :root[data-theme="g-magma"][data-theme] .home-tile::before, :root[data-theme="g-magma"][data-theme] .home::before { content: none; }
+:root[data-theme="g-magma"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-magma"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-magma"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-magma"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-magma"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-magma"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-magma"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-magma"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-magma"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-magma"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-magma"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-magma"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-magma"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-magma"][data-theme] .app-shell::before { background: linear-gradient(rgba(23,11,9,0.84), rgba(23,11,9,0.87)), url(/looks/magma-lock.webp) center / cover no-repeat; }
+:root[data-theme="g-magma"][data-theme] .app-shell[data-home]::before { background: url(/looks/magma-lock.webp) 50% 0 / cover no-repeat, #180f10; }
+@media (min-width: 900px) { :root[data-theme="g-magma"][data-theme] .app-shell[data-home]::before { background: url(/looks/magma-lock.webp) center / cover no-repeat, #180f10; } }
+:root[data-theme="g-magma"][data-theme] .home-custom { background: #331f1b; }
+:root[data-theme="g-magma"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-transform: uppercase; }
+:root[data-theme="g-magma"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
+@media (max-width: 899px) { :root[data-theme="g-magma"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(12px, 3vw); } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-magma"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(18px, 2.3vw, 34px); } }
+/* the doors: stone */
+:root[data-theme="g-magma"][data-theme] .home-tile { background: linear-gradient(170deg, rgba(255, 255, 255, .1), transparent 30%, rgba(0, 0, 0, .22)), var(--plate); box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .17), inset -3px -3px 0 rgba(0, 0, 0, .36), 0 14px 20px -10px rgba(0, 0, 0, .8); }
+:root[data-theme="g-magma"][data-theme] { --frame-in: 12px; }
+@media (max-width: 899px) { :root[data-theme="g-magma"][data-theme] { --frame-in: 8px; } }
+:root[data-theme="g-magma"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(2px, var(--door-r) - 4px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), inset 0 2px 6px rgba(0, 0, 0, .5), 1.5px 2px 0 rgba(255, 255, 255, .14); }
+:root[data-theme="g-magma"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .1); }
+:root[data-theme="g-magma"][data-theme] { --bar-edge: linear-gradient(rgba(0, 0, 0, .55) 2px, rgba(255, 255, 255, .2) 2px 3px, transparent 3px); --bar-edge-h: 4px; }
+/* our own drawings printed in the two inks of the look */
+:root[data-theme="g-magma"][data-theme] .hub-pic { filter: grayscale(1) brightness(0.8) contrast(1.2); }
+:root[data-theme="g-magma"][data-theme] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
+:root[data-theme="g-magma"][data-theme] .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #c4401c, #2a0c06); mix-blend-mode: color; }
+:root[data-theme="g-magma"][data-theme] .np { --paper-bg: #251512; --paper-ink: #fff9f6; --np-ink-2: #beb6b4; --np-line: rgba(255,249,246,0.32); --np-mark: #ff9d70; }

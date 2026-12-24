@@ -18,7 +18,7 @@
   --viz-axis: var(--c-line-3);
   --viz-cursor: color-mix(in srgb, var(--c-ink) 7%, transparent);
 }
-:root:is([data-theme="victoria"], [data-theme="dune"], [data-theme="neomorphism"], [data-theme="wuxia"], [data-theme="mediterranean"], [data-theme="european"], [data-theme="macos"], [data-theme="goldengate"], [data-theme="miami"], [data-theme="minimalism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="aqua"]) {
+:root:is([data-theme="victoria"], [data-theme="dune"], [data-theme="neomorphism"], [data-theme="wuxia"], [data-theme="mediterranean"], [data-theme="european"], [data-theme="indochine"], [data-theme="macos"], [data-theme="goldengate"], [data-theme="miami"], [data-theme="minimalism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="aqua"]) {
   --viz-1: #2370cd; --viz-2: #c4510f; --viz-3: #00806a; --viz-4: #946800;
   --viz-5: #c2306f; --viz-6: #2f7d1f; --viz-7: #6a4ce2; --viz-8: #c93a3b;
   --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced;

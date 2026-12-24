@@ -1,0 +1,51 @@
+/* The showroom of looks. Prefix tg-. The search and the names of the shelves stay in reach while the shelves scroll by. */
+.ui-sheet.theme-sheet { height: calc(100dvh - 16px - var(--safe-t) - var(--safe-b)); padding-bottom: 0; display: flex; flex-direction: column; }
+.theme-sheet > * { flex: none; }
+.theme-sheet .ui-sheet-head { margin-bottom: 0; padding-bottom: 8px; border-bottom: 0; }
+/* the way out: the whole width, at the foot of the sheet, also when a search leaves two cards */
+.theme-sheet .ui-sheet-cancel { position: sticky; bottom: 0; z-index: 2; width: auto; margin: auto calc(-1 * var(--sp-2)) 0; border-radius: 0; box-shadow: 0 -1px 0 var(--c-line-2); }
+.tg-bar { position: sticky; top: calc(-1 * var(--sp-2)); z-index: 2; margin: 0 calc(-1 * var(--sp-2)); padding: 8px 14px 6px; background: var(--c-surface-1); box-shadow: 0 1px 0 var(--c-line-2); }
+.tg-find { position: relative; }
+.tg-find > .ui-icon { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--c-ink-2); pointer-events: none; }
+/* one edge per field (FE-A07): the border itself turns accent on focus */
+.ui-sheet .tg-find input {
+  display: block; width: 100%; height: 48px; margin: 0; padding: 0 48px 0 44px; border: 1.5px solid var(--c-line-3); border-radius: var(--r-m); outline: 0;
+  background: var(--c-surface-2); color: var(--c-ink); font: inherit; font-size: var(--fs-input); -webkit-appearance: none; appearance: none;
+}
+.ui-sheet .tg-find input:placeholder-shown { padding-right: 12px; text-overflow: ellipsis; }
+.ui-sheet .tg-find input::placeholder { color: var(--c-ink-2); opacity: 1; }
+.ui-sheet .tg-find input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.ui-sheet .tg-find input:focus, .ui-sheet .tg-find input:focus-visible { outline: none !important; border-color: var(--c-accent); }
+.tg-find button { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--c-ink-2); cursor: pointer; }
+.tg-find button .ui-icon { width: 20px; height: 20px; }
+.tg-jump { display: flex; gap: 8px; margin: 0 -14px; padding: 10px 14px 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.tg-jump::-webkit-scrollbar, .tg-row::-webkit-scrollbar { display: none; }
+.tg-jump .ui-chip { font-size: var(--fs-small); padding: 0 14px; }
+.tg-say { margin: 4px 0 2px; min-height: 20px; color: var(--c-ink-2); font-size: var(--fs-small); line-height: 20px; }
+.tg-say b { color: var(--c-ink); }
+
+.tg-shelf { padding-top: 14px; }
+.tg-shelf-h { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; }
+.tg-shelf-h h3 { font: var(--fw-heavy) var(--fs-lead)/var(--lh-title) var(--font-title); letter-spacing: var(--title-track); }
+.tg-shelf-h span { flex: 1; color: var(--c-ink-2); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.tg-arrow { display: none; }
+.tg-row { display: flex; gap: 12px; margin: 0 -8px; padding: 6px 14px 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 14px; scrollbar-width: none; }
+.tg-row .set-theme { flex: none; width: 41vw; max-width: 176px; scroll-snap-align: start; }
+.tg-hits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; padding: 14px 6px 8px; }
+.tg .set-theme { font-size: var(--fs-small); }
+@media (min-width: 900px) {
+  .ui-sheet.theme-sheet { width: min(1180px, 100vw - 48px); height: calc(100dvh - 48px); padding-left: 16px; padding-right: 16px; }
+  .theme-sheet .ui-sheet-cancel { margin: auto -16px 0; }
+  .tg-bar { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; align-items: center; gap: 0 18px; margin: 0 -16px; padding: 8px 22px 6px; }
+  .tg-say { margin: 0; }
+  .tg-jump { grid-column: 1 / -1; flex-wrap: wrap; margin: 0; padding: 10px 0 6px; overflow: visible; }
+  .tg-arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-m); background: var(--c-surface-2); color: var(--c-ink); cursor: pointer; transform: scaleX(-1); }
+  .tg-arrow--next { transform: none; }
+  .tg-arrow:disabled { opacity: .35; cursor: default; }
+  .tg-row { gap: 16px; margin: 0 -16px; padding: 6px 22px 10px; scroll-padding: 0 22px; }
+  .tg-row .set-theme { width: 236px; max-width: none; }
+  .tg-hits { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px 16px; }
+  .tg .set-theme { font-size: var(--fs-body); }
+}
+@media (hover: hover) { .tg .set-theme img { transition: transform var(--dur-base) var(--ease-out); } .tg .set-theme:hover img { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .tg .set-theme:hover img { transform: none; } }

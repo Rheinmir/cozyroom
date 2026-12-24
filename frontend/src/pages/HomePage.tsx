@@ -1,14 +1,15 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { Suspense, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LIBRARY_STALE_TIME, fetchEbooks, fetchPlayStats, fetchStats, fetchVideos } from '../api'
 import { MEDIA } from '../endpoints'
-import { Cover, Icon, Sheet, type IconName } from '../ui'
+import { Cover, Icon, Sheet, SkeletonRows, type IconName } from '../ui'
 import { LivePhoto } from '../paper/LivePhoto'
 import { dayOf, issuesQuery } from '../paper/paper'
 import { ROOMS, type RoomKey } from '../shell/rooms'
-import { ThemeGrid, ThemeSwitch, LanguageSwitch, LastfmSettings, BgSoundsList, InstallHint } from '../shell/Settings'
+import { lazyPage } from '../staleChunk'
+import { ThemeSwitch, LanguageSwitch, LastfmSettings, BgSoundsList, InstallHint } from '../shell/Settings'
 import { useInstallState } from '../shell/installPrompt'
 import comicsPic from './hub/comics.svg'
 import notesPic from './hub/notes.svg'
@@ -17,6 +18,7 @@ import systemPic from './hub/system.svg'
 import paperPic from './hub/paper.svg'
 import './HomePage.css'
 
+const ThemeGallery = lazyPage(() => import('../shell/ThemeGallery'))
 const FIVE_MIN = 5 * 60_000
 /** Shown until the covers arrive, or when there are none to show. */
 const SPINES = Array.from({ length: 11 }, (_, i) => <i key={i} />)
@@ -125,7 +127,7 @@ export default function HomePage() {
         <SettingRow icon="sound" title={t('settings.bg')} hint={t('settings.bg_hint')}><BgSoundsList /></SettingRow>
         {install !== 'none' && <SettingRow icon="install" title={t('settings.install')}><InstallHint /></SettingRow>}
       </Sheet>
-      <Sheet open={sheet === 'themes'} onClose={() => setSheet('')} label={t('settings.theme')} header={<h2>{t('settings.theme')}</h2>} cancelLabel={t('ui.close')} className="theme-sheet"><ThemeGrid /></Sheet>
+      <Sheet open={sheet === 'themes'} onClose={() => setSheet('')} label={t('settings.theme')} header={<h2>{t('settings.theme')}</h2>} cancelLabel={t('ui.close')} className="theme-sheet"><Suspense fallback={<SkeletonRows count={6} />}><ThemeGallery /></Suspense></Sheet>
     </div>
   )
 }

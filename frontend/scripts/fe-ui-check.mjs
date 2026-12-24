@@ -110,7 +110,7 @@ const coverTrack = kind => ({ id: `tc_${kind}`, album_id: `c_${kind}`, title: `B
 const wav = (rate, n) => { const b = Buffer.alloc(44 + n, 128); b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40); return b }
 const WAV = wav(8000, 80_000)
 const WAV_LONG = wav(3000, 900_000)   // 5 min: the colour tracks must not end (and change) while they are measured
-const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' }
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' }
 const server = http.createServer((q, s) => {
   const u = new URL(q.url, 'http://x')
   const send = (code, type, body) => { s.writeHead(code, { 'content-type': type }); s.end(body) }
@@ -286,6 +286,7 @@ const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' 
 })
 
 // every theme, read from the app itself: a new one is checked without touching this file
+const GALLERY = [...fs.readFileSync(path.join(HERE, '../src/gallery.gen.ts'), 'utf8').matchAll(/^ {2}\['(g-\w+)'/gm)].map(m => m[1])   // the looks with a css file of their own (FE-A24)
 const LOOKS = fs.readFileSync(path.join(HERE, '../src/theme.ts'), 'utf8').match(/THEMES: Theme\[\] = \[([^\]]+)\]/)[1].match(/[\w-]+/g)
 const DESKS = ['microsoft', 'macos', 'gnome', 'liquidglass', 'chill']   // three desktops, Liquid Glass and Chill: a background of their own and no carved frame
 const STYLES = ['skeuomorphism', 'glassmorphism', 'webbrutalism', 'neobrutalism', 'y2k', 'frutigeraero', 'flatdesign', 'claymorphism', 'vernacularweb', 'aqua', 'windowsaero', 'youtube', 'atlas']   // styles of screen design: known by what a door is made of
@@ -1086,7 +1087,7 @@ const CHECKS = {
       else {
         const wide = await all.evaluateAll(l => l.filter(e => { const s = e.querySelector('span'), g = document.createRange(); g.selectNodeContents(s); return g.getBoundingClientRect().width > e.getBoundingClientRect().width + 1 }).map(e => e.dataset.look))
         if (wide.length) bad.push(`names wider than their card: ${wide}`)
-        await all.last().click()
+        await all.last().click(); await p.waitForTimeout(300)
         const last = await p.evaluate(() => document.documentElement.dataset.theme)
         if (last !== names.at(-1)) bad.push(`chose ${names.at(-1)} in the full window, but the theme is ${last}`)
       }
@@ -1098,6 +1099,90 @@ const CHECKS = {
       if (await sw.count()) bad.push('Esc does not close them')
       return bad
     })))).flat(),
+  },
+  'FE-A24 the showroom: every look once on a shelf, found without accents, chosen with one tap and still there after a reload; a look that cannot be fetched changes nothing': {
+    bug: { js: 'String.prototype.normalize = function () { return String(this) }' },   // accents left in: "phu si" finds nothing
+    run: async bug => (await Promise.all([PHONE, DESKTOP, { viewport: { width: 1080, height: 1830 } }].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {
+      const bad = [], at = `${device.viewport.width} px: `, cards = p.locator('.theme-sheet .set-theme'), box = p.locator('.tg-find input')
+      const now = () => p.evaluate(() => [document.documentElement.dataset.theme ?? 'tron', getComputedStyle(document.documentElement).getPropertyValue('--c-bg').trim()].join(' '))
+      await p.locator('.home-custom').click(); await p.locator('.set-all').click(); await p.locator('.tg-row').first().waitFor(); await p.waitForTimeout(500)
+      const names = await cards.evaluateAll(l => l.map(e => e.dataset.look)), want = [...LOOKS, ...GALLERY]
+      const lost = want.filter(t => names.filter(n => n === t).length !== 1)
+      if (lost.length || names.length !== want.length) bad.push(`${names.length} cards for ${want.length} looks; not there exactly once: ${lost}`)
+      const jumps = p.locator('.tg-jump button'), shelves = await p.locator('.tg-shelf').count()
+      if (await jumps.count() !== shelves || await p.locator('.tg-shelf:not(:has(.set-theme))').count()) bad.push('a shelf is empty, or has no button that goes to it')
+      await jumps.nth(shelves - 4).click(); await p.waitForTimeout(900)
+      if (!await p.locator('.tg-shelf').nth(shelves - 4).evaluate(e => { const y = e.getBoundingClientRect().top, bar = document.querySelector('.tg-bar').getBoundingClientRect().bottom; return y > bar - 4 && y < innerHeight - 150 })) bad.push('the button of a shelf does not bring it into view')
+      for (const [q, key, least] of [['phu si', 'g-fuji', 1], ['Phú Sĩ', 'g-fuji', 1], ['noel', 'g-baubles', 8], ['vu tru', 'g-galaxy', 10], ['zzzz', '', 0]]) {
+        await box.fill(q); await p.waitForTimeout(150)
+        const got = await cards.evaluateAll(l => l.map(e => e.dataset.look))
+        if (key ? !got.includes(key) || got.length < least || got.length > 40 : got.length || !await p.locator('.theme-sheet .ui-empty, .theme-sheet [class*="empty"]').count()) bad.push(`searching "${q}" gives ${got.length ? got.slice(0, 5) : 'nothing'}`)
+      }
+      await p.route('**/looks/g-mars.css', r => r.abort())
+      const before = await now(); await box.fill('mars'); await p.locator('[data-look="g-mars"].set-theme').click(); await p.waitForTimeout(400)
+      if (await now() !== before) bad.push(`a look that could not be fetched still changed the page to ${await now()}`)
+      if (!/chưa|không|lỗi/i.test(await p.locator('.tg-say').textContent())) bad.push('nothing says that the look could not be fetched')
+      await box.fill('phu si'); await p.locator('[data-look="g-fuji"].set-theme').click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(500)
+      const after = await now(); if (!after.startsWith('g-fuji ') || after.split(' ')[1] === before.split(' ')[1]) bad.push(`chose Fuji, but the page is ${after}`)
+      const photo = await cards.first().locator('img').evaluate(i => i.complete && i.naturalWidth).catch(() => 0); if (!photo) bad.push('the photograph on a card does not load')
+      await p.evaluate(() => localStorage.setItem('cozyroom-theme', document.documentElement.dataset.theme ?? 'tron'))
+      return bad.map(b => at + b)
+    })))).concat(await withPage('/', { theme: 'g-fuji', bug, wait: '.home-tile' }, async p => {
+      const [t, bg] = await p.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.documentElement).getPropertyValue('--c-bg').trim()])
+      return t === 'g-fuji' && fs.readFileSync(path.join(DIST, 'looks/g-fuji.css'), 'utf8').includes(`--c-bg: ${bg};`) ? [] : [`a saved gallery look opens as ${t} on ${bg}`]
+    })).flat(),
+  },
+  'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all eight doors are on the screen (small iPhone, laptop, upright screen)': {
+    bug: { css: '.hub-name{letter-spacing:.3em!important}' },
+    run: async bug => {
+      const sizes = [{ ...PHONE, viewport: { width: 375, height: 812 } }, { viewport: { width: 1366, height: 768 } }, { viewport: { width: 1080, height: 1830 } }], half = GALLERY.length / 2
+      return (await Promise.all(sizes.flatMap(device => [GALLERY.slice(0, half), GALLERY.slice(half)].map(looks => withPage('/', { device, theme: looks[0], bug, wait: '.home-tile' }, p => p.evaluate(async looks => {
+        const out = [], root = document.documentElement
+        for (const t of looks) {
+          document.querySelectorAll('link[href*="/looks/"]').forEach(l => l.remove())
+          const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `/looks/${t}.css`
+          const ok = await new Promise(r => { l.onload = () => r(1); l.onerror = () => r(0); document.head.append(l) }), at = `${innerWidth} px ${t}: `
+          if (!ok) { out.push(at + 'no css'); continue }
+          root.dataset.theme = t; await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+          const css = [...l.sheet.cssRules].map(r => r.cssText).join(' '), scene = css.match(/url\("?([^")]+\.webp)/)?.[1]
+          if (scene && !await new Promise(r => { const i = new Image(); i.onload = () => r(1); i.onerror = () => r(0); i.src = scene })) out.push(at + `${scene} does not load`)
+          for (const e of document.querySelectorAll('.hub-name, .home-top h1')) {
+            const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), d = e.closest('.home-tile')?.getBoundingClientRect(), lh = parseFloat(getComputedStyle(e).lineHeight)
+            if (e.scrollWidth > e.clientWidth + 1 || q.height > lh * 1.6 || d && (q.left < d.left + 3 || q.right > d.right - 3)) out.push(at + `"${e.textContent}" is cut or on two lines`)
+          }
+          const low = [...document.querySelectorAll('.home-tile')].filter(e => { const q = e.getBoundingClientRect(); return !q.width || q.bottom > innerHeight + 1 || q.right > innerWidth + 1 || q.left < -1 }).length
+          if (low) out.push(at + `${low} doors run off the screen`)
+        }
+        return out
+      }, looks)))))).flat()
+    },
+  },
+  // 24/12/2026: in Windows Aero the round "Chat" stood in a square of its own cut-off light
+  'FE-S07 the light around a button is not cut off by the row or column it stands in, in every look': {
+    bug: { css: '.room-tabs{margin:0!important;padding:0!important}' },
+    run: async bug => (await Promise.all(['/ai', '/ai/stats', '/music/search?q=bai', '/explore/trending', '/notes', '/system/tools', '/system/debug'].flatMap(route => [PHONE, DESKTOP].map(device => withPage(route, { device, bug: STILL(bug), wait: 'main, .app-main' }, p => p.evaluate(async ([looks, route]) => {
+      const out = new Set
+      for (const t of looks) {
+        document.documentElement.dataset.theme = t; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+        for (const e of document.querySelectorAll('button, a, [aria-current], [aria-pressed]')) {
+          const s = getComputedStyle(e).boxShadow; if (s === 'none' || !e.checkVisibility()) continue
+          const q = e.getBoundingClientRect(), g = [0, 0, 0, 0]; if (!q.width) continue
+          for (const x of s.split(/,(?![^(]*\))/)) {
+            if (/inset/.test(x)) continue
+            const c = x.match(/rgba?\(([^)]*)\)/)?.[1].split(/[ ,/]+/); if (c?.length > 3 && +c[3] < .25) continue
+            const [dx, dy, blur = 0, spread = 0] = (x.replace(/\w+\([^)]*\)/, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat), k = blur * .6 + spread   // beyond that nobody sees it
+            ;[k - dx, k - dy, k + dx, k + dy].forEach((v, i) => { g[i] = Math.max(g[i], v) })
+          }
+          if (Math.max(...g) < 2) continue
+          for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+            const c = getComputedStyle(a); if (c.overflowX === 'visible' && c.overflowY === 'visible') continue
+            const z = a.getBoundingClientRect(), room = [q.left - z.left, q.top - z.top, z.right - q.right, z.bottom - q.bottom], edge = [z.left > 1, z.top > 1, z.right < innerWidth - 1, z.bottom < innerHeight - 1]
+            if (room.some((v, i) => edge[i] && v >= 0 && v < g[i] - 1.5)) out.add(`${innerWidth} px ${route} ${t}: the light around "${e.textContent.trim().slice(0, 20)}" is cut by .${String(a.className).split(' ')[0]}`)
+          }
+        }
+      }
+      return [...out]
+    }, [LOOKS, route])))))).flat(),
   },
   'FE-I03 <html lang> follows the language chosen in Tùy chỉnh': {
     bug: { js: "Object.defineProperty(HTMLElement.prototype, 'lang', { configurable: true, get() { return this.getAttribute('lang') ?? '' }, set() {} })" },

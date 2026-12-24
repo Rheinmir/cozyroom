@@ -1,11 +1,16 @@
 // Run: node frontend/src/ui/coverColor.check.ts   (Node ≥ 22.6 strips the types)
 // Proves the cover-colour engine keeps text readable for ANY cover in every theme (FE-A01/A06),
 // and that the theme constants in coverColor.ts match src/styles/tokens.css.
-import { THEMES, toneFor, contrast, mix, fallbackArt, gridFromPixels, hashString, type ThemeName, type Hex } from './coverColor.ts'
+import { THEMES, toneFor, luminance, mix, fallbackArt, gridFromPixels, hashString, type ThemeName, type Hex } from './coverColor.ts'
 
 // Node built-ins through a computed specifier: the app's tsconfig has no Node types (same as the other *.check.ts).
 const { readFileSync } = await import('node:' + 'fs') as { readFileSync(u: URL, enc: 'utf8'): string }
 const proc = (globalThis as unknown as { process: { exit(code: number): never } }).process
+
+// the same colours come back in every look: work each one out once (116 looks: 20 s without this)
+const lums = new Map<Hex, number>()
+const lum = (h: Hex) => { let v = lums.get(h); if (v === undefined) lums.set(h, v = luminance(h)); return v }
+const contrast = (a: Hex, b: Hex) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
 
 const fails: string[] = []
 const need = (ok: boolean, msg: string) => { if (!ok) fails.push(msg) }
@@ -16,7 +21,9 @@ const themes = Object.keys(THEMES) as ThemeName[]
 const css = readFileSync(new URL('../styles/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const block = (sel: RegExp) => { const m = css.match(sel); if (!m) throw new Error('tokens.css: block not found ' + sel); return m[1] }
 const vars = (s: string) => Object.fromEntries([...s.matchAll(/(--c-[\w-]+)\s*:\s*(#[0-9a-f]{6})\s*;/gi)].map(m => [m[1], m[2].toLowerCase()]))
-const tok = Object.fromEntries(themes.map(t => [t, vars(block(t === 'tron' ? /^:root\s*\{([\s\S]*?)\n\}/m : new RegExp(`:root\\[data-theme="${t}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`)))])) as Record<ThemeName, Record<string, string>>
+// a look of the gallery has a file of its own: its first block holds the tokens, all three surfaces on one line
+const look = (t: string) => vars(readFileSync(new URL(`../../public/looks/${t}.css`, import.meta.url), 'utf8').match(/\{([\s\S]*?)\n\}/)![1])
+const tok = Object.fromEntries(themes.map(t => [t, t.startsWith('g-') ? look(t) : vars(block(t === 'tron' ? /^:root\s*\{([\s\S]*?)\n\}/m : new RegExp(`:root\\[data-theme="${t}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`)))])) as Record<ThemeName, Record<string, string>>
 for (const t of themes) {
   const v = tok[t], th = THEMES[t]
   for (const [k, c] of [['--c-bg', th.bg], ['--c-surface-2', th.surface2], ['--c-ink', th.ink], ['--c-ink-2', th.ink2]] as const)
@@ -114,4 +121,4 @@ if (fails.length) {
   console.log(`\ncoverColor.check: ${fails.length} failure(s)`)
   proc.exit(1)
 }
-console.log(`coverColor.check: ok (${covers.length} covers x ${themes.length} themes, ${pairs} contrast pairs, tokens.css in sync)`)
+console.log(`coverColor.check: ok (${covers.length} covers x ${themes.length} themes, ${pairs} contrast pairs, tokens.css and public/looks in sync)`)

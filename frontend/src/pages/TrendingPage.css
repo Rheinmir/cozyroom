@@ -24,7 +24,7 @@
 .tr-behind button { min-height: var(--tap); font: inherit; font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 4px; }
 
 /* impact-tier shortcuts (open the filtered list) */
-.tr-tiers { display: flex; align-items: center; gap: 8px; margin: 0 -16px 6px; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
+.tr-tiers { display: flex; align-items: center; gap: 8px; margin: -10px -16px -4px; padding: 10px 16px 12px; overflow-x: auto; scrollbar-width: none; }
 .tr-tiers::-webkit-scrollbar { display: none; }
 .tr-tiers > * { flex: none; }
 .tr-tiers + .tr-note { margin-bottom: 16px; }

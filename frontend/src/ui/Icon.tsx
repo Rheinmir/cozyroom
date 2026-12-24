@@ -22,6 +22,7 @@ const GLYPHS = {
   music: NOTE,
   search: g(<><circle cx="10.8" cy="10.8" r="6.3" /><path d="M15.6 15.6l4.4 4.4" /></>),
   more: MORE,
+  chevron: g(<path d="M9.2 5.5l6.6 6.5-6.6 6.5" />),
   'more-horizontal': MORE,
   'chevron-down': g(<path d="M6.5 9.5l5.5 5.5 5.5-5.5" />),
   'chevron-up': g(<path d="M6.5 14.5L12 9l5.5 5.5" />),
