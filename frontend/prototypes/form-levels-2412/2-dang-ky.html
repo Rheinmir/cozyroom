@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Đăng ký du lịch</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/base.css">
+<link rel="stylesheet" href="../../src/ui/Button.css">
+<link rel="stylesheet" href="../../src/ui/Segmented.css">
+<link rel="stylesheet" href="../../src/ui/Sheet.css">
+<link rel="stylesheet" href="../../src/shell/AppShell.css">
+<link rel="stylesheet" href="../../src/shell/RoomBar.css">
+<link rel="stylesheet" href="../../src/shell/Settings.css">
+<link rel="stylesheet" href="../../src/styles/worlds.css">
+<link rel="stylesheet" href="../../src/styles/regions.css">
+<link rel="stylesheet" href="../../src/styles/noir.css">
+<link rel="stylesheet" href="../../src/styles/neomorphism.css">
+<link rel="stylesheet" href="../../src/styles/desktops.css">
+<link rel="stylesheet" href="../../src/styles/glass-gate.css">
+<link rel="stylesheet" href="../../src/styles/miami-retro.css">
+<link rel="stylesheet" href="../form-builder-2412/kit.css">
+<link rel="stylesheet" href="level.css">
+<style>
+.t-wrap { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; max-width: 1120px; margin: 0 auto; }
+.t-steps { position: sticky; top: 0; margin-top: 16px; padding: 12px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: var(--fine), var(--sh-1); } .t-steps ol { list-style: none; } .t-steps li button { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; align-items: center; width: 100%; min-height: 60px; padding: 8px 10px; border: 0; border-radius: var(--r-m); background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; } .t-steps li button:disabled { cursor: default; color: var(--c-ink-2); }
+.t-steps i { grid-row: 1 / 3; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c-ink-2); font-style: normal; font-weight: var(--fw-bold); } .t-steps [aria-current] i, .t-steps .done i { background: var(--c-accent); color: var(--c-on-accent); box-shadow: none; } .t-steps i .ui-icon { width: 20px; height: 20px; }
+.t-steps b { font-size: var(--fs-title); } .t-steps small { color: var(--c-ink-2); font-size: var(--fs-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .t-steps li button:not(:has(small)) b { grid-row: 1 / 3; } .t-steps [aria-current] { background: var(--c-surface-2); }
+.t-now { display: none; }
+.t-main .f-sheet { width: 100%; } .t-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 28px; margin-top: 22px; } .t-grid > .wide { grid-column: 1 / -1; }
+.t-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--c-line-2); }
+.t-sum { display: grid; gap: 20px; margin-top: 18px; } .t-sum section { padding-bottom: 16px; border-bottom: 1px solid var(--c-line-2); } .t-sum header { display: flex; justify-content: space-between; align-items: center; } .t-sum header .ui-btn { min-height: 44px; font-size: var(--fs-body); } .t-sum dl { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 6px 16px; } .t-sum dt { color: var(--c-ink-2); } .t-sum dd { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+@media (max-width: 899px) { .t-wrap { grid-template-columns: minmax(0, 1fr); gap: 0; } .t-steps { display: none; } .t-now { display: block; margin-bottom: 4px; color: var(--c-ink-2); font-weight: var(--fw-semibold); } .t-now i { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; } .t-now i b { height: 5px; border-radius: 3px; background: var(--c-line-3); } .t-now i b.on { background: var(--c-accent); } .t-grid { grid-template-columns: minmax(0, 1fr); } .t-grid > span { display: none; } .t-sum dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .t-sum dd { margin-bottom: 8px; } .t-foot .ui-btn { flex: 1; min-height: 52px; } }
+</style>
+</head>
+<body><div id="root"></div>
+<script src="../form-builder-2412/icons.js"></script><script src="../form-builder-2412/kit.js"></script><script src="level.js"></script>
+<script>
+const Q = {
+  name: make('short', { title: 'Người liên hệ', need: true }), phone: make('phone', { title: 'Số điện thoại', need: true }), mail: make('email', { title: 'Email nhận lịch trình' }),
+  adult: make('number', { title: 'Người lớn', need: true, min: 1, maxv: 20 }), kids: make('number', { title: 'Trẻ em', min: 0, maxv: 10 }), ages: make('short', { title: 'Tuổi của các bé', help: 'Để xếp ghế và suất ăn. Cách nhau bằng dấu phẩy.', need: true }),
+  to: make('one', { title: 'Đi đâu?', need: true, opts: ['Đà Lạt', 'Phú Quốc', 'Hạ Long'], other: true }), from: make('date', { title: 'Ngày đi', need: true }), till: make('date', { title: 'Ngày về', need: true }),
+  by: make('one', { title: 'Đi bằng gì?', need: true, opts: ['Xe nhà', 'Xe khách', 'Tàu hỏa', 'Máy bay'] }), pick: make('yesno', { title: 'Cần xe đón ở sân bay không?', need: true }),
+  room: make('drop', { title: 'Loại phòng', need: true, opts: ['Phòng đôi', 'Phòng gia đình', 'Nguyên căn'] }), pay: make('number', { title: 'Ngân sách mỗi người, triệu đồng', min: 1, maxv: 100 }), eat: make('many', { title: 'Cần tránh món nào?', opts: ['Hải sản', 'Đậu phộng', 'Sữa', 'Ăn chay'] }), more: make('long', { title: 'Lời nhắn thêm' }),
+}
+Q.from.test = v => v < today() ? 'Ngày này đã qua.' : ''; Q.till.test = v => A[Q.from.id] && v < A[Q.from.id] ? 'Ngày về phải sau ngày đi.' : ''
+Q.ages.test = v => { const n = v.split(/[,;]/).filter(s => s.trim()).length, k = +A[Q.kids.id]; return n === k ? '' : `Có ${k} bé mà mới thấy ${n} tuổi.` }
+const STEPS = [
+  ['Người đi', () => [Q.name, Q.phone, Q.mail, null, Q.adult, Q.kids, +A[Q.kids.id] > 0 && Q.ages], () => A[Q.name.id] && `${A[Q.name.id]}, ${+A[Q.adult.id] + +(A[Q.kids.id] || 0)} người`],
+  ['Chuyến đi', () => [Q.to, Q.from, Q.till, Q.by, A[Q.by.id] === '3' && Q.pick], () => said(Q.to)],
+  ['Ăn và ở', () => [Q.room, Q.pay, Q.eat, Q.more], () => said(Q.room)],
+  ['Xem lại', () => [], () => ''],
+]
+const WIDE = new Set([Q.to, Q.by, Q.eat, Q.more, Q.ages, Q.pick])
+let step = 0, top_step = 0, sent = false
+const qs = i => STEPS[i][1]().filter(Boolean); ALLQ = () => qs(step)
+function said(x) { const v = A[x.id]; if (v === undefined || v === '' || v.length === 0) return ''; if (x.type === 'one') return v === 'other' ? (A['other-' + x.id] || 'Nơi khác') : x.opts[v]; if (x.type === 'many') return v.map(i => x.opts[i]).join(', '); if (x.type === 'yesno') return v === '1' ? 'Có' : 'Không'; if (x.type === 'date') return dateVi(v); return v }
+const go = i => { step = i; top_step = Math.max(top_step, i); M.errs = 0; render(); $('.app-main').scrollTop = 0; $('.t-main h1').focus({ preventScroll: true }) }
+const stepsBox = () => `<nav class="t-steps" aria-label="Các bước"><ol>${STEPS.map(([t, , s], i) => { const d = i < top_step && i !== step, m = i < top_step ? s() : ''; return `<li><button type="button" data-do="step" data-arg="${i}" ${i > top_step ? 'disabled' : ''} class="${d ? 'done' : ''}" ${i === step ? 'aria-current="step"' : ''}><i>${d ? icon('check') : i + 1}</i><b>${t}</b>${m ? `<small>${esc(m)}</small>` : ''}</button></li>` }).join('')}</ol></nav>`
+const VARIANT = { top: levelTop(1), bar: () => '',
+  edit: () => sent ? `<div class="f-sheet dlg"><b class="crest hub-crest"></b><div class="f-done"><span class="f-done-ic">${icon('check')}</span><h1 class="ui-h1">Đã đăng ký cho ${esc(A[Q.name.id])}</h1><p>${esc(said(Q.to))}, từ ${dateVi(A[Q.from.id])} tới ${dateVi(A[Q.till.id])}.</p><button class="ui-btn ui-btn--soft" data-do="new">Đăng ký chuyến khác</button></div></div>${strip(['time', 'mouse', 'keys', 'errs'])}`
+  : `<div class="t-wrap">${stepsBox()}<div class="t-main"><div class="f-sheet dlg"><b class="crest hub-crest"></b><p class="t-now">Bước ${step + 1} trên 4<i>${STEPS.map((_, i) => `<b class="${i <= step ? 'on' : ''}"></b>`).join('')}</i></p>
+    <h1 class="ui-h1" tabindex="-1" data-claim="step">${STEPS[step][0]}</h1>
+    ${step < 3 ? `<div class="t-grid" data-ev="step">${STEPS[step][1]().map(x => x === null ? '<span></span>' : x ? block(x).replace('class="f-q"', `class="f-q${WIDE.has(x) ? ' wide' : ''}"`) : '').join('')}</div>`
+      : `<div class="t-sum" data-ev="step">${[0, 1, 2].map(i => `<section><header><h2 class="f-title">${STEPS[i][0]}</h2><button class="ui-btn ui-btn--ghost" data-do="step" data-arg="${i}">${icon('edit')}Sửa</button></header><dl>${qs(i).map(x => { const v = said(x); return v === '' ? '' : `<dt>${x.title.replace(/\?$/, '')}</dt><dd>${esc(v)}</dd>` }).join('')}</dl></section>`).join('')}</div>`}
+    <div class="t-foot">${step ? `<button class="ui-btn ui-btn--ghost" data-do="step" data-arg="${step - 1}">${icon('back')}Quay lại</button>` : '<span></span>'}<button class="ui-btn ui-btn--solid" data-do="ahead">${step < 3 ? 'Tiếp tục' : 'Gửi đăng ký'}</button></div></div>
+    ${strip(['time', 'mouse', 'keys', 'errs'])}</div></div>`,
+  after() { putA(); $$('.f-other').forEach(e => { e.name = 'other-' + e.closest('.f-q').dataset.q; if (A[e.name]) e.value = A[e.name] }) },
+  do: { step: i => go(+i), new: () => { for (const k in A) delete A[k]; step = top_step = 0; sent = false; DO.again0(); render() },
+    ahead: () => { if (step === 3) { sent = true; render(); $('.app-main').scrollTop = 0; return } if (checkAll(qs(step))) go(step + 1) },
+    less: id => bump(id, -1), more: id => bump(id, 1) },
+}
+function bump(id, d) { const e = $(`#a-${id}`); d > 0 ? e.stepUp() : e.stepDown(); e.dispatchEvent(new Event('change', { bubbles: true })) }
+/* questions that depend on an answer come and go without losing what is typed */
+document.addEventListener('change', e => { if ([Q.kids.id, Q.by.id].includes(e.target.name)) { const f = e.target; render(); const n = f.id ? document.getElementById(f.id) : $(`[name="${f.name}"][value="${f.value}"]`); n?.focus({ preventScroll: true }) } if (e.target.name === Q.from.id && A[Q.till.id]) mark(Q.till) })
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.t-grid input:not([type=file])')) { e.preventDefault(); VARIANT.do.ahead() } })
+render()
+</script>
+</body>
+</html>

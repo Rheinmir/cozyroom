@@ -1879,3 +1879,8 @@
 
 - Lỗi trong ảnh (sơ đồ tư duy chữ bé và mũi tên lệch, icon chữ cái, dải nền có mép, khung sơ đồ mang cả thanh nút) sửa ở bộ dựng của overstack, không sửa tay trên trang. Bộ dựng có thêm luật tự bắt từng lỗi.
 - `llmwiki/html/241226-form-builder-seq.html` dựng lại, dòng trạng thái đổi thành "đã được duyệt".
+
+## 2026-12-24 — mock-up — bốn cấp nhập liệu
+
+- `frontend/prototypes/form-levels-2412/`: ô nhập, form bốn bước, yêu cầu mua có duyệt, bảng nhập như Excel (dán, kéo điền, hoàn tác, 10.000 dòng). Dữ liệu giả, chưa vào app.
+- Đề nghị: bảng nhập thành một loại câu hỏi của trang tạo biểu mẫu. Chờ chủ nhà chọn.

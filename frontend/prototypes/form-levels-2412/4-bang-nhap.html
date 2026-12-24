@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Bảng nhập</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/base.css">
+<link rel="stylesheet" href="../../src/ui/Button.css">
+<link rel="stylesheet" href="../../src/ui/Segmented.css">
+<link rel="stylesheet" href="../../src/ui/Sheet.css">
+<link rel="stylesheet" href="../../src/shell/AppShell.css">
+<link rel="stylesheet" href="../../src/shell/RoomBar.css">
+<link rel="stylesheet" href="../../src/shell/Settings.css">
+<link rel="stylesheet" href="../../src/styles/worlds.css">
+<link rel="stylesheet" href="../../src/styles/regions.css">
+<link rel="stylesheet" href="../../src/styles/noir.css">
+<link rel="stylesheet" href="../../src/styles/neomorphism.css">
+<link rel="stylesheet" href="../../src/styles/desktops.css">
+<link rel="stylesheet" href="../../src/styles/glass-gate.css">
+<link rel="stylesheet" href="../../src/styles/miami-retro.css">
+<link rel="stylesheet" href="../form-builder-2412/kit.css">
+<link rel="stylesheet" href="level.css">
+<link rel="stylesheet" href="grid.css">
+<style>
+/* the table takes the width; the numbers and the list of things to try stand beside it */
+.v-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; --g-max: max(300px, calc(100dvh - 348px)); }
+.v-main { min-width: 0; padding: 18px 20px 20px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: var(--fine), var(--sh-1); }
+.v-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; } .v-head p { color: var(--c-ink-2); }
+.v-head .e-adds { flex-wrap: nowrap; gap: 8px; } .v-main .ui-btn { min-height: 44px; font-size: var(--fs-body); } .v-main .v-head .ui-btn { padding: 0 16px; }
+.v-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; } .v-tools .f-in { flex: 1; max-width: 320px; min-height: 44px; margin-left: 8px; } .v-gap { flex: 1; } .v-tools .v-bad { color: var(--c-danger); padding: 0 12px; } .v-tools .v-only[aria-pressed=true] { background: var(--c-ink); color: var(--c-bg); }
+.v-touch { display: none; } @media (pointer: coarse) { .v-touch { display: inline-flex; } .v-touch[aria-pressed=true] { background: var(--c-accent); color: var(--c-on-accent); } }
+.v-foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 20px; margin-top: 12px; } .v-status { color: var(--c-ink-2); font-size: var(--fs-small); min-height: 1.4em; } .v-foot .ui-btn { padding: 0 16px; }
+.v-tot { text-align: right; } .v-tot span { display: block; color: var(--c-ink-2); font-size: var(--fs-small); } .v-tot b { font-size: var(--fs-display); font-family: var(--font-title); line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.v-side { display: grid; gap: 24px; } .v-side h2 { margin-bottom: 10px; font-size: var(--fs-title); } .v-side header { display: flex; align-items: center; justify-content: space-between; } .v-side header h2 { margin: 0; } .v-side .ui-btn { min-height: 44px; font-size: var(--fs-body); }
+.v-side section { padding: 14px 16px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line-2); }
+.v-side .m-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 6px; }
+.v-side .ui-seg-btn { padding: 0 4px; font-variant-numeric: tabular-nums; } .v-ms { margin: 8px 0 10px; color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); } .v-side .ui-btn--soft { width: 100%; }
+.v-try { list-style: none; } .v-try li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 10px; padding: 7px 0; } .v-try i { display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c-ink-2); } .v-try i .ui-icon { width: 16px; height: 16px; display: none; } .v-try .ok i { background: var(--c-accent); color: var(--c-on-accent); box-shadow: none; } .v-try .ok i .ui-icon { display: block; } .v-try small { display: block; color: var(--c-ink-2); font-size: var(--fs-small); line-height: 1.4; }
+.v-keys { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; padding: 4px 8px; } .v-keys dt { font-weight: var(--fw-bold); white-space: nowrap; } .v-keys dd { color: var(--c-ink-2); }
+@media (max-width: 1099px) { .v-wrap { grid-template-columns: minmax(0, 1fr); --g-max: 60dvh; } }
+@media (max-width: 899px) { .v-main { padding: 14px 10px; } .v-head { display: block; } .v-head .e-adds { margin-top: 10px; } .v-head .e-adds .ui-btn { flex: 1; padding: 0 8px; } .v-tools { flex-wrap: wrap; } .v-tools .f-in { order: 5; flex: 1 0 100%; max-width: none; margin: 0; } .v-foot { grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; } .v-foot .v-status { grid-column: 1 / -1; grid-row: 1; } .v-tot b { font-size: calc(var(--fs-h2) * .82); } .v-wrap { --g-max: 52dvh; } .v-keysbtn { display: none; } }
+</style>
+</head>
+<body><div id="root"></div>
+<script src="../form-builder-2412/icons.js"></script><script src="../form-builder-2412/kit.js"></script><script src="grid.js"></script><script src="level.js"></script>
+<script>
+const KEEP = 'form-levels-grid', TRY = [
+  ['clip', 'Chép và dán', 'Chép nhiều ô trong Excel, Ctrl+V vào đây, và ngược lại'], ['select', 'Chọn ô', 'Kéo một vùng, hoặc chọn cả hàng ở số dòng, cả cột ở tiêu đề'], ['keys', 'Chỉ dùng phím', 'Tab, Enter, mũi tên, Shift, Ctrl+A'], ['edit', 'Sửa một ô', 'Nhấp đúp, gõ thẳng, hoặc F2'],
+  ['bulk', 'Sửa nhiều ô một lần', 'Chọn vùng, gõ giá trị, Ctrl+Enter'], ['fill', 'Kéo để điền', 'Kéo chấm vuông ở góc ô, hoặc Ctrl+D'], ['undo', 'Hoàn tác', 'Ctrl+Z, làm lại bằng Ctrl+Y'], ['valid', 'Báo lỗi', 'Gõ chữ vào ô số lượng'], ['calc', 'Tự tính', 'Đổi số lượng, thành tiền và tổng đổi theo'],
+  ['rows', 'Thêm, xóa, nhân bản dòng', 'Dấu ba chấm cuối dòng, hoặc chuột phải'], ['data', 'Sắp xếp, lọc, tìm', 'Mũi tên ở tiêu đề cột, hoặc ô tìm'], ['perf', 'Bảng rất dài', 'Chọn 10.000 dòng rồi cuộn'], ['recover', 'Dán sai rồi cứu', 'Dán dòng có lỗi, sửa hoặc hoàn tác; tải lại trang vẫn còn'],
+]
+const done = new Set(), used = k => { if (done.has(k)) return; done.add(k); $(`[data-try="${k}"]`)?.classList.add('ok'); const n = $('.v-count'); if (n) n.textContent = `${done.size} trên ${TRY.length}` }
+let size = 4, ms = '', saveT, dirty = false
+const G = gridMenus(new Grid({ cols: MATERIALS, rows: FOUR, label: 'Danh sách vật tư', use: used, changed: () => paint(), typed: n => { M.cells += n; dirty = true; hit() }, status: t => { const e = $('.v-status'); if (e) e.textContent = t || hint() }, find: () => $('#find').focus() }))
+const hint = () => G.view.length < G.rows.length ? `Đang hiện ${money(G.view.length)} trên ${money(G.rows.length)} dòng` : innerWidth < 900 ? 'Chạm hai lần để sửa ô' : 'Gõ thẳng vào ô, Enter xuống dòng, Tab sang ô bên'
+function paint() {
+  if (!$('.v-main') || !window.G_) return
+  M.errs = G.bads; showM(); $('.v-n').textContent = `${money(G.filled)} dòng dữ liệu, sửa thẳng trong ô`; $('.v-tot b').textContent = `${money(G.sum)} ₫`
+  $('[data-do=undo]').disabled = !G.past.length; $('[data-do=redo]').disabled = !G.next.length
+  const b = $('.v-bad'), o = $('.v-only'); b.hidden = !G.bads; b.lastChild.textContent = `${money(G.bads)} ô lỗi`; b.setAttribute('aria-label', `${G.bads} ô lỗi. Tới ô tiếp theo`); o.hidden = !G.bads && !G.bad; o.setAttribute('aria-pressed', G.bad)
+  $('.v-tot b').style.fontSize = G.sum >= 1e10 ? 'var(--fs-h2)' : ''
+  $$('[data-do=size]').forEach(e => e.setAttribute('aria-pressed', !dirty && +e.dataset.arg === size))
+  if (dirty) { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEEP, JSON.stringify(G.rows.map(r => MATERIALS.filter(c => !c.calc).map(c => r[c.k])))) } catch { /* no room: the table still works, it is only not kept */ } }, 500) }
+}
+const icb = (d, ic, l, more = '') => `<button type="button" class="ui-icon-btn ui-icon-btn--md ui-icon-btn--plain" data-do="${d}" aria-label="${l}" title="${l}" ${more}>${icon(ic)}</button>`
+const VARIANT = { top: levelTop(3), bar: () => '',
+  edit: () => `<div class="v-wrap"><div class="v-main"><div class="v-head"><div><h1 class="ui-h1" data-claim="table">Danh sách vật tư</h1><p class="v-n"></p></div><div class="e-adds"><button class="ui-btn ui-btn--soft" data-do="pasteall">${icon('paste')}Dán từ Excel</button><button class="ui-btn ui-btn--solid" data-do="copyall">${icon('copy')}Copy Excel</button></div></div>
+    <div class="v-tools">${icb('undo', 'undo', 'Hoàn tác (Ctrl+Z)')}${icb('redo', 'redo', 'Làm lại (Ctrl+Y)')}<button class="ui-btn ui-btn--soft v-touch" data-do="ext" aria-pressed="${!!G.ext}">Chọn vùng</button><input class="f-in" id="find" type="search" placeholder="Tìm trong bảng" aria-label="Tìm trong bảng" value="${esc(G.q)}"><span class="v-gap"></span><button class="ui-btn ui-btn--ghost v-bad" data-do="bads" hidden>${icon('x-circle')}<span></span></button><button class="ui-btn ui-btn--soft v-only" data-do="only" aria-pressed="false" hidden>Chỉ dòng lỗi</button><span class="v-keysbtn">${icb('sheet', 'keys', 'Phím tắt', 'data-arg="keys"')}</span></div>
+    <div id="slot" data-ev="table"></div>
+    <div class="v-foot"><button class="ui-btn ui-btn--soft" data-do="addrow">${icon('plus')}Thêm dòng</button><p class="v-status" role="status"></p><p class="v-tot"><span>Tổng giá trị</span><b></b></p></div></div>
+    <aside class="v-side" data-nocount><section data-ev="num"><header><h2 data-claim="num">Lần nhập này</h2><button class="ui-btn ui-btn--ghost" data-do="again0">Đo lại</button></header>${figures(['cells', 'time', 'speed', 'mouse', 'keys', 'errs'])}</section>
+    <section><h2>Thử với bảng dài</h2><div class="ui-seg" role="group" aria-label="Số dòng">${[4, 100, 1000, 10000].map(n => `<button class="ui-seg-btn" data-do="size" data-arg="${n}" aria-pressed="${n === size}"><span>${money(n)}</span></button>`).join('')}</div><p class="v-ms">${ms || 'Số trên nút là số dòng dữ liệu mẫu.'}</p><button class="ui-btn ui-btn--soft" data-do="sample">Dán thử 100 dòng, có 3 ô sai</button></section>
+    <section data-ev="try"><header><h2 data-claim="try">Nên thử</h2><span class="v-count">${done.size} trên ${TRY.length}</span></header><ol class="v-try">${TRY.map(([k, t, h]) => `<li data-try="${k}" class="${done.has(k) ? 'ok' : ''}"><i>${icon('check')}</i><div><b>${t}</b><small>${h}</small></div></li>`).join('')}</ol></section></aside></div>`,
+  after() { window.G_ = G; const t = G.top ?? 0; $('#slot').append(G.el); G.size(); G.box.scrollTop = t; G.leave = () => $('[data-do=addrow]').focus(); paint(); G.info() },
+  do: { undo: () => { G.undo(); $('.toast')?.remove(); G.grab() }, redo: () => { G.redo(); G.grab() }, addrow: () => { G.append(); G.grab() }, bads: () => G.toBad(), only: () => { G.bad = !G.bad; G.refilter(); used('data') }, ext: () => { G.ext = !G.ext; $('.v-touch').setAttribute('aria-pressed', G.ext) },
+    copyall: async () => { const m = G.whole(), ok = await toClip(m); toast(ok ? `Đã chép ${money(m.length - 1)} dòng, dán được vào Excel` : 'Trình duyệt chưa cho chép. Ctrl+A rồi Ctrl+C trong bảng vẫn được'); if (ok) used('clip') },
+    pasteall: async () => { let t; try { t = await navigator.clipboard.readText() } catch { toast('Trình duyệt chưa cho đọc bộ nhớ tạm. Ctrl+V trong bảng vẫn dán được'); G.grab(); return } if (!t.trim()) { toast('Bộ nhớ tạm đang trống'); return } G.paste(t); G.grab() },
+    size: n => { size = +n; const t = performance.now(); G.load(size === 4 ? FOUR : many(size)); G.el.offsetHeight; const a = performance.now() - t; let s = 0; const k = 12; for (let i = 1; i <= k; i++) { G.box.scrollTop = G.canvas.offsetHeight * i / (k + 1); const u = performance.now(); G.draw(true); G.body.offsetHeight; s += performance.now() - u } G.box.scrollTop = 0; const r = G.rows[0], u = performance.now(); G.check(); const c = performance.now() - u; ms = `${money(size)} dòng: mở trong ${NF_(a, 0)} ms, vẽ lại khi cuộn ${NF_(s / k)} ms, tính lại tổng ${NF_(c)} ms.`; if (size >= 1000) used('perf'); dirty = false; localStorage.removeItem(KEEP); DO.again0(); render() },
+    sample: () => { const m = many(100).map((r, i) => ({ ...r, code: 'VT-' + (900 + i), sum: r.qty * r.price })); m[6].qty = 'hai'; m[41].unit = 'Gói'; m[77].code = m[76].code; const last = G.rows.findLastIndex(r => !G.empty(r)); if (last + 1 >= G.rows.length) G.append(); G.go(last + 1, 0); G.paste(Grid.text([MATERIALS.map(c => c.t), ...m.map(r => MATERIALS.map(c => typeof r[c.k] === 'number' ? money(r[c.k]) : r[c.k]))])); G.grab() } },
+}
+SHEETS.keys = () => `<div class="ui-sheet" role="dialog" aria-modal="true" aria-label="Phím tắt"><h2 class="app-sheet-title">Phím tắt trong bảng</h2><dl class="v-keys">${[['Enter, Tab', 'Xuống dòng, sang ô bên. Thêm Shift thì đi ngược'], ['F2, nhấp đúp', 'Sửa chữ đang có trong ô'], ['Esc', 'Bỏ chữ đang gõ. Bấm lần nữa để rời bảng'], ['Delete', 'Xóa trắng các ô đang chọn'], ['Shift + mũi tên', 'Chọn thêm ô'], ['Ctrl + mũi tên', 'Tới cuối khối dữ liệu'], ['Ctrl+A', 'Chọn cả bảng'], ['Shift+Space', 'Chọn cả dòng'], ['Ctrl+C, X, V', 'Chép, cắt, dán'], ['Ctrl+Enter', 'Điền chữ vừa gõ vào mọi ô đang chọn'], ['Ctrl+D', 'Chép ô trên cùng xuống'], ['Ctrl+Z, Ctrl+Y', 'Hoàn tác, làm lại'], ['Ctrl+F', 'Tìm trong bảng']].map(([k, t]) => `<dt>${k}</dt><dd>${t}</dd>`).join('')}</dl><button class="ui-sheet-cancel" data-do="close">Đóng</button></div>`
+let ft; document.addEventListener('input', e => { if (e.target.id !== 'find') return; clearTimeout(ft); ft = setTimeout(() => { G.q = e.target.value; G.refilter(); if (G.q) used('data') }, G.rows.length > 2000 ? 160 : 40) })
+document.addEventListener('keydown', e => { if (e.target.id === 'find' && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); if (e.key === 'Escape') { e.target.value = ''; G.q = ''; G.refilter() } G.grab() } })
+/* what was typed here before comes back */
+try { const d = JSON.parse(localStorage.getItem(KEEP)); if (d?.length) { G.load(d.map(v => Object.fromEntries(MATERIALS.filter(c => !c.calc).map((c, i) => [c.k, v[i]])))); size = 0; used('recover'); setTimeout(() => toast('Đã mở lại bảng đang làm dở'), 300) } } catch { /* nothing kept */ }
+const clear0 = VARIANT.after; VARIANT.after = () => { clear0(); if (G.none) G.none.querySelector('button').onclick = () => { $('#find').value = ''; G.clearFilters() } }
+render()
+</script>
+</body>
+</html>

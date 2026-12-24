@@ -1,0 +1,173 @@
+{
+ "pass": true,
+ "variants": {
+  "1-o-nhap.html": {
+   "sha": "fa1b37b030bd43d1",
+   "laptop": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 5,
+    "evidence": 6,
+    "claimsFirst": 2,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 584,
+    "overflow": 0
+   },
+   "wide": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 5,
+    "evidence": 6,
+    "claimsFirst": 2,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 742,
+    "overflow": 0
+   },
+   "phone": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 5,
+    "evidence": 6,
+    "claimsFirst": 2,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 401,
+    "overflow": 0
+   }
+  },
+  "2-dang-ky.html": {
+   "sha": "6f5817689b4492f8",
+   "laptop": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 6,
+    "evidence": 6,
+    "claimsFirst": 6,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 12,
+    "overflow": 0
+   },
+   "wide": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 6,
+    "evidence": 6,
+    "claimsFirst": 6,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 12,
+    "overflow": 0
+   },
+   "phone": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 6,
+    "evidence": 6,
+    "claimsFirst": 6,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 12,
+    "overflow": 0
+   }
+  },
+  "3-yeu-cau-mua.html": {
+   "sha": "26ab0718fa018fe1",
+   "laptop": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 7,
+    "evidence": 7,
+    "claimsFirst": 7,
+    "evidenceFirst": 7,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 13,
+    "overflow": 0
+   },
+   "wide": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 7,
+    "evidence": 7,
+    "claimsFirst": 7,
+    "evidenceFirst": 7,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 13,
+    "overflow": 0
+   },
+   "phone": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 7,
+    "evidence": 7,
+    "claimsFirst": 6,
+    "evidenceFirst": 6,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 13,
+    "overflow": 0
+   }
+  },
+  "4-bang-nhap.html": {
+   "sha": "ed24133057f61154",
+   "laptop": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 3,
+    "evidence": 3,
+    "claimsFirst": 3,
+    "evidenceFirst": 2,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 29,
+    "overflow": 0
+   },
+   "wide": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 3,
+    "evidence": 3,
+    "claimsFirst": 3,
+    "evidenceFirst": 2,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 29,
+    "overflow": 0
+   },
+   "phone": {
+    "visuals": 0,
+    "visualsFirst": 0,
+    "visualGap": null,
+    "claims": 3,
+    "evidence": 3,
+    "claimsFirst": 2,
+    "evidenceFirst": 1,
+    "hidden": 0,
+    "screens": 1,
+    "gap": 64,
+    "overflow": 0
+   }
+  }
+ }
+}

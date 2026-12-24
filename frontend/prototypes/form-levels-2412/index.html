@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bốn cấp nhập liệu</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css"><link rel="stylesheet" href="../../src/styles/base.css"><link rel="stylesheet" href="../../src/ui/Button.css"><link rel="stylesheet" href="../../src/styles/worlds.css">
+<style>
+body { overflow: auto; font-size: 17px; line-height: 1.5; } main { width: min(1240px, 100%); margin: 0 auto; padding: 32px 20px 48px; }
+h1 { margin-bottom: 6px; } main > p { color: var(--c-ink-2); margin-bottom: 26px; }
+ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } li { display: flex; flex-direction: column; border-radius: var(--r-l); overflow: hidden; background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line-2); }
+img { display: block; width: 100%; aspect-ratio: 1366 / 900; } div { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 18px; } div p { flex: 1; color: var(--c-ink-2); } .ui-btn { align-self: flex-start; margin-top: 8px; }
+@media (max-width: 899px) { ul { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body><main>
+<h1 class="ui-h1">Bốn cấp nhập liệu</h1>
+<p>Bấm và gõ được thật. Số đo ở mỗi trang là số của chính lần thử đó.</p>
+<ul>
+<li><img src="shots/1.png" alt="Màn hình Ô nhập"><div><h2 class="ui-h2">1. Ô nhập</h2><p>19 loại ô, mỗi loại có lúc trống, đã điền, báo lỗi và khóa.</p><a class="ui-btn ui-btn--solid" href="1-o-nhap.html">Mở cấp 1</a></div></li>
+<li><img src="shots/2.png" alt="Màn hình Đăng ký du lịch"><div><h2 class="ui-h2">2. Đăng ký du lịch</h2><p>Form bốn bước. Câu hỏi hiện thêm theo câu trả lời, báo lỗi ngay tại ô.</p><a class="ui-btn ui-btn--solid" href="2-dang-ky.html">Mở cấp 2</a></div></li>
+<li><img src="shots/3.png" alt="Màn hình Yêu cầu mua"><div><h2 class="ui-h2">3. Yêu cầu mua</h2><p>Một yêu cầu đi qua người lập, quản lý, giám đốc. Trả lại phải ghi lý do.</p><a class="ui-btn ui-btn--solid" href="3-yeu-cau-mua.html">Mở cấp 3</a></div></li>
+<li><img src="shots/4.png" alt="Màn hình Bảng nhập"><div><h2 class="ui-h2">4. Bảng nhập</h2><p>Bảng như Excel: dán từ Excel, kéo điền, hoàn tác, chạy với 10.000 dòng.</p><a class="ui-btn ui-btn--solid" href="4-bang-nhap.html">Mở cấp 4</a></div></li>
+</ul></main></body></html>

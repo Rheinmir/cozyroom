@@ -1,0 +1,41 @@
+/* The table for many rows. Every colour comes from the app's theme. */
+.g { position: relative; min-width: 0; }
+.g-box { overflow: auto; overscroll-behavior: contain; max-height: var(--g-max, 460px); border-radius: var(--r-m); background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line-2); border: 1px solid var(--c-line-2); }
+.g-canvas { position: relative; min-height: 84px; font-size: var(--fs-body); user-select: none; -webkit-user-select: none; cursor: cell; }
+.g-head, .g-r { display: grid; grid-template-columns: var(--cols); }
+.g-head { position: sticky; top: 0; z-index: 5; height: var(--hh); background: var(--c-surface-3); color: var(--c-ink); font-weight: var(--fw-bold); }
+.g-head i { background: var(--c-surface-3); }
+.g-th { display: flex; align-items: center; min-width: 0; padding-left: 12px; border-right: 1px solid var(--c-line-2); }
+.g-th span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .g-th.n span { text-align: right; }
+.g-th.on, .g-no.on { box-shadow: inset 0 -3px 0 0 var(--c-accent); } .g-no.on { box-shadow: inset -3px 0 0 0 var(--c-accent); }
+.g-fx { flex: none; display: grid; place-items: center; width: 34px; height: 44px; border: 0; background: none; color: var(--c-ink-2); cursor: pointer; } .g-fx .ui-icon { width: 18px; height: 18px; }
+.g-th.filtered .g-fx { color: var(--c-on-accent); background: var(--c-accent); }
+.g-rows { position: absolute; inset: var(--hh) 0 auto; }
+.g-r { position: absolute; inset: 0 0 auto; height: var(--rh); }
+.g-c, .g-no { height: var(--rh); border-right: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line-2); line-height: calc(var(--rh) - 1px); }
+.g-c { min-width: 0; padding: 0 12px; background: var(--c-surface-1); } .g-c span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-c.n { text-align: right; font-variant-numeric: tabular-nums lining-nums; } .g-c.calc { background: var(--c-surface-2); font-weight: var(--fw-semibold); }
+.g-c.bad { background: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface-1)); box-shadow: inset 0 0 0 1.5px var(--c-danger); }
+.g-no { position: sticky; left: 0; z-index: 3; display: grid; place-items: center; border-top: 0; border-left: 0; background: var(--c-surface-3); color: var(--c-ink); font: inherit; font-size: var(--fs-small); font-variant-numeric: tabular-nums; cursor: default; }
+.g-no.bad { color: var(--c-on-danger); background: var(--c-danger); font-weight: var(--fw-bold); } .g-all { height: var(--hh); cursor: pointer; }
+.g-more { display: grid; place-items: center; border: 0; border-bottom: 1px solid var(--c-line-2); background: var(--c-surface-1); color: var(--c-ink-2); cursor: pointer; } .g-more .ui-icon { width: 20px; height: 20px; }
+@media (hover: hover) { .g-more:hover, .g-fx:hover { color: var(--c-ink); background: var(--c-surface-2); } }
+/* selection: one box over the block, one round the active cell, a dashed one round what was copied */
+.g-sel, .g-act, .g-copied, .g-fill, .g-in, .g-tip { position: absolute; left: 0; top: 0; }
+.g-sel, .g-act, .g-copied, .g-fill { z-index: 2; pointer-events: none; }
+.g-sel { background: color-mix(in srgb, var(--c-accent) 20%, transparent); box-shadow: inset 0 0 0 1.5px var(--c-accent); }
+.g-act { box-shadow: inset 0 0 0 2px var(--c-ink-2); } .g-act.live { box-shadow: inset 0 0 0 2.5px var(--c-accent); }
+.g-copied { border: 2px dashed var(--c-ink); } .g-fill { border: 2px dashed var(--c-accent); }
+.g-grip { position: absolute; right: -6px; bottom: -6px; width: 13px; height: 13px; border: 2px solid var(--c-surface-1); background: var(--c-accent); cursor: crosshair; pointer-events: auto; touch-action: none; } .g-grip::after { content: ""; position: absolute; inset: -6px; }
+.g-in { z-index: 4; padding: 0 12px; border: 0; background: transparent; color: transparent; caret-color: transparent; font: inherit; font-variant-numeric: tabular-nums lining-nums; opacity: 0; pointer-events: none; outline: none; }
+.g-in.on { opacity: 1; pointer-events: auto; background: var(--c-surface-1); color: var(--c-ink); caret-color: var(--c-ink); box-shadow: inset 0 0 0 2.5px var(--c-accent), var(--sh-2); user-select: text; -webkit-user-select: text; cursor: text; }
+.g-tip { z-index: 4; max-width: 260px; padding: 5px 10px; border-radius: var(--r-s); background: var(--c-danger); color: var(--c-on-danger); font-size: var(--fs-small); font-weight: var(--fw-semibold); line-height: 1.35; pointer-events: none; }
+.g-none { padding: 28px 16px; text-align: center; } .g-none p { margin-bottom: 12px; color: var(--c-ink-2); }
+.g-sug { position: fixed; z-index: 90; min-width: 200px; max-width: 320px; padding: 4px; border-radius: var(--r-m); background: var(--c-surface-1); box-shadow: 0 0 0 1px var(--c-line-3), var(--sh-2); }
+.g-sug button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: var(--r-s); background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-body); text-align: left; cursor: pointer; } .g-sug b { white-space: nowrap; } .g-sug span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-ink-2); }
+.g-sug button[aria-selected=true], .g-sug button:hover { background: var(--c-surface-3); }
+.g-pop h2 { padding: 4px 12px 6px; font-size: var(--fs-title); } .g-pop .ui-menu-item { min-height: 48px; } .g-pop .f-in { margin: 6px 0; }
+.g-opts { max-height: 230px; overflow-y: auto; overscroll-behavior: contain; } .g-opt { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; cursor: pointer; } .g-opt input { flex: none; width: 20px; height: 20px; accent-color: var(--c-accent); } .g-opt span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .g-opt b { color: var(--c-ink-2); font-weight: var(--fw-semibold); font-size: var(--fs-small); }
+.g-popend { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; } .g-popend .ui-btn { min-height: 44px; font-size: var(--fs-body); }
+@media (min-width: 900px) { .g-pop.ui-sheet { position: fixed; width: 290px; max-width: none; transform: none; animation: none; padding: 8px; } }
+@media (max-width: 899px) { .g-fx { width: 44px; } .g-th { padding-left: 10px; } }

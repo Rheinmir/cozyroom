@@ -13,7 +13,7 @@ const TYPES = {
 }
 const GROUPS = [['Nhập chữ và số', ['short', 'long', 'email', 'phone', 'number', 'link']], ['Lựa chọn', ['one', 'many', 'drop', 'yesno', 'grid1', 'gridn']], ['Chấm điểm và thời gian', ['scale', 'stars', 'date', 'time', 'datetime']], ['Gửi kèm', ['file', 'sign']], ['Trình bày', ['section', 'text', 'image', 'break']]]
 const LAYOUT = new Set(['section', 'text', 'image', 'break']), CHOICE = new Set(['one', 'many', 'drop']), GRID = new Set(['grid1', 'gridn'])
-const THEMES = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'gta5', 'mediterranean', 'european', 'asian', 'american', 'african', 'microsoft', 'macos', 'gnome', 'liquidglass', 'goldengate', 'noir']
+const THEMES = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'gta5', 'mediterranean', 'european', 'asian', 'american', 'african', 'microsoft', 'macos', 'gnome', 'liquidglass', 'goldengate', 'miami', 'retro', 'noir']
 const themeName = t => ({ gta5: 'GTA 5', macos: 'macOS', gnome: 'GNOME', liquidglass: 'Liquid Glass', goldengate: 'Golden Gate' })[t] ?? t[0].toUpperCase() + t.slice(1)
 
 let n = 0
@@ -145,7 +145,7 @@ const SHEETS = {
 }
 function render() {
   const keep = $$('[data-keep]').map(e => [e.dataset.keep, e.scrollTop, e.scrollLeft]), main = $('.app-main')?.scrollTop, f = document.activeElement?.id, caret = document.activeElement?.selectionStart
-  $('#root').innerHTML = `<div class="app-shell" data-home data-mode="${S.mode}">${S.mode === 'view' && S.full ? '' : top_()}<main class="app-main"><div class="fb">${bar()}${S.mode === 'edit' ? VARIANT.edit() : S.mode === 'print' ? printView() : S.sent ? `<div class="f-sheet dlg"><b class="crest hub-crest"></b>${thanks()}</div>` : `<form class="v-form" novalidate>${VARIANT.view()}</form>`}</div></main></div>${S.sheet ? `<div class="ui-scrim" data-do="close"></div>${SHEETS[S.sheet]()}` : ''}`
+  $('#root').innerHTML = `<div class="app-shell" data-home data-mode="${S.mode}">${S.mode === 'view' && S.full ? '' : (VARIANT.top ?? top_)()}<main class="app-main"><div class="fb">${(VARIANT.bar ?? bar)()}${S.mode === 'edit' ? VARIANT.edit() : S.mode === 'print' ? printView() : S.sent ? `<div class="f-sheet dlg"><b class="crest hub-crest"></b>${thanks()}</div>` : `<form class="v-form" novalidate>${VARIANT.view()}</form>`}</div></main></div>${S.sheet ? `<div class="ui-scrim" data-do="close"></div>${SHEETS[S.sheet]()}` : ''}`
   if (main) $('.app-main').scrollTop = main
   keep.forEach(([k, t, l]) => { const e = $(`[data-keep="${k}"]`); if (e) { e.scrollTop = t; e.scrollLeft = l } })
   if (f && document.getElementById(f)) { const e = document.getElementById(f); e.focus({ preventScroll: true }); try { e.setSelectionRange(caret, caret) } catch { /* not a text field */ } }

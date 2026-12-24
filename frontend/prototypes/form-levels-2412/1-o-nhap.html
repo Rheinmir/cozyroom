@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Ô nhập</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/base.css">
+<link rel="stylesheet" href="../../src/ui/Button.css">
+<link rel="stylesheet" href="../../src/ui/Segmented.css">
+<link rel="stylesheet" href="../../src/ui/Sheet.css">
+<link rel="stylesheet" href="../../src/shell/AppShell.css">
+<link rel="stylesheet" href="../../src/shell/RoomBar.css">
+<link rel="stylesheet" href="../../src/shell/Settings.css">
+<link rel="stylesheet" href="../../src/styles/worlds.css">
+<link rel="stylesheet" href="../../src/styles/regions.css">
+<link rel="stylesheet" href="../../src/styles/noir.css">
+<link rel="stylesheet" href="../../src/styles/neomorphism.css">
+<link rel="stylesheet" href="../../src/styles/desktops.css">
+<link rel="stylesheet" href="../../src/styles/glass-gate.css">
+<link rel="stylesheet" href="../../src/styles/miami-retro.css">
+<link rel="stylesheet" href="../form-builder-2412/kit.css">
+<link rel="stylesheet" href="level.css">
+<style>
+/* every kind of field: try it on the left sheet, its other states beside it */
+.c-wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
+.c-list { position: sticky; top: 0; margin-top: 16px; padding: 14px 12px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: var(--fine), var(--sh-1); } .c-list .k-group > div { grid-template-columns: 1fr; gap: 2px; } .c-list .k-item { min-height: 38px; background: none; } .c-list .k-item[aria-current] { background: var(--c-accent); color: var(--c-on-accent); } .c-list .k-item[aria-current] .ui-icon { color: inherit; } .c-list .k-group h3 { margin: 10px 0 2px; } .c-list .k-group:first-child h3 { margin-top: 0; }
+.c-pick { display: none; }
+.c-main .f-sheet { width: 100%; margin-top: 8px; } .c-when { margin: 4px 0 22px; color: var(--c-ink-2); font-size: var(--fs-title); }
+.c-two { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 36px; align-items: start; } .c-two h2 { margin-bottom: 12px; font-size: var(--fs-title); } .c-live .ui-btn { margin-top: 18px; }
+.c-states { display: grid; gap: 20px; padding-left: 32px; border-left: 1px solid var(--c-line-2); } .c-states .f-title { display: none; } .c-states .f-q > [data-ev] { margin-top: 0; } .c-states figcaption { margin-bottom: 8px; color: var(--c-ink-2); font-size: var(--fs-small); font-weight: var(--fw-semibold); }
+.c-states [data-off] { opacity: .62; }
+@media (max-width: 899px) { .c-wrap, .c-two { grid-template-columns: minmax(0, 1fr); gap: 20px; } .c-list { display: none; } .c-pick { display: block; } .c-states { padding: 20px 0 0; border: 0; border-top: 1px solid var(--c-line-2); } }
+</style>
+</head>
+<body><div id="root"></div>
+<script src="../form-builder-2412/icons.js"></script><script src="../form-builder-2412/kit.js"></script><script src="level.js"></script>
+<script>
+const WHY = {
+  short: ['Tên của bạn', 'Câu trả lời vài chữ: tên, địa chỉ, tên món.', 'Nguyễn Lan', '', 'Điền câu này rồi mới đi tiếp được.'],
+  long: ['Bạn cần gì thêm?', 'Lời kể dài. Khung tự cao lên theo chữ, không phải cuộn trong ô.', 'Cho mình một bàn gần cửa sổ, có ghế cho em bé.', '', 'Điền câu này rồi mới đi tiếp được.'],
+  email: ['Email nhận vé', 'Điện thoại hiện sẵn phím @, trình duyệt tự gợi email cũ.', 'lan@vidu.vn', 'lan@vidu', 'Email cần có dạng ten@vidu.vn.'],
+  phone: ['Số điện thoại', 'Điện thoại hiện bàn phím số. Gõ có dấu cách hay không đều nhận.', '0912 345 678', '0912', 'Số điện thoại có 10 hoặc 11 số, bắt đầu bằng 0.'],
+  number: ['Mấy người đi?', 'Số nhỏ, hay đổi lên xuống một hai đơn vị.', 4, 14, 'Nhiều nhất là 10.'],
+  link: ['Link bài viết', 'Nhận một địa chỉ web.', 'https://vidu.vn/bai-viet', 'vidu', 'Link cần bắt đầu bằng https://'],
+  one: ['Bạn đi được ngày nào?', 'Từ hai tới sáu lựa chọn, thấy hết cùng lúc.', 1, null, 'Chọn một câu trả lời.'],
+  many: ['Bạn ăn được món nào?', 'Được chọn nhiều. Ô vuông để phân biệt với chọn một.', [0, 2], null, 'Chọn một câu trả lời.'],
+  drop: ['Bạn ở tỉnh nào?', 'Nhiều hơn sáu lựa chọn, người điền đã biết sẵn đáp án.', 'Đà Nẵng', null, 'Chọn một câu trả lời.'],
+  yesno: ['Cần chỗ đậu xe không?', 'Câu hỏi chỉ có hai đáp án.', 1, null, 'Chọn một câu trả lời.'],
+  grid1: ['Ăn cay tới đâu?', 'Nhiều dòng cùng một thang trả lời.', 1, null, 'Mỗi dòng chọn một ô.'],
+  gridn: ['Bạn rảnh buổi nào?', 'Nhiều dòng, mỗi dòng chọn được nhiều cột.', 1, null, 'Chọn ít nhất một ô.'],
+  scale: ['Bạn thích chuyến này tới mức nào?', 'Đo mức độ, hai đầu có chữ để hiểu cùng một nghĩa.', 4, null, 'Chọn một câu trả lời.'],
+  stars: ['Bữa ăn được mấy sao?', 'Chấm nhanh, ai cũng quen.', 4, null, 'Chọn một câu trả lời.'],
+  date: ['Ngày đi', 'Mở lịch của máy, không phải gõ.', '2027-02-10', null, 'Điền câu này rồi mới đi tiếp được.'],
+  time: ['Mấy giờ tới?', 'Mở đồng hồ của máy.', '18:30', null, 'Điền câu này rồi mới đi tiếp được.'],
+  datetime: ['Hẹn lúc nào?', 'Ngày và giờ trong một lần chọn.', '2027-02-10T18:30', null, 'Điền câu này rồi mới đi tiếp được.'],
+  file: ['Ảnh giấy tờ', 'Kéo tệp vào hoặc chọn từ máy. Trên điện thoại chụp được luôn.', 'cccd-mat-truoc.jpg', null, 'Chọn một tệp rồi mới đi tiếp được.'],
+  sign: ['Ký nhận', 'Ký bằng ngón tay, bút hoặc chuột.', 1, null, 'Ký vào khung rồi mới đi tiếp được.'],
+}
+const MORE = { one: { opts: ['Thứ sáu', 'Thứ bảy', 'Chủ nhật'] }, many: { opts: ['Lẩu', 'Đồ nướng', 'Món chay'] }, drop: { opts: ['An Giang', 'Cần Thơ', 'Đà Nẵng', 'Hà Nội', 'Huế', 'Lâm Đồng', 'Quảng Ninh', 'TP. Hồ Chí Minh'] }, grid1: { rows: ['Lẩu', 'Nước chấm'], cols: ['Không', 'Vừa', 'Cay'] }, gridn: { rows: ['Thứ bảy', 'Chủ nhật'], cols: ['Sáng', 'Chiều', 'Tối'] }, scale: { max: 5, lo: 'Không thích', hi: 'Rất thích' }, number: { min: 0, maxv: 10 } }
+const TRY = Object.keys(WHY)
+const mk = (t, need) => { const x = make(t, { title: WHY[t][0], ...MORE[t] }); x.need = need; return x }
+let cur = 'short', LIVE, OK, NO, OFF
+const pickT = t => { cur = t; LIVE = mk(t, true); OK = mk(t); NO = mk(t); OFF = mk(t) }
+pickT(TRY.includes(new URLSearchParams(location.search).get('t')) ? new URLSearchParams(location.search).get('t') : 'short')
+ALLQ = () => [LIVE]
+function setV(x, v) {
+  const el = $(`#v-${x.id}`); if (v === '' || v == null || !el) return
+  if (x.type === 'sign') { const c = $('canvas', el), g = c.getContext('2d'); g.beginPath(); g.moveTo(40, 80); for (const [a, b, d, e] of [[60, 20, 80, 70], [95, 100, 110, 60], [130, 20, 150, 75], [190, 90, 230, 50]]) g.quadraticCurveTo(a, b, d, e); g.stroke(); return }
+  if (x.type === 'file') { $('[data-file]', el).textContent = v; $('b', el).textContent = 'Đổi tệp'; return }
+  if (GRID.has(x.type)) { $$('tbody tr', el).forEach((r, i) => { const b = $$('input', r); b[(v + i) % b.length].checked = true }); return }
+  const i = $$('input,select,textarea', el); if (/radio|checkbox/.test(i[0].type)) i.forEach(b => { b.checked = [v].flat().map(String).includes(b.value) }); else i[0].value = v
+}
+const list = () => GROUPS.map(([g, l]) => [g, l.filter(t => TRY.includes(t))]).filter(x => x[1].length)
+const VARIANT = { top: levelTop(0), bar: () => '',
+  edit: () => `<div class="c-wrap"><nav class="c-list" aria-label="Các loại ô nhập" data-keep="list">${list().map(([g, l]) => `<section class="k-group"><h3>${g}</h3><div>${l.map(t => `<button type="button" class="k-item" data-do="pick" data-arg="${t}"${t === cur ? ' aria-current="true"' : ''}>${icon('t-' + t)}<span>${TYPES[t]}</span></button>`).join('')}</div></section>`).join('')}</nav>
+    <div class="c-main"><label class="c-pick e-l"><span>Loại ô</span><div class="f-sel"><select class="f-in" id="pick-t">${list().map(([g, l]) => `<optgroup label="${g}">${l.map(t => `<option value="${t}"${t === cur ? ' selected' : ''}>${TYPES[t]}</option>`).join('')}</optgroup>`).join('')}</select>${icon('chevron-down')}</div></label>
+    <div class="f-sheet dlg"><b class="crest hub-crest"></b><h1 class="ui-h1" data-claim="type">${TYPES[cur]}</h1><p class="c-when">${WHY[cur][1]}</p>
+      <div class="c-two"><div class="c-live" data-ev="type"><h2>Thử ở đây</h2>${block(LIVE)}<button class="ui-btn ui-btn--solid" data-do="test">Kiểm tra câu này</button></div>
+      <div class="c-states" data-ev="type" data-nocount>${[['Đã điền', OK], ['Báo lỗi', NO], ['Khóa, chỉ xem', OFF]].map(([l, x]) => `<figure><figcaption>${l}</figcaption>${block(x)}</figure>`).join('')}</div></div></div>
+    ${strip(['time', 'mouse', 'keys', 'errs'])}</div></div>`,
+  after() {
+    const [, , ok, bad, msg] = WHY[cur]; putA($('.c-live')); setV(OK, ok); setV(NO, bad); setV(OFF, ok); $(`#v-${NO.id}`).classList.add('bad'); $(`#v-${NO.id} .f-err`).textContent = msg
+    $$('.c-states :is(input,select,textarea,button)').forEach(e => { e.disabled = true }); $(`#v-${OFF.id} [data-ev]`).dataset.off = ''; $$('.c-states canvas').forEach(c => { c.style.pointerEvents = 'none' })
+    $$('.c-states textarea').forEach(grow)
+  },
+  do: { pick: t => { pickT(t); M.errs = 0; DO.again0(); render(); $('.app-main').scrollTop = 0 }, test: () => { if (cur === 'sign' || GRID.has(cur)) { const need = cur !== 'sign' && $$('tbody tr', $(`#v-${LIVE.id}`)).some(r => !$('input:checked', r)) || (cur === 'sign' && !signed); mark(LIVE, need ? WHY[cur][4] : ''); M.errs = +need; showM(); if (!need) toast('Hợp lệ'); return } if (checkAll([LIVE])) toast('Hợp lệ') }, less: id => { $(`#a-${id}`).stepDown(); keepA($(`#a-${id}`)) }, more: id => { $(`#a-${id}`).stepUp(); keepA($(`#a-${id}`)) } },
+}
+let signed = false; document.addEventListener('pointermove', e => { if (e.buttons && e.target.matches?.('.c-live canvas')) signed = true })
+document.addEventListener('change', e => { if (e.target.id === 'pick-t') VARIANT.do.pick(e.target.value) })
+document.addEventListener('input', e => { if (e.target.matches('textarea.f-area')) grow(e.target) })
+render()
+</script>
+</body>
+</html>

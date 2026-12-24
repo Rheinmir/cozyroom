@@ -2,7 +2,7 @@
  "pass": true,
  "variants": {
   "1-to-giay.html": {
-   "sha": "f6f043635d5f7d98",
+   "sha": "91dbb1e5d24e0f22",
    "laptop": {
     "visuals": 0,
     "visualsFirst": 0,
@@ -44,7 +44,7 @@
    }
   },
   "2-ban-lam-viec.html": {
-   "sha": "63fa0d5563bd966e",
+   "sha": "8473eae42efefe6b",
    "laptop": {
     "visuals": 0,
     "visualsFirst": 0,
@@ -86,7 +86,7 @@
    }
   },
   "3-tung-cau.html": {
-   "sha": "e0c63f3774c400af",
+   "sha": "a519918883806937",
    "laptop": {
     "visuals": 0,
     "visualsFirst": 0,

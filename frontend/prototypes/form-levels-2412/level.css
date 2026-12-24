@@ -1,0 +1,10 @@
+/* Frame of the four levels */
+.room-bar .b-look { flex: none; margin-left: auto; min-width: 150px; }
+.app-shell .fb { width: min(1500px, 100%); }
+.m-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 32px; margin-top: 24px; padding: 12px 20px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line-2); }
+.m-strip h2 { font-size: var(--fs-title); } .m-strip .m-figs { flex: 1; display: flex; flex-wrap: wrap; gap: 8px 36px; } .m-strip .ui-btn { min-height: 44px; font-size: var(--fs-body); }
+.m-figs dt { color: var(--c-ink-2); font-size: var(--fs-small); } .m-figs dd { font-size: var(--fs-lead); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums lining-nums; line-height: 1.3; white-space: nowrap; }
+.f-in:disabled, .f-opt:has(input:disabled), .f-step:has(input:disabled), .f-num button:disabled { cursor: not-allowed; }
+.f-sheet { margin-top: 16px; }
+@media (min-width: 900px) { .toast { left: calc(var(--gutter) + 8px); transform: none; } }   /* never over the total */
+@media (max-width: 899px) { .room-bar { display: block; } .room-bar .b-look { margin: 8px 12px 0; min-width: 0; } .room-bar .b-look span { display: inline; } .m-strip { gap: 10px; } .m-strip .m-figs { flex: 1 0 100%; order: 2; display: grid; grid-template-columns: 1fr 1fr; } .m-strip h2 { flex: 1; } }

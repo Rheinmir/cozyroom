@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Yêu cầu mua</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/base.css">
+<link rel="stylesheet" href="../../src/ui/Button.css">
+<link rel="stylesheet" href="../../src/ui/Segmented.css">
+<link rel="stylesheet" href="../../src/ui/Sheet.css">
+<link rel="stylesheet" href="../../src/shell/AppShell.css">
+<link rel="stylesheet" href="../../src/shell/RoomBar.css">
+<link rel="stylesheet" href="../../src/shell/Settings.css">
+<link rel="stylesheet" href="../../src/styles/worlds.css">
+<link rel="stylesheet" href="../../src/styles/regions.css">
+<link rel="stylesheet" href="../../src/styles/noir.css">
+<link rel="stylesheet" href="../../src/styles/neomorphism.css">
+<link rel="stylesheet" href="../../src/styles/desktops.css">
+<link rel="stylesheet" href="../../src/styles/glass-gate.css">
+<link rel="stylesheet" href="../../src/styles/miami-retro.css">
+<link rel="stylesheet" href="../form-builder-2412/kit.css">
+<link rel="stylesheet" href="level.css">
+<link rel="stylesheet" href="grid.css">
+<style>
+.r-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 28px; align-items: start; }
+.r-main { min-width: 0; } .r-main .f-sheet { width: 100%; } .r-main h1 { margin-bottom: 18px; }
+.r-fields { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 20px 22px; } .r-fields .wide { grid-column: 1 / -1; } .r-fields .f-in { min-height: 46px; } .r-fields textarea.f-in { min-height: 72px; }
+.r-list { margin-top: 24px; } .r-lh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; } .r-lh .ui-btn { min-height: 44px; font-size: var(--fs-body); } .r-main { --g-max: 300px; }
+.r-tot { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 14px; } .r-tot b { font-size: var(--fs-h2); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.r-side { position: sticky; top: 0; display: grid; gap: 22px; margin-top: 16px; padding: 20px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: var(--fine), var(--sh-1); }
+.r-side h2 { margin-bottom: 10px; font-size: var(--fs-title); } .r-flow { list-style: none; } .r-flow li { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 12px; padding-bottom: 16px; } .r-flow li:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; border-left: 2px solid var(--c-line-3); }
+.r-flow i { grid-row: 1 / 3; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c-ink-2); font-style: normal; font-size: var(--fs-small); font-weight: var(--fw-bold); } .r-flow i .ui-icon { width: 18px; height: 18px; } .r-flow .done i { background: var(--c-accent); color: var(--c-on-accent); box-shadow: none; } .r-flow .now i { box-shadow: inset 0 0 0 3px var(--c-accent); } .r-flow .no i { background: var(--c-danger); color: var(--c-on-danger); box-shadow: none; }
+.r-flow b { line-height: 30px; } .r-flow small { grid-column: 2; color: var(--c-ink-2); font-size: var(--fs-small); }
+.r-side .ui-seg { flex-direction: column; } .r-side .ui-seg-btn { justify-content: flex-start; } .r-act { display: grid; gap: 10px; } .r-act .ui-btn { min-height: 48px; font-size: var(--fs-title); } .r-act p { color: var(--c-ink-2); line-height: var(--lh-body); }
+.r-log { list-style: none; display: grid; gap: 8px; font-size: var(--fs-small); } .r-log span { color: var(--c-ink-2); }
+@media (max-width: 1099px) { .r-wrap { grid-template-columns: minmax(0, 1fr); } .r-side { position: static; } .r-side .ui-seg { flex-direction: row; } .r-side .ui-seg-btn { justify-content: center; } }
+@media (max-width: 899px) { .r-fields { grid-template-columns: minmax(0, 1fr); } .r-tot { flex-wrap: wrap; } }
+</style>
+</head>
+<body><div id="root"></div>
+<script src="../form-builder-2412/icons.js"></script><script src="../form-builder-2412/kit.js"></script><script src="grid.js"></script><script src="level.js"></script>
+<script>
+const LIMIT = 20e6
+const Q = { who: make('short', { title: 'Người yêu cầu', need: true }), team: make('drop', { title: 'Bộ phận', need: true, opts: ['Thi công', 'Kho', 'Văn phòng', 'Bảo trì'] }), by: make('date', { title: 'Cần trước ngày', need: true }), why: make('long', { title: 'Lý do mua', need: true }), quote: make('file', { title: 'Báo giá đính kèm', help: 'Không bắt buộc. Ảnh hoặc PDF, tối đa 10 MB.' }) }
+Q.by.test = v => v < today() ? 'Ngày này đã qua.' : ''
+ALLQ = () => Object.values(Q); A[Q.who.id] = 'Nguyễn Lan'; A[Q.team.id] = '' 
+const ROLES = [['maker', 'Người lập'], ['lead', 'Quản lý'], ['boss', 'Giám đốc']]
+let state = 'draft', role = 'maker', back = '', log = []
+const G = gridMenus(new Grid({ cols: MATERIALS, rows: FOUR, label: 'Vật tư cần mua', changed: () => paint(), typed: n => { M.cells += n } }))
+const big = () => G.sum > LIMIT, flow = () => [['maker', 'Lập yêu cầu'], ['lead', 'Quản lý duyệt'], ...(big() ? [['boss', 'Giám đốc duyệt']] : []), ['buy', 'Mua hàng']]
+const at_ = () => state === 'draft' || state === 'back' ? 0 : flow().findIndex(x => x[0] === state)
+const say = t => log.unshift([new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), t])
+const roleName = r => ROLES.find(x => x[0] === r)?.[1]
+function approval() {
+  const i = at_(), open = state === 'draft' || state === 'back', mine = open ? role === 'maker' : role === state
+  return `<section><h2>Đang xem với vai</h2><div class="ui-seg" role="group" aria-label="Vai" data-nocount>${ROLES.map(([r, t]) => `<button class="ui-seg-btn" data-do="role" data-arg="${r}" aria-pressed="${r === role}"><span>${t}</span></button>`).join('')}</div></section>
+  <section class="r-act">${state === 'buy' ? '<p>Yêu cầu đã duyệt xong, chuyển sang mua hàng.</p><button class="ui-btn ui-btn--soft" data-do="fresh">Lập yêu cầu mới</button>'
+    : open ? (mine ? `${state === 'back' ? `<p><strong>Bị trả lại:</strong> ${esc(back)}</p>` : ''}<button class="ui-btn ui-btn--solid" data-do="submit">${state === 'back' ? 'Gửi duyệt lại' : 'Gửi duyệt'}</button>` : '<p>Người lập chưa gửi yêu cầu này.</p>')
+    : mine ? `<label class="e-l"><span>Lời nhắn khi trả lại</span><textarea class="f-in" id="note" rows="2"></textarea></label><p class="f-err" id="note-err" role="alert"></p><button class="ui-btn ui-btn--solid" data-do="yes">Duyệt</button><button class="ui-btn ui-btn--soft" data-do="no">Trả lại</button>`
+    : `<p>Đang chờ ${roleName(state).toLowerCase()} duyệt. Yêu cầu tạm khóa, không sửa được.</p>${role === 'maker' ? '<button class="ui-btn ui-btn--soft" data-do="recall">Rút lại để sửa</button>' : ''}`}</section>
+  <section data-ev="flow"><h2 data-claim="flow">Đường đi của yêu cầu</h2><ol class="r-flow">${flow().map(([k, t], n) => { const s = state === 'buy' || n < i ? 'done' : n === i ? (state === 'back' ? 'no' : 'now') : ''; return `<li class="${s}"><i>${s === 'done' ? icon('check') : n + 1}</i><b>${t}</b>${k === 'boss' ? '<small>Vì tổng trên 20 triệu</small>' : ''}</li>` }).join('')}</ol></section>
+  ${log.length ? `<section><h2>Nhật ký</h2><ol class="r-log">${log.map(([h, t]) => `<li><span>${h}</span> ${esc(t)}</li>`).join('')}</ol></section>` : ''}`
+}
+function paint() { const s = $('.r-side'); if (!s) return; const n = $('#note')?.value, f = document.activeElement?.id === 'note'; s.innerHTML = approval(); if (n && $('#note')) $('#note').value = n; if (f) $('#note')?.focus(); $('.r-tot b').textContent = `${money(G.sum)} ₫`; const e = $('.r-bads'); e.hidden = !G.bads; e.textContent = `${money(G.bads)} ô cần sửa` }
+const lock = () => { const l = !(role === 'maker' && (state === 'draft' || state === 'back')); G.locked = l; $$('.r-fields :is(input,select,textarea,button), .r-list .r-lh button:not(.r-bads)').forEach(e => { e.disabled = l }); G.draw(true) }
+const move = (s, t) => { state = s; say(t); paint(); lock() }
+const VARIANT = { top: levelTop(2), bar: () => '',
+  edit: () => `<div class="r-wrap"><div class="r-main"><div class="f-sheet dlg"><b class="crest hub-crest"></b><h1 class="ui-h1" data-claim="req">Yêu cầu mua vật tư</h1>
+    <div class="r-fields" data-ev="req">${block(Q.who)}${block(Q.team)}${block(Q.by)}${[Q.why, Q.quote].map(x => block(x).replace('class="f-q"', 'class="f-q wide"')).join('')}</div>
+    <section class="r-list"><div class="r-lh"><h2 class="f-title">Vật tư cần mua</h2><div class="e-adds"><button type="button" class="ui-btn ui-btn--ghost r-bads" data-do="bads" hidden></button><button type="button" class="ui-btn ui-btn--soft" data-do="addrow" style="padding:0 16px">${icon('plus')}Thêm dòng</button></div></div><div id="slot"></div>
+    <p class="r-tot"><span>Tổng giá trị</span><b></b></p></section></div>${strip(['time', 'mouse', 'keys', 'errs'])}</div><aside class="r-side" aria-label="Duyệt"></aside></div>`,
+  after() { $('#slot').append(G.el); G.box.scrollTop = G.top ?? 0; G.leave = () => $('[data-do=addrow]').focus(); putA(); paint(); lock(); G.size() },
+  do: { addrow: () => { G.append(); G.grab() }, bads: () => G.toBad(), undo: () => { G.undo(); $('.toast')?.remove() }, role: r => { role = r; paint(); lock() },
+    submit: () => { const rows = G.rows.some(r => !G.empty(r)), ok = checkAll(ALLQ()); M.errs += G.bads; showM(); if (!ok) return; if (!rows) { toast('Thêm ít nhất một dòng vật tư'); return } if (G.bads) { G.toBad(); toast(`Còn ${G.bads} ô cần sửa trong bảng`); return } move('lead', `${A[Q.who.id]} gửi duyệt ${money(G.sum)} ₫`) },
+    yes: () => { const r = roleName(role); move(role === 'lead' && big() ? 'boss' : 'buy', `${r} duyệt`) },
+    no: () => { const t = $('#note').value.trim(); if (!t) { $('#note-err').textContent = 'Ghi lý do để người lập biết cần sửa gì.'; $('#note').focus(); return } back = t; move('back', `${roleName(role)} trả lại: ${t}`) },
+    recall: () => move('draft', 'Người lập rút lại'), fresh: () => { state = 'draft'; role = 'maker'; log = []; G.load(FOUR); A[Q.why.id] = ''; DO.again0(); render() } },
+}
+document.addEventListener('input', e => { if (e.target.matches('textarea.f-area')) grow(e.target) })
+render()
+</script>
+</body>
+</html>
