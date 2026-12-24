@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','k-frame','k2-frame','k3-frame','k-crest','k-awning','k-plane','k-bg','r-frame','r-crest','r-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -563,4 +563,76 @@ for i,(x,y,r,ph,sx,sy,c,d) in enumerate(DR):
     e=blob(x,y,r,ph,sx,sy)
     b+=f'<path d="{blob(x+10,y+r*.14,r*1.03,ph,sx,sy)}" fill="#05061a" opacity=".38"/><path d="{e}" fill="url(#d{i})"/><path d="{e}" fill="url(#h)"/><path d="{blob(x,y,r*.965,ph,sx,sy)}" fill="none" stroke="url(#k)" stroke-width="{f(max(5,r*.07))}" opacity=".16"/><path d="{e}" fill="none" stroke="url(#k)" stroke-width="{f(max(3,r*.02))}"/>'
 svg('l-bg',1920,1080,b,'<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0c1440"/><stop offset=".55" stop-color="#191046"/><stop offset="1" stop-color="#07203f"/></linearGradient><radialGradient id="h" cx=".28" cy=".16" r=".62"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".4" stop-color="#fff" stop-opacity=".12"/><stop offset=".75" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient>'+''.join(f'<linearGradient id="d{i}" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="{q[6]}"/><stop offset="1" stop-color="{q[7]}"/></linearGradient>' for i,q in enumerate(DR)),SLICE)
+# ── Miami: Ocean Drive at eleven in the morning; round streamlined corners, a porthole in each, three speed lines ──
+def ring(a,b,ra,rb,c): # between two round squares
+    q=lambda i,r:f'M{i+r} {i}H{300-i-r}A{r} {r} 0 0 1 {300-i} {i+r}V{300-i-r}A{r} {r} 0 0 1 {300-i-r} {300-i}H{i+r}A{r} {r} 0 0 1 {i} {300-i-r}V{i+r}A{r} {r} 0 0 1 {i+r} {i}Z'
+    return f'<path d="{q(a,ra)}{q(b,rb)}" fill="{c}" fill-rule="evenodd"/>'
+KT='#0f7f86'
+def stucco(name,wall,dark,line): # one hotel front, three colours of it
+    svg(name,300,300,f'<path d="M0 0H300V300H0ZM100 34H200A66 66 0 0 1 266 100V200A66 66 0 0 1 200 266H100A66 66 0 0 1 34 200V100A66 66 0 0 1 100 34Z" fill="{wall}" fill-rule="evenodd"/>'
+      +line4(1.5,dark,3)+ring(8,12,60,57,'#fffaf3')+ring(17,21,62,59,line)+ring(26,29,64,62,'#fffaf3')+ring(31,35,68,65,dark)
+      +four(f'<circle cx="21" cy="21" r="12.500" fill="{wall}"/><circle cx="21" cy="21" r="11" fill="#fffaf3" stroke="{dark}" stroke-width="2"/><circle cx="21" cy="21" r="6.500" fill="#4cc4c6" stroke="{dark}" stroke-width="1.600"/><path d="M17.500 20.500A4 4 0 0 1 21 17.200" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>'))
+stucco('k-frame','#f7afb9','#b8405f','#2fa9a8'); stucco('k2-frame','#a5dfd0','#1f7f78','#f0809a'); stucco('k3-frame','#fbdc92','#b8703a','#2fa9a8')
+svg('k-crest',120,60,f'<g stroke="#8f2c49" stroke-width="1.800" stroke-linejoin="round"><path d="M38 46V25Q38 18 45 18H75Q82 18 82 25V46Z" fill="#fff3ea"/><path d="M46 46V15Q46 9 52 9H68Q74 9 74 15V46Z" fill="#8ad8ca"/><path d="M54 46V8Q54 2 60 2Q66 2 66 8V46Z" fill="#f58ba2"/><path d="M22 39H98Q102 39 102 43Q102 47 98 47H22Q18 47 18 43Q18 39 22 39Z" fill="#fff3ea"/><path d="M10 48H110Q114 48 114 52Q114 56 110 56H10Q6 56 6 52Q6 48 10 48Z" fill="#f7afb9"/></g><path d="M60 9V36" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><circle cx="50" cy="20" r="2" fill="#fff"/><circle cx="70" cy="20" r="2" fill="#fff"/>','',CREST)
+# the edge of the bars: the awning of a café
+svg('k-awning',48,14,'<path d="M0 0H24V6A12 7.500 0 0 1 0 6Z" fill="#f0809a"/><path d="M24 0H48V6A12 7.500 0 0 1 24 6Z" fill="#fffaf3"/><path d="M24 6A12 7.500 0 0 0 48 6" fill="none" stroke="#e8a9b4" stroke-width="1"/><path d="M0 0H48V2H0Z" fill="#b8405f"/>','','width="48" height="14"')
+# the plane that tows a sign along the beach
+svg('k-plane',600,72,'<path d="M150 34Q200 26 236 34" fill="none" stroke="#17343d" stroke-width="2"/><path d="M236 10L252 34L236 58Z" fill="#c22a5c"/><path d="M252 12Q340 4 420 13T588 11L574 35L588 59Q500 66 420 57T252 58Z" fill="#fffaf3" stroke="#c22a5c" stroke-width="3" stroke-linejoin="round"/><text x="270" y="48" font-family="Arial,sans-serif" font-weight="700" font-size="37" fill="#c22a5c" textLength="292" lengthAdjust="spacing">COZYROOM</text>'
+ '<path d="M6 34Q10 22 34 22L118 27L138 8H152L148 34L152 40L60 48Q14 50 6 34Z" fill="#fbdc92" stroke="#17343d" stroke-width="2.500" stroke-linejoin="round"/><path d="M42 22Q50 10 64 12L74 24Z" fill="#8fd9e0" stroke="#17343d" stroke-width="2.500"/><path d="M44 34H104L112 41H52Z" fill="#f0809a" stroke="#17343d" stroke-width="2.500" stroke-linejoin="round"/><path d="M5 14V54" stroke="#17343d" stroke-width="3" opacity=".55"/><circle cx="40" cy="56" r="6" fill="#17343d"/>')
+R.seed(1935)
+def hotel(x,w,top,wall,shade,trim,txt,base=842):
+    c=x+w/2; H=base-top; fw=w*.2; s=''
+    # a stepped crown, the body, its shaded side
+    s+=f'<path d="M{f(c-w*.34)} {top+40}V{top+18}H{f(c+w*.34)}V{top+40}Z" fill="{wall}"/><path d="M{x} {base}V{top+46}Q{x} {top+36} {x+10} {top+36}H{f(x+w-10)}Q{f(x+w)} {top+36} {f(x+w)} {top+46}V{base}Z" fill="{wall}"/><path d="M{f(x+w-w*.1)} {top+36}H{f(x+w-10)}Q{f(x+w)} {top+36} {f(x+w)} {top+46}V{base}H{f(x+w-w*.1)}Z" fill="{shade}"/>'
+    s+=f'<path d="M{f(c-w*.34)} {top+18}H{f(c+w*.34)}M{x} {top+37}H{f(x+w)}" stroke="{trim}" stroke-width="7"/>'
+    y=top+66; n=0
+    while y<base-110: # a row of windows under one long eyebrow
+        for m in (-1,1):
+            a=c+m*fw*.75; b2=c+m*(w/2-10); l,r=min(a,b2),max(a,b2); g=(r-l-8)/2
+            s+=f'<path d="M{f(l-3)} {y-9}H{f(r+3)}" stroke="{trim}" stroke-width="6" stroke-linecap="round"/><path d="M{f(l)} {y}h{f(g)}v34h-{f(g)}zM{f(l+g+8)} {y}h{f(g)}v34h-{f(g)}z" fill="#5fb9c2"/><path d="M{f(l)} {y}h{f(g)}v11h-{f(g)}zM{f(l+g+8)} {y}h{f(g)}v11h-{f(g)}z" fill="#c9eff0"/>'
+        y+=66; n+=1
+    # the fin with its neon letters
+    s+=f'<path d="M{f(c-fw/2)} {base-86}V{top+6}Q{f(c-fw/2)} {top-26} {f(c)} {top-26}Q{f(c+fw/2)} {top-26} {f(c+fw/2)} {top+6}V{base-86}Z" fill="#fffaf3" stroke="{trim}" stroke-width="5"/>'
+    s+=f'<g font-family="Arial,sans-serif" font-weight="700" font-size="{f(fw*.72)}" fill="#d6336c" text-anchor="middle">'+''.join(f'<text x="{f(c)}" y="{f(top+fw*.62+i*fw*.86)}">{ch}</text>' for i,ch in enumerate(txt))+'</g>'
+    # porch
+    s+=f'<path d="M{x-8} {base-84}H{f(x+w+8)}V{base-68}H{x-8}Z" fill="{trim}"/><path d="M{x+8} {base-68}H{f(x+w-8)}V{base}H{x+8}Z" fill="#3f8d97"/><path d="'+''.join(f'M{f(x+8+i*(w-16)/5)} {base-68}V{base}' for i in range(6))+f'" stroke="#fffaf3" stroke-width="9"/>'
+    return s
+def flamingo(x,y,k,m=1,down=0):
+    neck='M20 -70C44 -84 40 -112 24 -124C10 -136 14 -160 32 -158' if not down else 'M20 -70C48 -76 58 -46 50 -20C48 -10 50 -2 56 2'
+    head='<circle cx="34" cy="-156" r="8" fill="#f2738f"/><path d="M39-161Q54-158 52-143Q46-149 38-149Z" fill="#fbe6dc"/><path d="M50-153Q54-150 52-143L46-148Z" fill="#17343d"/>' if not down else '<circle cx="56" cy="2" r="8" fill="#f2738f"/><path d="M52 8Q52 22 64 24Q62 14 63 6Z" fill="#17343d"/>'
+    return f'<g transform="translate({x} {y}) scale({m*k} {k})"><path d="M-4-48V0H8M8-48L10-24L2 0" fill="none" stroke="#e0607f" stroke-width="4"/><path d="{neck}" fill="none" stroke="#f2738f" stroke-width="10" stroke-linecap="round"/><path d="M-46-58Q-30-92 6-88Q30-84 28-66Q22-44-6-44Q-28-44-46-58Z" fill="#f58ba2"/><path d="M-46-58Q-26-76 4-72Q-10-52-46-58Z" fill="#e0607f"/>{head}</g>'
+def bars(x,y,k,o=1): return f'<g fill="#fff" opacity="{o}">'+''.join(f'<rect x="{f(x+a*k)}" y="{f(y+j*15*k)}" width="{f(w*k)}" height="{f(9*k)}" rx="{f(4.5*k)}"/>' for j,(a,w) in enumerate(((70,110),(30,210),(0,290),(50,190))))+'</g>' # a cloud, the way a poster of 1935 draws it
+b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="1010" cy="300" r="300" fill="#fff6d8" opacity=".5"/>'
+b+=bars(120,40,1)+bars(560,26,.8,.95)+bars(1080,60,1.05,.9)+bars(1490,22,.85)+bars(800,130,.7,.8)
+KP=lambda x,y,h,k,lean:palm(x,y,h,k,lean).replace(INK,'#b98a5e',1).replace(INK,'#3f9f78')
+b+=KP(470,860,700,.8,-24)+KP(1300,860,730,.8,30)
+for q in ((-60,250,150,'#fbdc92','#efc673','#e07f5a','PHIM'),(180,230,250,'#a5dfd0','#86cabb','#1f8f88','SÁCH'),(520,280,170,'#fff1e6','#f3d9c9','#ee7f97','COZY'),(830,250,96,'#f7afb9','#ea94a2','#1f8f88','NHẠC'),(1110,240,210,'#bfe3f2','#a2cfe2','#ee7f97','BÁO'),(1380,260,130,'#fbdc92','#efc673','#1f8f88','TRUYỆN'),(1670,290,170,'#f7afb9','#ea94a2','#1f8f88','NHẠC')): b+=hotel(*q)
+# the promenade, hedges, palms in front
+b+='<path d="M0 836H1920V880H0Z" fill="#6fb98f"/><path d="'+''.join(f'M{x} 846A26 20 0 0 1 {x+52} 846Z' for x in range(0,1920,52))+'" fill="#5aa77d"/><path d="M0 872H1920V894H0Z" fill="#fff7ec"/><path d="M0 892H1920V898H0Z" fill="#e8cbb4"/>'
+b+=KP(36,900,850,1.02,-46)+KP(780,900,760,.9,-34)+KP(1080,900,800,.94,26)+KP(1640,900,860,1,-34)+KP(1860,900,780,1,30)
+b+='<rect y="898" width="1920" height="182" fill="url(#n)"/>'
+# the lifeguard's hut
+b+='<g stroke="#17343d" stroke-width="3" stroke-linejoin="round"><path d="M310 1010V950M440 1010V950M375 1010V950" stroke="#fffaf3" stroke-width="12"/><path d="M296 952H454V938H296Z" fill="#fffaf3"/><path d="M312 938V852H438V938Z" fill="#f58ba2"/><path d="M344 938V876H380V938Z" fill="#17808a"/><path d="M394 878H424V904H394Z" fill="#c9eff0"/><path d="M296 854L322 820H428L454 854Z" fill="#fbdc92"/><path d="M452 944L560 1010" stroke="#fffaf3" stroke-width="12"/></g><path d="M312 868H438M312 922H344M380 922H438" stroke="#fffaf3" stroke-width="6"/><path d="M375 820V778" stroke="#17343d" stroke-width="4"/><path d="M377 778H412L402 789L412 800H377Z" fill="#2fa9a8"/>'
+def shade2(x,y,k,c): return f'<g transform="translate({x} {y}) scale({k})"><path d="M0 0V92" stroke="#fffaf3" stroke-width="6"/><path d="M-78 8Q-64-46 0-50Q64-46 78 8Q58-4 39 8Q20-4 0 8Q-20-4-39 8Q-58-4-78 8Z" fill="{c}"/><path d="M-39 8Q-34-40 0-50Q34-40 39 8Q20-4 0 8Q-20-4-39 8Z" fill="#fffaf3"/></g>'
+b+=shade2(900,930,1,'#2fa9a8')+shade2(1190,944,.9,'#ee7f97')+shade2(1500,926,1.05,'#f2b84b')
+# the water comes up the sand
+b+=f'<path d="{smooth(wave(1028,9,.5,2.4))}V1080H-80Z" fill="#fffdf8"/><path d="{smooth(wave(1038,9,.7,2.4))}V1080H-80Z" fill="#5fcfcb"/><path d="{smooth(wave(1060,7,2,3))}V1080H-80Z" fill="#2fb3b6"/>'
+b+=flamingo(1740,1056,.98,-1)+flamingo(1640,1064,.84,1,1)+flamingo(120,1060,.96,1)+flamingo(700,1058,.7,-1)
+svg('k-bg',1920,1080,b,lg('s',(0,'#93dbe4'),(.35,'#cdeff0'),(.7,'#fff0dc'),(1,'#ffe3cf'))+lg('n',(0,'#fbe6c4'),(1,'#f3d3a4')),SLICE)
+# ── Retro: the living room of 1974; walnut with a cream piping, a wallpaper of ovals, five stripes that turn a corner ──
+OAK=((0,2,'#2a140a'),(2,7,'#8d5228'),(7,9,'#6f3d1c'),(9,14,'#a86a34'),(14,15.5,'#7d4720'),(15.5,21,'#98602e'),(21,22.5,'#6f3d1c'),(22.5,27,'#8a5028'),(27,28.5,'#2a140a'),(28.5,32.5,'#f3deb0'),(32.5,35,'#2a140a'))
+svg('r-frame',300,300,''.join(ring(a,b_,48-a,48-b_,c) for a,b_,c in OAK)+ring(2,27,46,21,'url(#h)'),'<linearGradient id="h" x2=".25" y2="1"><stop stop-color="#ffe2b0" stop-opacity=".34"/><stop offset=".4" stop-color="#ffe2b0" stop-opacity=".04"/><stop offset="1" stop-color="#1a0a03" stop-opacity=".34"/></linearGradient>')
+svg('r-crest',120,60,'<rect x="8" y="9" width="104" height="42" rx="13" fill="#2a140a"/><rect x="10" y="11" width="100" height="38" rx="11" fill="#d9c6a0"/><rect x="14" y="15" width="92" height="30" rx="8" fill="#2a140a"/><rect x="15.500" y="16.500" width="89" height="27" rx="6.500" fill="#fbecc6"/><path d="'+''.join(f'M{x} 22V{34 if i%4==0 else 29}' for i,x in enumerate(range(22,99,4)))+'" stroke="#4a2614" stroke-width="1.500"/><path d="M22 38.500H98" stroke="#d9541e" stroke-width="2.400"/>','',CREST)
+R.seed(1974)
+W1,W2,W3='#3a2012','#48291a','#54301d'
+def oval(x,y): return f'<g transform="translate({x} {y})"><path d="M0-88Q58-44 58 0T0 88Q-58 44-58 0T0-88Z" fill="{W2}"/><path d="M0-62Q40-32 40 0T0 62Q-40 32-40 0T0-62Z" fill="{W1}"/><path d="M0-40Q25-20 25 0T0 40Q-25 20-25 0T0-40Z" fill="{W3}"/><circle r="8" fill="{W1}"/></g>'
+b=f'<rect width="1920" height="1080" fill="{W1}"/>'+''.join(oval(x*116+(58 if y%2 else 0),y*90-10) for y in range(14) for x in range(18))
+SX=('#f6deA6'.lower(),'#f0b22e','#e2672a','#a83a1c','#6b2c14')
+def sweep(i,w=31): # one stripe: in from the right, round the corner, down, round again and out to the left
+    d=i*w; r=250-d+w*2.5; q=250+d-w*2.5
+    return f'<path d="M1960 {f(16+d)}H760A{f(r+62)} {f(r+62)} 0 0 0 {f(448-w*2.5+d)} {f(16+d+r+62)}V{f(800)}A{f(q)} {f(q)} 0 0 1 {f(448-w*2.5+d-q)} {f(800+q)}H-40" fill="none" stroke="{SX[i]}" stroke-width="{w+.8}"/>'
+b+='<g>'+''.join(sweep(i) for i in range(5))+'</g>'
+# a second bundle, lower right
+b+=''.join(f'<circle cx="1920" cy="1080" r="{520-i*31}" fill="none" stroke="{c}" stroke-width="31.800"/>' for i,c in enumerate(SX))
+svg('r-bg',1920,1080,b,'',SLICE)
 print(sorted((p.name,p.stat().st_size//1024) for p in O.iterdir()))

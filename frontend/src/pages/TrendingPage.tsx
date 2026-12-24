@@ -19,6 +19,7 @@ export default function TrendingPage() {
   const queryClient = useQueryClient()
   const [selectedDate, setSelectedDate] = useState('')
   const [refreshing, setRefreshing] = useState(false)
+  const [nothingNew, setNothingNew] = useState(false)
   const busy = useRef(false)
   const [mode, setMode] = useState<Mode>(() => (localStorage.getItem('trending-view-mode') as Mode) ?? 'chart')
   const [list, setList] = useState<{ title: string; repos: TrendingRepo[] } | null>(null)
@@ -35,7 +36,11 @@ export default function TrendingPage() {
     queryFn: () => fetchTrending(date || undefined),
     enabled: datesKnown,
     staleTime: 5 * 60_000,
+    // A new list arrives first and its scores one to two minutes later: keep looking until they are all in, at most
+    // 30 times (24/12/2026: the page stood still at "not scored" until it was opened again).
+    refetchInterval: q => date === dates[0] && q.state.dataUpdateCount < 30 && q.state.data?.some(r => !r.impact_score) ? 10_000 : false,
   })
+  const scoring = date === dates[0] && repos.some(r => !r.impact_score)
 
   const currentIndex = dates.indexOf(date)
   const prevDate = currentIndex >= 0 && currentIndex + 1 < dates.length ? dates[currentIndex + 1] : null
@@ -56,7 +61,8 @@ export default function TrendingPage() {
   // until the list is a different one (it used to look once after 8 s and show yesterday's list again).
   const refresh = useCallback(async () => {
     if (busy.current) return
-    busy.current = true; setRefreshing(true)
+    busy.current = true; setRefreshing(true); setNothingNew(false)
+    let found = false
     try {
       await triggerTrendingRefresh()
       const old = await Promise.all([fetchTrendingDates(), fetchTrending()])
@@ -66,10 +72,11 @@ export default function TrendingPage() {
         if (JSON.stringify(now) === JSON.stringify(old)) continue
         queryClient.setQueryData(['trending-dates'], now[0])
         await queryClient.invalidateQueries({ queryKey: ['trending-repos'] })
-        setSelectedDate('')
+        setSelectedDate(''); found = true
         break
       }
     } catch { /* offline or refused: the list on screen stays */ }
+    if (busy.current) setNothingNew(!found)
     busy.current = false; setRefreshing(false)
   }, [queryClient])
   useEffect(() => () => { busy.current = false }, [])
@@ -124,6 +131,8 @@ export default function TrendingPage() {
           {!refreshing && <button type="button" onClick={refresh}>{t('trending.behind_get')}</button>}
         </p>
       )}
+      {!refreshing && nothingNew && <p className="tr-behind" role="status">{t('trending.nothing_new')}</p>}
+      {!behind && !nothingNew && scoring && <p className="tr-behind" role="status">{t('trending.scoring')}</p>}
 
       {repos.length > 0 && (
         <div className="tr-tiers" role="group" aria-label={t('trending.by_tier')}>

@@ -28,6 +28,8 @@
 :root[data-theme="gnome"] .np { --paper-bg: #242428; --paper-ink: #ffffff; --np-ink-2: #d0d0d5; --np-line: rgba(255, 255, 255, .28); --np-mark: #4a90e0; }
 :root[data-theme="liquidglass"] .np { --paper-bg: #11163c; --paper-ink: #ffffff; --np-ink-2: #cdd3f0; --np-line: rgba(255, 255, 255, .3); --np-mark: #4a7fe0; }
 :root[data-theme="goldengate"] .np { --paper-bg: #f5f7f4; --paper-ink: #12292f; --np-ink-2: #3a5157; --np-line: rgba(24, 58, 66, .34); --np-mark: #a23416; }
+:root[data-theme="miami"] .np { --paper-bg: #fffaf6; --paper-ink: #17343d; --np-ink-2: #344c55; --np-line: rgba(23, 70, 82, .32); --np-mark: #b3204f; }
+:root[data-theme="retro"] .np { --paper-bg: #f6e9c9; --paper-ink: #2a1206; --np-ink-2: #5a3519; --np-line: rgba(90, 46, 16, .38); --np-mark: #a8360f; }
 :root[data-theme="noir"] .np { --paper-bg: #14110d; --paper-ink: #eee5d3; --np-ink-2: #c0b59f; --np-line: rgba(238, 229, 211, .3); --np-mark: #4a8ad0; }
 :root[data-theme="victoria"] .np { --paper-bg: #f5ead0; --paper-ink: #24140a; --np-ink-2: #573c20; --np-line: rgba(70, 40, 12, .36); --np-mark: #1f5a9a; }
 .np * { font-variant-numeric: lining-nums; }   /* the faces draw old-style figures otherwise: 385 looked like letters */

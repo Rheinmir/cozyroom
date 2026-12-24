@@ -1863,3 +1863,14 @@
 - `frontend/scripts/news-digest.py` (mới): gom tin 26 giờ qua từ 8 nguồn, agy (rồi codex, rồi Claude Sonnet) chọn 8 tin. Link, tên nguồn và ảnh lấy từ nguồn, không lấy từ agent; con số không có trong nguồn thì bỏ tin. `bao_agents.py` là phần dùng chung với `papers-digest.py`.
 - Số báo nằm ở `~/.local/share/cozyroom-news/issues` trên máy chính, gắn chỉ đọc vào ba pod frontend ở `bao/issues/`. Có số mới không cần deploy, số cũ không mất. `/bao/base.json` là danh sách của image, để script nối thêm.
 - Lịch: 9 giờ, chạy bù 13 giờ (arXiv có hôm ra trễ). Báo cáo và phiếu việc giữ ở số gần nhất có chúng (FE-D10).
+
+## 2026-12-24 — feature + deploy — hai giao diện Miami và Retro
+
+- Chủ nhà nhờ thêm Miami và Retro; giờ có 21 giao diện. Kiểu ở `frontend/src/styles/miami-retro.css`, màu ở `tokens.css`, hình tự vẽ bằng `scripts/worlds-art.py` (tên tệp bắt đầu bằng `k` và `r`). Không tải thêm font.
+- Miami là nền sáng, phố biển ban ngày; ba màu khung thay nhau theo cửa. Retro là nền tối, phòng khách 1970; mỗi cửa một màu, tên cửa viết chữ thường trừ "AI".
+- Chuyển động chỉ chạy một lần lúc mở trang: máy bay kéo băng rôn (màn từ 900 px) và kim dò đài.
+
+## 2026-12-24 — fix + deploy — trang GitHub đứng ở "chưa chấm"
+
+- Danh sách mới về trước, điểm về sau một đến hai phút, mà trang chỉ nhìn một lần nên đứng yên. Giờ trang đang mở tự nhìn lại mỗi 10 giây tới khi đủ điểm và nói rõ là đang chấm; bấm làm mới mà không có gì mới thì cũng nói ra (FE-D11).
+- `frontend/scripts/trending-day.sh` (mới) lấy danh sách của ngày vào 7:10, thử lại 9:10 và 12:10, cài qua `papers-schedule.sh`. Trước đó máy chủ đọc lúc 2 giờ sáng và ghi theo ngày UTC nên buổi sáng vẫn mang ngày hôm trước.

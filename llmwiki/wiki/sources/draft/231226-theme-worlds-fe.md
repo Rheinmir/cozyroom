@@ -123,6 +123,7 @@ Cả ba hiện đủ tám phòng trên màn hình đầu ở 1366×768, 1920×10
 - Thêm cùng ngày theo lời chủ nhà: **Mediterranean**, **European**, **Asian**, **American**, **African** (năm nơi, `regions.css`). FR-001 thành mười bốn lựa chọn.
 - Thêm cùng ngày theo lời chủ nhà: **Microsoft**, **macOS**, **GNOME** (ba màn hình máy tính, `desktops.css`). FR-001 thành mười bảy lựa chọn.
 - Thêm 24/12/2026 theo lời chủ nhà: **Liquid Glass** (tấm kính trên nền giọt màu, thanh nổi) và **Golden Gate** (cầu thép đỏ cam trong sương, mỗi khung có dáng cầu), cùng ở `glass-gate.css`. FR-001 thành mười chín lựa chọn. Kính chỉ làm mờ thật ở Trang chủ để không giật.
+- Thêm 24/12/2026 theo lời chủ nhà: **Miami** (phố Ocean Drive ban ngày: khách sạn màu kẹo, mái hiên sọc, khung thay màu hồng, bạc hà, vàng chanh, máy bay kéo băng rôn bay vào một lần) và **Retro** (phòng khách thập niên 1970: khung gỗ óc chó, mỗi cánh cửa một màu đồ gia dụng, năm sọc uốn góc, kim dò đài chạy một lần), cùng ở `miami-retro.css`. FR-001 thành hai mươi mốt lựa chọn. Retro viết tên cửa bằng chữ thường, riêng "AI" giữ chữ hoa.
 
 ## Origin
 - **Draft:** `wiki/sources/draft/231226-theme-worlds-fe.md`

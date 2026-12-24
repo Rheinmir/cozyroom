@@ -1,6 +1,6 @@
 /* ==================================================================
    Design tokens. Structure A1 "Bìa" (prototypes/redesign-2212), looks: prototypes/theme-worlds-2312/1-khung-cham.html.
-   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Mediterranean · European · Asian · American · African · Liquid Glass · Golden Gate · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|gta5|mediterranean|european|asian|american|african|liquidglass|goldengate|noir"]). Frames, backdrops and
+   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Mediterranean · European · Asian · American · African · Liquid Glass · Golden Gate · Miami · Retro · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|gta5|mediterranean|european|asian|american|african|liquidglass|goldengate|miami|retro|noir"]). Frames, backdrops and
    moving parts: worlds.css. theme.ts and the inline script in index.html set data-theme; keep the names in sync.
 
    Naming (every new component uses ONLY these; never a literal colour):
@@ -628,6 +628,66 @@
   --cc-sh: rgba(15, 36, 42, .34);
   --hub-screen: #5f8089; --hub-screen-2: #15343b; --hub-shelf: #a23416;
   color-scheme: light;
+}
+:root[data-theme="miami"] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: .06em;
+  --r-xs: 4px; --r-s: 8px; --r-m: 11px; --r-l: 14px; --r-xl: 18px; --r-pill: 999px;
+  --c-bg: #fdf2ec;
+  --c-surface-1: #fffbf7;
+  --c-surface-2: #fadfda;
+  --c-surface-3: #f4cfcb;
+  --c-ink: #17343d;
+  --c-ink-2: #344c55;
+  --c-ink-3: #3f565e;
+  --c-line: rgba(23, 70, 82, .16);
+  --c-line-2: rgba(23, 70, 82, .32);
+  --c-line-3: rgba(23, 70, 82, .54);
+  --c-accent: #b3204f;
+  --c-on-accent: #ffffff;
+  --c-danger: #96300a;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(14, 48, 58, .54);
+  --c-glass: rgba(253, 242, 236, .95);
+  --c-tile-ring: rgba(23, 70, 82, .26);
+  --c-gloss: rgba(255, 255, 255, .24);
+  --c-skel: #f7ded8;
+  --c-skel-2: #fcebe5;
+  --sh-1: 0 1px 2px rgba(23, 70, 82, .18);
+  --sh-2: 0 2px 6px rgba(23, 70, 82, .16), 0 20px 44px -14px rgba(23, 70, 82, .46);
+  --amb-wash: linear-gradient(rgba(253, 242, 236, .1), rgba(253, 242, 236, .24));
+  --cc-sh: rgba(23, 70, 82, .32);
+  --hub-screen: #5fb9c2; --hub-screen-2: #17808a; --hub-shelf: #1f8f88;
+  color-scheme: light;
+}
+:root[data-theme="retro"] {
+  --font-sans: var(--font-system); --font-title: Alegreya, var(--font-serif); --title-scale: 1.1; --title-track: -.015em;
+  --r-xs: 6px; --r-s: 10px; --r-m: 14px; --r-l: 18px; --r-xl: 24px; --r-pill: 999px;
+  --c-bg: #24140c;
+  --c-surface-1: #362013;
+  --c-surface-2: #4a2f1c;
+  --c-surface-3: #5d3d26;
+  --c-ink: #fdf0d5;
+  --c-ink-2: #e4cca6;
+  --c-ink-3: #d6bc93;
+  --c-line: rgba(246, 222, 166, .16);
+  --c-line-2: rgba(246, 222, 166, .3);
+  --c-line-3: rgba(246, 222, 166, .5);
+  --c-accent: #f0b22e;
+  --c-on-accent: #2a1206;
+  --c-danger: #ffa48c;
+  --c-on-danger: #2f0c04;
+  --c-scrim: rgba(18, 8, 3, .72);
+  --c-glass: rgba(36, 20, 12, .95);
+  --c-tile-ring: rgba(246, 222, 166, .26);
+  --c-gloss: rgba(255, 232, 186, .09);
+  --c-skel: #3f2617;
+  --c-skel-2: #523521;
+  --sh-1: 0 1px 2px rgba(12, 5, 1, .55);
+  --sh-2: 0 2px 6px rgba(12, 5, 1, .45), 0 20px 44px -14px rgba(12, 5, 1, .9);
+  --amb-wash: linear-gradient(rgba(36, 20, 12, .06), rgba(36, 20, 12, .16));
+  --cc-sh: rgba(12, 5, 1, .55);
+  --hub-screen: #c9571f; --hub-screen-2: #5a2210; --hub-shelf: #6b2c14;
+  color-scheme: dark;
 }
 :root[data-theme="noir"] {
   --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: var(--ls-tight);

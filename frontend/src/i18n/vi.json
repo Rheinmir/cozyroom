@@ -67,7 +67,9 @@
     },
     "behind": "Danh sách mới nhất là của {{day}}.",
     "behind_get": "Lấy danh sách hôm nay",
-    "behind_loading": "Đang lấy danh sách hôm nay, mất một đến hai phút."
+    "behind_loading": "Đang lấy danh sách hôm nay, mất một đến hai phút.",
+    "scoring": "Danh sách đã về, AI đang chấm điểm. Điểm tự hiện dần, không cần mở lại trang.",
+    "nothing_new": "Chưa có gì mới hơn danh sách này. Có thể GitHub chưa đổi, hoặc máy chủ chưa đọc được GitHub."
   },
   "charts": {
     "momentum": "Đà tăng sao",

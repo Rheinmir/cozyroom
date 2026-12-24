@@ -11,6 +11,7 @@ import './styles/noir.css'
 import './styles/neomorphism.css'
 import './styles/desktops.css'
 import './styles/glass-gate.css'
+import './styles/miami-retro.css'
 import './i18n/i18n'
 
 const queryClient = new QueryClient()

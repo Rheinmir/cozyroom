@@ -1035,6 +1035,19 @@ const CHECKS = {
       })
     },
   },
+  'FE-D11 a new GitHub list shows its scores as they come in, without opening the page again': {
+    bug: { js: "const st = window.setTimeout, si = window.setInterval; window.setInterval = (f, ms, ...a) => ms === 10000 ? 0 : si(f, ms, ...a); window.setTimeout = (f, ms, ...a) => ms === 10000 ? 0 : st(f, ms, ...a)" },
+    run: async bug => {
+      const js = `let n = 0; const f = window.fetch; window.fetch = async (u, o) => { const s = String(u); if (s.endsWith('/trending/dates')) return new Response('["' + new Date().toISOString().slice(0, 10) + '"]', { headers: { 'content-type': 'application/json' } }); const r = await f(u, o); if (!/\\/trending\\?date=/.test(s) || n++ > 0) return r; const l = (await r.json()).map(x => ({ ...x, impact_score: 0, impact_label: '' })); return new Response(JSON.stringify(l), { headers: { 'content-type': 'application/json' } }) }`
+      return withPage('/explore/trending', { device: DESKTOP, bug: { js: (bug?.js ?? '') + ';' + js }, wait: '.tr-tier' }, async p => {
+        const sum = () => [...document.querySelectorAll('.tr-tier-n')].reduce((a, e) => a + +e.textContent, 0)
+        const bad = []; if (await p.evaluate(sum)) bad.push('the test list was scored from the start, nothing to test')
+        if (!await p.locator('.tr-behind').isVisible()) bad.push('nothing says that the scores are still coming')
+        if (!await p.waitForFunction(sum, null, { timeout: 14_000 }).catch(() => null)) bad.push('the scores never appeared on the open page')
+        return bad
+      })
+    },
+  },
   'FE-A13 theme and language stay behind "Tùy chỉnh" on Trang chủ; one click shows both, and they work': {
     bug: { css: '.home-sheet{display:none!important}' },
     run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {

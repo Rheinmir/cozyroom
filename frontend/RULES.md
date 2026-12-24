@@ -206,6 +206,11 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ## 4. Truy cập (A)
 
+### FE-D11 — Danh sách GitHub mới thì điểm tự hiện dần, và sáng nào cũng có danh sách của ngày
+- **Vì sao:** 24/12/2026 chủ nhà bấm làm mới, danh sách về trước điểm một đến hai phút và trang đứng ở "chưa chấm" tới khi mở lại. Máy chủ lại đọc GitHub lúc 2 giờ sáng và ghi theo ngày UTC, nên tới 14 giờ trang vẫn mang ngày hôm trước.
+- **Đo / ngưỡng:** Trang đang mở tự nhìn lại mỗi 10 giây tới khi đủ điểm, tối đa 30 lần, và nói rõ là đang chấm (fail). Bấm làm mới mà không có gì mới thì nói ra, không im lặng.
+- **Kiểm:** [máy] `fe-ui-check.mjs`. Lịch: `trending-day.sh`, cài bằng `papers-schedule.sh` (7:10, 9:10, 12:10; có danh sách của ngày rồi thì không làm gì).
+
 ### FE-D10 — Mỗi sáng có số báo mới, mà không làm trống trang nào
 - **Vì sao:** Chủ nhà mở báo sau 9 giờ và vẫn thấy số hôm qua (24/12/2026): lịch sáng chỉ tóm tắt bài nghiên cứu, không ai làm trang nhất. Số buổi sáng chỉ có điểm tin, nên Báo cáo và phiếu việc phải giữ bài gần nhất.
 - **Đo / ngưỡng:** `news-digest.py` chạy 9 giờ và chạy bù 13 giờ. Số mới đứng đầu; phiếu việc và báo cáo lấy từ số gần nhất có chúng.

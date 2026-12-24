@@ -1,7 +1,7 @@
 // App theme: 'tron' is the :root default, the others are :root[data-theme="..."] in styles/tokens.css + worlds.css.
 // The saved choice is applied before first paint by the inline script in index.html (keep both lists in sync).
-export type Theme = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'microsoft' | 'macos' | 'gnome' | 'liquidglass' | 'goldengate' | 'noir'
-export const THEMES: Theme[] = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'gta5', 'mediterranean', 'european', 'asian', 'american', 'african', 'microsoft', 'macos', 'gnome', 'liquidglass', 'goldengate', 'noir']
+export type Theme = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'microsoft' | 'macos' | 'gnome' | 'liquidglass' | 'goldengate' | 'miami' | 'retro' | 'noir'
+export const THEMES: Theme[] = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'gta5', 'mediterranean', 'european', 'asian', 'american', 'african', 'microsoft', 'macos', 'gnome', 'liquidglass', 'goldengate', 'miami', 'retro', 'noir']
 /** The name on its card: a proper name, the same in every language. */
 export const themeName = (t: Theme) => ({ gta5: 'GTA 5', macos: 'macOS', gnome: 'GNOME', liquidglass: 'Liquid Glass', goldengate: 'Golden Gate' } as Partial<Record<Theme, string>>)[t] ?? t[0].toUpperCase() + t.slice(1)
 const KEY = 'cozyroom-theme'

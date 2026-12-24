@@ -67,7 +67,9 @@
     },
     "behind": "The newest list is from {{day}}.",
     "behind_get": "Get today's list",
-    "behind_loading": "Getting today's list, this takes a minute or two."
+    "behind_loading": "Getting today's list, this takes a minute or two.",
+    "scoring": "The list is in and the AI is scoring it. Scores appear on their own, no need to reopen the page.",
+    "nothing_new": "Nothing newer than this list yet. GitHub may not have changed, or the server could not read it."
   },
   "charts": {
     "momentum": "Star momentum",
