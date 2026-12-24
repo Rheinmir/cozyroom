@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Bàn làm việc</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/base.css">
+<link rel="stylesheet" href="../../src/ui/Button.css">
+<link rel="stylesheet" href="../../src/ui/Segmented.css">
+<link rel="stylesheet" href="../../src/ui/Sheet.css">
+<link rel="stylesheet" href="../../src/shell/AppShell.css">
+<link rel="stylesheet" href="../../src/shell/RoomBar.css">
+<link rel="stylesheet" href="../../src/shell/Settings.css">
+<link rel="stylesheet" href="../../src/styles/worlds.css">
+<link rel="stylesheet" href="../../src/styles/regions.css">
+<link rel="stylesheet" href="../../src/styles/noir.css">
+<link rel="stylesheet" href="../../src/styles/neomorphism.css">
+<link rel="stylesheet" href="../../src/styles/desktops.css">
+<link rel="stylesheet" href="../../src/styles/glass-gate.css">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* a workbench: pieces on the left, the form in the middle, settings on the right */
+.w-desk { display: grid; grid-template-columns: 252px minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.w-pane { position: sticky; top: 0; max-height: calc(100dvh - 130px); overflow-y: auto; padding: 14px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: var(--fine); }
+.w-pane > h2 { font-size: var(--fs-title); } .w-kinds .k-group > div { grid-template-columns: 1fr; gap: 4px; } .w-kinds .k-item { cursor: grab; }
+.w-props { display: grid; gap: 14px; } .w-props .e-two, .w-props .e-three { grid-template-columns: 1fr; } .w-props .e-acts { justify-content: space-between; border-top: 1px solid var(--c-line-2); padding-top: 6px; }
+.w-list { display: grid; gap: 8px; min-width: 0; }
+.w-row { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); padding: 14px 16px 14px 0; border-radius: var(--r-m); background: var(--c-surface-1); box-shadow: var(--fine); }
+.w-row.on { box-shadow: 0 0 0 2.5px var(--c-accent); } .w-row .grip { position: relative; z-index: 2; display: grid; place-items: center; align-self: start; height: 28px; color: var(--c-ink-2); } .w-row .grip .ui-icon { width: 22px; }
+.w-body :is(input, textarea, select, button, canvas, label) { pointer-events: none; } .w-open { position: absolute; inset: 0; z-index: 1; width: 100%; border-radius: inherit; }
+.w-head { padding: 16px; text-align: center; border-radius: var(--r-m); background: var(--c-surface-1); box-shadow: var(--fine); } .w-head p { margin-top: 4px; color: var(--c-ink-2); }
+.w-add { display: none; }
+/* answer page in parts: list of the parts on the side, one part at a time */
+.v-steps { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; width: min(1060px, 100%); margin: 0 auto; align-items: start; } .v-steps .f-sheet { margin: 14px 0 0; width: 100%; }
+.v-nav { margin-top: 14px; padding: 10px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: var(--fine); } .v-nav button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 10px; border-radius: var(--r-m); text-align: left; font-weight: var(--fw-semibold); line-height: 1.25; } .v-nav b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c-surface-3); } .v-nav [aria-current] { background: var(--c-surface-2); } .v-nav [aria-current] b { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 1199px) { .w-desk { grid-template-columns: 210px minmax(0, 1fr) 300px; gap: 12px; } .w-pane { max-height: calc(100dvh - 180px); } }
+@media (max-width: 899px) { .w-desk { display: block; } .w-pane { display: none; } .w-list { padding-bottom: 76px; } .w-add { display: flex; position: fixed; z-index: 5; right: 14px; bottom: calc(14px + var(--safe-b)); min-height: 56px; box-shadow: var(--sh-2); } .e-sheet { display: grid; gap: 4px; }
+  .v-steps { display: block; } .v-nav { display: flex; margin: 0; padding: 6px; gap: 4px; } .v-nav button { flex: 1; justify-content: center; min-height: 44px; } .v-nav span { display: none; } .v-nav [aria-current] { flex: 3; } .v-nav [aria-current] span { display: block; } }
+</style>
+</head>
+<body><div id="root"></div>
+<script src="icons.js"></script><script src="kit.js"></script>
+<script>
+const step = () => parts()[S.step]
+const VARIANT = {
+  sheetOnPhone: true,
+  props: x => `<h2 class="app-sheet-title">Sửa câu này</h2>${E.type(x)}${x.type === 'break' ? '<p class="e-note">Phần sau dòng này sang trang mới khi in.</p>' : E.title(x)}${E.help(x)}${E.body(x)}${E.need(x)}${E.acts(x)}`,
+  edit: () => { const x = q(S.sel); return `<div class="w-desk"><aside class="w-pane w-kinds" data-keep="kinds"><h2>Kéo hoặc bấm để thêm</h2>${kinds()}</aside>
+    <div class="w-list"><header class="w-head"><h1 class="ui-h2" data-bindform="title">${esc(S.title)}</h1><p>${esc(S.desc)}</p></header>${S.items.map(x => `<div class="w-row ${x.id === S.sel ? 'on' : ''}" data-id-of="${x.id}"><span class="grip" draggable="true" data-drag="${x.id}" title="Kéo để đổi chỗ">${icon('grip')}</span><div class="w-body" data-body="${x.id}">${block(x)}</div><button class="w-open" data-do="sel" data-arg="${x.id}" aria-label="Sửa: ${esc(name(x))}"></button></div>`).join('')}<button class="ui-btn ui-btn--solid w-add" data-do="sheet" data-arg="add">${icon('plus')}Thêm câu</button></div>
+    <aside class="w-pane w-props" data-keep="props">${x ? VARIANT.props(x) : '<p class="e-note">Bấm một câu ở giữa để sửa.</p>'}</aside></div>` },
+  typed: x => { const b = $(`[data-body="${x.id}"]`); if (b) { b.innerHTML = block(x); $$('canvas', b).forEach(pen) } },
+  view: () => { const P = parts(), last = S.step === P.length - 1; return `<div class="v-steps"><nav class="v-nav" aria-label="Các phần">${P.map((p, i) => `<button type="button" data-do="part" data-arg="${i}" ${i === S.step ? 'aria-current="step"' : ''}><b>${i + 1}</b><span>${esc(i ? p.title : 'Về bạn')}</span></button>`).join('')}</nav>
+    <div class="f-sheet dlg"><b class="crest hub-crest"></b>${P.map((p, i) => `<div ${i === S.step ? '' : 'hidden'} data-part="${i}">${i ? '' : `<header class="f-head"><h1 class="ui-h1">${esc(S.title)}</h1><p>${esc(S.desc)}</p></header>`}<div class="f-list">${p.items.map(x => block(x)).join('')}</div></div>`).join('')}
+    <div class="f-send"><button type="button" class="ui-btn ui-btn--ghost" data-do="part" data-arg="${S.step - 1}" ${S.step ? '' : 'disabled'}>Quay lại</button><button class="ui-btn ui-btn--solid" data-do="${last ? 'send' : 'next'}">${last ? 'Gửi câu trả lời' : 'Phần tiếp theo'}</button></div></div></div>` },
+  do: { // parts are only shown and hidden, so what was typed stays
+    next: () => { if (check(step().items.map(x => x.id))) VARIANT.do.part(S.step + 1) },
+    part: i => { i = +i; if (i < 0) return; if (i > S.step && !check(parts().slice(0, i).flatMap(p => p.items.map(x => x.id)))) return
+      S.step = i; $$('[data-part]').forEach((e, k) => { e.hidden = k !== i }); $$('.v-nav button').forEach((b, k) => k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))
+      const [b, n_] = $$('.f-send button'), last = i === parts().length - 1; b.disabled = !i; b.dataset.arg = i - 1; n_.dataset.do = last ? 'send' : 'next'; n_.textContent = last ? 'Gửi câu trả lời' : 'Phần tiếp theo'; $$(`[data-part="${i}"] canvas`).forEach(pen); $('.app-main').scrollTop = 0 },
+  },
+}
+render()
+</script>
+</body>
+</html>

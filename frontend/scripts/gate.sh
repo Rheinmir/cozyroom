@@ -6,6 +6,8 @@
 # 1. builds the image: Dockerfile.frontend runs fe-static.mjs first, a violation stops the build
 #    and the image starts with its own nginx.conf: pages open, /feeds/ answers only the addresses it lists
 # 2. opens that exact build in a browser against fake data (fe-ui-check.mjs)
+#    all at once, except FE-P13: it measures how long scrolling blocks the screen, so it runs with nothing beside it
+#    (24/12/2026: with 120 other pages open it read 676 ms, alone under 200 every time)
 # 3. checks that the browser checks themselves still catch the old bugs (--self-test)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -33,8 +35,10 @@ docker exec "$W" sh -c 'mkdir -p /usr/share/nginx/html/bao/live && echo morning 
 [ "$(papers)" = morning ] || { echo "GATE: the summaries of the morning do not replace those of the image"; exit 1; }
 docker rm -f "$W" > /dev/null
 echo "nginx.conf: starts, addresses PASS, feeds are kept warm"
-node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" > "$TMP/ui" 2>&1 & A=$!
-node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --self-test > "$TMP/self" 2>&1 & B=$!
+node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --skip FE-P13 > "$TMP/ui" 2>&1 & A=$!
+node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --skip FE-P13 --self-test > "$TMP/self" 2>&1 & B=$!
 R=0; wait $A || R=1; wait $B || R=1
+node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --only FE-P13 >> "$TMP/ui" 2>&1 || R=1
+node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --only FE-P13 --self-test >> "$TMP/self" 2>&1 || R=1
 cat "$TMP/ui"; echo; cat "$TMP/self"
 [ $R = 0 ] && echo "GATE: PASS, image $TAG can be pushed" || { echo "GATE: FAIL, do not deploy"; exit 1; }

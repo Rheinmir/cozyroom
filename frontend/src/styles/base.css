@@ -10,6 +10,9 @@ body {
   background: var(--c-bg); color: var(--c-ink); font-family: var(--font-sans); font-size: 14px; overflow: hidden;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
+/* Opened from the iPhone home screen, iOS first gives the app a window one clock-strip too short and leaves an empty band
+   at the bottom. It gives the whole screen only when the page itself is as tall as the screen (FE-M05). index.html sets data-ios-app. */
+html[data-ios-app], html[data-ios-app] body { height: min(100vh, calc(100dvh + var(--safe-t))); }
 a { color: inherit; text-decoration: none; }
 button { cursor: pointer; border: none; background: none; color: inherit; font: inherit; }
 /* iOS: no ~300 ms double-tap-zoom wait on controls (two quick taps = two clicks, never a zoom); pinch-zoom stays. */

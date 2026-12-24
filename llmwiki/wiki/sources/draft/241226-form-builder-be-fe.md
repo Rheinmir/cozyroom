@@ -13,6 +13,7 @@ task:
 **Tags:** forms, pdf, theme, be, fe
 **Proposed:** 2026-12-24
 **Nhánh:** `kiluz/fe-bia`
+**Tiến độ:** chủ nhà đồng ý 24/12/2026, gồm cả bốn điều ở mục Assumptions và việc cài Chromium; đang làm T1
 **Sequence diagram:** [241226-form-builder-seq.html](../../../html/241226-form-builder-seq.html)
 
 ## What
@@ -97,10 +98,10 @@ Yêu cầu của chủ nhà ngày 24/12/2026: "Thêm trang tạo form giống go
 Bằng chứng ở tầng máy: kiểm thử của dịch vụ `forms/` (khóa, giới hạn, dữ liệu sai, khôi phục bản chép); luật mới trong `RULES.md` cùng kiểm tra soạn, gửi và tải PDF trong `fe-ui-check.mjs` có tự thử; đo cỡ trang và chữ của PDF cho 19 giao diện.
 
 ## Assumptions
-- [CẦN LÀM RÕ: Ai mở và trả lời được link?] Đề nghị: ai có link cũng trả lời được, không cần đăng nhập; chủ nhà đóng link lúc nào cũng được.
-- [CẦN LÀM RÕ: Ai được tạo form và xem câu trả lời?] Đề nghị: chỉ người có mật khẩu chủ nhà, giống phòng Ghi chú.
-- [CẦN LÀM RÕ: Câu trả lời giữ ở đâu, bao lâu?] Đề nghị: thư mục riêng trên máy nhà, giữ tới khi chủ nhà xóa. Bản chép dự phòng giữ 14 ngày, nên thứ đã xóa mất hẳn sau 14 ngày.
-- [CẦN LÀM RÕ: Có nhận tệp do người lạ gửi không?] Đề nghị: có, nhưng chỉ khi chủ nhà thêm câu "Tệp đính kèm" vào form. Nhận ảnh, PDF và tệp văn phòng, 10 MB mỗi tệp, tổng cộng 2 GB.
+- **Ai mở và trả lời được link?** Chủ nhà chốt 24/12/2026: ai có link cũng trả lời được, không cần đăng nhập; chủ nhà đóng link lúc nào cũng được.
+- **Ai được tạo form và xem câu trả lời?** Chủ nhà chốt 24/12/2026: chỉ người có mật khẩu chủ nhà, giống phòng Ghi chú.
+- **Câu trả lời giữ ở đâu, bao lâu?** Chủ nhà chốt 24/12/2026: thư mục riêng trên máy nhà, giữ tới khi chủ nhà xóa. Bản chép dự phòng giữ 14 ngày, nên thứ đã xóa mất hẳn sau 14 ngày.
+- **Có nhận tệp do người lạ gửi không?** Chủ nhà chốt 24/12/2026: có, nhưng chỉ khi chủ nhà thêm câu "Tệp đính kèm" vào form. Nhận ảnh, PDF và tệp văn phòng, 10 MB mỗi tệp, tổng cộng 2 GB.
 - (default) Đặt ở tab "Biểu mẫu" trong phòng Ghi chú, giữ tám cửa ở Trang chủ.
 - (default) Form mới mặc giao diện đang dùng của chủ nhà; đổi được trong trang soạn.
 - (default) Dịch vụ viết bằng Go như backend, lưu bằng tệp, chạy một bản, trần bộ nhớ 512 MB.
@@ -121,7 +122,7 @@ Giao cả cho một agent vì các việc nối nhau và dùng chung một bộ 
 
 ## Self-review
 - Phủ yêu cầu: "trang tạo form" về T3, "đủ thành phần nhập" về T3 (FR-001 đến FR-003), "view mode" về T3 (FR-005), "tạo link online" về T4, "tải file in pdf" về T6, "ăn theo các theme" về T4 và T6 (FR-007, FR-013). T1 để chọn kiểu, T2 là nền, T5 là phần xem câu trả lời của Google Forms.
-- Placeholder: chỉ còn bốn câu hỏi có chủ ý ở mục Assumptions, mỗi câu kèm đề nghị.
+- Placeholder: không còn chỗ bỏ trống; bốn câu hỏi đã được chủ nhà chốt.
 - Tên gọi: `forms/`, `frontend/src/forms/`, `/f/<mã>`, `k8s/forms.yaml` dùng thống nhất.
 
 ## Origin

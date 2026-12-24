@@ -1846,3 +1846,13 @@
 
 ## 2026-12-24 — propose — form-builder
 - SPEC trang tạo biểu mẫu (link trả lời, câu trả lời, PDF để in): [[241226-form-builder-be-fe]], trang xem `html/241226-form-builder-seq.html` với sáu sơ đồ. Chưa viết code; chờ chủ nhà chốt bốn điều về quyền xem, nơi giữ dữ liệu và tệp người lạ gửi.
+
+## 2026-12-24 — fix — iPhone hở dải trống ở đáy
+
+- Chủ nhà gửi ảnh: mở từ biểu tượng ngoài màn hình chính, dưới thanh phát nhạc có một dải trống khoảng 60 px. Nguyên nhân: iOS mở app với cửa sổ thiếu đúng chiều cao thanh đồng hồ (lỗi WebKit 301108), chỉ cho đủ khi `html` và `body` cao bằng cả màn hình.
+- Sửa: `index.html` đặt `data-ios-app` khi mở từ màn hình chính; `base.css` cho `html`, `body` cao `min(100vh, 100dvh + --safe-t)`. Luật và phép kiểm FE-M05 (giả lập số đo iPhone, bản lỗi bị bắt). Chưa xem trên máy thật.
+
+## 2026-12-24 — design — form-builder: SPEC được duyệt, ba bản mẫu
+
+- Chủ nhà đồng ý SPEC `241226-form-builder-be-fe` và cho cài Chromium trên máy chủ.
+- Ba bản mẫu bấm được ở `frontend/prototypes/form-builder-2412/`: Tờ giấy, Bàn làm việc, Từng câu. Cùng một form, 23 loại ô, 19 giao diện, có Soạn / Xem thử / Bản in. Đã đo bằng `design-gate`. Chờ chủ nhà chọn.

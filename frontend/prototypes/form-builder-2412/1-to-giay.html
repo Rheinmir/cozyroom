@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tờ giấy</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/base.css">
+<link rel="stylesheet" href="../../src/ui/Button.css">
+<link rel="stylesheet" href="../../src/ui/Segmented.css">
+<link rel="stylesheet" href="../../src/ui/Sheet.css">
+<link rel="stylesheet" href="../../src/shell/AppShell.css">
+<link rel="stylesheet" href="../../src/shell/RoomBar.css">
+<link rel="stylesheet" href="../../src/shell/Settings.css">
+<link rel="stylesheet" href="../../src/styles/worlds.css">
+<link rel="stylesheet" href="../../src/styles/regions.css">
+<link rel="stylesheet" href="../../src/styles/noir.css">
+<link rel="stylesheet" href="../../src/styles/neomorphism.css">
+<link rel="stylesheet" href="../../src/styles/desktops.css">
+<link rel="stylesheet" href="../../src/styles/glass-gate.css">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* one sheet of paper: what you edit is what they get */
+.s-item { position: relative; margin: 0 -14px; padding: 12px 14px; border-radius: var(--r-m); }
+.s-item:not(.on) { cursor: pointer; } .s-item:not(.on) :is(input, textarea, select, button, canvas, label) { pointer-events: none; }
+.s-item.on { background: var(--c-surface-1); box-shadow: 0 0 0 2px var(--c-accent); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.s-open { position: absolute; inset: 0; z-index: 1; width: 100%; border-radius: inherit; }
+@media (hover: hover) { .s-item:not(.on):hover { box-shadow: 0 0 0 1.5px var(--c-ink-2); } }
+.s-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .s-head .grip { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; color: var(--c-ink-2); } .s-head > div { display: flex; align-items: center; min-width: 0; }
+.s-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--c-line-2); }
+.s-plus { display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; margin: -6px 0; color: var(--c-ink-2); } .s-plus span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c-surface-2); } .s-plus .ui-icon { width: 20px; height: 20px; } .s-plus::before, .s-plus::after { content: ""; flex: 1; border-top: 1px solid transparent; margin: 0 10px; }
+.s-plus:hover span { background: var(--c-accent); color: var(--c-on-accent); } .s-plus:hover::before, .s-plus:hover::after { border-color: var(--c-accent); }
+.s-last { display: flex; justify-content: center; margin-top: 8px; }
+.s-desc { text-align: center; font-size: var(--fs-body); font-weight: 400; background: none; border-color: transparent; color: var(--c-ink-2); } .s-desc:hover { border-color: var(--c-line-2); }
+@media (max-width: 899px) { .s-head .grip { display: none; } .s-head { flex-wrap: wrap; } .s-item { margin: 0 -6px; padding: 12px 6px; } .s-item.on { padding: 10px; } }
+.k-sheet .k-group > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .k-sheet { width: 700px; } .k-sheet .k-group > div { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
+</head>
+<body><div id="root"></div>
+<script src="icons.js"></script><script src="kit.js"></script>
+<script>
+const item = x => x.id === S.sel ? `<div class="s-item on" data-id-of="${x.id}" data-claim="${x.id}">
+    <div class="s-head"><div><span class="grip" draggable="true" data-drag="${x.id}" title="Kéo để đổi chỗ">${icon('grip')}</span>${E.type(x)}</div>${E.acts(x)}</div>
+    ${x.type === 'break' ? '<p class="e-note">Phần sau dòng này sang trang mới khi in.</p>' : E.title(x)}${E.help(x)}<div data-ev="${x.id}">${E.body(x)}</div>
+    <div class="s-foot">${E.need(x) || '<span></span>'}<button class="ui-btn ui-btn--ghost" data-do="sel" data-arg="">Xong</button></div></div>`
+  : `<div class="s-item" data-id-of="${x.id}">${block(x)}<button class="s-open" data-do="sel" data-arg="${x.id}" aria-label="Sửa: ${esc(name(x))}"></button></div>`
+const plus = i => `<button class="s-plus" data-do="addat" data-arg="${i}" aria-label="Thêm câu vào chỗ này"><span>${icon('plus')}</span></button>`
+const VARIANT = {
+  edit: () => `<div class="f-sheet dlg"><b class="crest hub-crest"></b><header class="f-head"><h1 class="ui-h1" data-bindform="title">${esc(S.title)}</h1><textarea class="f-in e-title s-desc" id="form-desc" rows="1" data-form="desc" aria-label="Lời giới thiệu">${esc(S.desc)}</textarea></header>
+    ${S.items.map((x, i) => plus(i) + item(x)).join('')}${plus(S.items.length)}<div class="s-last"><button class="ui-btn ui-btn--soft" data-do="addat" data-arg="${S.items.length}">${icon('plus')}Thêm câu hỏi</button></div></div>`,
+  view: () => `<div class="f-sheet dlg"><b class="crest hub-crest"></b><header class="f-head"><h1 class="ui-h1">${esc(S.title)}</h1><p>${esc(S.desc)}</p></header><div class="f-list">${S.items.map(x => block(x)).join('')}</div><div class="f-send"><p>Dấu * là câu bắt buộc.</p><button class="ui-btn ui-btn--solid" data-do="send">Gửi câu trả lời</button></div></div>`,
+}
+render()
+</script>
+</body>
+</html>

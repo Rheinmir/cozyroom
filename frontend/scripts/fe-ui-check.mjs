@@ -19,6 +19,7 @@ const DIST = path.resolve(arg('--dist') ?? path.join(HERE, '../../backend/dist')
 const SHOTS = arg('--shots')
 const SELF = process.argv.includes('--self-test')
 const ONLY = arg('--only')   // run only the checks whose name contains this text (debugging)
+const SKIP = arg('--skip')   // leave out the checks whose name contains this text (gate.sh runs the one that measures time by itself)
 const die = m => { console.error('fe-ui-check: ' + m); process.exit(2) }
 let chromium
 for (const from of [import.meta.url, path.join(process.env.PW_DIR || '/home/olive/pw973', 'x.js')]) {
@@ -1119,6 +1120,23 @@ const CHECKS = {
       return bad
     },
   },
+  // ── The empty band at the bottom of the installed iPhone app (owner's screenshot, 24/12/2026) ──
+  // Chromium has no such band, so the iPhone's numbers are put in: the window starts 59 px short of the 852 px screen.
+  'FE-M05 opened from the iPhone home screen the page asks for the whole screen, so iOS leaves no empty band at the bottom; in a browser tab it does not': {
+    bug: { css: 'html,body{height:auto!important}' },
+    run: async bug => {
+      const bad = [], css = `:root{--safe-t:59px!important;--safe-b:34px!important}${bug.css ?? ''}`
+      await Promise.all([[true, 852], [undefined, 793]].map(([app, want]) => withPage('/', { device: { ...PHONE, viewport: { width: 393, height: 852 } }, player: true, wait: '.home-tile', bug: { css, js: app ? "Object.defineProperty(Navigator.prototype, 'standalone', { value: true })" : '' } }, async p => {
+        const got = await p.evaluate(() => {
+          const short = rules => { for (const r of rules) { if (r.cssRules?.length) short(r.cssRules); if (r.style?.cssText.includes('100dvh')) r.style.cssText = r.style.cssText.replaceAll('100dvh', '793px') } }
+          for (const s of document.styleSheets) try { short(s.cssRules) } catch { /* another site's sheet */ }
+          return [document.documentElement, document.body].map(e => Math.round(e.getBoundingClientRect().height))
+        })
+        if (got.some(h => h !== want)) bad.push(`${app ? 'home-screen app' : 'browser tab'}: html/body are ${got.join('/')} px tall, not ${want}`)
+      })))
+      return bad
+    },
+  },
   // ── Deploys (FE-M04): lazy route chunks of an old build are gone after a new deploy ──
   'FE-M04 a lazy page whose chunk is gone after a deploy: the app reloads once and opens it, never a white page': {
     // the bug: the recovery never reloads (here: its loop guard believes it just did)
@@ -1134,8 +1152,9 @@ const CHECKS = {
 
 // ── Run ──
 const t0 = Date.now()
+for (const text of [ONLY, SKIP]) if (text && !Object.keys(CHECKS).some(n => n.includes(text))) die(`no check is called "${text}"`)
 let failed = 0
-const results = await Promise.all(Object.entries(CHECKS).filter(([name]) => !ONLY || name.includes(ONLY)).map(async ([name, c]) => {
+const results = await Promise.all(Object.entries(CHECKS).filter(([name]) => (!ONLY || name.includes(ONLY)) && !(SKIP && name.includes(SKIP))).map(async ([name, c]) => {
   if (SELF && !c.bug) return [name, null]
   try { return [name, await c.run(SELF ? c.bug : {})] } catch (e) { return [name, [`could not run: ${e.message.split('\n')[0]}`], true] }
 }))

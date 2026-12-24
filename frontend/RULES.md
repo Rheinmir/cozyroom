@@ -362,6 +362,11 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Đo / ngưỡng:** Mọi phần tử `position: fixed` nằm sát mép dưới hoặc trên phải dùng `env(safe-area-inset-*)` (biến `--safe-t/-r/-b/-l`), và `index.html` phải có `viewport-fit=cover`: thiếu nó thì iOS trả về 0 và không chừa gì (lỗi tới 24/12/2026).
 - **Kiểm:** [máy] `fe-ui-check` FE-M03: đặt số đo thật của tai thỏ và thanh dưới vào bốn biến, mở 16 màn hình ở máy dọc, máy ngang và máy ngang cỡ lớn, không chữ hay nút nào nằm dưới. [tay] Xem trên iPhone thật: chưa làm.
 
+### FE-M05 — Mở từ màn hình chính iPhone, app phủ hết màn hình
+- **Vì sao:** Chủ nhà thấy một dải trống dưới thanh phát nhạc (24/12/2026). iOS mở app với cửa sổ thiếu đúng chiều cao thanh đồng hồ, và chỉ cho đủ khi chính `html` và `body` cao bằng cả màn hình. Khung bên trong cao bao nhiêu cũng không có tác dụng.
+- **Đo / ngưỡng:** `html[data-ios-app]` và `body` cao `min(100vh, 100dvh + --safe-t)`; tab trình duyệt thường thì không áp dụng.
+- **Kiểm:** [máy] `fe-ui-check` FE-M05: thay số đo của iPhone (thiếu 59 px) vào trang rồi đo. [tay] Xem trên iPhone thật: chủ nhà.
+
 ### FE-M04 — Deploy bản mới không làm PWA trắng trang
 - **Vì sao:** Đã từng có sự cố này (wiki `SW blank page postmortem`): service worker giữ `index.html` cũ trỏ tới bundle không còn tồn tại.
 - **Đo / ngưỡng:** `index.html` có `Cache-Control: no-store`. `registerType` là `autoUpdate`. Sau khi reload với SW đang bật, `#root` có nội dung và không có lỗi JS.
@@ -535,6 +540,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |
+| FE-M05 | app iPhone phủ hết màn hình | máy (giả lập) + tay | đạt giả lập, chờ xem máy thật |
 | FE-M04 | deploy không trắng trang | một phần + cần viết | header đạt |
 | FE-M05 | SW chỉ cache GET đọc | cần viết | đọc tay: đạt |
 | FE-M06 | nhạc nền iOS | tay | chưa đo |

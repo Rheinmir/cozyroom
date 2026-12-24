@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Từng câu</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/base.css">
+<link rel="stylesheet" href="../../src/ui/Button.css">
+<link rel="stylesheet" href="../../src/ui/Segmented.css">
+<link rel="stylesheet" href="../../src/ui/Sheet.css">
+<link rel="stylesheet" href="../../src/shell/AppShell.css">
+<link rel="stylesheet" href="../../src/shell/RoomBar.css">
+<link rel="stylesheet" href="../../src/shell/Settings.css">
+<link rel="stylesheet" href="../../src/styles/worlds.css">
+<link rel="stylesheet" href="../../src/styles/regions.css">
+<link rel="stylesheet" href="../../src/styles/noir.css">
+<link rel="stylesheet" href="../../src/styles/neomorphism.css">
+<link rel="stylesheet" href="../../src/styles/desktops.css">
+<link rel="stylesheet" href="../../src/styles/glass-gate.css">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* one question at a time, like slides: strip of small pages, big stage, settings under it */
+.c-room { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 24px; align-items: start; }
+.c-strip { position: sticky; top: 0; max-height: calc(100dvh - 130px); overflow-y: auto; display: grid; gap: 8px; padding: 12px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: var(--fine); }
+.c-th { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 64px; padding: 8px 10px 8px 6px; border-radius: var(--r-m); background: var(--c-surface-2); text-align: left; color: var(--c-ink); width: 100%; } .c-th > b { text-align: center; color: var(--c-ink-2); font-size: var(--fs-small); } .c-th strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-small); font-weight: var(--fw-bold); line-height: 1.3; } .c-th small { display: flex; align-items: center; gap: 5px; margin-top: 4px; color: var(--c-ink-2); font-size: 12px; } .c-th small .ui-icon { width: 15px; height: 15px; } .c-th.on { box-shadow: 0 0 0 2.5px var(--c-accent); }
+.c-stage { min-height: 380px; display: grid; align-content: center; width: min(860px, 100%); margin: 10px auto 0; padding: 40px 56px; } .c-stage .f-title { font-size: var(--fs-h2, 28px); line-height: 1.25; } .c-stage .f-q > [data-ev] { margin-top: 20px; } .c-n { color: var(--c-ink-2); font-weight: var(--fw-semibold); margin-bottom: 8px; }
+.c-set { width: min(860px, 100%); margin: 16px auto 0; padding: 16px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: var(--fine); display: grid; gap: 14px; } .c-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; } .c-line > div:first-child { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; } .c-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; } .c-cols > .c-wide { grid-column: 1 / -1; }
+.c-prog { display: flex; align-items: center; gap: 14px; width: min(860px, 100%); margin: 0 auto; padding: 10px 16px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: var(--fine); font-weight: var(--fw-semibold); } .c-prog i { flex: 1; height: 8px; border-radius: 4px; background: var(--c-surface-3); overflow: hidden; } .c-prog i::after { content: ""; display: block; height: 100%; width: var(--p); border-radius: 4px; background: var(--c-accent); transition: width var(--dur-slow) var(--ease-out); }
+.v-one .f-sheet { width: min(860px, 100%); } .v-one .c-stage { width: 100%; min-height: 46dvh; padding: 10px 24px; margin: 0; } .v-one .f-help { font-size: var(--fs-body); }
+.k-sheet .k-group > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 900px) { .k-sheet { width: 700px; } .k-sheet .k-group > div { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1199px) { .c-stage { padding: 28px 28px; } }
+@media (max-width: 899px) { .c-room { display: block; } .c-strip { position: static; display: flex; overflow-x: auto; padding: 8px; } .c-strip .c-th { flex: none; width: 150px; } .c-strip .ui-btn { flex: none; } .c-stage { min-height: 300px; padding: 20px 12px; } .c-stage .f-title { font-size: var(--fs-lead); } .c-cols { grid-template-columns: 1fr; } .c-line { gap: 0; } .c-set { padding: 12px; } .v-one .c-stage { padding: 8px 4px; min-height: 52dvh; } .f-send { flex-direction: row; } .f-send .ui-btn--solid { flex: 1; } }
+</style>
+</head>
+<body><div id="root"></div>
+<script src="icons.js"></script><script src="kit.js"></script>
+<script>
+const screens = () => S.items.filter(x => x.type !== 'break')
+const VARIANT = {
+  edit: () => { const x = q(S.sel) ?? S.items[0]; if (!x) return `<div class="f-sheet dlg f-done"><button class="ui-btn ui-btn--solid" data-do="addat" data-arg="0">${icon('plus')}Thêm câu đầu tiên</button></div>`; S.sel = x.id
+    return `<div class="c-room"><div class="c-strip" data-keep="strip" data-flow="x">${S.items.map((y, i) => `<button class="c-th ${y.id === x.id ? 'on' : ''}" draggable="true" data-drag="${y.id}" data-id-of="${y.id}" data-do="sel" data-arg="${y.id}" ${y.id === x.id ? 'aria-current="true"' : ''}><b>${i + 1}</b><span><strong ${y.id === x.id ? '' : `data-claim="${y.id}"`} data-bind="${y.id}">${esc(name(y))}</strong><small ${y.id === x.id || LAYOUT.has(y.type) ? '' : `data-ev="${y.id}"`}>${icon('t-' + y.type)}${TYPES[y.type]}</small></span></button>`).join('')}<button class="ui-btn ui-btn--soft" data-do="addat" data-arg="${S.items.length}">${icon('plus')}Thêm câu</button></div>
+    <div><div class="f-sheet dlg c-stage" data-stage="${x.id}"><b class="crest hub-crest"></b>${VARIANT.stage(x)}</div>
+    <div class="c-set"><div class="c-line"><div>${E.type(x)}${E.need(x)}</div>${E.acts(x)}</div>${x.type === 'break' ? '<p class="e-note">Phần sau dòng này sang trang mới khi in.</p>' : `<div class="c-cols">${E.title(x)}${E.help(x)}<div class="c-wide">${E.body(x)}</div></div>`}</div></div></div>` },
+  stage: x => `<p class="c-n">Màn ${at(x.id) + 1} trên ${S.items.length}</p>${block(x)}`,
+  typed: x => { const b = $(`[data-stage="${x.id}"]`); if (b) { b.innerHTML = '<b class="crest hub-crest"></b>' + VARIANT.stage(x); $$('canvas', b).forEach(pen) } },
+  after: () => $('.c-th.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }),
+  view: () => { const L = screens(); return `<div class="v-one"><div class="c-prog" style="--p:${100 / L.length}%"><span>1 trên ${L.length}</span><i></i></div><div class="f-sheet dlg"><b class="crest hub-crest"></b>${L.map((x, i) => `<div class="c-stage" data-part="${i}" ${i ? 'hidden' : ''}>${i ? '' : `<p class="c-n">${esc(S.title)}</p>`}${block(x)}</div>`).join('')}<div class="f-send"><button type="button" class="ui-btn ui-btn--ghost" data-do="go" data-arg="-1" disabled>Quay lại</button><button class="ui-btn ui-btn--solid" data-do="go" data-arg="1">Tiếp tục</button></div></div></div>` },
+  do: {
+    go: d => { const L = screens(), i = S.step + +d; if (+d > 0 && !check([L[S.step].id])) return; if (i === L.length) return DO.send(); S.step = i
+      $$('[data-part]').forEach((e, k) => { e.hidden = k !== i }); $('.c-prog').style.setProperty('--p', `${(i + 1) / L.length * 100}%`); $('.c-prog span').textContent = `${i + 1} trên ${L.length}`
+      const [b, n_] = $$('.f-send button'); b.disabled = !i; n_.textContent = i === L.length - 1 ? 'Gửi câu trả lời' : 'Tiếp tục'; const c = $(`[data-part="${i}"]`); $$('canvas', c).forEach(pen); if (matchMedia('(hover: hover)').matches) $('input:not([type=file]),textarea,select', c)?.focus() },
+  },
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && S.mode === 'view' && !S.sent && e.target.matches('.v-one input')) { e.preventDefault(); VARIANT.do.go(1) } })
+render()
+</script>
+</body>
+</html>
