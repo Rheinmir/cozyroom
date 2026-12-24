@@ -25,7 +25,7 @@
 :root[data-theme="g-warpdrive"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
 @media (max-width: 899px) { :root[data-theme="g-warpdrive"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-warpdrive"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
   :root[data-theme="g-warpdrive"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
-  :root[data-theme="g-warpdrive"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-warpdrive"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+  :root[data-theme="g-warpdrive"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-warpdrive"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-warpdrive"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
 /* the scene: whole on Trang chủ, a breath of it behind the other pages */
 :root[data-theme="g-warpdrive"][data-theme] .app-shell::before { background: linear-gradient(rgba(7,10,4,0.84), rgba(7,10,4,0.87)), url(/looks/warp-drive.webp) center / cover no-repeat; }
@@ -43,6 +43,6 @@
 :root[data-theme="g-warpdrive"][data-theme] { --bar-edge: linear-gradient(var(--c-accent), var(--c-accent)); --bar-edge-h: 2px; }
 /* our own drawings printed in the two inks of the look */
 :root[data-theme="g-warpdrive"][data-theme] .hub-pic { filter: grayscale(1) brightness(0.8) contrast(1.2); }
-:root[data-theme="g-warpdrive"][data-theme] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
-:root[data-theme="g-warpdrive"][data-theme] .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #8cb83a, #1d2c0a); mix-blend-mode: color; }
+:root[data-theme="g-warpdrive"][data-theme] .door-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
+:root[data-theme="g-warpdrive"][data-theme] :is(.door-comics, .door-notes, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #8cb83a, #1d2c0a); mix-blend-mode: color; }
 :root[data-theme="g-warpdrive"][data-theme] .np { --paper-bg: #13180e; --paper-ink: #fcfef6; --np-ink-2: #b7bab2; --np-line: rgba(252,254,246,0.32); --np-mark: #c8ef6b; }

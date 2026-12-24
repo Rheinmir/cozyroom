@@ -112,7 +112,7 @@ S .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 
 S :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
 @media (max-width: 899px) { S .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } S .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
   S .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
-  S .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } S .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+  S .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } S .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { S .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
 /* the scene: whole on Trang chủ, a breath of it behind the other pages */
 S .app-shell::before { background: linear-gradient(${p.a('bg', +tint.toFixed(2))}, ${p.a('bg', +Math.min(1, tint + .03).toFixed(2))}), ${scene ?? `${url} center / cover no-repeat`}; }
@@ -121,7 +121,7 @@ S .app-shell[data-home]::before { background: ${glow(400, 96)}${homePhone}; }
 S .home-custom { background: ${p.s2}; }
 ${pano || drawn ? `@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
   S .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  S .hub { flex: 1 1 494px; min-height: 494px; }
+  S .hub { flex: 1 1 530px; min-height: 530px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { S .hub { flex-basis: 850px; min-height: 850px; } }
 ` : ''}${plaque ? `S .home-top h1 { flex: 0 1 auto; margin-right: auto; padding: 4px 16px 6px; background: ${p.bg}; box-shadow: 0 0 0 2px var(--c-ink); }
@@ -133,8 +133,8 @@ S .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
 ${KINDS[s.door](p)}
 ${s.edge ? `S { --bar-edge: ${s.edge}; --bar-edge-h: 3px; }\n` : ''}${s.duo ? `/* our own drawings printed in the two inks of the look */
 S .hub-pic { filter: grayscale(1) brightness(${dark ? .8 : 1}) contrast(1.2); }
-S .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
-S .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, ${s.duo.join(', ')}); mix-blend-mode: color; }
+S .door-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
+S :is(.door-comics, .door-notes, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, ${s.duo.join(', ')}); mix-blend-mode: color; }
 ` : ''}S .np { --paper-bg: ${p.s1}; --paper-ink: ${p.ink}; --np-ink-2: ${p.ink2}; --np-line: ${p.a('ink', .32)}; --np-mark: ${p.acc}; }
 ${dark ? '' : `S .npo-bg::after { background: linear-gradient(rgba(255, 255, 255, .12), transparent 40%, rgba(255, 255, 255, .2)); }
 S .npl-line.is-on .npl-o { text-shadow: none; }

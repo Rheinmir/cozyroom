@@ -48,7 +48,7 @@
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root:is([data-theme="european"], [data-theme="american"], [data-theme="african"]) .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.5vw, 38px); } }
 @media (max-width: 899px) {
   :root:is([data-theme="european"], [data-theme="american"], [data-theme="african"]) .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: min(15.5px, 4vw); letter-spacing: .01em; }
-  :root:is([data-theme="european"], [data-theme="american"], [data-theme="african"]) .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: min(13.5px, 3.5vw); }
+  :root:is([data-theme="european"], [data-theme="american"], [data-theme="african"]) .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: min(13.5px, 3.5vw); }
   :root:is([data-theme="mediterranean"], [data-theme="asian"]) .home-tile.hub-paper .hub-name { font-size: min(15px, 3.85vw); letter-spacing: -.02em; white-space: nowrap; }
   :root:is([data-theme="european"], [data-theme="american"], [data-theme="african"]) .home-tile.hub-paper .hub-name { font-size: min(12.5px, 3.2vw); letter-spacing: -.025em; }
 }
@@ -73,7 +73,7 @@
 :root[data-theme="american"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.86); }
 :root[data-theme="african"] .hub-pic { filter: grayscale(1) brightness(.86) contrast(1.14); }
 :root[data-theme="african"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.86); }
-:root:is([data-theme="asian"], [data-theme="american"], [data-theme="african"]) .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: var(--duo); mix-blend-mode: color; }
+:root:is([data-theme="asian"], [data-theme="american"], [data-theme="african"]) :is(.door-comics, .door-notes, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art::after { content: ""; position: absolute; inset: 0; background: var(--duo); mix-blend-mode: color; }
 :root[data-theme="asian"] { --duo: linear-gradient(170deg, #f0a13c, #b2261f); }
 :root[data-theme="american"] { --duo: linear-gradient(170deg, #dcb860, #1d7a66); }
 :root[data-theme="african"] { --duo: linear-gradient(170deg, #f0a93a, #c2402c); }

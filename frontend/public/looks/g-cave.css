@@ -25,7 +25,7 @@
 :root[data-theme="g-cave"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
 @media (max-width: 899px) { :root[data-theme="g-cave"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-cave"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
   :root[data-theme="g-cave"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
-  :root[data-theme="g-cave"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-cave"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+  :root[data-theme="g-cave"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-cave"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-cave"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
 /* the scene: whole on Trang chủ, a breath of it behind the other pages */
 :root[data-theme="g-cave"][data-theme] .app-shell::before { background: linear-gradient(rgba(30,16,9,0.84), rgba(30,16,9,0.87)), url(/looks/cave-echo.webp) center / cover no-repeat; }
@@ -34,7 +34,7 @@
 :root[data-theme="g-cave"][data-theme] .home-custom { background: #37261c; }
 @media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
   :root[data-theme="g-cave"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-cave"][data-theme] .hub { flex: 1 1 494px; min-height: 494px; }
+  :root[data-theme="g-cave"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-cave"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
 /* the doors: stone */
@@ -46,6 +46,6 @@
 :root[data-theme="g-cave"][data-theme] { --bar-edge: linear-gradient(rgba(0, 0, 0, .55) 2px, rgba(255, 255, 255, .2) 2px 3px, transparent 3px); --bar-edge-h: 4px; }
 /* our own drawings printed in the two inks of the look */
 :root[data-theme="g-cave"][data-theme] .hub-pic { filter: grayscale(1) brightness(0.8) contrast(1.2); }
-:root[data-theme="g-cave"][data-theme] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
-:root[data-theme="g-cave"][data-theme] .home-tile:is(.hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #c67a3c, #3a1c0c); mix-blend-mode: color; }
+:root[data-theme="g-cave"][data-theme] .door-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
+:root[data-theme="g-cave"][data-theme] :is(.door-comics, .door-notes, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #c67a3c, #3a1c0c); mix-blend-mode: color; }
 :root[data-theme="g-cave"][data-theme] .np { --paper-bg: #2a1a12; --paper-ink: #fefaf6; --np-ink-2: #bfb8b4; --np-line: rgba(254,250,246,0.32); --np-mark: #f4b26d; }

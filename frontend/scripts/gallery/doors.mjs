@@ -100,7 +100,7 @@ ${ART} { inset: 12px 12px calc(10px + var(--hub-text)); }`,
 ${T} { border-radius: calc(var(--door-r) * 1.2) calc(var(--door-r) * 1.2) var(--door-r) var(--door-r); box-shadow: inset 0 0 0 1.5px var(--gilt), 0 16px 26px -16px rgba(0, 0, 0, .6); }
 ${ART} { inset: 12px 12px calc(10px + var(--hub-text)); border-radius: var(--arch); box-shadow: 0 0 0 1.5px var(--plate), 0 0 0 3px var(--gilt); }
 S .home-tile.hub-music .hub-art { --arch: 50% 50% 0 0 / 22% 22% 0 0; }
-S .home-tile.hub-paper { --paper-top: 9px; }
+S .home-tile.place-window .hub-art { --arch: 14px 14px 0 0; }
 ${barEdge('repeating-radial-gradient(circle at 12px 14px, transparent 0 9px, var(--gilt) 9.5px 10.5px, transparent 11px 40px) 0 0 / 24px 8px', 8)}`,
 
   bubble: p => `${T} { background: linear-gradient(rgba(255, 255, 255, ${p.dark ? .16 : .9}), transparent 42%), var(--plate); box-shadow: inset 0 0 0 1px ${p.dark ? 'rgba(255, 255, 255, .22)' : 'rgba(255, 255, 255, .9)'}, inset 0 2px 1px rgba(255, 255, 255, ${p.dark ? .4 : 1}), inset 0 -10px 16px -10px ${p.a('b', .55)}, 0 18px 28px -16px rgba(0, 0, 0, .6); }

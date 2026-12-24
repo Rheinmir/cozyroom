@@ -7,7 +7,7 @@ import { MEDIA } from '../endpoints'
 import { Cover, Icon, Sheet, SkeletonRows, type IconName } from '../ui'
 import { LivePhoto } from '../paper/LivePhoto'
 import { dayOf, issuesQuery } from '../paper/paper'
-import { ROOMS, type RoomKey } from '../shell/rooms'
+import { PLACES, inFrame, type Door, type DoorKey, type Place } from '../shell/rooms'
 import { lazyPage } from '../staleChunk'
 import { ThemeSwitch, LanguageSwitch, LastfmSettings, BgSoundsList, InstallHint } from '../shell/Settings'
 import { useInstallState } from '../shell/installPrompt'
@@ -16,6 +16,9 @@ import notesPic from './hub/notes.svg'
 import aiPic from './hub/ai.svg'
 import systemPic from './hub/system.svg'
 import paperPic from './hub/paper.svg'
+import githubPic from './hub/github.svg'
+import arxivPic from './hub/arxiv.svg'
+import topPic from './hub/top.svg'
 import './HomePage.css'
 
 const ThemeGallery = lazyPage(() => import('../shell/ThemeGallery'))
@@ -27,7 +30,7 @@ const SPINES = Array.from({ length: 11 }, (_, i) => <i key={i} />)
 const Pic = ({ src }: { src: string }) => <img className="hub-pic" src={src} alt="" decoding="async" />
 
 /** What each door shows. Every door has a picture (FE-A15). Same query keys as the rooms themselves, so opening a room does not ask again (FE-D01). */
-function useDoors(): Partial<Record<RoomKey, { line?: string; art?: ReactNode }>> {
+function useDoors(): Record<DoorKey, { line?: string; art: ReactNode }> {
   const { t, i18n } = useTranslation()
   const n = new Intl.NumberFormat(i18n.language === 'en' ? 'en' : 'vi')
   const { data: stats } = useQuery({ queryKey: ['stats'], queryFn: fetchStats, staleTime: FIVE_MIN })
@@ -48,7 +51,7 @@ function useDoors(): Partial<Record<RoomKey, { line?: string; art?: ReactNode }>
       line: stats && t('rooms.music_count', { tracks: n.format(stats.tracks), albums: n.format(stats.albums) }),
       art: <span className="hub-covers" data-n={covers.length}>{covers.map(p => <Cover key={p.cover_url} src={p.cover_url} seed={p.cover_url} label={p.album_title} size={200} className="hub-cover" eager />)}</span>,
     },
-    paper: {
+    news: {
       line: issue && t('rooms.paper_issue', { day: dayOf(issue.date).toLocaleDateString(i18n.language === 'en' ? 'en' : 'vi', { weekday: 'long', day: 'numeric', month: 'numeric' }) }),
       art: (
         <>
@@ -67,6 +70,9 @@ function useDoors(): Partial<Record<RoomKey, { line?: string; art?: ReactNode }>
       art: <span className="hub-shelf">{shelf.length ? shelf.map(b => <Cover key={b.id} src={b.cover_url} seed={b.id} label={b.title} size={150} className="hub-book" eager />) : SPINES}</span>,
     },
     comics: { art: <Pic src={comicsPic} /> },
+    github: { art: <Pic src={githubPic} /> },
+    arxiv: { art: <Pic src={arxivPic} /> },
+    top: { art: <Pic src={topPic} /> },
     notes: { art: <Pic src={notesPic} /> },
     ai: { art: <Pic src={aiPic} /> },
     system: { art: <Pic src={systemPic} /> },
@@ -98,9 +104,17 @@ export default function HomePage() {
   const doors = useDoors()
   const install = useInstallState()
   const [sheet, setSheet] = useState<'' | 'settings' | 'themes'>('')
+  const [corner, setCorner] = useState<Place>()
   const btn = useRef<HTMLButtonElement>(null)
   const h = new Date().getHours()
   const greeting = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
+
+  const door = (d: Door) => (
+    <Link key={d.key} to={d.to} className={`door door-${d.key}`} data-door={d.key}>
+      <span className="door-art" aria-hidden="true">{doors[d.key].art}</span>
+      <span className="door-name"><b>{t(d.label)}</b>{doors[d.key].line && <small>{doors[d.key].line}</small>}</span>
+    </Link>
+  )
 
   return (
     <div className="home">
@@ -111,14 +125,25 @@ export default function HomePage() {
         </button>
       </header>
       <nav className="hub" aria-label={t('rooms.choose')}>
-        {ROOMS.map(r => (
-          <Link key={r.key} to={r.pages[0].to} className={`home-tile hub-${r.key}`} data-room={r.key}>
+        {PLACES.map(p => {
+          const { shown, more } = inFrame(p.doors, p.holds)
+          return (
+          <section key={p.key} className={`home-tile ${p.wears} place-${p.key}`} aria-labelledby={`place-${p.key}`}>
             <i className="hub-crest" aria-hidden="true" />
-            <span className="hub-art" aria-hidden="true">{doors[r.key]?.art}</span>
-            <span className="hub-name">{t(r.key === 'paper' ? 'rooms.paper_plate' : r.label)}</span>
-            <span className="hub-line">{doors[r.key]?.line || t(r.line)}</span>
-          </Link>
-        ))}
+            <div className="hub-art" data-n={shown.length + (more ? 1 : 0)}>
+              {shown.map(door)}
+              {more > 0 && (
+                <button type="button" className="door door-more" onClick={() => setCorner(p)}>
+                  <span className="door-art" aria-hidden="true">+{more}</span>
+                  <span className="door-name"><b>{t('places.more')}</b></span>
+                </button>
+              )}
+            </div>
+            <h2 className="hub-name" id={`place-${p.key}`}>{t(p.label)}</h2>
+            <p className="hub-line">{t(p.hint)}</p>
+          </section>
+          )
+        })}
       </nav>
       <Sheet open={sheet === 'settings'} onClose={() => setSheet('')} label={t('shell.appearance')} cancelLabel={t('ui.close')} anchor={btn.current} className="home-sheet">
         <SettingRow icon="sun" title={t('settings.theme')}><ThemeSwitch onAll={() => setSheet('themes')} /></SettingRow>
@@ -127,6 +152,7 @@ export default function HomePage() {
         <SettingRow icon="sound" title={t('settings.bg')} hint={t('settings.bg_hint')}><BgSoundsList /></SettingRow>
         {install !== 'none' && <SettingRow icon="install" title={t('settings.install')}><InstallHint /></SettingRow>}
       </Sheet>
+      <Sheet open={!!corner} onClose={() => setCorner(undefined)} label={corner ? t(corner.label) : ''} header={<h2>{corner && t(corner.label)}</h2>} cancelLabel={t('ui.close')}><div className="corner-all">{corner?.doors.map(door)}</div></Sheet>
       <Sheet open={sheet === 'themes'} onClose={() => setSheet('')} label={t('settings.theme')} header={<h2>{t('settings.theme')}</h2>} cancelLabel={t('ui.close')} className="theme-sheet"><Suspense fallback={<SkeletonRows count={6} />}><ThemeGallery /></Suspense></Sheet>
     </div>
   )

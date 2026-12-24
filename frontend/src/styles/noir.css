@@ -1,35 +1,20 @@
-/* Noir: the doors of Trang chủ as they were in the first dark look. Each door has its own colour, like the thing behind it. */
-:root[data-theme="noir"] { --frame-in: 9px; --paper-top: 5px; }
-:root[data-theme="noir"] .home-tile { overflow: hidden; }
+/* Noir: dark corners, and in them the doors of the first dark look: each has its own colour, like the thing behind it. */
+:root[data-theme="noir"] { --frame-in: 9px; }
+:root[data-theme="noir"] .home-tile { border-radius: 22px; background: var(--c-surface-1); }
 :root[data-theme="noir"] .home-tile::before { content: none; }
-:root[data-theme="noir"] .hub-music { background: var(--hub-music); color: var(--hub-music-ink); min-height: 206px; padding: 16px 18px; }
-:root[data-theme="noir"] .hub-music .hub-name { font-size: 42px; line-height: 1.12; letter-spacing: -.035em; }
-:root[data-theme="noir"] .hub-covers { inset: 16px 0 auto 18px; display: flex; }
-:root[data-theme="noir"] .hub-covers .hub-cover { display: block; width: 26% !important; height: auto !important; aspect-ratio: 1; margin-right: -8.5%; border-radius: 12px; box-shadow: 0 10px 26px -8px rgba(35, 21, 3, .6); transition: translate var(--dur-slow) var(--ease-out); }
-:root[data-theme="noir"] .hub-covers .hub-cover:nth-child(even) { margin-top: 10px; }
-:root[data-theme="noir"] .hub-covers .hub-cover:nth-child(n + 7) { display: none; }
-:root[data-theme="noir"] .hub-paper { --paper-bg: var(--hub-paper); --paper-ink: var(--hub-paper-ink); background: var(--hub-paper); color: var(--hub-paper-ink); }
-:root[data-theme="noir"] .hub-films { background: var(--hub-films); color: var(--hub-films-ink); }
+:root[data-theme="noir"] .home-tile .hub-art { inset: 9px 9px calc(var(--hub-text) + 5px); }
+:root[data-theme="noir"] .door { border-radius: 14px; background: var(--door); color: var(--door-ink); overflow: hidden; }
+:root[data-theme="noir"] .door small { color: inherit; opacity: .82; }
+:root[data-theme="noir"] .door-name { padding-bottom: 5px; }
+:root[data-theme="noir"] .door-art { border-radius: 0; }
+:root[data-theme="noir"] .door-music { --door: var(--hub-music); --door-ink: var(--hub-music-ink); } :root[data-theme="noir"] .door-films { --door: var(--hub-films); --door-ink: var(--hub-films-ink); }
+:root[data-theme="noir"] .door-books { --door: var(--hub-books); --door-ink: var(--hub-books-ink); } :root[data-theme="noir"] .door-comics { --door: var(--hub-comics); --door-ink: var(--hub-comics-ink); }
+:root[data-theme="noir"] .door-news { --door: var(--hub-paper); --door-ink: var(--hub-paper-ink); --paper-bg: var(--hub-paper); --paper-ink: var(--hub-paper-ink); }
+:root[data-theme="noir"] :is(.door-github, .door-arxiv, .door-top, .door-system) { --door: var(--c-surface-2); --door-ink: var(--c-ink); }
+:root[data-theme="noir"] .door-notes { --door: var(--hub-notes); --door-ink: var(--hub-notes-ink); } :root[data-theme="noir"] .door-ai { --door: var(--hub-ai); --door-ink: var(--hub-ai-ink); }
 :root[data-theme="noir"] .hub-screen { box-shadow: 0 0 70px 6px var(--hub-beam); }
-:root[data-theme="noir"] .hub-books { background: var(--hub-books); color: var(--hub-books-ink); }
-:root[data-theme="noir"] .hub-shelf { inset: 10px 14px calc(var(--hub-text) + 2px); padding: 0; }
-:root[data-theme="noir"] .hub-comics { background: var(--hub-comics); color: var(--hub-comics-ink); }
-:root[data-theme="noir"] .hub-notes { background: var(--hub-notes); color: var(--hub-notes-ink); }
-:root[data-theme="noir"] .hub-ai { background: var(--hub-ai); color: var(--hub-ai-ink); }
-:root[data-theme="noir"] .hub-system { background: var(--c-surface-1); }
-:root[data-theme="noir"] .hub-system .hub-line { color: var(--c-ink-2); }
-:root[data-theme="noir"] :is(.hub-notes, .hub-ai, .hub-system) { --hub-text: 58px; }
-:root[data-theme="noir"] :is(.hub-comics, .hub-books, .hub-films) { --hub-text: 64px; }
-@media (hover: hover) { :root[data-theme="noir"] .home-tile:hover .hub-cover { translate: 0 -6px; } }
 @media (min-width: 900px) {
-  :root[data-theme="noir"] { --frame-in: 15px; }
-  :root[data-theme="noir"] .home-tile { padding: 20px; border-radius: 24px; }
-  :root[data-theme="noir"] .hub-music { padding: 26px; }
-  :root[data-theme="noir"] .hub-music .hub-art { container-type: size; }
-  :root[data-theme="noir"] .hub-music .hub-name { font-size: clamp(44px, 4.4vw, 76px); }
-  :root[data-theme="noir"] .hub-covers { inset: 26px 0 auto 26px; }
-  :root[data-theme="noir"] .hub-covers .hub-cover { width: min(42%, calc(100cqh - 182px)) !important; }
-  :root[data-theme="noir"] .hub-covers .hub-cover:nth-child(even) { margin-top: 18px; }
-  :root[data-theme="noir"] :is(.hub-comics, .hub-notes, .hub-ai, .hub-system, .hub-books, .hub-films) { --hub-text: calc(var(--name) * 1.25 + 52px); }
-  :root[data-theme="noir"] .hub-shelf { inset: 18px 20px calc(var(--hub-text) + 2px); }
+  :root[data-theme="noir"] { --frame-in: 13px; }
+  :root[data-theme="noir"] .home-tile { border-radius: 26px; }
+  :root[data-theme="noir"] .home-tile .hub-art { inset: 13px 13px calc(var(--hub-text) + 10px); }
 }

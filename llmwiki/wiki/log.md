@@ -1906,3 +1906,10 @@
 - 80 giao diện từ kho Fragma UI (MIT), thêm Baroque và Indochine vẽ tay, tổng 118; chọn trong 12 kệ, có tìm không dấu. Luật FE-A24, FE-A25. Chi tiết: [[231226-theme-worlds-fe]].
 - Chủ nhà bắt được vạch màu ở mép ô đang chọn (lịch sử trò chuyện). Sửa 9 chỗ ở 4 trang, chặn từ lúc đóng gói bằng FE-S06.
 - Trong cùng ảnh: quầng sáng của nút tròn bị hàng cuộn cắt vuông. Sửa mọi hàng cuộn, FE-S07 canh ở mọi giao diện.
+
+## 2026-12-24 — plan — Biểu mẫu
+- PLAN: [[241226-form-builder-be-fe-PLAN]]. Chủ nhà chọn cả ba kiểu soạn; SPEC đã ghi thêm loại câu "Bảng nhập".
+
+## 2026-12-24 — frontend — Trang chủ bốn khung, giao diện Modernism
+- Tám ô lớn gom vào bốn khung Nook, Window, Desk, Cabinet; mỗi chức năng là một cửa có hình bên trong. Luật FE-A26 giữ Trang chủ không phình ra. Chi tiết: [[241226-home-corners-fe]].
+- Thêm Modernism, tổng 119 giao diện. Đã lên web, ba bản chạy đều trả đúng tệp.

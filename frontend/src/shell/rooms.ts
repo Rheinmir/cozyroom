@@ -49,6 +49,40 @@ export const ROOMS: Room[] = [
   ] },
 ]
 
+/**
+ * Trang chủ is one cozy room with four corners. A corner is a wrapper: its frame stays, its doors are the pictures inside.
+ * A new function is one more door in the corner it belongs to; Trang chủ does not grow (FE-A26).
+ * `holds`: how many pictures the frame has room for on the smallest phone; from there on the last one says "+N" and opens them all.
+ * `wears`: the class of the look's plate the corner takes (every look colours those by name).
+ */
+export type DoorKey = Exclude<RoomKey, 'paper'> | 'news' | 'github' | 'arxiv' | 'top'
+export type Door = { key: DoorKey; to: string; label: string }
+export type Place = { key: 'nook' | 'window' | 'desk' | 'cabinet'; label: string; hint: string; wears: string; holds: number; doors: Door[] }
+export const PLACES: Place[] = [
+  { key: 'nook', label: 'places.nook', hint: 'places.nook_hint', wears: 'hub-music', holds: 7, doors: [
+    { key: 'music',  to: ROUTES.music,  label: 'rooms.music' },
+    { key: 'films',  to: ROUTES.videos, label: 'shell.films' },
+    { key: 'books',  to: ROUTES.ebooks, label: 'shell.books' },
+    { key: 'comics', to: ROUTES.comics, label: 'rooms.comics_plate' },
+  ] },
+  { key: 'window', label: 'places.window', hint: 'places.window_hint', wears: 'hub-films', holds: 7, doors: [
+    { key: 'news',   to: ROUTES.news,     label: 'rooms.paper' },
+    { key: 'github', to: ROUTES.trending, label: 'rooms.paper_github' },
+    { key: 'arxiv',  to: ROUTES.arxiv,    label: 'rooms.paper_arxiv' },
+    { key: 'top',    to: ROUTES.top,      label: 'rooms.paper_top' },
+  ] },
+  { key: 'desk', label: 'places.desk', hint: 'places.desk_hint', wears: 'hub-notes', holds: 3, doors: [
+    { key: 'notes', to: ROUTES.notes, label: 'shell.notes' },
+    { key: 'ai',    to: ROUTES.ai,    label: 'shell.ai' },
+  ] },
+  { key: 'cabinet', label: 'places.cabinet', hint: 'places.cabinet_hint', wears: 'hub-system', holds: 2, doors: [
+    { key: 'system', to: ROUTES.tools, label: 'rooms.system' },
+  ] },
+]
+
+/** The doors a corner shows, and how many more wait behind its "+N". */
+export const inFrame = (doors: Door[], holds: number) => doors.length <= holds ? { shown: doors, more: 0 } : { shown: doors.slice(0, holds - 1), more: doors.length - holds + 1 }
+
 /** True where the page's own title already says the room's name. */
 export const saysItself = (room: Room, pathname: string) => !!room.titled && pathname.replace(/\/$/, '') === room.base
 

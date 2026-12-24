@@ -336,6 +336,17 @@
     "reload": "Tải lại",
     "route_loading": "Đang mở trang…"
   },
+  "places": {
+    "more": "Xem hết",
+    "nook": "Nook",
+    "nook_hint": "Góc thư giãn",
+    "window": "Window",
+    "window_hint": "Cửa sổ nhìn ra ngoài",
+    "desk": "Desk",
+    "desk_hint": "Bàn làm việc",
+    "cabinet": "Cabinet",
+    "cabinet_hint": "Tủ kỹ thuật"
+  },
   "rooms": {
     "back_home": "Về Trang chủ",
     "pages_of": "Các trang trong {{room}}",
@@ -347,9 +358,10 @@
     "paper_plate": "Cozyroom Nhật Báo",
     "paper_line": "Tin hay, đọc nhanh",
     "films_line": "Phim và video",
-    "films_count": "{{n}} tập đang có",
+    "films_count": "{{n}} tập",
     "books_line": "Sách điện tử",
     "books_count": "{{n}} cuốn",
+    "comics_plate": "Truyện",
     "comics_line": "Đọc theo tập",
     "notes_line": "Ghi nhanh",
     "ai_line": "Hỏi là đáp",

@@ -25,7 +25,7 @@
 :root[data-theme="g-stardoor"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
 @media (max-width: 899px) { :root[data-theme="g-stardoor"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-stardoor"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
   :root[data-theme="g-stardoor"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
-  :root[data-theme="g-stardoor"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-stardoor"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+  :root[data-theme="g-stardoor"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-stardoor"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-stardoor"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
 /* the scene: whole on Trang chủ, a breath of it behind the other pages */
 :root[data-theme="g-stardoor"][data-theme] .app-shell::before { background: linear-gradient(rgba(22,10,44,0.84), rgba(22,10,44,0.87)), url(/looks/star-door.webp) center / cover no-repeat; }
@@ -34,7 +34,7 @@
 :root[data-theme="g-stardoor"][data-theme] .home-custom { background: #372244; }
 @media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
   :root[data-theme="g-stardoor"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-stardoor"][data-theme] .hub { flex: 1 1 494px; min-height: 494px; }
+  :root[data-theme="g-stardoor"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-stardoor"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
 /* the doors: arch */
@@ -42,6 +42,6 @@
 :root[data-theme="g-stardoor"][data-theme] .home-tile { border-radius: calc(var(--door-r) * 1.2) calc(var(--door-r) * 1.2) var(--door-r) var(--door-r); box-shadow: inset 0 0 0 1.5px var(--gilt), 0 16px 26px -16px rgba(0, 0, 0, .6); }
 :root[data-theme="g-stardoor"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: 12px 12px calc(10px + var(--hub-text)); border-radius: var(--arch); box-shadow: 0 0 0 1.5px var(--plate), 0 0 0 3px var(--gilt); }
 :root[data-theme="g-stardoor"][data-theme] .home-tile.hub-music .hub-art { --arch: 50% 50% 0 0 / 22% 22% 0 0; }
-:root[data-theme="g-stardoor"][data-theme] .home-tile.hub-paper { --paper-top: 9px; }
+:root[data-theme="g-stardoor"][data-theme] .home-tile.place-window .hub-art { --arch: 14px 14px 0 0; }
 :root[data-theme="g-stardoor"][data-theme] { --bar-edge: repeating-radial-gradient(circle at 12px 14px, transparent 0 9px, var(--gilt) 9.5px 10.5px, transparent 11px 40px) 0 0 / 24px 8px; --bar-edge-h: 8px; }
 :root[data-theme="g-stardoor"][data-theme] .np { --paper-bg: #261638; --paper-ink: #fefbff; --np-ink-2: #bdb8c4; --np-line: rgba(254,251,255,0.32); --np-mark: #eab4ff; }

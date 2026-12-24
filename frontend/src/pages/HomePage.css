@@ -1,5 +1,5 @@
-/* Trang chủ: eight doors, one screen. Prefix hub-. The grid takes the height that is left, so on a laptop and
-   on an iPhone every door is visible without scrolling; pictures are decoration behind the two lines of text. */
+/* Trang chủ: one cozy room with four corners, one screen. A corner (.home-tile, in the frame of the look) wraps its doors
+   (.door: a picture with a name under it), so a new function goes inside a corner and the page keeps its four frames. */
 
 .home { display: flex; flex-direction: column; min-height: 100%; padding: 0 16px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--c-ink); }
 .home-top { flex: none; display: flex; align-items: center; gap: var(--sp-4); min-height: 68px; }
@@ -8,51 +8,64 @@
 .home-custom .ui-icon { width: 21px; height: 21px; }
 .home-custom span { display: none; }
 
-.hub { flex: 1; display: grid; gap: 10px; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; }
+.hub { flex: 1; display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(268px, 1.55fr) minmax(212px, 1.2fr) minmax(146px, .8fr); }
 .home-tile {
-  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 124px;
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0;
   overflow: hidden; padding: 14px; border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--c-tile-ring); -webkit-tap-highlight-color: transparent;
 }
-.home-tile:active { transform: scale(.98); }
-.home-tile:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; }
 .hub-crest { display: none; }   /* the carved themes show it (worlds.css) */
-.hub-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hub-art { position: absolute; inset: 0 0 var(--hub-text); z-index: -1; }
 .hub-name { font-size: 18px; font-weight: var(--fw-heavy); line-height: 1.25; letter-spacing: -.01em; }
-.hub-line { font-size: var(--fs-caption); line-height: 1.4; }
+.hub-line { font-size: var(--fs-caption); line-height: 1.4; white-space: nowrap; }
+@media (max-width: 899px) { .place-cabinet .hub-line { font-size: min(12.5px, 3.2vw); letter-spacing: -.02em; } }
 
-/* a picture fills the top of its door, the two lines of text stand on the door's own colour below it */
-.hub-pic { position: absolute; inset: 0; width: 100%; height: calc(100% - var(--hub-text)); object-fit: cover; }
-.hub-notes, .hub-ai, .hub-system { --hub-text: 48px; }
-.hub-comics, .hub-books, .hub-films { --hub-text: 53px; }
-.hub-system .hub-pic { object-position: 24% 50%; }   /* the cat stays in the picture when the door is narrow */
 
+/* the corners */
+.home-tile { --hub-text: 52px; }
+.place-nook { --hub-text: 62px; grid-column: 1 / -1; }
+.place-window { grid-column: 1 / -1; }
+.place-desk { grid-column: span 2; }
+.place-nook .hub-name { font-size: 26px; line-height: 1.2; }
+
+/* the doors of a corner: up to three stand in a row, from four on the first is wide and the others share the rows under it */
+.home-tile .hub-art { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.35fr); grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+.hub-art::after { pointer-events: none; }
+.hub-art[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.hub-art[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hub-art:not([data-n="1"], [data-n="2"], [data-n="3"]) .door:first-child { grid-column: 1 / -1; }
+.door { --hub-text: 0px; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: min(var(--r-s), 8px); color: inherit; -webkit-tap-highlight-color: transparent; }
+.door-art { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: inherit; }
+.door-name { flex: none; display: flex; align-items: baseline; justify-content: center; gap: 7px; min-width: 0; padding: 3px 2px 1px; font-size: 12.5px; line-height: 1.3; white-space: nowrap; }
+.door-name b { font-weight: var(--fw-bold); }
+.door-name small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.door:not(:first-child) small, [data-n="2"] small { display: none; }
+.door:active .door-art { transform: scale(.98); }
+.door:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 1px; z-index: 2; }
+
+/* "+3": the frame is full */
+.door-more { font: inherit; }
+.door-more .door-art { display: grid; place-items: center; background: var(--c-surface-2); color: var(--c-ink); font-family: var(--font-title); font-size: 22px; font-weight: var(--fw-bold); }
+.corner-all { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); grid-auto-rows: 128px; gap: 14px; padding: 4px 12px 14px; }
+
+/* what a door shows */
+.hub-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.door-system .hub-pic { object-position: 24% 50%; }   /* the cat stays in the picture when the door is narrow */
 /* Nhạc: the covers the family plays most */
-.hub-music { --hub-text: 74px; grid-column: 1 / -1; min-height: 196px; }
-.hub-music .hub-name { font-size: 36px; line-height: 1.15; }
-.hub-music .hub-line { font-size: 16px; font-weight: var(--fw-semibold); }
-.hub-covers { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; overflow: hidden; }
+.hub-covers { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; overflow: hidden; }
 .hub-covers .hub-cover { width: 100% !important; height: 100% !important; min-height: 0; border-radius: 0; }
-.hub-covers .hub-cover:nth-child(n + 4) { display: none; }
+.hub-covers .hub-cover:nth-child(n + 5) { display: none; }
 .hub-covers .hub-cover img { scale: 1.1; }   /* square art inside a wide video thumbnail: its bars stay outside */
-
-/* Nhật Báo: a front page */
-.hub-paper { grid-column: span 3; min-height: 226px; padding-top: calc(var(--frame-in) + var(--paper-top, 9px)) !important; }
-.hub-paper .hub-name { order: -2; padding-bottom: 5px; border-bottom: 3px double currentColor; font: 900 15.5px/1.3 "Playfair Display", var(--font-serif); letter-spacing: -.02em; width: 100%; }
-.hub-paper .hub-art { position: static; order: -1; flex: 1; min-height: 0; overflow: hidden; margin: 4px 0; font-family: ui-serif, "Times New Roman", serif; }
-.hub-paper .hub-art { display: flex; flex-direction: column; gap: 6px; }
-.hub-paper { --paper-bg: var(--c-surface-1); --paper-ink: var(--c-ink); }
-.hub-paper :is(.hub-pic, .hub-photo) { position: relative; flex: 1 1 0; min-height: 0; height: 0; }
+/* Nhật Báo: the lead story of the day, on the paper of the look */
+.door-news { --paper-bg: var(--plate, var(--c-surface-1)); --paper-ink: var(--c-ink); }   /* the moving photo is printed with these two */
+.door-news .door-art { display: flex; align-items: stretch; gap: 10px; background: var(--paper-bg); color: var(--paper-ink); }
+.door-news :is(.hub-pic, .hub-photo) { position: relative; flex: 1 1 0; min-width: 0; height: auto; }
 .hub-photo img { height: 100%; }
-.hub-lead { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; text-wrap: balance; font: 700 14.5px/1.24 "Playfair Display", ui-serif, "Times New Roman", serif; }
-
+.hub-lead { flex: 1.15 1 0; align-self: center; min-width: 0; padding-left: 10px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; text-align: left; text-wrap: balance; font: 700 14.5px/1.22 "Playfair Display", ui-serif, "Times New Roman", serif; }
 /* Phim: a lit screen */
-.hub-films { grid-column: span 3; }
-.hub-screen { position: absolute; overflow: hidden; inset: 0 0 var(--hub-text); background: radial-gradient(120% 90% at 50% 110%, var(--hub-screen-2), transparent 70%), var(--hub-screen); }
+.hub-screen { position: absolute; overflow: hidden; inset: 0; background: radial-gradient(120% 90% at 50% 110%, var(--hub-screen-2), transparent 70%), var(--hub-screen); }
 .hub-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.34; }   /* the stills are 4:3 with black bars above and below */
-
 /* Sách */
-.hub-books { grid-column: span 3; }
-.hub-shelf { position: absolute; inset: 0; padding: 8px 8px 0; display: flex; align-items: flex-end; justify-content: center; gap: 7px; overflow: hidden; border-bottom: 5px solid var(--hub-shelf); }
+.hub-shelf { position: absolute; inset: 0; padding: 6px 6px 0; display: flex; align-items: flex-end; justify-content: center; gap: 7px; overflow: hidden; border-bottom: 4px solid var(--hub-shelf); }
 .hub-shelf i { flex: 1 1 26px; max-width: 46px; height: 82%; border-radius: 3px 3px 0 0; background: #7c3a2d; box-shadow: inset 3px 0 0 rgba(255, 255, 255, .14), inset -2px 0 0 rgba(0, 0, 0, .18); }
 .hub-shelf i:nth-child(2) { flex-grow: .8; height: 68%; background: #c9a55c; }
 .hub-shelf i:nth-child(3) { flex-grow: 1.4; height: 92%; background: #2f5d50; }
@@ -67,22 +80,13 @@
 
 .hub-shelf .hub-book { flex: 1 1 0; width: auto !important; max-width: 64px; height: auto !important; aspect-ratio: .68; border-radius: 3px 5px 5px 3px; box-shadow: inset 3px 0 0 rgba(255, 255, 255, .2), 3px 0 8px -2px rgba(0, 0, 0, .5); }
 .hub-shelf .hub-book:nth-child(even) { aspect-ratio: .74; }
-.hub-shelf .hub-book:nth-child(n + 4) { display: none; }   /* whole books only, never a sliver of the next one */
-
-/* Truyện tranh */
-.hub-comics { grid-column: span 3; }
-
-/* Ghi chú · Trợ lý AI · Hệ thống */
-.hub-notes, .hub-ai, .hub-system { grid-column: span 2; min-height: 112px; padding: 12px; }
-.hub-notes .hub-name, .hub-ai .hub-name, .hub-system .hub-name { font-size: 15px; }
-.hub-notes .hub-line, .hub-ai .hub-line, .hub-system .hub-line { font-size: var(--fs-micro); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* iPhone mini and SE: three doors in a row leave room for a tight line only */
-@media (max-width: 380px) { :root .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-line { font-size: 12px; letter-spacing: -.045em; } }
+.hub-shelf .hub-book:nth-child(n + 3) { display: none; }   /* whole books only: two, large enough to know them; three where the door is wide */
 
 @media (hover: hover) {
   .home-custom:hover { background: var(--c-surface-3); }
-  .home-tile { transition: transform var(--dur-base) var(--ease-out); }
-  .home-tile:hover { transform: translateY(-4px); }
+  .door-art { transition: box-shadow var(--dur-fast, .15s) var(--ease-out); }
+  .door:hover .door-art { box-shadow: 0 0 0 3px var(--c-accent); }
+  .door:hover b { text-decoration: underline; text-underline-offset: .18em; }
 }
 
 /* ── Tùy chỉnh ── */
@@ -102,34 +106,39 @@
   .home-custom { padding: 0 18px 0 14px; }
   .home-custom span { display: inline; }
 
-  .hub { flex: 1; min-height: 0; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(300px, 1.62fr) minmax(176px, 1fr); }
-  .home-tile { min-height: 0; }
-  .hub { --name: clamp(16px, 1.62vw, 30px); --name-xl: clamp(40px, 3.8vw, 66px); }
-  .hub-name, .hub-notes .hub-name, .hub-ai .hub-name, .hub-system .hub-name { font-size: var(--name); }
-  .hub-line, .hub-notes .hub-line, .hub-ai .hub-line, .hub-system .hub-line { font-size: clamp(13px, .9vw, 17px); }
-  .hub-name { white-space: nowrap; }
-  .hub-music { --hub-text: calc(var(--name-xl) * 1.15 + 46px); grid-column: span 6; }
-  .hub-music .hub-name { font-size: var(--name-xl); }
+  /* left the Nook, right the Window above the Desk and the Cabinet */
+  .hub { --name: clamp(18px, 1.6vw, 30px); --name-xl: clamp(30px, 2.9vw, 54px); min-height: 0; gap: 16px; grid-template-columns: minmax(0, 3.7fr) minmax(0, 2.15fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1.42fr) minmax(0, 1fr); }
+  .home-tile { --hub-text: calc(var(--name) * 1.25 + 38px); }
+  .hub-name { font-size: var(--name); white-space: nowrap; }
+  .hub-line { font-size: clamp(13px, .9vw, 17px); }
+  .place-nook { --hub-text: calc(var(--name-xl) * 1.2 + 36px); grid-area: 1 / 1 / span 2 / auto; }
+  .place-nook .hub-name { font-size: var(--name-xl); }
+  .place-window { grid-column: 2 / span 2; }
+  .place-desk { grid-column: 2; }
+  .home-tile .hub-art { gap: 12px; }
+  .door-name { gap: 9px; padding: 5px 4px 2px; font-size: clamp(14px, 1.05vw, 19px); }
+  .door-name small { font-size: clamp(13px, .9vw, 16px); }
+  .place-nook .door:not(:first-child) small { display: inline; }
   .hub-covers:is([data-n="6"], [data-n="7"], [data-n="8"]) { grid-template-rows: repeat(2, minmax(0, 1fr)); }
-  .hub-covers[data-n="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hub-covers:is([data-n="6"], [data-n="7"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hub-covers:is([data-n="6"], [data-n="7"]) .hub-cover:nth-child(-n + 6), .hub-covers[data-n="8"] .hub-cover { display: block; }
-  .hub-paper .hub-name { padding-bottom: 7px; font-size: clamp(20px, 1.86vw, 34px); white-space: nowrap; }
-  .hub-paper .hub-art { margin: 10px 0; }
-  .hub-lead { -webkit-line-clamp: 3; font-size: clamp(19px, 1.5vw, 28px); }
-  .hub-comics, .hub-notes, .hub-ai, .hub-system, .hub-books, .hub-films { --hub-text: calc(var(--name) * 1.25 + 40px); }
-  .hub-shelf { padding: 16px 12px 0; gap: 3.5%; }
+  .hub-lead { padding-left: 18px; font-size: clamp(17px, 1.6vw, 32px); }
+  .hub-shelf { padding: 14px 12px 0; gap: 3.5%; }
   .hub-shelf .hub-book { max-width: none; aspect-ratio: .62; }
   .hub-shelf .hub-book:nth-child(even) { aspect-ratio: .67; }
 }
-/* a small window or a large iPhone on its side: the name of the paper takes two lines */
-@media (min-width: 900px) and (max-width: 1100px) and (min-aspect-ratio: 1/1) { .hub-paper .hub-name { font-size: 18px; white-space: normal; } }
-/* a large screen standing upright (a turned monitor, a tablet held tall): four rows, or every picture becomes a narrow strip */
+/* a large screen standing upright (a turned monitor, a tablet held tall): the corners stand one above the other, as on a phone */
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) {
-  .hub { --name: clamp(22px, 2.3vw, 34px); --name-xl: clamp(44px, 5.4vw, 78px); grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(230px, 1.4fr) minmax(250px, 1.35fr) minmax(170px, 1fr) minmax(150px, .84fr); }
-  .hub-music { grid-column: 1 / -1; }
-  .hub-paper .hub-name { font-size: clamp(24px, 3vw, 44px); }
-  .hub-lead { font-size: clamp(19px, 2.2vw, 32px); }
-  .hub-line, .hub-notes .hub-line, .hub-ai .hub-line, .hub-system .hub-line { font-size: clamp(14px, 1.5vw, 20px); }
-  .hub-comics, .hub-notes, .hub-ai, .hub-system, .hub-books, .hub-films { --hub-text: calc(var(--name) * 1.25 + 46px); }
+  .hub { --name: clamp(24px, 2.6vw, 38px); --name-xl: clamp(38px, 4.4vw, 64px); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.75fr) minmax(0, 1.3fr) minmax(0, .9fr); }
+  .place-nook, .place-window { grid-area: auto / 1 / auto / -1; } .place-desk { grid-column: span 2; }
+  .hub-line { font-size: clamp(15px, 1.6vw, 22px); }
+  .home-tile { --hub-text: calc(var(--name) * 1.25 + 50px); }
+  .door-name { font-size: clamp(17px, 1.9vw, 26px); } .door-name small { font-size: clamp(15px, 1.6vw, 21px); }
+  .hub-lead { font-size: clamp(24px, 2.8vw, 40px); }
   .hub-shelf .hub-book { max-width: 30%; }
+  .hub-shelf .hub-book:nth-child(3) { display: block; }
 }
+/* a phone: with a second door in it the Cabinet takes a little of the Desk */
+@media (max-width: 899px) { .hub:has(.place-cabinet [data-n="2"]) { grid-template-columns: minmax(0, 1fr) minmax(0, .69fr) minmax(0, 1.31fr); } .place-cabinet [data-n="2"] .door-name, .place-desk [data-n="3"] .door-name { letter-spacing: -.045em; } }
+/* a short phone: every corner gives up a little, so the last one stays above the player */
+@media (max-width: 899px) and (max-height: 830px) { .hub { grid-template-rows: minmax(240px, 1.55fr) minmax(188px, 1.2fr) minmax(132px, .8fr); } }

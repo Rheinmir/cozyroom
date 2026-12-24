@@ -2,13 +2,13 @@
    Flat Design, Claymorphism, Vernacular Web, Aqua, Windows Aero; then YouTube and Atlas. Each is known by what a door is made of (paper, frosted glass, nothing,
    a black outline, chrome, gloss, flat colour, clay, a bevel, pinstripes, a glass window), not by a carved frame. Loaded after
    chill-minimal.css. --plate, --name-plate and --line-plate name the colour really behind the words, for the contrast check. Colours are in tokens.css; the drawings are our own (scripts/worlds-art.py). */
-:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) { --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px; }
-:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) .home-tile::after, :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) .home-tile::before, :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) .home::before { content: none; }
-:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) .hub-crest { display: none; }
-:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
-:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
-:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.66vw, 31px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
-:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) { --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px; }
+:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) .home-tile::after, :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) .home-tile::before, :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) .home::before { content: none; }
+:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) .hub-crest { display: none; }
+:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.66vw, 31px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
 /* three of them are windows: the name in the bar on top, the count in the line below the picture */
 :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) { --tb: 40px; --st: 34px; --paper-top: calc(var(--tb) - var(--frame-in) + 12px); }
 :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile .hub-name, :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile.hub-paper .hub-name { position: absolute; z-index: 1; top: 0; left: 0; right: 0; width: auto; height: var(--tb); padding: 0 12px; border: 0; font: 700 clamp(15px, 1.2vw, 22px)/var(--tb) var(--font-title); letter-spacing: -.01em; text-align: center; white-space: nowrap; }
@@ -108,8 +108,8 @@
 :root[data-theme="flatdesign"] .hub-music { --plate: #2c3e8f; } :root[data-theme="flatdesign"] .hub-films { --plate: #b03a2e; } :root[data-theme="flatdesign"] .hub-books { --plate: #11766a; } :root[data-theme="flatdesign"] .hub-comics { --plate: #a8480c; }
 :root[data-theme="flatdesign"] .hub-notes { --plate: #7d3c98; } :root[data-theme="flatdesign"] .hub-ai { --plate: #1f6fa8; } :root[data-theme="flatdesign"] .hub-system { --plate: #34495e; }
 :root[data-theme="flatdesign"] .home-tile.hub-paper { --plate: #f5c93b; --paper-bg: #f5c93b; --paper-ink: #1f2430; --c-ink-2: #2c2f38; --c-hover: #1f2430; color: #1f2430; }
-:root[data-theme="flatdesign"] .home-tile:is(.hub-films, .hub-comics, .hub-notes, .hub-ai, .hub-system) .hub-art { container-type: size; }
-:root[data-theme="flatdesign"] .home-tile:is(.hub-films, .hub-comics, .hub-notes, .hub-ai, .hub-system) :is(.hub-pic, .hub-screen) { inset: 50% auto auto 50%; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); translate: -50% -50%; border-radius: 50%; }
+:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art { container-type: size; }
+:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art .hub-pic { inset: 50% auto auto 50%; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); translate: -50% -50%; border-radius: 50%; }
 :root[data-theme="flatdesign"] .hub-shelf { border-bottom-color: #0b5a50; }
 
 /* ── Claymorphism ── puffy pieces of play-dough */
@@ -137,7 +137,7 @@
 :root[data-theme="vernacularweb"] .home-tile:not(.hub-paper) .hub-art { inset: 5px 5px calc(var(--hub-text) + 11px); }
 :root[data-theme="vernacularweb"] .hub-line { padding: 0 7px; background: #001400; box-shadow: inset 0 0 0 1px #235023; color: #6dff7a; font-family: "Courier New", ui-monospace, monospace; font-weight: 700; }
 :root[data-theme="vernacularweb"] .home-tile.hub-paper .hub-name { border-bottom: 3px double var(--neon); }
-:root[data-theme="vernacularweb"] .hub-system .hub-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(-45deg, #ffd400 0 9px, #000 9px 18px); }
+:root[data-theme="vernacularweb"] .door-system .door-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(-45deg, #ffd400 0 9px, #000 9px 18px); }
 :root[data-theme="vernacularweb"] :is(.ui-btn, .ui-chip, .home-custom, .ui-seg) { border-radius: 0; background: #c6c6cf; color: #000; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #66667a, 0 0 0 1px #000; }
 :root[data-theme="vernacularweb"] :is(.ui-btn--solid, .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: #ffef5c; color: #000; }
 :root[data-theme="vernacularweb"] .ui-seg-btn:not([aria-pressed="true"]) { color: #000; }
@@ -174,14 +174,14 @@
 :root[data-theme="windowsaero"] :is(.ui-btn--solid, .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"], .room-tab[aria-current="page"]) { background: linear-gradient(#e6f6ff, #bfe6fb 49%, #97d3f4 50%, #c3ecff); color: #04202f; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85), 0 0 0 1px #2c6a8f, 0 0 12px -2px #7fd4ff; }
 
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) {
-  :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); }
+  :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); }
   :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile .hub-name, :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.9vw, 26px); }
 }
 @media (max-width: 899px) {
-  :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) { --frame-in: 6px; }
+  :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) { --frame-in: 6px; }
   :root:is([data-theme="webbrutalism"], [data-theme="neobrutalism"]) { --frame-in: 0px; }
-  :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; }
-  :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"]) .home-tile.hub-paper .hub-name { font-size: min(13.6px, 3.4vw); letter-spacing: -.035em; }
+  :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; }
+  :root:is([data-theme="skeuomorphism"], [data-theme="glassmorphism"], [data-theme="webbrutalism"], [data-theme="neobrutalism"], [data-theme="y2k"], [data-theme="frutigeraero"], [data-theme="flatdesign"], [data-theme="claymorphism"], [data-theme="vernacularweb"], [data-theme="aqua"], [data-theme="windowsaero"], [data-theme="youtube"], [data-theme="atlas"], [data-theme="modernism"]) .home-tile.hub-paper .hub-name { font-size: min(13.6px, 3.4vw); letter-spacing: -.035em; }
   :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) { --tb: 30px; --st: 29px; }
   :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile:not(.hub-paper) { padding-bottom: 5px; }
   :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile .hub-name, :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile.hub-paper .hub-name { padding: 0 8px; font-size: 14.5px; }
@@ -196,7 +196,7 @@
   :root[data-theme="neobrutalism"] .hub-music .hub-crest { right: 62px; top: -30px; width: 54px; }
   :root[data-theme="skeuomorphism"] .home-tile:not(.hub-paper) .hub-art { inset: calc(var(--tb) + 9px) 9px calc(var(--st) + 3px); box-shadow: 0 0 0 3px #fff, 0 2px 5px 2px rgba(40, 20, 6, .45); }
   :root[data-theme="y2k"] .home-tile { border-width: 4px; border-radius: 17px; }
-  :root[data-theme="y2k"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 4px; padding-right: 4px; }
+  :root[data-theme="y2k"] .home-tile:not(.hub-music, .hub-paper) { padding-left: 4px; padding-right: 4px; }
   :root[data-theme="y2k"] .hub-line { letter-spacing: -.02em; }
   :root[data-theme="y2k"] .home-tile:not(.hub-paper) .hub-art { inset: 5px 5px calc(var(--hub-text) + 9px); border-radius: 10px; }
   :root[data-theme="glassmorphism"] .home-tile { border-radius: 19px; }
@@ -208,18 +208,18 @@
   :root[data-theme="vernacularweb"] .home-tile:not(.hub-paper) .hub-art { inset: 3px 3px calc(var(--hub-text) + 8px); }
   :root[data-theme="vernacularweb"] .home-tile.hub-paper .hub-name { font-size: min(12.4px, 3.1vw); }
   :root[data-theme="vernacularweb"] .hub-line { padding: 0 3px; letter-spacing: -.06em; }
-  :root[data-theme="vernacularweb"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-line { padding: 0 1px; font-size: min(12px, 2.95vw); letter-spacing: -.09em; }
-  :root[data-theme="vernacularweb"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 2px; padding-right: 2px; }
+  :root[data-theme="vernacularweb"] .home-tile:not(.hub-music, .hub-paper) .hub-line { padding: 0 1px; font-size: min(12px, 2.95vw); letter-spacing: -.09em; }
+  :root[data-theme="vernacularweb"] .home-tile:not(.hub-music, .hub-paper) { padding-left: 2px; padding-right: 2px; }
   :root[data-theme="aqua"] .home-tile::before { background: radial-gradient(ellipse 2.232px 1.116px at 50% 26%, rgba(255, 255, 255, .95), transparent) 6px 50% / 9.92px 9.92px no-repeat, radial-gradient(circle at 50% 50%, #ff9484 0, #e2402f 2.232px, #8f160b 3.968px, transparent 4.464px) 6px 50% / 9.92px 9.92px no-repeat, radial-gradient(ellipse 2.232px 1.116px at 50% 26%, rgba(255, 255, 255, .95), transparent) 17px 50% / 9.92px 9.92px no-repeat, radial-gradient(circle at 50% 50%, #ffdc7e 0, #eda51c 2.232px, #8c5806 3.968px, transparent 4.464px) 17px 50% / 9.92px 9.92px no-repeat, radial-gradient(ellipse 2.232px 1.116px at 50% 26%, rgba(255, 255, 255, .95), transparent) 28px 50% / 9.92px 9.92px no-repeat, radial-gradient(circle at 50% 50%, #a9ec84 0, #4db02c 2.232px, #1f600c 3.968px, transparent 4.464px) 28px 50% / 9.92px 9.92px no-repeat, linear-gradient(rgba(255, 255, 255, .7), rgba(190, 200, 216, .55)), var(--pin); }
   :root[data-theme="aqua"] .home-tile:is(.hub-music, .hub-films, .hub-books, .hub-comics, .hub-paper) .hub-name { padding: 0 6px 0 42px; }
   :root[data-theme="aqua"] .home-tile.hub-paper .hub-name { font-size: min(11.8px, 3vw); letter-spacing: -.045em; }
-  :root[data-theme="aqua"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { padding: 0 2px 0 41px; font-size: min(12.6px, 3.2vw); letter-spacing: -.03em; text-align: left; }
+  :root[data-theme="aqua"] .home-tile:not(.hub-music, .hub-paper) .hub-name { padding: 0 2px 0 41px; font-size: min(12.6px, 3.2vw); letter-spacing: -.03em; text-align: left; }
   :root[data-theme="windowsaero"] .home-tile::before { right: 6px; width: 30px; height: 12px; background: linear-gradient(45deg, transparent 44%, #fff 44% 56%, transparent 56%) 50% 50% / 7px 7px no-repeat, linear-gradient(-45deg, transparent 44%, #fff 44% 56%, transparent 56%) 50% 50% / 7px 7px no-repeat, linear-gradient(#e59a86, #c0402a 49%, #9c1f0c 50%, #d0644a); }
   :root[data-theme="windowsaero"] .home-tile .hub-name { padding: 0 36px 0 8px; }
   :root[data-theme="windowsaero"] .home-tile.hub-paper .hub-name { padding: 0 6px 0 8px; font-size: min(12.6px, 3.15vw); }
   :root[data-theme="windowsaero"] .home-tile.hub-paper::before { content: none; }
-  :root[data-theme="windowsaero"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { padding: 0 2px 0 7px; font-size: min(13.4px, 3.4vw); letter-spacing: -.02em; }
-  :root[data-theme="windowsaero"] .home-tile:is(.hub-notes, .hub-ai, .hub-system)::before { content: none; }
+  :root[data-theme="windowsaero"] .home-tile:not(.hub-music, .hub-paper) .hub-name { padding: 0 2px 0 7px; font-size: min(13.4px, 3.4vw); letter-spacing: -.02em; }
+  :root[data-theme="windowsaero"] .home-tile:not(.hub-music, .hub-paper)::before { content: none; }
   :root[data-theme="windowsaero"] .home-tile:not(.hub-paper) .hub-art { inset: var(--tb) 5px 28px; }
   :root[data-theme="windowsaero"] .home-tile .hub-line { left: 5px; right: 5px; bottom: 5px; padding: 0 6px; line-height: 23px; }
   :root[data-theme="windowsaero"] .home-tile.hub-paper { padding: 0 5px 28px; }
@@ -265,8 +265,8 @@
 @media (max-width: 899px) {
   :root[data-theme="youtube"] .home-tile { --av: 30px; --hub-text: 50px; padding-left: 38px; }
   :root[data-theme="youtube"] .hub-music { --av: 44px; --hub-text: 74px; padding-left: 56px; }
-  :root[data-theme="youtube"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 2px; }
-  :root[data-theme="youtube"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-crest { display: none; }
+  :root[data-theme="youtube"] .home-tile:not(.hub-music, .hub-paper) { padding-left: 2px; }
+  :root[data-theme="youtube"] .home-tile:not(.hub-music, .hub-paper) .hub-crest { display: none; }
   :root[data-theme="youtube"] .home-tile.hub-paper { padding: 0 12px 10px; }
 }
 @media (hover: hover) { :root[data-theme="youtube"] .home-tile:hover .hub-art::after { transform: none; transition: transform 1.6s linear; } }
@@ -279,10 +279,48 @@
 :root[data-theme="atlas"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 600; }
 :root[data-theme="atlas"] .home-tile { --plate: #1b222b; --paper-bg: #11161c; border-radius: 18px; background: var(--sheen), rgba(11, 15, 20, .6); box-shadow: inset 0 0 0 1px rgba(225, 239, 255, .17), inset 0 1px 0 rgba(239, 247, 255, .22), 0 14px 40px rgba(0, 0, 0, .3); }
 :root[data-theme="atlas"] .home-tile:not(.hub-paper) .hub-art { border-radius: 11px; }
-:root[data-theme="atlas"] .home-tile:not(.hub-paper) .hub-art { --pts: radial-gradient(circle, #000 1.9px, transparent 2.3px) 0 0 / 6px 6px; -webkit-mask: linear-gradient(#000 52%, transparent 84%), var(--pts); mask: linear-gradient(#000 52%, transparent 84%), var(--pts); }
+:root[data-theme="atlas"] .door:not(.door-news) .door-art { --pts: radial-gradient(circle, #000 1.9px, transparent 2.3px) 0 0 / 6px 6px; -webkit-mask: linear-gradient(#000 52%, transparent 84%), var(--pts); mask: linear-gradient(#000 52%, transparent 84%), var(--pts); }
 :root[data-theme="atlas"] .home-tile.hub-paper .hub-name { border-color: var(--c-line-2); font-weight: 600; letter-spacing: -.045em; }
 :root[data-theme="atlas"] .hub-shelf { border-bottom: 0; }
 :root[data-theme="atlas"] .hub-line { color: var(--c-ink-2); }
 :root[data-theme="atlas"] .home-custom { background: var(--sheen), #12171d; }
 :root[data-theme="atlas"] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { background-image: var(--sheen); }
 @media (hover: hover) { :root[data-theme="atlas"] .home-tile:hover { box-shadow: inset 0 0 0 1px rgba(225, 239, 255, .5), 0 18px 50px -6px rgba(95, 134, 181, .5); } }
+
+/* ── Modernism: Trang chủ is one De Stijl composition. Black bars hold white, red, yellow and blue planes; the signs of the corners are planes too ── */
+:root[data-theme="modernism"] { --frame-in: 10px; --mo-red: #cf2618; --mo-blue: #1b3f9c; --mo-yellow: #f7ca18; --bar-edge: linear-gradient(90deg, var(--mo-red) 0 22%, #111 22% 22.4%, #fff 22.4% 61%, #111 61% 61.4%, var(--mo-yellow) 61.4% 74%, #111 74% 74.4%, var(--mo-blue) 74.4%); --bar-edge-h: 7px; }
+:root[data-theme="modernism"] :is(.app-shell, .app-shell[data-home])::before { background: var(--c-bg); }
+:root[data-theme="modernism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-sign) { font-weight: 800; letter-spacing: -.035em; }
+:root[data-theme="modernism"] .hub { --bar: 9px; gap: var(--bar); padding: var(--bar); margin-bottom: 14px; background: #111; }
+:root[data-theme="modernism"] .place-sign { justify-self: stretch; max-width: none; margin: 0; border-radius: 0; background: #fff; }
+:root[data-theme="modernism"] .place-window .place-sign { background: var(--mo-yellow); --c-ink-2: #2b2b2b; }
+:root[data-theme="modernism"] .home-tile { --plate: #fff; align-items: flex-start; border-radius: 0; background: var(--plate); text-align: left; }
+:root[data-theme="modernism"] .home-tile:is(.hub-music, .hub-comics, .hub-system) { --c-ink: #fff; --c-ink-2: #fff; --c-hover: #fff; color: #fff; }
+:root[data-theme="modernism"] .hub-music { --plate: var(--mo-red); } :root[data-theme="modernism"] .hub-comics { --plate: var(--mo-blue); } :root[data-theme="modernism"] .hub-system { --plate: #111; }
+:root[data-theme="modernism"] .home-tile:is(.hub-books, .hub-notes) { --plate: var(--mo-yellow); --c-ink-2: #2b2b2b; }
+:root[data-theme="modernism"] .home-tile.hub-paper { --paper-bg: #fff; --paper-ink: #111; }
+/* our own drawings in two inks: black on the plane's colour */
+:root[data-theme="modernism"] :is(.door-comics, .door-notes, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art { background: var(--mo-art, var(--plate)); }
+:root[data-theme="modernism"] .door-ai { --mo-art: var(--mo-red); } :root[data-theme="modernism"] .door-system { --mo-art: #fff; } :root[data-theme="modernism"] .door-comics { --mo-art: #7f9be6; }
+:root[data-theme="modernism"] .home-tile:not(.hub-paper) .hub-pic { filter: grayscale(1) contrast(1.35) brightness(1.25); mix-blend-mode: multiply; }
+:root[data-theme="modernism"] .hub-shelf { border-bottom: 9px solid #111; background: #fff; }
+:root[data-theme="modernism"] .hub-lead { font-family: var(--font-title); font-weight: 800; letter-spacing: -.03em; line-height: 1.12; text-align: left; }
+:root[data-theme="modernism"] .home-tile.hub-paper .hub-name { border-bottom: 5px solid #111; text-align: left; }
+:root[data-theme="modernism"] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border-radius: 0; box-shadow: 0 0 0 6px #111; }
+:root[data-theme="modernism"] :is(.room-tab[aria-current="page"], .ui-seg-btn[aria-pressed="true"]) { background: #111; color: #fff; }
+/* the planes slide in once, each from the bar on its left */
+:root[data-theme="modernism"] .door-art { animation: mo-plane .62s cubic-bezier(.2, .8, .2, 1) both; }
+:root[data-theme="modernism"] :is(.door-films, .door-ai, .door-github) .door-art { animation-delay: .09s; } :root[data-theme="modernism"] :is(.door-books, .door-comics, .door-system, .door-arxiv, .door-top) .door-art { animation-delay: .18s; }
+@keyframes mo-plane { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (min-width: 900px) { :root[data-theme="modernism"] .hub { --bar: 12px; margin-bottom: 0; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="modernism"] .hub { --bar: 16px; } }
+@media (hover: hover) { :root[data-theme="modernism"] .home-tile:hover { transform: none; } :root[data-theme="modernism"] .home-tile:hover .hub-name { text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .16em; } }
+@media (max-width: 899px) {
+  :root[data-theme="modernism"] { --frame-in: 5px; }
+  :root[data-theme="modernism"] .hub { --bar: 6px; margin-bottom: 8px; }
+  :root[data-theme="modernism"] .place-sign { padding: 1px 7px 2px; }
+  :root[data-theme="modernism"] .home-tile { --paper-top: 3px; }
+  :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) { padding: 8px 6px 6px 7px; --hub-text: 42px; }
+  :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: min(15px, 3.9vw); white-space: nowrap; }
+  :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) .hub-line { letter-spacing: min(-.03em, calc((100vw - 430px) * .012)); }
+}

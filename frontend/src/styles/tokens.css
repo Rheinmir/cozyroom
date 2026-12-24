@@ -1023,6 +1023,36 @@
   --hub-screen: #c0392b; --hub-screen-2: #e67e22; --hub-shelf: #0b5a50;
   color-scheme: light;
 }
+:root[data-theme="modernism"] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: -.035em;
+  --r-xs: 0; --r-s: 0; --r-m: 0; --r-l: 0; --r-xl: 0; --r-pill: 0;
+  --c-bg: #f4f4f1;
+  --c-surface-1: #ffffff;
+  --c-surface-2: #e4e4df;
+  --c-surface-3: #d3d3cd;
+  --c-ink: #111111;
+  --c-ink-2: #434343;
+  --c-ink-3: #4d4d4d;
+  --c-line: rgba(17, 17, 17, .18);
+  --c-line-2: rgba(17, 17, 17, .38);
+  --c-line-3: rgba(17, 17, 17, .6);
+  --c-accent: #1b3f9c;
+  --c-on-accent: #ffffff;
+  --c-danger: #b01e10;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(17, 17, 17, .56);
+  --c-glass: rgba(244, 244, 241, .96);
+  --c-tile-ring: rgba(17, 17, 17, .3);
+  --c-gloss: rgba(255, 255, 255, .22);
+  --c-skel: #dfdfda;
+  --c-skel-2: #efefeb;
+  --sh-1: 0 0 0 1px rgba(17, 17, 17, .3);
+  --sh-2: 0 0 0 3px #111;
+  --amb-wash: linear-gradient(rgba(244, 244, 241, .1), rgba(244, 244, 241, .24));
+  --cc-sh: rgba(17, 17, 17, .32);
+  --hub-screen: #1b3f9c; --hub-screen-2: #cf2618; --hub-shelf: #111111;
+  color-scheme: light;
+}
 :root[data-theme="claymorphism"] {
   --font-sans: var(--font-system); --font-title: ui-rounded, "SF Pro Rounded", var(--font-system); --title-scale: 1; --title-track: -.02em;
   --r-xs: 10px; --r-s: 14px; --r-m: 18px; --r-l: 26px; --r-xl: 32px; --r-pill: 999px;

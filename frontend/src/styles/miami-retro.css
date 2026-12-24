@@ -64,9 +64,9 @@
 @media (max-width: 899px) {
   :root[data-theme="miami"] .home-tile.hub-paper .hub-name { font-size: min(14.5px, 3.6vw); letter-spacing: -.02em; }
   :root[data-theme="miami"] .home-tile:not(.hub-music, .hub-paper) .hub-name { letter-spacing: 0; white-space: nowrap; }
-  :root[data-theme="miami"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: min(14.5px, 3.7vw); letter-spacing: -.01em; }
+  :root[data-theme="miami"] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: min(14.5px, 3.7vw); letter-spacing: -.01em; }
   :root[data-theme="retro"] .home-tile.hub-paper .hub-name { font-size: min(16px, 4vw); }
-  :root:is([data-theme="miami"], [data-theme="retro"]) .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-line { letter-spacing: min(-.03em, calc((100vw - 430px) * .012)); }
+  :root:is([data-theme="miami"], [data-theme="retro"]) .home-tile:not(.hub-music, .hub-paper) .hub-line { letter-spacing: min(-.03em, calc((100vw - 430px) * .012)); }
 }
 @media (hover: hover) {
   :root[data-theme="miami"] .home-tile:hover { box-shadow: 0 20px 28px -14px rgba(23, 70, 82, .6); }

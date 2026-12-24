@@ -68,7 +68,7 @@
 :root[data-theme="goldengate"] .room-name { font-size: calc(var(--fs-lead) * 1.24); }
 @media (min-width: 900px) { :root[data-theme="goldengate"] { --room-h: 74px; --bar-h: 102px; } }   /* the cable takes 14 px */
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="goldengate"] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.7vw, 40px); } :root[data-theme="liquidglass"] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.7vw, 40px); } }
-@media (max-width: 899px) { :root[data-theme="goldengate"] .home-tile.hub-paper .hub-name { font-size: min(15.5px, 3.85vw); white-space: nowrap; } :root[data-theme="goldengate"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-line { letter-spacing: min(-.03em, calc((100vw - 430px) * .012)); } }
+@media (max-width: 899px) { :root[data-theme="goldengate"] .home-tile.hub-paper .hub-name { font-size: min(15.5px, 3.85vw); white-space: nowrap; } :root[data-theme="goldengate"] .home-tile:not(.hub-music, .hub-paper) .hub-line { letter-spacing: min(-.03em, calc((100vw - 430px) * .012)); } }
 @media (hover: hover) {
   :root[data-theme="liquidglass"] .home-tile:hover { --pane: rgba(40, 48, 110, .5); }
   :root[data-theme="goldengate"] .home-tile:hover { box-shadow: 0 16px 28px -14px rgba(15, 36, 42, .6); }

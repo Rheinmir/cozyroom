@@ -305,13 +305,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A14 — Trang chủ là nơi chọn chức năng, không có menu dùng chung
 - **Vì sao:** Thanh bên chiếm 256 px ở mọi trang và lặp lại Trang chủ. Bỏ nó đi thì Trang chủ là lối duy nhất sang phòng khác, nên một trang bị quên ở đó là mất hẳn với cả nhà.
-- **Đo / ngưỡng:** Mọi trang trong `routes.ts` vào được từ Trang chủ rồi menu của phòng; menu của một phòng không dẫn sang phòng khác; nút Trang chủ ≥ 44 px nằm góc trên bên trái (máy tính) hoặc góc dưới bên trái (điện thoại); tám ô vừa một màn hình ở 1.366×768 và iPhone khi đang có bài (fail).
+- **Đo / ngưỡng:** Mọi trang trong `routes.ts` vào được từ Trang chủ rồi menu của phòng; menu của một phòng không dẫn sang phòng khác; nút Trang chủ ≥ 44 px nằm góc trên bên trái (máy tính) hoặc góc dưới bên trái (điện thoại); bốn khung với đủ các cửa vừa một màn hình ở 1.366×768 và iPhone khi đang có bài (fail).
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
-### FE-A15 — Mỗi ô ở Trang chủ là một bức hình
+### FE-A15 — Mỗi cửa ở Trang chủ là một bức hình
 - **Vì sao:** Bản đầu có ô đầy hình, có ô chỉ là mảng màu với hai chữ, đứng cạnh nhau trông như chưa làm xong. Hình cũng giúp nhận ra phòng nhanh hơn đọc chữ.
-- **Đo / ngưỡng:** Hình tải được chiếm ≥ 25% diện tích ô, đủ tám ô, ở điện thoại, laptop và 1.920 px (fail). Dữ liệu thật trước (bìa đĩa, bìa sách, cảnh phim, ảnh trang nhất). Không có thì dùng hình tự vẽ (`scripts/hub-art.py`). Bìa sách bị đánh dấu nhạy cảm hoặc không rõ tác giả thì không đưa ra Trang chủ.
+- **Đo / ngưỡng:** Hình tải được chiếm ≥ 25% diện tích cửa, đủ mọi cửa, ở điện thoại, laptop và 1.920 px (fail). Dữ liệu thật trước (bìa đĩa, bìa sách, cảnh phim, ảnh trang nhất). Không có thì dùng hình tự vẽ (`scripts/hub-art.py`). Bìa sách bị đánh dấu nhạy cảm hoặc không rõ tác giả thì không đưa ra Trang chủ.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -347,7 +347,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A21 — Màn hình dựng dọc có bố cục riêng
 - **Vì sao:** Trên màn 1080x1830, các cửa ở Trang chủ bị kéo thành dải cao và hẹp, lời bài hát chỉ còn một cột nhỏ.
-- **Đo / ngưỡng:** Trang chủ ở 1080x1830, 1200x1920, 1440x2560: đủ tám cửa trong một màn hình, không cửa nào cao quá 1,4 lần bề ngang, không chữ nào bị cắt; màn hình đang phát chừa ít nhất 480 px cho lời (fail). Trong CSS: `(min-width: 900px) and (max-aspect-ratio: 1/1)`.
+- **Đo / ngưỡng:** Trang chủ ở 1080x1830, 1200x1920, 1440x2560: đủ bốn khung trong một màn hình, không khung nào cao quá 1,4 lần bề ngang, không chữ nào bị cắt; màn hình đang phát chừa ít nhất 480 px cho lời (fail). Trong CSS: `(min-width: 900px) and (max-aspect-ratio: 1/1)`.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -372,11 +372,17 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A25 — Giao diện nào trong bộ sưu tập cũng dùng được thật
 - **Vì sao:** Giao diện sinh từ công thức nên một công thức sai làm hỏng cả chục cái cùng lúc, mà không ai mở hết tám mươi cái để xem.
-- **Đo / ngưỡng:** Với từng cái: cảnh nền tải được, tên phòng không bị cắt hay xuống dòng, đủ tám cửa trong một màn hình ở 375x812, 1366x768 và 1080x1830; chữ đạt tương phản trên mọi nền kể cả màu lấy từ bìa đĩa (fail).
+- **Đo / ngưỡng:** Với từng cái: cảnh nền tải được, tên phòng không bị cắt hay xuống dòng, đủ bốn khung trong một màn hình ở 375x812, 1366x768 và 1080x1830; chữ đạt tương phản trên mọi nền kể cả màu lấy từ bìa đĩa (fail).
 - **Kiểm:** [máy] `fe-ui-check.mjs`, `coverColor.check.ts`.
 - **Baseline:** 0 lỗi. Đạt.
 
 ---
+
+### FE-A26 — Trang chủ là một căn phòng bốn góc, thêm chức năng không làm nó phình ra
+- **Vì sao:** Chủ nhà, 24/12/2026: "cứ bung hết ra như này mai mốt thêm chức năng làm gì". Mỗi chức năng một ô lớn thì ô thứ chín không còn chỗ. Bốn khung bao cố định: Nook (nghe, xem, đọc), Window (tin bên ngoài), Desk (viết, hỏi), Cabinet (máy móc). Chức năng mới là một cửa nữa trong khung hợp với nó (`PLACES` ở `src/shell/rooms.ts`).
+- **Đo / ngưỡng:** Chất đầy số cửa mỗi khung nhận (`holds`): bốn khung giữ nguyên chiều cao, cửa nào cũng nằm trong khung, ≥ 44 px, thấy tên (fail). Quá `holds` thì cửa cuối ghi "+N" và mở bảng đủ các cửa.
+- **Kiểm:** [máy] `fe-ui-check.mjs`, 5 giao diện x 5 cỡ màn hình.
+- **Baseline:** 0 lỗi. Đạt.
 
 ## 5. PWA, iOS và mobile (M)
 

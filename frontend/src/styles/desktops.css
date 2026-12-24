@@ -52,7 +52,7 @@
   :root[data-theme="macos"] .home-tile::before { background-position: 7px 50%, calc(7px + var(--gap)) 50%, calc(7px + var(--gap) * 2) 50%, 0 0; }
   :root[data-theme="macos"] .home-tile .hub-name { padding: 0 8px 0 42px; font-size: 14.5px; }
   :root[data-theme="macos"] .home-tile.hub-paper .hub-name { font-size: min(12px, 3.05vw); letter-spacing: -.03em; }
-  :root[data-theme="macos"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { padding: 0 2px 0 43px; font-size: min(13px, 3.3vw); letter-spacing: -.02em; text-align: left; }
+  :root[data-theme="macos"] .home-tile:not(.hub-music, .hub-paper) .hub-name { padding: 0 2px 0 43px; font-size: min(13px, 3.3vw); letter-spacing: -.02em; text-align: left; }
 }
 
 /* ── GNOME ── */
@@ -66,7 +66,7 @@
 :root[data-theme="gnome"] .home-custom { background: #26262a; }
 :root[data-theme="gnome"] .home-tile { padding: 0 2px; background: none; overflow: visible; text-align: center; }
 :root[data-theme="gnome"] .home-tile::before { content: none; }
-:root[data-theme="gnome"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + var(--ic) * .22); border-radius: 14px; background: var(--c-surface-1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 12px 26px -10px rgba(0, 0, 0, .8); }
+:root[data-theme="gnome"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + var(--ic) * .74); border-radius: 14px; background: var(--c-surface-1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 12px 26px -10px rgba(0, 0, 0, .8); }
 :root[data-theme="gnome"] .hub-crest { display: block; z-index: 2; top: auto; left: 50%; bottom: calc(var(--hub-text) - var(--ic) * .28); width: var(--ic); aspect-ratio: 1; transform: translateX(-50%); background: url(./worlds/o-icons.svg) var(--at) 0 / 800% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
 :root[data-theme="gnome"] .hub-music { --at: 0%; } :root[data-theme="gnome"] .hub-films { --at: 28.571%; } :root[data-theme="gnome"] .hub-books { --at: 42.857%; } :root[data-theme="gnome"] .hub-comics { --at: 57.143%; } :root[data-theme="gnome"] .hub-notes { --at: 71.429%; } :root[data-theme="gnome"] .hub-ai { --at: 85.714%; } :root[data-theme="gnome"] .hub-system { --at: 100%; }
 :root[data-theme="gnome"] .hub-paper .hub-crest { display: none; }
@@ -79,7 +79,7 @@
   :root[data-theme="gnome"] .home-top { min-height: 60px; margin: 0 calc(var(--gutter) * -1) 20px; padding: 0 var(--gutter); }
   :root[data-theme="gnome"] .home-top h1 { font-size: 20px; }
 }
-@media (max-width: 899px) { :root[data-theme="gnome"] .home-tile.hub-paper .hub-name { font-size: min(13px, 3.3vw); letter-spacing: -.03em; white-space: nowrap; } :root[data-theme="gnome"] { --ic: 40px; } :root[data-theme="gnome"] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { --ic: 34px; } }
+@media (max-width: 899px) { :root[data-theme="gnome"] .home-tile.hub-paper .hub-name { font-size: min(13px, 3.3vw); letter-spacing: -.03em; white-space: nowrap; } :root[data-theme="gnome"] { --ic: 40px; } :root[data-theme="gnome"] .home-tile:not(.hub-music, .hub-paper) { --ic: 34px; } }
 @media (hover: hover) {
   :root[data-theme="microsoft"] .home-tile:hover { --c-hover: currentColor; box-shadow: 0 0 0 3px #fff; }
   :root[data-theme="macos"] .home-tile:hover { box-shadow: 0 0 0 1px rgba(34, 28, 66, .28), 0 24px 46px -14px rgba(34, 28, 66, .7); }

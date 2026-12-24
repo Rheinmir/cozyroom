@@ -25,7 +25,7 @@
 :root[data-theme="g-angkor"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
 @media (max-width: 899px) { :root[data-theme="g-angkor"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-angkor"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
   :root[data-theme="g-angkor"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
-  :root[data-theme="g-angkor"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-angkor"][data-theme] .home-tile:is(.hub-notes, .hub-ai, .hub-system) .hub-name { font-size: 13.5px; } }
+  :root[data-theme="g-angkor"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-angkor"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-angkor"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
 /* the scene: whole on Trang chủ, a breath of it behind the other pages */
 :root[data-theme="g-angkor"][data-theme] .app-shell::before { background: linear-gradient(rgba(42,22,48,0.84), rgba(42,22,48,0.87)), url(/looks/angkor-lotus.webp) center / cover no-repeat; }
@@ -34,7 +34,7 @@
 :root[data-theme="g-angkor"][data-theme] .home-custom { background: #492d41; }
 @media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
   :root[data-theme="g-angkor"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-angkor"][data-theme] .hub { flex: 1 1 494px; min-height: 494px; }
+  :root[data-theme="g-angkor"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-angkor"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
 /* the doors: stone */

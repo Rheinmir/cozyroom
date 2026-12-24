@@ -13,7 +13,7 @@ task:
 **Tags:** forms, pdf, theme, be, fe
 **Proposed:** 2026-12-24
 **Nhánh:** `kiluz/fe-bia`
-**Tiến độ:** chủ nhà đồng ý 24/12/2026, gồm cả bốn điều ở mục Assumptions và việc cài Chromium; đang làm T1
+**Tiến độ:** chủ nhà đồng ý 24/12/2026, gồm cả bốn điều ở mục Assumptions và việc cài Chromium; T1 xong; chủ nhà chọn "cả 3 dạng" ngày 24/12/2026; đang làm T2 đến T6 theo [[241226-form-builder-be-fe-PLAN]]
 **Sequence diagram:** [241226-form-builder-seq.html](../../../html/241226-form-builder-seq.html)
 
 ## What
@@ -63,7 +63,7 @@ Yêu cầu của chủ nhà ngày 24/12/2026: "Thêm trang tạo form giống go
 - **P3. Thư viện vẽ PDF trong trang.** Không cần máy chủ, nhưng phải vẽ lại từng giao diện bằng tay và khó giống.
 
 ## Plan
-- [ ] **T1. Ba bản mẫu bấm được.** Ba cách bố trí trang soạn form và trang trả lời, xem trên máy tính và điện thoại. Chủ nhà chọn một bản rồi mới làm tiếp.
+- [x] **T1. Ba bản mẫu bấm được.** Ba cách bố trí trang soạn form và trang trả lời, xem trên máy tính và điện thoại. Chủ nhà chọn một bản rồi mới làm tiếp.
 - [ ] **T2. Dịch vụ giữ biểu mẫu.** Lưu form, câu trả lời và tệp đính kèm; khóa phần của chủ nhà; giới hạn số lần gửi; chép dự phòng mỗi ngày.
 - [ ] **T3. Trang soạn form.** Tab "Biểu mẫu" trong phòng Ghi chú: danh sách form, thêm, sửa, xếp lại câu hỏi, chọn giao diện, xem thử, mở và đóng link.
 - [ ] **T4. Trang trả lời theo link** `/f/<mã>`: mặc giao diện của form, kiểm câu bắt buộc, gửi và báo đã nhận.
@@ -107,6 +107,12 @@ Bằng chứng ở tầng máy: kiểm thử của dịch vụ `forms/` (khóa, 
 - (default) Dịch vụ viết bằng Go như backend, lưu bằng tệp, chạy một bản, trần bộ nhớ 512 MB.
 - (default) Chữ trên trang trả lời theo ngôn ngữ của form, tiếng Việt hoặc tiếng Anh.
 - (default) Khung trang: trang soạn là một cột câu hỏi kèm bảng thuộc tính; trang trả lời là một cột giấy. T1 đưa ra ba cách khác nhau để chọn.
+
+## Sửa sau khi duyệt
+- 24/12/2026, chủ nhà trả lời "cả 3 dạng": trang soạn có cả ba kiểu Tờ giấy, Bàn làm việc, Từng câu trên cùng một form, đổi qua lại lúc nào cũng được. Trang trả lời cũng có ba cách tương ứng: cả tờ, từng phần, từng câu; chủ nhà chọn cho từng form.
+- Thêm loại câu "Bảng nhập" (nhiều dòng, nhiều cột như Excel), theo bài về bảng sửa trực tiếp mà chủ nhà gửi. Đây là cách hiểu của người làm, đã nói với chủ nhà.
+- Trang chủ nay là bốn khung ([[241226-home-corners-fe]]), nên Biểu mẫu là một cửa trong khung Desk, và là một tab của phòng Ghi chú.
+- App có 119 giao diện, nên SC-005 tính trên cả 119.
 
 ## Agent Task Assignment
 | Task | Agent (CLI) | Lý do chọn | Status |

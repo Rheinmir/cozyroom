@@ -336,6 +336,17 @@
     "reload": "Reload",
     "route_loading": "Opening the page…"
   },
+  "places": {
+    "more": "See all",
+    "nook": "Nook",
+    "nook_hint": "Listen, watch, read",
+    "window": "Window",
+    "window_hint": "The world outside",
+    "desk": "Desk",
+    "desk_hint": "Write and ask",
+    "cabinet": "Cabinet",
+    "cabinet_hint": "Machinery"
+  },
   "rooms": {
     "back_home": "Back to Home",
     "pages_of": "Pages in {{room}}",
@@ -346,10 +357,11 @@
     "paper": "Daily Paper",
     "paper_plate": "Cozyroom Daily",
     "paper_line": "Good stories, quick to read",
-    "films_line": "Films and videos",
-    "films_count": "{{n}} episodes here",
+    "films_line": "Films, videos",
+    "films_count": "{{n}} episodes",
     "books_line": "E-books",
     "books_count": "{{n}} books",
+    "comics_plate": "Comics",
     "comics_line": "Read by chapter",
     "notes_line": "Quick notes",
     "ai_line": "Ask anything",
