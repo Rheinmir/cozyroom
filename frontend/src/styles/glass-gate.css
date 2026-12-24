@@ -10,7 +10,7 @@
 }
 :root[data-theme="liquidglass"] .app-shell::before { background: linear-gradient(rgba(12, 16, 48, .84), rgba(12, 16, 48, .92)), url(./worlds/l-bg.svg) center / cover; }
 :root[data-theme="liquidglass"] .app-shell[data-home]::before { background: url(./worlds/l-bg.svg) center / cover; }
-:root[data-theme="liquidglass"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 700; }
+:root[data-theme="liquidglass"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 700; }
 :root[data-theme="liquidglass"] .home::before { content: none; }
 :root[data-theme="liquidglass"] .home-tile { border-radius: var(--pane-r); box-shadow: 0 18px 36px -16px rgba(3, 5, 24, .85); animation: lg-drop .55s cubic-bezier(.2, .9, .3, 1) backwards; }
 @keyframes lg-drop { from { transform: scale(.94, .86); } 60% { transform: scale(1.008, 1.012); } }
@@ -59,7 +59,7 @@
 :root[data-theme="goldengate"] .app-shell[data-home]::before { background: radial-gradient(420px 110px at 130px 34px, rgba(226, 235, 237, .92) 30%, rgba(226, 235, 237, 0)), url(./worlds/b-bg.svg) center / cover; }
 /* on a tall screen the crop holds the near tower */
 @media (max-aspect-ratio: 1/1) { :root[data-theme="goldengate"] .app-shell[data-home]::before { background-position: 0 0, 14% 50%; } }
-:root[data-theme="goldengate"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 700; font-variant-caps: small-caps; }
+:root[data-theme="goldengate"] :is(.hub-name, .place-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 700; font-variant-caps: small-caps; }
 :root[data-theme="goldengate"] .home-tile.hub-paper .hub-name { font-family: var(--font-title); }
 :root[data-theme="goldengate"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
 :root[data-theme="goldengate"] .hub-pic { filter: saturate(.86); }

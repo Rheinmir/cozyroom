@@ -33,7 +33,7 @@
 @media (min-width: 900px) { :root[data-theme="g-runway"][data-theme] .app-shell[data-home]::before { background: url(/looks/runway-otp.webp) center / cover no-repeat, #fcb031; } }
 :root[data-theme="g-runway"][data-theme] .home-custom { background: #313235; }
 :root[data-theme="g-runway"][data-theme] .home-top h1 { flex: 0 1 auto; margin-right: auto; padding: 4px 16px 6px; background: #1c1d20; box-shadow: 0 0 0 2px var(--c-ink); }
-:root[data-theme="g-runway"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-transform: uppercase; }
+:root[data-theme="g-runway"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-transform: uppercase; }
 :root[data-theme="g-runway"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
 @media (max-width: 899px) { :root[data-theme="g-runway"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(12px, 3vw); } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-runway"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(18px, 2.3vw, 34px); } }

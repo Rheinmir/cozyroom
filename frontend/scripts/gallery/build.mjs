@@ -120,12 +120,12 @@ S .app-shell[data-home]::before { background: ${glow(400, 96)}${homePhone}; }
 @media (min-width: 900px) { S .app-shell[data-home]::before { background: ${glow(780, 170)}${homeDesk}; } }
 S .home-custom { background: ${p.s2}; }
 ${pano || drawn ? `@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  S .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  S .hub { flex: 1 1 530px; min-height: 530px; }
+  S .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
+  S .hub { flex: 1 1 560px; min-height: 560px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { S .home-top { flex: none; height: max(84px, 21vw); } S .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 ` : ''}${plaque ? `S .home-top h1 { flex: 0 1 auto; margin-right: auto; padding: 4px 16px 6px; background: ${p.bg}; box-shadow: 0 0 0 2px var(--c-ink); }
-` : ''}${s.caps ? `S :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-transform: uppercase; }
+` : ''}${s.caps ? `S :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-transform: uppercase; }
 S .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
 @media (max-width: 899px) { S .home-tile.hub-paper .hub-name { font-size: min(12px, 3vw); } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { S .home-tile.hub-paper .hub-name { font-size: clamp(18px, 2.3vw, 34px); } }
@@ -134,7 +134,7 @@ ${KINDS[s.door](p)}
 ${s.edge ? `S { --bar-edge: ${s.edge}; --bar-edge-h: 3px; }\n` : ''}${s.duo ? `/* our own drawings printed in the two inks of the look */
 S .hub-pic { filter: grayscale(1) brightness(${dark ? .8 : 1}) contrast(1.2); }
 S .door-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
-S :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, ${s.duo.join(', ')}); mix-blend-mode: color; }
+S :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, ${s.duo.join(', ')}); mix-blend-mode: color; }
 ` : ''}S .np { --paper-bg: ${p.s1}; --paper-ink: ${p.ink}; --np-ink-2: ${p.ink2}; --np-line: ${p.a('ink', .32)}; --np-mark: ${p.acc}; }
 ${dark ? '' : `S .npo-bg::after { background: linear-gradient(rgba(255, 255, 255, .12), transparent 40%, rgba(255, 255, 255, .2)); }
 S .npl-line.is-on .npl-o { text-shadow: none; }

@@ -33,15 +33,15 @@
 @media (min-width: 900px) { :root[data-theme="g-baubles"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(7,41,31,0.64) 46%, rgba(7,41,31,0)), linear-gradient(rgba(3,42,39,0), #032a27) 0 calc(35.50vw + 1px) / 100% 14vw no-repeat, url(/looks/brass-noel.webp) 50% -6.75vw / 100% auto no-repeat, #032a27; } }
 :root[data-theme="g-baubles"][data-theme] .home-custom { background: #273930; }
 @media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-baubles"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-baubles"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
+  :root[data-theme="g-baubles"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
+  :root[data-theme="g-baubles"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-baubles"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-baubles"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: velvet */
 :root[data-theme="g-baubles"][data-theme] { --gilt: #e8b477; --fine: inset 0 0 0 1px var(--gilt); --frame-in: 11px; }
 @media (max-width: 899px) { :root[data-theme="g-baubles"][data-theme] { --frame-in: 7px; } }
 :root[data-theme="g-baubles"][data-theme] .home-tile { background: radial-gradient(120% 90% at 50% 0, rgba(181,50,47,0.34), transparent 70%), var(--plate); box-shadow: 0 0 0 2px var(--gilt), 0 0 0 5px #0c1914, 0 0 0 6px var(--gilt), 0 22px 28px -12px rgba(0, 0, 0, .85); }
-:root[data-theme="g-baubles"][data-theme] .hub { gap: 24px; padding: 0 6px 6px; }
-@media (max-width: 899px) { :root[data-theme="g-baubles"][data-theme] .hub { gap: 16px; } :root[data-theme="g-baubles"][data-theme] .home-tile { box-shadow: 0 0 0 1.5px var(--gilt), 0 0 0 4px #0c1914, 0 0 0 5px var(--gilt); } }
+:root[data-theme="g-baubles"][data-theme] .place-doors { gap: 24px; padding: 0 6px 6px; }
+@media (max-width: 899px) { :root[data-theme="g-baubles"][data-theme] .place-doors { gap: 16px; } :root[data-theme="g-baubles"][data-theme] .home-tile { box-shadow: 0 0 0 1.5px var(--gilt), 0 0 0 4px #0c1914, 0 0 0 5px var(--gilt); } }
 :root[data-theme="g-baubles"][data-theme] { --bar-edge: linear-gradient(var(--gilt) 1px, transparent 1px 3px, var(--gilt) 3px 5px); --bar-edge-h: 5px; }
 :root[data-theme="g-baubles"][data-theme] .np { --paper-bg: #173127; --paper-ink: #fefcf8; --np-ink-2: #b9c1bb; --np-line: rgba(254,252,248,0.32); --np-mark: #f3d187; }

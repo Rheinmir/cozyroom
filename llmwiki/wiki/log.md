@@ -1926,3 +1926,9 @@
 - Chủ nhà: "ở màn dọc trông cái này hơi khó chịu". Cảnh nền chừa 31% màn hình trống nên hình bị ép dẹt; tên khung mỗi nơi một cỡ, chỗ dính chỗ hở.
 - Sửa ở `HomePage.css` và `scripts/gallery/build.mjs`: cảnh nền chiếm 21% bề ngang, chiều cao theo tỉ lệ hình, bốn tên cùng cỡ và nằm một hàng với dòng mô tả.
 - Canh: FE-A21 và FE-A25 đo thêm ở mọi giao diện; bản cũ trượt, bản mới đạt.
+
+## 2026-12-25 — fix + deploy — Mỗi chức năng lại có thẻ riêng
+- Chủ nhà: "thẻ từng mục cũ vẫn đẹp hơn nên phần nook bọc ngoài cùng đừng làm mấy khung bên trong". Trước đó viền của giao diện nằm ở khung bao, còn các mục bên trong chỉ là hình trần.
+- Giờ khung bao (Nook, Window, Desk, Cabinet) chỉ là lớp mỏng có tên; mỗi mục là một thẻ mang viền của giao diện, ở cả 119 giao diện. Cabinet xếp thẻ chồng lên nhau khi có thêm chức năng.
+- Canh: bài đo trang chủ, FE-A15, FE-A21, FE-A25, FE-A26 viết lại theo thẻ. Chụp lại 119 ảnh trong phòng trưng bày.
+- Ghi chú: [[241226-home-corners-fe]].

@@ -18,8 +18,8 @@
 @media (max-aspect-ratio: 1/1) { :root[data-theme="baroque"] .app-shell[data-home]::before { background-position: 0 0, 9% 0; } }
 
 /* ── type ── */
-:root[data-theme="baroque"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 700; font-variant-caps: small-caps; }
-:root[data-theme="indochine"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 600; font-variant-caps: small-caps; }
+:root[data-theme="baroque"] :is(.hub-name, .place-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 700; font-variant-caps: small-caps; }
+:root[data-theme="indochine"] :is(.hub-name, .place-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 600; font-variant-caps: small-caps; }
 :root:is([data-theme="baroque"], [data-theme="indochine"]) .hub-name { white-space: nowrap; }
 :root:is([data-theme="baroque"], [data-theme="indochine"]) .home-tile.hub-paper .hub-name { --title-track: 0; font-family: var(--font-title); font-size: clamp(17px, 1.62vw, 30px); }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root:is([data-theme="baroque"], [data-theme="indochine"]) .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.7vw, 40px); } }
@@ -36,7 +36,7 @@
 :root:is([data-theme="baroque"], [data-theme="indochine"]) .hub-paper .hub-crest { display: none; }
 :root[data-theme="baroque"] .hub-pic { filter: grayscale(1) brightness(.84) contrast(1.16); }
 :root[data-theme="baroque"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.86); }
-:root[data-theme="baroque"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(170deg, #e6b854, #9c1f34); mix-blend-mode: color; }
+:root[data-theme="baroque"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(170deg, #e6b854, #9c1f34); mix-blend-mode: color; }
 :root[data-theme="indochine"] .hub-pic { filter: sepia(.3) saturate(.86); }
 /* Baroque: the candles catch once. Indochine: the sun comes through the shutters once, in stripes */
 :root[data-theme="baroque"] .home::before { content: ""; top: -30%; left: 10%; width: 80%; height: 120%; opacity: 0; box-shadow: none; background: radial-gradient(closest-side, rgba(255, 196, 92, .5), rgba(255, 170, 60, .16) 55%, transparent); animation: w-candles 3.4s ease-in-out both; }

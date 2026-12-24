@@ -36,7 +36,7 @@
 :root[data-theme="g-opart"][data-theme] { --fine: inset 0 0 0 2px var(--c-ink); --frame-in: 0px; --paper-top: 12px; }
 :root[data-theme="g-opart"][data-theme] .home-tile { padding: 0 12px 10px; border: 3px solid var(--c-ink); box-shadow: 6px 6px 0 #8fce4e; }
 :root[data-theme="g-opart"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + 6px); border-radius: max(0px, var(--door-r) - 3px) max(0px, var(--door-r) - 3px) 0 0; border-bottom: 3px solid var(--c-ink); }
-:root[data-theme="g-opart"][data-theme] .hub { padding: 0 6px 6px 0; }
+:root[data-theme="g-opart"][data-theme] .place-doors { padding: 0 6px 6px 0; }
 :root[data-theme="g-opart"][data-theme] :is(.ui-btn, .home-custom) { box-shadow: 3px 3px 0 #8fce4e, inset 0 0 0 2px var(--c-ink); }
 :root[data-theme="g-opart"][data-theme] { --bar-edge: linear-gradient(var(--c-ink), var(--c-ink)); --bar-edge-h: 3px; }
 :root[data-theme="g-opart"][data-theme] .np { --paper-bg: #fafef4; --paper-ink: #1c2117; --np-ink-2: #3e4437; --np-line: rgba(28,33,23,0.32); --np-mark: #1a6340; }

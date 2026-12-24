@@ -33,8 +33,8 @@
 @media (min-width: 900px) { :root[data-theme="g-stoneage"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(24,24,30,0.64) 46%, rgba(24,24,30,0)), linear-gradient(rgba(19,25,33,0), #131921) 0 calc(38.88vw + 1px) / 100% 14vw no-repeat, url(/looks/stone-gate.webp) 50% -3.38vw / 100% auto no-repeat, #131921; } }
 :root[data-theme="g-stoneage"][data-theme] .home-custom { background: #2f2f35; }
 @media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-stoneage"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-stoneage"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
+  :root[data-theme="g-stoneage"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
+  :root[data-theme="g-stoneage"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-stoneage"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-stoneage"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: stone */
@@ -42,6 +42,6 @@
 :root[data-theme="g-stoneage"][data-theme] { --frame-in: 12px; }
 @media (max-width: 899px) { :root[data-theme="g-stoneage"][data-theme] { --frame-in: 8px; } }
 :root[data-theme="g-stoneage"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(2px, var(--door-r) - 4px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), inset 0 2px 6px rgba(0, 0, 0, .5), 1.5px 2px 0 rgba(255, 255, 255, .14); }
-:root[data-theme="g-stoneage"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .1); }
+:root[data-theme="g-stoneage"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .1); }
 :root[data-theme="g-stoneage"][data-theme] { --bar-edge: linear-gradient(rgba(0, 0, 0, .55) 2px, rgba(255, 255, 255, .2) 2px 3px, transparent 3px); --bar-edge-h: 4px; }
 :root[data-theme="g-stoneage"][data-theme] .np { --paper-bg: #232329; --paper-ink: #fefbf8; --np-ink-2: #bebbbb; --np-line: rgba(254,251,248,0.32); --np-mark: #f2be82; }

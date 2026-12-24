@@ -34,11 +34,11 @@
 @media (max-aspect-ratio: 1/1) { :root[data-theme="mediterranean"] .app-shell[data-home]::before { background-position: 0 0, 88% 50%; } }
 
 /* ── type ── */
-:root[data-theme="mediterranean"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 500; }
-:root[data-theme="european"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 600; text-transform: uppercase; }
-:root[data-theme="asian"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 700; font-variant-caps: small-caps; }
-:root[data-theme="american"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 500; text-transform: uppercase; }
-:root[data-theme="african"] :is(.hub-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 800; text-transform: uppercase; }
+:root[data-theme="mediterranean"] :is(.hub-name, .place-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 500; }
+:root[data-theme="european"] :is(.hub-name, .place-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 600; text-transform: uppercase; }
+:root[data-theme="asian"] :is(.hub-name, .place-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 700; font-variant-caps: small-caps; }
+:root[data-theme="american"] :is(.hub-name, .place-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 500; text-transform: uppercase; }
+:root[data-theme="african"] :is(.hub-name, .place-name, .home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 800; text-transform: uppercase; }
 :root:is([data-theme="european"], [data-theme="american"]) .hub-name { margin-right: calc(var(--title-track) * -1); }
 
 /* capitals are wide: every name stays on one line, and the dot under "Ạ" keeps clear of the line below */
@@ -73,7 +73,7 @@
 :root[data-theme="american"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.86); }
 :root[data-theme="african"] .hub-pic { filter: grayscale(1) brightness(.86) contrast(1.14); }
 :root[data-theme="african"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.86); }
-:root:is([data-theme="asian"], [data-theme="american"], [data-theme="african"]) :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art::after { content: ""; position: absolute; inset: 0; background: var(--duo); mix-blend-mode: color; }
+:root:is([data-theme="asian"], [data-theme="american"], [data-theme="african"]) :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art::after { content: ""; position: absolute; inset: 0; background: var(--duo); mix-blend-mode: color; }
 :root[data-theme="asian"] { --duo: linear-gradient(170deg, #f0a13c, #b2261f); }
 :root[data-theme="american"] { --duo: linear-gradient(170deg, #dcb860, #1d7a66); }
 :root[data-theme="african"] { --duo: linear-gradient(170deg, #f0a93a, #c2402c); }

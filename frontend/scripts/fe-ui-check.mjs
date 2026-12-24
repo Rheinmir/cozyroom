@@ -155,16 +155,25 @@ const BASE = `http://127.0.0.1:${server.address().port}`
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'], handleSIGTERM: false, handleSIGINT: false })   // the moving photos (FE-A16) need WebGL.catch(e => die(e.message))
 
 // ── Page helpers ──
-/** In the page: what makes Trang chủ look wrong on an upright screen. Names in a title bar stand above the doors, there only the few words under them count. */
-const UPRIGHT = () => { window.UPRIGHT = () => {
-  const bad = [], box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect() }, tiles = [...document.querySelectorAll('.home-tile')]
-  const top = tiles[0].getBoundingClientRect().top; if (top > innerWidth * .26) bad.push(`${Math.round(top)} px empty above the first corner`)
-  const sizes = [...new Set(tiles.map(d => getComputedStyle(d.querySelector('.hub-name')).fontSize))]; if (sizes.length > 1) bad.push(`names in ${sizes.join(', ')}`)
-  for (const d of tiles) {
-    const q = d.getBoundingClientRect(), n = box(d.querySelector('.hub-name')), low = Math.max(...[...d.querySelectorAll('.door-name b')].map(e => box(e).bottom))
-    const gap = Math.round(Math.min(n.top > q.top + q.height / 2 ? n.top : Infinity, box(d.querySelector('.hub-line')).top) - low)
-    if (gap < -1 || gap > 40) bad.push(`"${n.width ? d.querySelector('.hub-name').textContent : d.className}" stands ${gap} px under its doors`)
-    for (const e of d.querySelectorAll('.door:not(.door-music, .door-news) .door-art')) { const r = e.getBoundingClientRect(); if (r.height < r.width * .42) bad.push(`"${e.parentElement.dataset.door}" is squashed, ${Math.round(r.width)}x${Math.round(r.height)}`) }
+/** In the page: what makes a card of Trang chủ look wrong, on any screen. A name in a title bar stands above its picture. */
+const CARDS = () => { window.CARDS = () => {
+  const bad = [], box = e => e.getBoundingClientRect(), words = e => { const r = document.createRange(); r.selectNodeContents(e); return box(r) }, places = [...document.querySelectorAll('.place')], cards = [...document.querySelectorAll('.place .home-tile')]
+  if (places.length !== 4 || cards.length < 12) bad.push(`${places.length} corners with ${cards.length} cards, expected 4 with 12`)
+  const top = box(places[0]).top, tall = innerHeight > innerWidth && innerWidth >= 900; if (tall && top > innerWidth * .26) bad.push(`${Math.round(top)} px empty above the first corner`)
+  for (const p of places) for (const e of p.querySelectorAll('.place-name, .place-hint')) { const w = words(e); if (w.width && w.right > box(p).right - 2) bad.push(`"${e.textContent}" runs out of its corner`) }
+  for (const d of cards) {
+    const c = box(d), q = box(d.closest('.place')), art = d.querySelector('.hub-art'), a = box(art), name = d.querySelector('.hub-name'), n = words(name), line = d.querySelector('.hub-line'), l = line && words(line), at = `"${d.dataset.door ?? name.textContent}"`, below = n.top > c.top + c.height / 2
+    if (c.bottom > q.bottom + 1 || c.right > q.right + 1 || c.left < q.left - 1 || c.top < q.top - 1) bad.push(`${at} is outside its corner`)
+    if (c.width < 44 || c.height < 44) bad.push(`${at} is too small, ${Math.round(c.width)}x${Math.round(c.height)}`)
+    if (tall && c.height > c.width * 1.6) bad.push(`${at} is a strip, ${Math.round(c.width)}x${Math.round(c.height)}`)
+    if (n.left < c.left - .5 || n.right > c.right - 1 || n.height > parseFloat(getComputedStyle(name).fontSize) * 2) bad.push(`the name of ${at} is cut or on two lines`)
+    if (l?.width && (l.left < c.left - .5 || l.right > c.right - 1)) bad.push(`the line of ${at} is cut`)
+    if (d.matches('.hub-paper')) continue
+    if (below && n.top < a.bottom - 3) bad.push(`the name of ${at} lies on its picture`)
+    const low = Math.max(below ? n.bottom : 0, l?.width ? l.bottom : 0) || a.bottom
+    if (low > c.bottom + 1) bad.push(`the words of ${at} end below its card`)
+    if (c.bottom - low > 28) bad.push(`${at}: ${Math.round(c.bottom - low)} px empty at the bottom`)
+    if (a.height < 30 || a.height < a.width * (innerWidth < 900 ? .15 : .24)) bad.push(`the picture of ${at} is squashed, ${Math.round(a.width)}x${Math.round(a.height)}`)
   }
   return bad
 } }
@@ -189,7 +198,7 @@ const openNow = async (route, { device = PHONE, theme = 'tron', bug = {}, player
   const ls = { 'cozyroom-theme': theme, ...store }
   if (player) ls['hs-player'] = JSON.stringify({ track: TRACKS[0], queue: TRACKS.slice(0, 5), queueIdx: 0, progress: 0, repeat: 'off', shuffleMode: 'off', quality: 'auto' })
   await ctx.addInitScript(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v) }, ls)
-  await ctx.addInitScript(UPRIGHT)
+  await ctx.addInitScript(CARDS)
   if (route.startsWith('/notes/forms')) await ctx.addInitScript(() => sessionStorage.setItem('cozyroom_owner_password', 'x'))
   if (bug.js) await ctx.addInitScript(bug.js)
   const p = await ctx.newPage()
@@ -719,9 +728,9 @@ const CHECKS = {
           await b.click(); await p.locator('.home-tile').first().waitFor()
           if (path0() !== '/') bad.push(`${name} ${from}: Trang chủ opened ${path0()}`)
         }
-        const doors = await p.locator('.door').evaluateAll(l => l.map(a => a.getAttribute('href')))
+        const doors = await p.locator('a.home-tile').evaluateAll(l => l.map(a => a.getAttribute('href')))
         for (const door of doors) {
-          await p.locator(`.door[href="${door}"]`).click(); await p.waitForTimeout(300)
+          await p.locator(`.home-tile[href="${door}"]`).click(); await p.waitForTimeout(300)
           if (seen.has(door)) { if (path0() !== door) bad.push(`${name}: the door ${door} opened ${path0()}`); await goHome(door); continue }   // a second door of the same room
           const own = [...new Set([door, ...await menu()])].filter(h => h !== '/'), root = '/' + door.split('/')[1]
           const other = own.filter(h => !h.startsWith(root)); if (other.length) bad.push(`${name} ${door}: the room's menu leads to another room (${other.join(', ')})`)
@@ -739,7 +748,7 @@ const CHECKS = {
         }
         for (const r of pages) if (!seen.has(r) && !(device === DESKTOP && r === '/music/search')) bad.push(`${name}: ${r} cannot be reached from Trang chủ`)
         // the one search field of the music room drives /music/search?q= on both layouts
-        await p.locator('.door[href="/music"]').click()
+        await p.locator('.home-tile[href="/music"]').click()
         if (device === PHONE) await p.locator('.app-tab[data-tab="search"]').click()
         const field = p.locator(device === PHONE ? '.app-dock input[type=search]' : '.room-bar input[type=search]')
         await field.fill('bai'); await field.press('Enter'); await p.waitForTimeout(300)
@@ -749,43 +758,28 @@ const CHECKS = {
       return bad
     },
   },
-  'home: four corners with all their doors fit on one screen with a song loaded (laptop, iPhone), their text is readable in 3 themes, and they still open when the server gives no data': {
-    bug: { css: '.home-tile{min-height:270px!important}.hub-line,.door-name{color:#b99!important}.door-music .door-art{min-height:240px}' },
+  'home: four thin corners, every door a card in the frame of the look, all on one screen with a song loaded (laptop, iPhone); names and lines whole, off the pictures and readable in every theme; they still open when the server gives no data': {
+    bug: { css: '.home-tile{--hub-text:2px!important}.hub-line{color:#b99!important}' },
     run: async bug => (await Promise.all([
       ...[{ viewport: { width: 1366, height: 768 } }, PHONE, { ...PHONE, viewport: { width: 375, height: 812 } }].flatMap(device => LOOKS.map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
-        const bad = [], doors = [...document.querySelectorAll('.home-tile')], end = Math.min(...[...document.querySelectorAll('.pbar, .mini')].map(e => e.getBoundingClientRect().top).filter(Boolean), innerHeight)
-        const lum = s => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, [r, g, b] = s.match(/[\d.]+/g).map(Number); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
-        if (doors.length !== 4 || document.querySelectorAll('.door').length < 11) bad.push(`${doors.length} corners with ${document.querySelectorAll('.door').length} doors, expected 4 with 11`)
-        // every door lies whole inside its corner, over no name, large enough for a finger, and its own name is readable
-        const solid = e => { for (; e; e = e.parentElement) { const s = getComputedStyle(e), pl = e.matches('.home-tile') && s.getPropertyValue('--plate').trim(); if (pl) { const i = e.appendChild(Object.assign(document.createElement('i'), { style: 'display:none;background-color:var(--plate)' })), v = getComputedStyle(i).backgroundColor; i.remove(); if (!/^rgba.*, 0\)$/.test(v)) return v } if (!/^rgba/.test(s.backgroundColor)) return s.backgroundColor } return 'rgb(0, 0, 0)' }
-        for (const e of document.querySelectorAll('.door')) {
-          const b = e.getBoundingClientRect(), home = e.closest('.home-tile'), q = home.getBoundingClientRect(), name = home.querySelector('.hub-name').getBoundingClientRect(), at = `${innerWidth}px ${document.documentElement.dataset.theme}: the door "${e.dataset.door}"`
-          if (b.left < q.left - 1 || b.right > q.right + 1 || b.top < q.top - 1 || b.bottom > q.bottom + 1 || b.width < 44 || b.height < 44) bad.push(`${at} is outside its corner or too small (${Math.round(b.width)}x${Math.round(b.height)})`)
-          const w = e.querySelector('.door-name'), v = w.querySelector('b'), r = document.createRange(); r.selectNodeContents(v); const x = r.getBoundingClientRect()
-          if (x.left < b.left - 1 || x.right > b.right + 1 || x.bottom > b.bottom + 2) bad.push(`${at}: its name is cut`)
-          if (x.bottom > name.top + 2 && x.top < name.bottom - 2 && x.right > name.left && x.left < name.right) bad.push(`${at}: its name lies on "${home.querySelector('.hub-name').textContent}"`)
-          const k = lum(getComputedStyle(v).color), g = lum(solid(e)), c = (Math.max(k, g) + .05) / (Math.min(k, g) + .05); if (c < 4.5) bad.push(`${at}: its name ${c.toFixed(2)}:1`)
-        }
-        for (const d of doors) {
-          const probe = d.appendChild(Object.assign(document.createElement('i'), { style: 'display:none;background-color:var(--plate)' })), own = getComputedStyle(d).backgroundColor
-          // the 375 px phone is here for cut words only: it is short, a small scroll there is fine
-          // a door with cut corners has no colour of its own, its plate is painted as an image: read the plate;
+        for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish()
+        const at = `${innerWidth}px ${document.documentElement.dataset.theme ?? 'tron'}: `, bad = CARDS().map(x => at + x), end = Math.min(...[...document.querySelectorAll('.pbar, .mini')].map(e => e.getBoundingClientRect().top).filter(Boolean), innerHeight)
+        const lum = s => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, [r, g, b] = s.match(/[\d.]+/g).map(Number); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }, ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+        // the 375 px phone is here for cut words only: it is short, a small scroll there is fine
+        if (innerWidth !== 375) for (const p of document.querySelectorAll('.place')) { const q = p.getBoundingClientRect(); if (q.bottom > end || q.top < 0) bad.push(`${at}"${p.querySelector('h2').textContent}" ends at ${Math.round(q.bottom)}, the screen at ${Math.round(end)}`) }
+        for (const d of document.querySelectorAll('.home-tile')) {
+          const probe = d.appendChild(Object.assign(document.createElement('i'), { style: 'display:none;background-color:var(--plate)' })), own = getComputedStyle(d).backgroundColor, clear = c => /^rgba.*, 0\)$/.test(c)
+          // a door with cut corners has no colour of its own, its plate is painted as an image: read the plate; a look without boxes shows the page;
           // a title bar or a status strip in another colour is named by --name-plate and --line-plate
-          const q = d.getBoundingClientRect(), plate = lum(/^rgba.*, 0\)$/.test(own) ? getComputedStyle(probe).backgroundColor : own); const strip = v => { probe.style.backgroundColor = `var(${v}, transparent)`; const c = getComputedStyle(probe).backgroundColor; return /^rgba.*, 0\)$/.test(c) ? plate : lum(c) }, namePlate = strip('--name-plate'), linePlate = strip('--line-plate'); probe.remove()
-          if (innerWidth !== 375 && (q.bottom > end || q.top < 0)) bad.push(`${innerWidth}px ${document.documentElement.dataset.theme}: "${d.className.match(/place-\w+/)}" ends at ${Math.round(q.bottom)}, the screen at ${Math.round(end)}`)
-          for (const e of d.querySelectorAll('.hub-name, .hub-line')) {
-            const k = lum(getComputedStyle(e).color), bg = e.matches('.hub-name') ? namePlate : linePlate, c = (Math.max(k, bg) + .05) / (Math.min(k, bg) + .05), b = e.getBoundingClientRect()
-            if (c < 4.5) bad.push(`${document.documentElement.dataset.theme}: "${e.textContent}" ${c.toFixed(2)}:1`)
-            const words = document.createRange(); words.selectNodeContents(e)
-            // an ellipsis starts at half a pixel, scrollWidth is rounded and hides it
-            if (b.bottom > q.bottom || e.scrollWidth > e.clientWidth + 1 || (getComputedStyle(e).textOverflow === 'ellipsis' && words.getBoundingClientRect().width > b.width + .2)) bad.push(`${innerWidth}px ${document.documentElement.dataset.theme}: "${e.textContent}" is cut off`)
-          }
+          let plate = clear(own) ? getComputedStyle(probe).backgroundColor : own; if (clear(plate)) { probe.style.backgroundColor = 'var(--c-bg)'; plate = getComputedStyle(probe).backgroundColor }
+          const strip = v => { probe.style.backgroundColor = `var(${v}, transparent)`; const c = getComputedStyle(probe).backgroundColor; return lum(clear(c) ? plate : c) }, name = strip('--name-plate'), line = strip('--line-plate'); probe.remove()
+          for (const e of d.querySelectorAll('.hub-name, .hub-line')) { const c = ratio(lum(getComputedStyle(e).color), e.matches('.hub-name') ? name : line); if (c < 4.5) bad.push(`${at}"${e.textContent}" ${c.toFixed(2)}:1`) }
         }
         return bad
       })))),
       withPage('/', { device: PHONE, wait: '.home-tile', bug: { ...bug, js: "const f = window.fetch; window.fetch = (u, o) => /\\/(stats|videos|ebooks|trending)/.test(String(u?.url ?? u)) ? Promise.reject(new TypeError('offline')) : f(u, o)" } }, async p => {
         const empty = await p.locator('.home-tile').evaluateAll(l => l.filter(d => [...d.querySelectorAll('.hub-name, .hub-line')].some(e => !e.textContent.trim())).map(d => d.className))
-        await p.locator('.door[href="/read/books"]').click(); await p.waitForTimeout(300)
+        await p.locator('.home-tile[href="/read/books"]').click(); await p.waitForTimeout(300)
         return [...(empty.length ? [`no data: ${empty.join(', ')} without text`] : []), ...(new URL(p.url()).pathname === '/read/books' ? [] : ['no data: the Sách door does not open'])]
       }),
     ])).flat(),
@@ -834,16 +828,17 @@ const CHECKS = {
     },
   },
   // 24/12/2026: "bung hết ra như này mai mốt thêm chức năng làm gì": a new function goes into a frame, Trang chủ keeps its four
-  'FE-A26 Trang chủ does not grow: filled to what each corner holds, the four frames keep their height, every door stays inside, a finger wide, with its name': {
-    bug: { css: '.home-tile .hub-art{position:static!important;height:auto!important}.home-tile{min-height:auto!important}.door{min-height:110px!important}' },
+  'FE-A26 Trang chủ does not grow: filled to what each corner holds, the four corners keep their height, every card stays inside, a finger wide, with its name': {
+    bug: { css: '.place{min-height:auto!important}.place-doors{grid-auto-rows:140px!important}' },
     run: async bug => {
       const holds = [...fs.readFileSync(path.join(HERE, '../src/shell/rooms.ts'), 'utf8').matchAll(/holds: (\d+), doors/g)].map(m => +m[1])
-      return (await Promise.all([{ ...PHONE, viewport: { width: 375, height: 812 } }, PHONE, DESKTOP, { viewport: { width: 1366, height: 768 } }, { viewport: { width: 1080, height: 1830 } }].flatMap(device => ['tron', 'gothic', 'macos', 'modernism', 'noir'].map(theme => withPage('/', { device, theme, bug, wait: '.door' }, p => p.evaluate(holds => {
-        const at = `${innerWidth} px ${document.documentElement.dataset.theme ?? 'tron'}`, tiles = [...document.querySelectorAll('.home-tile')], box = e => e.getBoundingClientRect(), size = () => tiles.map(e => Math.round(box(e).height)).join(' ')   // the Cabinet may take some width of the Desk, the page may not get longer
-        const before = size(), bad = tiles.length === 4 && holds.length === 4 ? [] : [`${at}: ${tiles.length} corners`]
-        tiles.forEach((e, i) => { const art = e.querySelector('.hub-art'); while (art.children.length < holds[i]) art.append(art.lastElementChild.cloneNode(true)); art.dataset.n = holds[i] })
-        if (size() !== before) bad.push(`${at}: the frames changed from ${before} to ${size()}`)
-        for (const e of tiles) for (const d of e.querySelectorAll('.door')) { const q = box(d), z = box(e), b = box(d.querySelector('b')); if (q.bottom > z.bottom + 1 || q.right > z.right + 1 || q.width < 44 || q.height < 44 || b.right > q.right + 2) bad.push(`${at}: a door of ${e.className.match(/place-(\w+)/)[1]} does not fit (${Math.round(q.width)}x${Math.round(q.height)})`) }
+      return (await Promise.all([{ ...PHONE, viewport: { width: 375, height: 812 } }, PHONE, DESKTOP, { viewport: { width: 1366, height: 768 } }, { viewport: { width: 1080, height: 1830 } }].flatMap(device => ['tron', 'gothic', 'macos', 'aqua', 'modernism', 'noir'].map(theme => withPage('/', { device, theme, bug, wait: '.home-tile' }, p => p.evaluate(holds => {
+        const at = `${innerWidth} px ${document.documentElement.dataset.theme ?? 'tron'}`, places = [...document.querySelectorAll('.place')], box = e => e.getBoundingClientRect(), size = () => places.map(e => Math.round(box(e).height)).join(' ')   // the Cabinet may take some width of the Desk, the page may not get longer
+        const before = size(), bad = places.length === 4 && holds.length === 4 ? [] : [`${at}: ${places.length} corners`]
+        places.forEach((e, i) => { const all = e.querySelector('.place-doors'); while (all.children.length < holds[i]) all.append(all.lastElementChild.cloneNode(true)); all.dataset.n = holds[i] })
+        for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish()   // a window that is still opening is smaller than it will be
+        if (size() !== before) bad.push(`${at}: the corners changed from ${before} to ${size()}`)
+        for (const e of places) for (const d of e.querySelectorAll('.home-tile')) { const q = box(d), z = box(e), r = document.createRange(); r.selectNodeContents(d.querySelector('.hub-name')); const b = box(r); if (q.bottom > z.bottom + 1 || q.right > z.right + 1 || q.width < 44 || q.height < 44 || b.right > q.right + 2) bad.push(`${at}: a card of ${e.className.match(/place-(\w+)/)[1]} does not fit (${Math.round(q.width)}x${Math.round(q.height)})`) }
         return [...new Set(bad)]
       }, holds)))))).flat()
     },
@@ -853,8 +848,8 @@ const CHECKS = {
     bug: { css: '.door-ai .hub-pic{display:none!important}' },
     run: async bug => (await Promise.all([PHONE, DESKTOP, { viewport: { width: 1920, height: 1080 } }].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {
       // on a busy machine the pictures arrive after the doors: measure when they are there, or after 8 s as it stands
-      await p.waitForFunction(() => [...document.querySelectorAll('.door')].every(d => [...d.querySelectorAll('img')].some(i => i.naturalWidth)), null, { timeout: 8000 }).catch(() => {})
-      return p.evaluate(() => [...document.querySelectorAll('.door')].flatMap(d => {
+      await p.waitForFunction(() => [...document.querySelectorAll('.home-tile')].every(d => [...d.querySelectorAll('img')].some(i => i.naturalWidth)), null, { timeout: 8000 }).catch(() => {})
+      return p.evaluate(() => [...document.querySelectorAll('.home-tile')].flatMap(d => {
       const q = d.getBoundingClientRect(); let area = 0
       for (const i of d.querySelectorAll('img')) {
         const b = i.getBoundingClientRect(); if (!i.naturalWidth) continue
@@ -1060,17 +1055,12 @@ const CHECKS = {
       return [...(Math.abs(dx) > 2 || Math.abs(dy) > 2 ? [`${at}: the dialog is ${dx} px right and ${dy} px below the middle`] : []), ...(cut ? [`${at}: the dialog is cut off`] : [])]
     }))))).flat(),
   },
-  'FE-A21 an upright monitor is not a narrow laptop: no door taller than 1.4 of its width, nothing cut off, no picture squashed, the four names one size and under their doors, Now Playing keeps room for the lyrics': {
-    bug: { css: '@media(min-width:900px){.hub{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:1fr!important}.home-tile{grid-area:auto!important}}' },
-    run: async bug => (await Promise.all([...LOOKS.map(t => [t, 1080, 1830]), ['tron', 1200, 1920], ['noir', 1440, 2560]].map(([theme, width, height]) => withPage('/', { device: { viewport: { width, height } }, theme, bug, wait: '.home-tile' }, async p => (await p.evaluate(() => { for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish() }), p.evaluate(at => {
-      const doors = [...document.querySelectorAll('.home-tile')], bad = doors.length === 4 ? [] : [`${at}: ${doors.length} doors`]
-      for (const d of doors) {
-        const r = d.getBoundingClientRect(), n = d.className.match(/place-(\w+)/)[1]
-        if (r.height > r.width * 1.4) bad.push(`${at}: the "${n}" door is a strip, ${Math.round(r.width)}x${Math.round(r.height)}`)
-        if (r.bottom > innerHeight + 1) bad.push(`${at}: the "${n}" door ends below the screen`)
-        for (const e of d.querySelectorAll('.hub-name, .hub-line')) if (e.scrollWidth > e.clientWidth + 1) bad.push(`${at}: "${e.textContent}" is cut off`)
-      }
-      return bad.concat(UPRIGHT().map(x => `${at}: ${x}`))
+  'FE-A21 an upright monitor is not a narrow laptop: no empty band on top, no card a strip, no picture squashed, names whole and off the pictures, Now Playing keeps room for the lyrics': {
+    bug: { css: '@media(min-width:900px){.hub{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:1fr!important}.place{grid-area:auto!important}}' },
+    run: async bug => (await Promise.all([...LOOKS.map(t => [t, 1080, 1830]), ['tron', 1200, 1920], ['noir', 1440, 2560]].map(([theme, width, height]) => withPage('/', { device: { viewport: { width, height } }, theme, bug, wait: '.home-tile' }, async p => (await p.evaluate(at => {
+      for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish()
+      const bad = CARDS(); for (const e of document.querySelectorAll('.place')) if (e.getBoundingClientRect().bottom > innerHeight + 1) bad.push(`"${e.querySelector('h2').textContent}" ends below the screen`)
+      return bad.map(x => `${at}: ${x}`)
     }, `${theme} ${width}x${height}`)))))).flat().concat(await withPage('/music/tracks', { device: { viewport: { width: 1080, height: 1830 } }, player: true, bug }, async p => {
       await p.locator('.pbar-open').click(); await p.waitForSelector('.npo-panel')
       const w = await p.locator('.npo-panel').evaluate(e => Math.round(e.getBoundingClientRect().width))
@@ -1189,7 +1179,7 @@ const CHECKS = {
     })).flat(),
   },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {
-    bug: { css: '.hub-name,.door-name b{letter-spacing:.3em!important}' },
+    bug: { css: '.hub-name{letter-spacing:.3em!important}' },
     run: async bug => {
       const sizes = [{ ...PHONE, viewport: { width: 375, height: 812 } }, { viewport: { width: 1366, height: 768 } }, { viewport: { width: 1080, height: 1830 } }], half = GALLERY.length / 2
       return (await Promise.all(sizes.flatMap(device => [GALLERY.slice(0, half), GALLERY.slice(half)].map(looks => withPage('/', { device, theme: looks[0], bug, wait: '.home-tile' }, p => p.evaluate(async looks => {
@@ -1202,13 +1192,10 @@ const CHECKS = {
           root.dataset.theme = t; await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
           const css = [...l.sheet.cssRules].map(r => r.cssText).join(' '), scene = css.match(/url\("?([^")]+\.webp)/)?.[1]
           if (scene && !await new Promise(r => { const i = new Image(); i.onload = () => r(1); i.onerror = () => r(0); i.src = scene })) out.push(at + `${scene} does not load`)
-          for (const e of document.querySelectorAll('.hub-name, .door-name b, .home-top h1')) {
-            const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), d = e.closest('.home-tile')?.getBoundingClientRect(), lh = parseFloat(getComputedStyle(e).lineHeight)
-            if (e.scrollWidth > e.clientWidth + 1 || q.height > lh * 1.6 || d && (q.left < d.left + 3 || q.right > d.right - 3)) out.push(at + `"${e.textContent}" is cut or on two lines`)
-          }
-          const low = [...document.querySelectorAll('.home-tile')].filter(e => { const q = e.getBoundingClientRect(); return !q.width || q.bottom > innerHeight + 1 || q.right > innerWidth + 1 || q.left < -1 }).length
-          if (low) out.push(at + `${low} doors run off the screen`)
-          if (innerWidth === 1080) out.push(...UPRIGHT().map(x => at + x))
+          for (const e of document.querySelectorAll('.place-name, .home-top h1')) if (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.6) out.push(at + `"${e.textContent}" is cut or on two lines`)
+          const low = [...document.querySelectorAll('.place')].filter(e => { const q = e.getBoundingClientRect(); return !q.width || q.bottom > innerHeight + 1 || q.right > innerWidth + 1 || q.left < -1 }).length
+          if (low) out.push(at + `${low} corners run off the screen`)
+          out.push(...CARDS().map(x => at + x))
         }
         return out
       }, looks)))))).flat()

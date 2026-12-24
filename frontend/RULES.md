@@ -347,7 +347,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A21 — Màn hình dựng dọc có bố cục riêng
 - **Vì sao:** Trên màn 1080x1830, các cửa ở Trang chủ bị kéo thành dải cao và hẹp, lời bài hát chỉ còn một cột nhỏ. 24/12/2026, chủ nhà: "ở màn dọc trông cái này hơi khó chịu": cảnh nền chừa 31% màn hình trống nên hình bị ép dẹt, tên khung mỗi nơi một cỡ, chỗ dính chỗ hở.
-- **Đo / ngưỡng:** Trang chủ ở 1080x1830, 1200x1920, 1440x2560: đủ bốn khung trong một màn hình, không khung nào cao quá 1,4 lần bề ngang, không chữ nào bị cắt; khung đầu bắt đầu trong 26% bề ngang tính từ mép trên (cảnh nền không chừa khoảng trống), không hình nào thấp hơn 0,42 lần bề ngang của nó, bốn tên khung cùng một cỡ, không đè lên cửa và không cách cửa quá 40 px; đo ở mọi giao diện, cả bộ sưu tập; màn hình đang phát chừa ít nhất 480 px cho lời (fail). Trong CSS: `(min-width: 900px) and (max-aspect-ratio: 1/1)`.
+- **Đo / ngưỡng:** Trang chủ ở 1080x1830, 1200x1920, 1440x2560: đủ bốn khung trong một màn hình, không thẻ nào cao quá 1,6 lần bề ngang, không chữ nào bị cắt; khung đầu bắt đầu trong 26% bề ngang tính từ mép trên (cảnh nền không chừa khoảng trống), không hình nào thấp hơn 0,24 lần bề ngang của nó, tên thẻ không đè lên hình, dưới chữ không hở quá 28 px; đo ở mọi giao diện, cả bộ sưu tập; màn hình đang phát chừa ít nhất 480 px cho lời (fail). Trong CSS: `(min-width: 900px) and (max-aspect-ratio: 1/1)`.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -379,9 +379,9 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ---
 
 ### FE-A26 — Trang chủ là một căn phòng bốn góc, thêm chức năng không làm nó phình ra
-- **Vì sao:** Chủ nhà, 24/12/2026: "cứ bung hết ra như này mai mốt thêm chức năng làm gì". Mỗi chức năng một ô lớn thì ô thứ chín không còn chỗ. Bốn khung bao cố định: Nook (nghe, xem, đọc), Window (tin bên ngoài), Desk (viết, hỏi), Cabinet (máy móc). Chức năng mới là một cửa nữa trong khung hợp với nó (`PLACES` ở `src/shell/rooms.ts`).
-- **Đo / ngưỡng:** Chất đầy số cửa mỗi khung nhận (`holds`): bốn khung giữ nguyên chiều cao, cửa nào cũng nằm trong khung, ≥ 44 px, thấy tên (fail). Quá `holds` thì cửa cuối ghi "+N" và mở bảng đủ các cửa.
-- **Kiểm:** [máy] `fe-ui-check.mjs`, 5 giao diện x 5 cỡ màn hình.
+- **Vì sao:** Chủ nhà, 24/12/2026: "cứ bung hết ra như này mai mốt thêm chức năng làm gì". Mỗi chức năng một ô lớn thì ô thứ chín không còn chỗ. Bốn khung bao cố định: Nook (nghe, xem, đọc), Window (tin bên ngoài), Desk (viết, hỏi), Cabinet (máy móc). Chức năng mới là một cửa nữa trong khung hợp với nó (`PLACES` ở `src/shell/rooms.ts`). Khung bao chỉ là một lớp mỏng có tên; bên trong, mỗi cửa vẫn là một thẻ riêng mang viền của giao diện. Chủ nhà, 25/12/2026: "thẻ từng mục cũ vẫn đẹp hơn nên phần nook bọc ngoài cùng đừng làm mấy khung bên trong".
+- **Đo / ngưỡng:** Chất đầy số cửa mỗi khung nhận (`holds`): bốn khung giữ nguyên chiều cao, cửa nào cũng là một thẻ nằm trong khung, ≥ 44 px, thấy đủ tên (fail). Quá `holds` thì cửa cuối ghi "+N" và mở bảng đủ các cửa.
+- **Kiểm:** [máy] `fe-ui-check.mjs`, 6 giao diện x 5 cỡ màn hình.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)

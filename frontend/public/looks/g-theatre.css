@@ -36,7 +36,7 @@
 :root[data-theme="g-theatre"][data-theme] { --gilt: #e2b17c; --fine: inset 0 0 0 1px var(--gilt); --frame-in: 11px; }
 @media (max-width: 899px) { :root[data-theme="g-theatre"][data-theme] { --frame-in: 7px; } }
 :root[data-theme="g-theatre"][data-theme] .home-tile { background: radial-gradient(120% 90% at 50% 0, rgba(140,28,51,0.34), transparent 70%), var(--plate); box-shadow: 0 0 0 2px var(--gilt), 0 0 0 5px #1c080d, 0 0 0 6px var(--gilt), 0 22px 28px -12px rgba(0, 0, 0, .85); }
-:root[data-theme="g-theatre"][data-theme] .hub { gap: 24px; padding: 0 6px 6px; }
-@media (max-width: 899px) { :root[data-theme="g-theatre"][data-theme] .hub { gap: 16px; } :root[data-theme="g-theatre"][data-theme] .home-tile { box-shadow: 0 0 0 1.5px var(--gilt), 0 0 0 4px #1c080d, 0 0 0 5px var(--gilt); } }
+:root[data-theme="g-theatre"][data-theme] .place-doors { gap: 24px; padding: 0 6px 6px; }
+@media (max-width: 899px) { :root[data-theme="g-theatre"][data-theme] .place-doors { gap: 16px; } :root[data-theme="g-theatre"][data-theme] .home-tile { box-shadow: 0 0 0 1.5px var(--gilt), 0 0 0 4px #1c080d, 0 0 0 5px var(--gilt); } }
 :root[data-theme="g-theatre"][data-theme] { --bar-edge: linear-gradient(var(--gilt) 1px, transparent 1px 3px, var(--gilt) 3px 5px); --bar-edge-h: 5px; }
 :root[data-theme="g-theatre"][data-theme] .np { --paper-bg: #37101a; --paper-ink: #fefcf8; --np-ink-2: #c3b7b7; --np-line: rgba(254,252,248,0.32); --np-mark: #f5d28c; }

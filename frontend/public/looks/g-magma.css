@@ -32,7 +32,7 @@
 :root[data-theme="g-magma"][data-theme] .app-shell[data-home]::before { background: url(/looks/magma-lock.webp) 50% 0 / cover no-repeat, #180f10; }
 @media (min-width: 900px) { :root[data-theme="g-magma"][data-theme] .app-shell[data-home]::before { background: url(/looks/magma-lock.webp) center / cover no-repeat, #180f10; } }
 :root[data-theme="g-magma"][data-theme] .home-custom { background: #331f1b; }
-:root[data-theme="g-magma"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-transform: uppercase; }
+:root[data-theme="g-magma"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-transform: uppercase; }
 :root[data-theme="g-magma"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
 @media (max-width: 899px) { :root[data-theme="g-magma"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(12px, 3vw); } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-magma"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(18px, 2.3vw, 34px); } }
@@ -41,10 +41,10 @@
 :root[data-theme="g-magma"][data-theme] { --frame-in: 12px; }
 @media (max-width: 899px) { :root[data-theme="g-magma"][data-theme] { --frame-in: 8px; } }
 :root[data-theme="g-magma"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(2px, var(--door-r) - 4px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), inset 0 2px 6px rgba(0, 0, 0, .5), 1.5px 2px 0 rgba(255, 255, 255, .14); }
-:root[data-theme="g-magma"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .1); }
+:root[data-theme="g-magma"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .1); }
 :root[data-theme="g-magma"][data-theme] { --bar-edge: linear-gradient(rgba(0, 0, 0, .55) 2px, rgba(255, 255, 255, .2) 2px 3px, transparent 3px); --bar-edge-h: 4px; }
 /* our own drawings printed in the two inks of the look */
 :root[data-theme="g-magma"][data-theme] .hub-pic { filter: grayscale(1) brightness(0.8) contrast(1.2); }
 :root[data-theme="g-magma"][data-theme] .door-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
-:root[data-theme="g-magma"][data-theme] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #c4401c, #2a0c06); mix-blend-mode: color; }
+:root[data-theme="g-magma"][data-theme] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #c4401c, #2a0c06); mix-blend-mode: color; }
 :root[data-theme="g-magma"][data-theme] .np { --paper-bg: #251512; --paper-ink: #fff9f6; --np-ink-2: #beb6b4; --np-line: rgba(255,249,246,0.32); --np-mark: #ff9d70; }

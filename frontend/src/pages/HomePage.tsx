@@ -53,7 +53,7 @@ function useDoors(): Record<DoorKey, { line?: string; art: ReactNode }> {
       art: <span className="hub-covers" data-n={covers.length}>{covers.map(p => <Cover key={p.cover_url} src={p.cover_url} seed={p.cover_url} label={p.album_title} size={200} className="hub-cover" eager />)}</span>,
     },
     news: {
-      line: issue && t('rooms.paper_issue', { day: dayOf(issue.date).toLocaleDateString(i18n.language === 'en' ? 'en' : 'vi', { weekday: 'long', day: 'numeric', month: 'numeric' }) }),
+      line: issue && t('rooms.paper_issue', { day: dayOf(issue.date).toLocaleDateString(i18n.language === 'en' ? 'en' : 'vi', { weekday: i18n.language === 'en' ? 'short' : 'long', day: 'numeric', month: 'numeric' }) }),
       art: (
         <>
           {issue && <span className="hub-lead" lang="vi">{issue.lead.title}</span>}
@@ -111,12 +111,17 @@ export default function HomePage() {
   const h = new Date().getHours()
   const greeting = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
 
-  const door = (d: Door) => (
-    <Link key={d.key} to={d.to} className={`door door-${d.key}`} data-door={d.key}>
-      <span className="door-art" aria-hidden="true">{doors[d.key].art}</span>
-      <span className="door-name"><b>{t(d.label)}</b>{doors[d.key].line && <small>{doors[d.key].line}</small>}</span>
-    </Link>
-  )
+  const door = (d: Door) => {
+    const line = doors[d.key].line ?? (d.line && t(d.line))
+    return (
+      <Link key={d.key} to={d.to} className={`home-tile ${d.wears} door-${d.key}`} data-door={d.key}>
+        <i className="hub-crest" aria-hidden="true" />
+        <span className="hub-art" aria-hidden="true">{doors[d.key].art}</span>
+        <span className="hub-name">{t(d.label)}</span>
+        {line && <span className="hub-line">{line}</span>}
+      </Link>
+    )
+  }
 
   return (
     <div className="home">
@@ -130,20 +135,19 @@ export default function HomePage() {
         {PLACES.map(p => {
           const { shown, more } = inFrame(p.doors, p.holds)
           return (
-          <section key={p.key} className={`home-tile ${p.wears} place-${p.key}`} aria-labelledby={`place-${p.key}`}>
-            <i className="hub-crest" aria-hidden="true" />
-            <div className="hub-art" data-n={shown.length + (more ? 1 : 0)}>
+          <section key={p.key} className={`place place-${p.key}`} aria-labelledby={`place-${p.key}`}>
+            <header className="place-label">
+              <h2 className="place-name" id={`place-${p.key}`}>{t(p.label)}</h2>
+              <p className="place-hint">{t(p.hint)}</p>
+            </header>
+            <div className="place-doors" data-n={shown.length + (more ? 1 : 0)}>
               {shown.map(door)}
               {more > 0 && (
-                <button type="button" className="door door-more" onClick={() => setCorner(p)}>
-                  <span className="door-art" aria-hidden="true">+{more}</span>
-                  <span className="door-name"><b>{t('places.more')}</b></span>
+                <button type="button" className="home-tile door-more" onClick={() => setCorner(p)}>
+                  <span className="hub-art" aria-hidden="true">+{more}</span>
+                  <span className="hub-name">{t('places.more')}</span>
                 </button>
               )}
-            </div>
-            <div className="hub-label">
-              <h2 className="hub-name" id={`place-${p.key}`}>{t(p.label)}</h2>
-              <p className="hub-line">{t(p.hint)}</p>
             </div>
           </section>
           )

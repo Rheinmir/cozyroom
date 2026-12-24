@@ -33,8 +33,8 @@
 @media (min-width: 900px) { :root[data-theme="g-sahara"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(44,28,51,0.68) 46%, rgba(44,28,51,0)), linear-gradient(rgba(23,18,34,0), #171222) 0 calc(31.00vw + 1px) / 100% 14vw no-repeat, url(/looks/sahara-gate.webp) 50% -11.25vw / 100% auto no-repeat, #171222; } }
 :root[data-theme="g-sahara"][data-theme] .home-custom { background: #433b4b; }
 @media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-sahara"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-sahara"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
+  :root[data-theme="g-sahara"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
+  :root[data-theme="g-sahara"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-sahara"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-sahara"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: arch */
@@ -42,6 +42,6 @@
 :root[data-theme="g-sahara"][data-theme] .home-tile { border-radius: calc(var(--door-r) * 1.2) calc(var(--door-r) * 1.2) var(--door-r) var(--door-r); box-shadow: inset 0 0 0 1.5px var(--gilt), 0 16px 26px -16px rgba(0, 0, 0, .6); }
 :root[data-theme="g-sahara"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: 12px 12px calc(10px + var(--hub-text)); border-radius: var(--arch); box-shadow: 0 0 0 1.5px var(--plate), 0 0 0 3px var(--gilt); }
 :root[data-theme="g-sahara"][data-theme] .home-tile.hub-music .hub-art { --arch: 50% 50% 0 0 / 22% 22% 0 0; }
-:root[data-theme="g-sahara"][data-theme] .home-tile.place-window .hub-art { --arch: 14px 14px 0 0; }
+:root[data-theme="g-sahara"][data-theme] .home-tile.door-github .hub-art { --arch: 14px 14px 0 0; }
 :root[data-theme="g-sahara"][data-theme] { --bar-edge: repeating-radial-gradient(circle at 12px 14px, transparent 0 9px, var(--gilt) 9.5px 10.5px, transparent 11px 40px) 0 0 / 24px 8px; --bar-edge-h: 8px; }
 :root[data-theme="g-sahara"][data-theme] .np { --paper-bg: #372b3f; --paper-ink: #fffbf8; --np-ink-2: #cfc8cb; --np-line: rgba(255,251,248,0.32); --np-mark: #ffbd86; }

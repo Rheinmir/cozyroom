@@ -33,11 +33,11 @@
 @media (min-width: 900px) { :root[data-theme="g-lunarradar"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(6,15,24,0), #060f18) 0 calc(25.38vw + 1px) / 100% 14vw no-repeat, url(/looks/lunar-grid.webp) 50% -16.88vw / 100% auto no-repeat, #060f18; } }
 :root[data-theme="g-lunarradar"][data-theme] .home-custom { background: #192a2d; }
 @media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-lunarradar"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-lunarradar"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
+  :root[data-theme="g-lunarradar"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
+  :root[data-theme="g-lunarradar"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-lunarradar"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-lunarradar"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
-:root[data-theme="g-lunarradar"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-transform: uppercase; }
+:root[data-theme="g-lunarradar"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-transform: uppercase; }
 :root[data-theme="g-lunarradar"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
 @media (max-width: 899px) { :root[data-theme="g-lunarradar"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(12px, 3vw); } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-lunarradar"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(18px, 2.3vw, 34px); } }
@@ -49,5 +49,5 @@
 /* our own drawings printed in the two inks of the look */
 :root[data-theme="g-lunarradar"][data-theme] .hub-pic { filter: grayscale(1) brightness(0.8) contrast(1.2); }
 :root[data-theme="g-lunarradar"][data-theme] .door-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
-:root[data-theme="g-lunarradar"][data-theme] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #1d8f86, #07343a); mix-blend-mode: color; }
+:root[data-theme="g-lunarradar"][data-theme] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #1d8f86, #07343a); mix-blend-mode: color; }
 :root[data-theme="g-lunarradar"][data-theme] .np { --paper-bg: #0f1c20; --paper-ink: #f6fdfc; --np-ink-2: #b3babb; --np-line: rgba(246,253,252,0.32); --np-mark: #66e4d4; }

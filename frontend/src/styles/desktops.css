@@ -11,9 +11,9 @@
 :root[data-theme="microsoft"] .app-shell::before { background: linear-gradient(rgba(11, 23, 48, .84), rgba(11, 23, 48, .9)), url(./worlds/p-bg.svg) center / cover; }
 :root[data-theme="microsoft"] .app-shell[data-home]::before { background: url(./worlds/p-bg.svg) center / cover; }
 :root[data-theme="microsoft"] :is(.home-top h1, .ui-h1, .ui-ph-title) { font-weight: 300; }
-:root[data-theme="microsoft"] :is(.ui-h2, .room-name, .hub-name) { font-weight: 400; }
-:root[data-theme="microsoft"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-transform: lowercase; }
-:root[data-theme="microsoft"] .hub { gap: 8px; perspective: 1600px; }
+:root[data-theme="microsoft"] :is(.ui-h2, .room-name, .hub-name, .place-name) { font-weight: 400; }
+:root[data-theme="microsoft"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-transform: lowercase; }
+:root[data-theme="microsoft"] .place-doors { gap: 8px; perspective: 1600px; }
 :root[data-theme="microsoft"] .home-tile { --tile: var(--c-surface-1); --plate: var(--tile); --c-ink-2: #ffffff; align-items: flex-start; padding: 0 14px 9px; background: var(--tile); color: #ffffff; text-align: left; transform-origin: 0 50%; animation: ms-turn .5s cubic-bezier(.1, .9, .2, 1) backwards; }
 :root[data-theme="microsoft"] .hub-music { --tile: var(--t-music); }
 :root[data-theme="microsoft"] .hub-films { --tile: var(--t-films); }
@@ -59,7 +59,7 @@
 :root[data-theme="gnome"] { --frame-in: 10px; --ic: 54px; }
 :root[data-theme="gnome"] .app-shell::before { background: var(--c-bg); }
 :root[data-theme="gnome"] .app-shell[data-home]::before { background: url(./worlds/o-bg.svg) center / cover; }
-:root[data-theme="gnome"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 800; }
+:root[data-theme="gnome"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 800; }
 /* the black bar on top, with the greeting where the clock stands */
 :root[data-theme="gnome"] .home-top { position: relative; justify-content: flex-end; min-height: 56px; margin: 0 -16px 14px; padding: 0 16px; background: #000; }
 :root[data-theme="gnome"] .home-top h1 { position: absolute; left: 50%; translate: -50% 0; flex: none; font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
@@ -85,9 +85,15 @@
   :root[data-theme="macos"] .home-tile:hover { box-shadow: 0 0 0 1px rgba(34, 28, 66, .28), 0 24px 46px -14px rgba(34, 28, 66, .7); }
   :root[data-theme="gnome"] .home-tile:not(.hub-paper):hover .hub-art, :root[data-theme="gnome"] .home-tile.hub-paper:hover { box-shadow: 0 0 0 3px var(--c-accent), 0 12px 26px -10px rgba(0, 0, 0, .8); }
 }
-/* an upright screen: the icon stands on the line of the name, not above it */
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) {
-  :root[data-theme="gnome"] .home-tile.home-tile { --ic: calc(var(--name) * 1.4); --hub-text: calc(var(--name) * 1.4 + 14px); padding: 0 0 4px calc(var(--ic) + 12px); align-items: flex-start; text-align: left; }
-  :root[data-theme="gnome"] .home-tile .hub-crest { left: 0; bottom: calc(4px - var(--name) * .075); transform: none; }
-  :root[data-theme="gnome"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 var(--hub-text); }
+
+/* ── small cards of Trang chủ: a window without a status line ends with its picture; the lamps make room for the name ── */
+:root[data-theme="macos"] :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) { --hub-status: 0px; --lamp: 4.2px; --gap: 14px; }
+:root[data-theme="macos"] :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) .hub-name { padding: 0 6px 0 58px; text-align: left; }
+:root[data-theme="gnome"] .home-tile:not(.hub-music) { --ic: clamp(30px, 2.5vw, 44px); }
+:root[data-theme="gnome"] :is(.door-github, .door-arxiv, .door-top, .door-forms) .hub-crest { background-image: url(./worlds/o-icons2.svg); }
+:root[data-theme="gnome"] .door-github { --at: 0%; } :root[data-theme="gnome"] .door-arxiv { --at: 14.286%; } :root[data-theme="gnome"] .door-top { --at: 28.571%; } :root[data-theme="gnome"] .door-forms { --at: 42.857%; }
+@media (max-width: 899px) {
+  :root[data-theme="macos"] .place-nook .home-tile:not(.hub-music) { --hub-status: 0px; }
+  :root[data-theme="macos"] :is(.door-arxiv, .door-top, [data-n="5"] .door-github, [data-n="7"] .door-github, .place-desk .home-tile, .place-cabinet .home-tile)::before { background: var(--bar); }
+  :root[data-theme="macos"] .place :is(.door-arxiv, .door-top, .door-notes, .door-forms, .door-ai, .door-system, [data-n="5"] .door-github, [data-n="7"] .door-github).home-tile.home-tile .hub-name { padding: 0 2px; text-align: center; }
 }

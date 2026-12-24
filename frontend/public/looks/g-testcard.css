@@ -33,8 +33,8 @@
 @media (min-width: 900px) { :root[data-theme="g-testcard"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(18,40,79,0), #12284f) 0 calc(25.38vw + 1px) / 100% 14vw no-repeat, url(/looks/dead-air.webp) 50% -16.88vw / 100% auto no-repeat, #12284f; } }
 :root[data-theme="g-testcard"][data-theme] .home-custom { background: #34282b; }
 @media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-testcard"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-testcard"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
+  :root[data-theme="g-testcard"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
+  :root[data-theme="g-testcard"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-testcard"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-testcard"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 :root[data-theme="g-testcard"][data-theme] .home-top h1 { flex: 0 1 auto; margin-right: auto; padding: 4px 16px 6px; background: #111218; box-shadow: 0 0 0 2px var(--c-ink); }

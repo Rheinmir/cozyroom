@@ -22,7 +22,7 @@
 :root[data-theme="skeuomorphism"] .app-shell::before { background: url(./worlds/u-linen.svg) 0 0 / 24px; }
 :root[data-theme="skeuomorphism"] .app-shell[data-home]::before { background: radial-gradient(120% 90% at 50% 0, transparent 40%, rgba(12, 6, 2, .55)), url(./worlds/u-wood.svg) center / cover; }
 :root[data-theme="skeuomorphism"] :is(.room-bar, .pbar, .mini) { background: linear-gradient(rgba(255, 226, 180, .3) 1.5px, rgba(28, 10, 0, .4) 2px, rgba(20, 8, 0, .66)), url(./worlds/u-leather.svg) 0 0 / 120px; }
-:root[data-theme="skeuomorphism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 700; text-shadow: 0 -1px 0 rgba(0, 0, 0, .7); }
+:root[data-theme="skeuomorphism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 700; text-shadow: 0 -1px 0 rgba(0, 0, 0, .7); }
 :root[data-theme="skeuomorphism"] .home-tile { --plate: #f8f1dc; --name-plate: #6b3d20; --c-ink: #3a2413; --c-ink-2: #4d3724; --paper-bg: #f8f1dc; --paper-ink: #3a2413; color: #3a2413; border-radius: 9px;
   background: linear-gradient(90deg, transparent 20px, rgba(196, 60, 50, .4) 20px 21px, transparent 21px), repeating-linear-gradient(transparent 0 23px, rgba(64, 110, 170, .24) 23px 24px), #f8f1dc;
   box-shadow: 0 0 0 1px rgba(30, 14, 4, .8), 0 4px 0 -1px #e4dabf, 0 5px 0 0 #6b563c, 0 8px 0 -1px #e4dabf, 0 9px 0 0 #4a3520, 0 24px 24px -8px rgba(0, 0, 0, .75); }
@@ -36,7 +36,7 @@
 :root[data-theme="glassmorphism"] { --mesh: radial-gradient(46% 62% at 14% 12%, #5b2bc4, transparent), radial-gradient(44% 58% at 88% 8%, #a32d72, transparent), radial-gradient(52% 60% at 62% 104%, #0c5863, transparent), radial-gradient(40% 50% at 4% 96%, #1f4bb0, transparent), #1b1040; }
 :root[data-theme="glassmorphism"] .app-shell::before { background: linear-gradient(rgba(27, 18, 56, .74), rgba(27, 18, 56, .8)), var(--mesh); }
 :root[data-theme="glassmorphism"] .app-shell[data-home]::before { background: var(--mesh); }
-:root[data-theme="glassmorphism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 600; }
+:root[data-theme="glassmorphism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 600; }
 :root[data-theme="glassmorphism"] .home-tile { --plate: #5a3c8c; --paper-bg: #42307a; --c-ink-2: #f1edfc; border-radius: 24px; background: linear-gradient(140deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07) 55%, rgba(255, 255, 255, .12)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), inset 0 1.5px 0 rgba(255, 255, 255, .5), 0 22px 40px -20px rgba(6, 2, 26, .8); }
 :root[data-theme="glassmorphism"] .home-tile:not(.hub-paper) .hub-art { border-radius: 16px; }
 :root[data-theme="glassmorphism"] :is(.room-bar, .pbar) { background: rgba(44, 32, 86, .94); }
@@ -47,7 +47,7 @@
 :root[data-theme="webbrutalism"] :is(.app-shell, .app-shell[data-home])::before { background: #fff; }
 :root[data-theme="webbrutalism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name) { font-weight: 700; }
 :root[data-theme="webbrutalism"] .home-top { margin-bottom: 14px; border-bottom: 1px solid #000; }
-:root[data-theme="webbrutalism"] .hub { gap: 14px 16px; }
+:root[data-theme="webbrutalism"] .place-doors { gap: 10px 12px; }
 :root[data-theme="webbrutalism"] .home-tile { align-items: flex-start; padding: 0; background: none; text-align: left; }
 :root[data-theme="webbrutalism"] .home-tile .hub-name, :root[data-theme="webbrutalism"] .home-tile.hub-paper .hub-name { color: #0000d6; font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
 :root[data-theme="webbrutalism"] .hub-music .hub-name { font-weight: 700; }
@@ -64,10 +64,10 @@
 /* ── Neobrutalism ── bright blocks, one thick black line, a shadow with no blur */
 :root[data-theme="neobrutalism"] { --frame-in: 0px; --bar-edge: linear-gradient(#000, #000); --bar-edge-h: 3px; --fine: inset 0 0 0 2px #000; --paper-top: 12px; }
 :root[data-theme="neobrutalism"] :is(.app-shell, .app-shell[data-home])::before { background: radial-gradient(circle, rgba(0, 0, 0, .17) 1.3px, transparent 1.7px) 0 0 / 20px 20px, #f6f0e4; }
-:root[data-theme="neobrutalism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 900; }
+:root[data-theme="neobrutalism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 900; }
 :root[data-theme="neobrutalism"] .home-tile { --plate: #fff; --c-ink-2: #1c1c1c; --c-hover: #000; padding: 0 12px 10px; border: 3px solid #000; border-radius: 14px; background: var(--plate); color: #000; box-shadow: 6px 6px 0 #000; }
 :root[data-theme="neobrutalism"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + 6px); border-bottom: 3px solid #000; border-radius: 10px 10px 0 0; }
-:root[data-theme="neobrutalism"] .hub { gap: 16px; padding: 0 6px 6px 0; }
+:root[data-theme="neobrutalism"] .place-doors { gap: 14px; padding: 0 6px 6px 0; }
 :root[data-theme="neobrutalism"] .hub-music { --plate: #ffd23f; } :root[data-theme="neobrutalism"] .hub-films { --plate: #ff8ac2; } :root[data-theme="neobrutalism"] .hub-books { --plate: #45cdb6; } :root[data-theme="neobrutalism"] .hub-comics { --plate: #ff8a4c; }
 :root[data-theme="neobrutalism"] .hub-notes { --plate: #b9f04a; } :root[data-theme="neobrutalism"] .hub-ai { --plate: #8fb4ff; } :root[data-theme="neobrutalism"] .hub-system { --plate: #d9c8ff; }
 :root[data-theme="neobrutalism"] .home-tile.hub-paper .hub-name { border-bottom: 3px solid #000; font-weight: 900; }
@@ -93,7 +93,7 @@
 :root[data-theme="frutigeraero"] { --gloss: linear-gradient(rgba(255, 255, 255, .97), rgba(240, 250, 255, .95) 49%, rgba(214, 239, 253, .95) 50%, rgba(243, 252, 255, .97)); --gel: linear-gradient(#a9dc6a, #55a51f 48%, #3a8610 50%, #7cc63a); --bar-edge: linear-gradient(90deg, #7ec8ee, #8ed23c, #7ec8ee); --bar-edge-h: 3px; }
 :root[data-theme="frutigeraero"] .app-shell::before { background: linear-gradient(rgba(233, 247, 254, .9), rgba(233, 247, 254, .9)), url(./worlds/z-bg.svg) center / cover; }
 :root[data-theme="frutigeraero"] .app-shell[data-home]::before { background: url(./worlds/z-bg.svg) center / cover; }
-:root[data-theme="frutigeraero"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 600; }
+:root[data-theme="frutigeraero"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 600; }
 :root[data-theme="frutigeraero"] .home-tile { --plate: #d6effd; --paper-bg: #ecf8fe; border-radius: 20px; background: var(--gloss); box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 1px rgba(20, 100, 150, .4), 0 16px 26px -12px rgba(8, 60, 96, .6); }
 :root[data-theme="frutigeraero"] .home-tile:not(.hub-paper) .hub-art { border-radius: 13px; }
 :root[data-theme="frutigeraero"] .home-tile:not(.hub-paper) .hub-art::after { content: ""; position: absolute; left: -10%; right: -10%; top: -42%; height: 78%; border-radius: 50%; background: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .34)); }
@@ -103,20 +103,20 @@
 /* ── Flat Design ── solid colour, a round picture, nothing pretends to be deep */
 :root[data-theme="flatdesign"] { --frame-in: 12px; }
 :root[data-theme="flatdesign"] :is(.app-shell, .app-shell[data-home])::before { background: var(--c-bg); }
-:root[data-theme="flatdesign"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 700; }
+:root[data-theme="flatdesign"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 700; }
 :root[data-theme="flatdesign"] .home-tile { --plate: #34495e; --c-ink: #fff; --c-ink-2: #fff; --c-hover: #fff; border-radius: 6px; background: var(--plate); color: #fff; }
 :root[data-theme="flatdesign"] .hub-music { --plate: #2c3e8f; } :root[data-theme="flatdesign"] .hub-films { --plate: #b03a2e; } :root[data-theme="flatdesign"] .hub-books { --plate: #11766a; } :root[data-theme="flatdesign"] .hub-comics { --plate: #a8480c; }
 :root[data-theme="flatdesign"] .hub-notes { --plate: #7d3c98; } :root[data-theme="flatdesign"] .hub-ai { --plate: #1f6fa8; } :root[data-theme="flatdesign"] .hub-system { --plate: #34495e; }
 :root[data-theme="flatdesign"] .home-tile.hub-paper { --plate: #f5c93b; --paper-bg: #f5c93b; --paper-ink: #1f2430; --c-ink-2: #2c2f38; --c-hover: #1f2430; color: #1f2430; }
-:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art { container-type: size; }
-:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art .hub-pic { inset: 50% auto auto 50%; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); translate: -50% -50%; border-radius: 50%; }
+:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art { container-type: size; }
+:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art .hub-pic { inset: 50% auto auto 50%; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); translate: -50% -50%; border-radius: 50%; }
 :root[data-theme="flatdesign"] .hub-shelf { border-bottom-color: #0b5a50; }
 
 /* ── Claymorphism ── puffy pieces of play-dough */
 :root[data-theme="claymorphism"] { --frame-in: 12px; --puff: inset 0 -10px 16px -4px rgba(96, 60, 160, .3), inset 0 8px 12px -2px rgba(255, 255, 255, .95); --bar-edge: linear-gradient(rgba(130, 90, 200, .22), rgba(130, 90, 200, .22)); }
 :root[data-theme="claymorphism"] .app-shell::before { background: linear-gradient(rgba(243, 237, 253, .72), rgba(243, 237, 253, .8)), radial-gradient(60% 60% at 10% 0, #ffd3e4, transparent), radial-gradient(60% 70% at 100% 100%, #c9dcff, transparent), #ebe1fb; }
 :root[data-theme="claymorphism"] .app-shell[data-home]::before { background: radial-gradient(60% 60% at 10% 0, #ffd3e4, transparent), radial-gradient(60% 70% at 100% 100%, #c9dcff, transparent), #ebe1fb; }
-:root[data-theme="claymorphism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 800; }
+:root[data-theme="claymorphism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 800; }
 :root[data-theme="claymorphism"] .home-tile { --plate: #fbf7ff; border-radius: 34px; background: var(--plate); box-shadow: var(--puff), 0 20px 28px -14px rgba(104, 68, 176, .55); }
 :root[data-theme="claymorphism"] .home-tile:not(.hub-paper) .hub-art { border-radius: 24px; }
 :root[data-theme="claymorphism"] .home-tile.hub-paper { --paper-bg: #fbf7ff; padding-left: 20px; padding-right: 20px; }
@@ -137,7 +137,7 @@
 :root[data-theme="vernacularweb"] .home-tile:not(.hub-paper) .hub-art { inset: 5px 5px calc(var(--hub-text) + 11px); }
 :root[data-theme="vernacularweb"] .hub-line { padding: 0 7px; background: #001400; box-shadow: inset 0 0 0 1px #235023; color: #6dff7a; font-family: "Courier New", ui-monospace, monospace; font-weight: 700; }
 :root[data-theme="vernacularweb"] .home-tile.hub-paper .hub-name { border-bottom: 3px double var(--neon); }
-:root[data-theme="vernacularweb"] .door-system .door-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(-45deg, #ffd400 0 9px, #000 9px 18px); }
+:root[data-theme="vernacularweb"] .door-system .hub-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(-45deg, #ffd400 0 9px, #000 9px 18px); }
 :root[data-theme="vernacularweb"] :is(.ui-btn, .ui-chip, .home-custom, .ui-seg) { border-radius: 0; background: #c6c6cf; color: #000; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #66667a, 0 0 0 1px #000; }
 :root[data-theme="vernacularweb"] :is(.ui-btn--solid, .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: #ffef5c; color: #000; }
 :root[data-theme="vernacularweb"] .ui-seg-btn:not([aria-pressed="true"]) { color: #000; }
@@ -188,9 +188,9 @@
   :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile.hub-paper .hub-name { font-size: min(13px, 3.3vw); }
   :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile:not(.hub-paper) .hub-art { inset: calc(var(--tb) + 5px) 6px var(--st); }
   :root[data-theme="webbrutalism"] .home-tile.hub-paper { padding: 0; }
-  :root[data-theme="webbrutalism"] .hub { gap: 12px 12px; }
+  :root[data-theme="webbrutalism"] .place-doors { gap: 8px; }
   :root[data-theme="webbrutalism"] .home-top, :root[data-theme="vernacularweb"] .home-top { margin-bottom: 10px; }
-  :root[data-theme="neobrutalism"] .hub { gap: 12px; padding: 0 4px 4px 0; }
+  :root[data-theme="neobrutalism"] .place-doors { gap: 9px; padding: 0 4px 4px 0; }
   :root[data-theme="neobrutalism"] .home-tile { padding: 0 8px 7px; border-width: 2.5px; border-radius: 12px; box-shadow: 4px 4px 0 #000; }
   :root[data-theme="neobrutalism"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + 3px); border-radius: 9px 9px 0 0; }
   :root[data-theme="neobrutalism"] .hub-music .hub-crest { right: 62px; top: -30px; width: 54px; }
@@ -245,7 +245,7 @@
 /* ── YouTube ── a wall of rounded thumbnails, a round picture beside each title, one red line. No logo of theirs */
 :root[data-theme="youtube"] { --red: #ff0033; --av: clamp(30px, 2.5vw, 44px); --frame-in: 0px; --bar-edge: linear-gradient(#0000, #0000); --bar-edge-h: 1px; }
 :root[data-theme="youtube"] :is(.app-shell, .app-shell[data-home])::before { background: var(--c-bg); }
-:root[data-theme="youtube"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 700; }
+:root[data-theme="youtube"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 700; }
 :root[data-theme="youtube"] .home-tile { --hub-text: calc(var(--name, 18px) * 1.25 + 34px); padding: 0 0 2px calc(var(--av) + 12px); align-items: flex-start; border-radius: 12px; background: none; text-align: left; }
 :root[data-theme="youtube"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + 6px); border-radius: 12px; }
 :root[data-theme="youtube"] .home-tile:not(.hub-paper) .hub-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; }
@@ -263,7 +263,7 @@
 :root[data-theme="youtube"] .home::before { content: ""; top: 0; left: calc(var(--gutter, 16px) * -1); right: calc(var(--gutter, 16px) * -1); width: auto; height: 3px; opacity: 1; box-shadow: none; background: var(--red); transform-origin: 0 50%; animation: yt-load 1.3s cubic-bezier(.3, .6, .2, 1) both; }
 @keyframes yt-load { 0% { transform: scaleX(0); opacity: 1; } 80% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
 @media (max-width: 899px) {
-  :root[data-theme="youtube"] .home-tile { --av: 30px; --hub-text: 50px; padding-left: 38px; }
+  :root[data-theme="youtube"] .home-tile { --av: 30px; --hub-text: 24px; padding-left: 38px; }
   :root[data-theme="youtube"] .hub-music { --av: 44px; --hub-text: 74px; padding-left: 56px; }
   :root[data-theme="youtube"] .home-tile:not(.hub-music, .hub-paper) { padding-left: 2px; }
   :root[data-theme="youtube"] .home-tile:not(.hub-music, .hub-paper) .hub-crest { display: none; }
@@ -276,10 +276,10 @@
 :root[data-theme="atlas"] { --sheen: linear-gradient(120deg, rgba(219, 234, 255, .15), rgba(197, 222, 255, .04) 48%, rgba(179, 216, 234, .1)); --bar-edge: linear-gradient(90deg, transparent, rgba(196, 211, 224, .3) 20% 80%, transparent); }
 :root[data-theme="atlas"] .app-shell::before { background: linear-gradient(rgba(9, 12, 16, .62), rgba(9, 12, 16, .62)), url(./worlds/at-globe.svg) 50% 60% / auto 130vh no-repeat, #090c10; }
 :root[data-theme="atlas"] .app-shell[data-home]::before { background: url(./worlds/at-globe.svg) 50% 50% / auto max(118vh, 92vw) no-repeat, #090c10; }
-:root[data-theme="atlas"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 600; }
+:root[data-theme="atlas"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 600; }
 :root[data-theme="atlas"] .home-tile { --plate: #1b222b; --paper-bg: #11161c; border-radius: 18px; background: var(--sheen), rgba(11, 15, 20, .6); box-shadow: inset 0 0 0 1px rgba(225, 239, 255, .17), inset 0 1px 0 rgba(239, 247, 255, .22), 0 14px 40px rgba(0, 0, 0, .3); }
 :root[data-theme="atlas"] .home-tile:not(.hub-paper) .hub-art { border-radius: 11px; }
-:root[data-theme="atlas"] .door:not(.door-news) .door-art { --pts: radial-gradient(circle, #000 1.9px, transparent 2.3px) 0 0 / 6px 6px; -webkit-mask: linear-gradient(#000 52%, transparent 84%), var(--pts); mask: linear-gradient(#000 52%, transparent 84%), var(--pts); }
+:root[data-theme="atlas"] .home-tile:not(.hub-paper) .hub-art { --pts: radial-gradient(circle, #000 1.9px, transparent 2.3px) 0 0 / 6px 6px; -webkit-mask: linear-gradient(#000 52%, transparent 84%), var(--pts); mask: linear-gradient(#000 52%, transparent 84%), var(--pts); }
 :root[data-theme="atlas"] .home-tile.hub-paper .hub-name { border-color: var(--c-line-2); font-weight: 600; letter-spacing: -.045em; }
 :root[data-theme="atlas"] .hub-shelf { border-bottom: 0; }
 :root[data-theme="atlas"] .hub-line { color: var(--c-ink-2); }
@@ -290,17 +290,19 @@
 /* ── Modernism: Trang chủ is one De Stijl composition. Black bars hold white, red, yellow and blue planes; the signs of the corners are planes too ── */
 :root[data-theme="modernism"] { --frame-in: 10px; --mo-red: #cf2618; --mo-blue: #1b3f9c; --mo-yellow: #f7ca18; --bar-edge: linear-gradient(90deg, var(--mo-red) 0 22%, #111 22% 22.4%, #fff 22.4% 61%, #111 61% 61.4%, var(--mo-yellow) 61.4% 74%, #111 74% 74.4%, var(--mo-blue) 74.4%); --bar-edge-h: 7px; }
 :root[data-theme="modernism"] :is(.app-shell, .app-shell[data-home])::before { background: var(--c-bg); }
-:root[data-theme="modernism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-sign) { font-weight: 800; letter-spacing: -.035em; }
+:root[data-theme="modernism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 800; letter-spacing: -.035em; }
 :root[data-theme="modernism"] .hub { --bar: 9px; gap: var(--bar); padding: var(--bar); margin-bottom: 14px; background: #111; }
-:root[data-theme="modernism"] .place-sign { justify-self: stretch; max-width: none; margin: 0; border-radius: 0; background: #fff; }
-:root[data-theme="modernism"] .place-window .place-sign { background: var(--mo-yellow); --c-ink-2: #2b2b2b; }
+:root[data-theme="modernism"] .place { gap: var(--bar); padding: 0; border-radius: 0; background: #111; box-shadow: none; }
+:root[data-theme="modernism"] .place-doors { gap: var(--bar); }
+:root[data-theme="modernism"] .place-label { padding: 4px 12px 5px; background: #fff; }
+:root[data-theme="modernism"] .place-window .place-label { background: var(--mo-yellow); --c-ink-2: #2b2b2b; }
 :root[data-theme="modernism"] .home-tile { --plate: #fff; align-items: flex-start; border-radius: 0; background: var(--plate); text-align: left; }
 :root[data-theme="modernism"] .home-tile:is(.hub-music, .hub-comics, .hub-system) { --c-ink: #fff; --c-ink-2: #fff; --c-hover: #fff; color: #fff; }
 :root[data-theme="modernism"] .hub-music { --plate: var(--mo-red); } :root[data-theme="modernism"] .hub-comics { --plate: var(--mo-blue); } :root[data-theme="modernism"] .hub-system { --plate: #111; }
 :root[data-theme="modernism"] .home-tile:is(.hub-books, .hub-notes) { --plate: var(--mo-yellow); --c-ink-2: #2b2b2b; }
 :root[data-theme="modernism"] .home-tile.hub-paper { --paper-bg: #fff; --paper-ink: #111; }
 /* our own drawings in two inks: black on the plane's colour */
-:root[data-theme="modernism"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .door-art { background: var(--mo-art, var(--plate)); }
+:root[data-theme="modernism"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art { background: var(--mo-art, var(--plate)); }
 :root[data-theme="modernism"] .door-ai { --mo-art: var(--mo-red); } :root[data-theme="modernism"] .door-system { --mo-art: #fff; } :root[data-theme="modernism"] .door-comics { --mo-art: #7f9be6; }
 :root[data-theme="modernism"] .home-tile:not(.hub-paper) .hub-pic { filter: grayscale(1) contrast(1.35) brightness(1.25); mix-blend-mode: multiply; }
 :root[data-theme="modernism"] .hub-shelf { border-bottom: 9px solid #111; background: #fff; }
@@ -309,8 +311,8 @@
 :root[data-theme="modernism"] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border-radius: 0; box-shadow: 0 0 0 6px #111; }
 :root[data-theme="modernism"] :is(.room-tab[aria-current="page"], .ui-seg-btn[aria-pressed="true"]) { background: #111; color: #fff; }
 /* the planes slide in once, each from the bar on its left */
-:root[data-theme="modernism"] .door-art { animation: mo-plane .62s cubic-bezier(.2, .8, .2, 1) both; }
-:root[data-theme="modernism"] :is(.door-films, .door-ai, .door-github) .door-art { animation-delay: .09s; } :root[data-theme="modernism"] :is(.door-books, .door-comics, .door-system, .door-arxiv, .door-top) .door-art { animation-delay: .18s; }
+:root[data-theme="modernism"] .hub-art { animation: mo-plane .62s cubic-bezier(.2, .8, .2, 1) both; }
+:root[data-theme="modernism"] :is(.door-films, .door-ai, .door-github) .hub-art { animation-delay: .09s; } :root[data-theme="modernism"] :is(.door-books, .door-comics, .door-system, .door-arxiv, .door-top) .hub-art { animation-delay: .18s; }
 @keyframes mo-plane { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @media (min-width: 900px) { :root[data-theme="modernism"] .hub { --bar: 12px; margin-bottom: 0; } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="modernism"] .hub { --bar: 16px; } }
@@ -318,15 +320,23 @@
 @media (max-width: 899px) {
   :root[data-theme="modernism"] { --frame-in: 5px; }
   :root[data-theme="modernism"] .hub { --bar: 6px; margin-bottom: 8px; }
-  :root[data-theme="modernism"] .place-sign { padding: 1px 7px 2px; }
+  :root[data-theme="modernism"] .place-label { padding: 1px 7px 2px; }
   :root[data-theme="modernism"] .home-tile { --paper-top: 3px; }
   :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) { padding: 8px 6px 6px 7px; --hub-text: 42px; }
   :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: min(15px, 3.9vw); white-space: nowrap; }
   :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) .hub-line { letter-spacing: min(-.03em, calc((100vw - 430px) * .012)); }
 }
-/* an upright screen: the icon stands on the line of the name, not above it */
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) {
-  :root[data-theme="youtube"] .home-tile.home-tile { --av: calc(var(--name) * 1.4); --hub-text: calc(var(--name) * 1.4 + 14px); padding: 0 0 4px calc(var(--av) + 12px); align-items: flex-start; text-align: left; }
-  :root[data-theme="youtube"] .home-tile .hub-crest { left: 0; bottom: calc(4px - var(--name) * .075); transform: none; }
-  :root[data-theme="youtube"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 var(--hub-text); }
+
+/* ── small cards of Trang chủ: a window without a status line ends with its picture ── */
+:root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) { --st: 10px; }
+:root[data-theme="windowsaero"] :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) .hub-art { bottom: 8px; }
+:root[data-theme="aqua"] :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) .hub-name { padding: 0 2px 0 67px; font-size: clamp(13px, 1vw, 20px); letter-spacing: -.02em; text-align: left; }
+:root[data-theme="youtube"] :is(.door-github, .door-arxiv, .door-top, .door-forms) .hub-crest { background-image: url(./worlds/o-icons2.svg); }
+:root[data-theme="youtube"] .door-github { --at: 0%; } :root[data-theme="youtube"] .door-arxiv { --at: 14.286%; } :root[data-theme="youtube"] .door-top { --at: 28.571%; } :root[data-theme="youtube"] .door-forms { --at: 42.857%; }
+@media (max-width: 899px) {
+  :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .place-nook .home-tile:not(.hub-music) { --st: 8px; }
+  :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) { --st: 7px; }
+  :root[data-theme="windowsaero"] .home-tile:not(.hub-music, .hub-paper) .hub-art { bottom: 6px; }
+  :root[data-theme="aqua"] :is(.door-arxiv, .door-top, [data-n="5"] .door-github, [data-n="7"] .door-github, .place-desk .home-tile, .place-cabinet .home-tile)::before { background: linear-gradient(#f7f9fc, #c9d1de); }
+  :root[data-theme="aqua"] .place :is(.door-arxiv, .door-top, .door-notes, .door-forms, .door-ai, .door-system, [data-n="5"] .door-github, [data-n="7"] .door-github).home-tile.home-tile .hub-name { padding: 0 2px; text-align: center; }
 }

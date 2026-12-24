@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,re,sys
-O=pathlib.Path(sys.argv[1]); USED={'ba-frame','ba-orn','ba-crest','ba-bg','in-frame','in-orn','in-crest','in-bg','t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','k-frame','k2-frame','k3-frame','k-crest','k-awning','k-plane','k-bg','r-frame','r-crest','r-bg','h-bg','h-cat','h-lights','u-wood','u-leather','u-linen','i-star','y-bg','z-bg','j-stars','x-bg','q2-bg','at-globe','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'ba-frame','ba-orn','ba-crest','ba-bg','in-frame','in-orn','in-crest','in-bg','t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','o-icons2','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','k-frame','k2-frame','k3-frame','k-crest','k-awning','k-plane','k-bg','r-frame','r-crest','r-bg','h-bg','h-cat','h-lights','u-wood','u-leather','u-linen','i-star','y-bg','z-bg','j-stars','x-bg','q2-bg','at-globe','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -504,6 +504,12 @@ IC=(('#e5406f','#b01f4d','<path d="M38 66V30l28-7v36" fill="none" stroke="#fff" 
 ('#7a5be0','#4c32a6','<path d="M48 20Q51 45 76 48Q51 51 48 76Q45 51 20 48Q45 45 48 20Z" fill="#fff"/><path d="M70 20Q71 28 79 29Q71 30 70 38Q69 30 61 29Q69 28 70 20Z" fill="#ffd34d"/>'),
 ('#5f7284','#394857',f'<g transform="translate(48 48)"><path d="{"".join(f"M-5-27H5V-16H-5Z" for _ in range(1))}" fill="#fff"/>'+''.join(f'<path d="M-5.500-28H5.500L7-15H-7Z" fill="#fff" transform="rotate({i*45})"/>' for i in range(8))+'<circle r="19" fill="#fff"/><circle r="8.500" fill="#5f7284"/></g>'))
 svg('o-icons',768,96,''.join(f'<g transform="translate({i*96} 0)"><rect x="6" y="9" width="84" height="84" rx="22" fill="{d}"/><rect x="6" y="5" width="84" height="84" rx="22" fill="{c}"/>{g}</g>' for i,(c,d,g) in enumerate(IC)))
+# the four doors that came later: GitHub, arXiv, Top 10, Biểu mẫu; same eight places, so the looks count the same way
+IC2=(('#2b3038','#14171c','<path d="M24 72V54H34V72ZM40 72V44H50V72ZM56 72V34H66V72Z" fill="#fff"/><path d="M25 42L42 30L52 34L70 18" fill="none" stroke="#ffd34d" stroke-width="5"/>'),
+('#b3322c','#7d1d18','<path d="M30 20H58L68 30V76H30Z" fill="#fff"/><path d="M37 38H61M37 48H61M37 58H61M37 68H52" stroke="#b3322c" stroke-width="4.500"/>'),
+('#2f6fc0','#1c4a88','<path d="M20 74V56H37V74ZM40 74V44H57V74ZM60 74V60H77V74Z" fill="#fff"/><path d="M48.500 14L52.500 24L63 25L55 31.500L57.500 42L48.500 36L39.500 42L42 31.500L34 25L44.500 24Z" fill="#ffd34d"/>'),
+('#15877f','#0b5751','<path d="M27 24H69V76H27Z" fill="#fff"/><path d="M39 19H57V29H39Z" fill="#ffd34d"/><path d="M47 42H62M47 54H62M47 66H62" stroke="#15877f" stroke-width="4.500"/><path d="M33 42L36 45L41 38M33 54L36 57L41 50M33 66L36 69L41 62" fill="none" stroke="#15877f" stroke-width="3.500"/>'))
+svg('o-icons2',768,96,''.join(f'<g transform="translate({i*96} 0)"><rect x="6" y="9" width="84" height="84" rx="22" fill="{d}"/><rect x="6" y="5" width="84" height="84" rx="22" fill="{c}"/>{g}</g>' for i,(c,d,g) in enumerate(IC2)))
 # ── end desktops ──
 # ── Golden Gate: the steel of the bridge for a frame, the bridge in the morning fog for a backdrop ──
 IO,ID,IL='#bf3f22','#7d2413','#e2714d'

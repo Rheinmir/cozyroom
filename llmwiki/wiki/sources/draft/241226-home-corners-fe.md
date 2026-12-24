@@ -18,13 +18,13 @@ timestamp: 2026-12-24
 |---|---|---|
 | Nook | nghe, xem, đọc | Nhạc, Phim, Sách, Truyện tranh |
 | Window | tin bên ngoài | Nhật Báo, GitHub, arXiv, Top 10 |
-| Desk | viết, hỏi | Ghi chú, Trợ lý AI |
+| Desk | viết, hỏi | Ghi chú, Form, Trợ lý AI |
 | Cabinet | máy móc | Hệ thống |
 
-Khung là vỏ cố định, mỗi cửa giữ hình riêng. Chức năng mới là một cửa nữa trong khung hợp với nó, khai ở `PLACES` trong `frontend/src/shell/rooms.ts`. Quá số cửa khung nhận (`holds`) thì cửa cuối ghi "+N" và mở bảng đủ các cửa. Trang chủ vì vậy không dài ra.
+Khung là lớp mỏng có tên; mỗi cửa là một thẻ riêng mang viền của giao diện (chủ nhà, 25/12/2026: "thẻ từng mục cũ vẫn đẹp hơn"). Chức năng mới là một cửa nữa trong khung hợp với nó, khai ở `PLACES` trong `frontend/src/shell/rooms.ts`. Quá số cửa khung nhận (`holds`) thì cửa cuối ghi "+N" và mở bảng đủ các cửa. Trang chủ vì vậy không dài ra.
 
 ## Canh
-- FE-A26 trong `frontend/RULES.md`: chất đầy cửa mà khung vẫn giữ chiều cao, mọi cửa ≥ 44 px và thấy tên. Đo trên 5 giao diện x 5 cỡ màn hình.
+- FE-A26 trong `frontend/RULES.md`: chất đầy cửa mà khung vẫn giữ chiều cao, mọi cửa ≥ 44 px và thấy tên. Đo trên 6 giao diện x 5 cỡ màn hình.
 - FE-A25 đo tên khung và tên cửa ở mọi giao diện.
 
 ## Giao diện Modernism

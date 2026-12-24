@@ -33,8 +33,8 @@
 @media (min-width: 900px) { :root[data-theme="g-giza"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(36,26,60,0.68) 46%, rgba(36,26,60,0)), linear-gradient(rgba(29,19,35,0), #1d1323) 0 calc(27.63vw + 1px) / 100% 14vw no-repeat, url(/looks/giza-mirage.webp) 50% -14.63vw / 100% auto no-repeat, #1d1323; } }
 :root[data-theme="g-giza"][data-theme] .home-custom { background: #423149; }
 @media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-giza"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-giza"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
+  :root[data-theme="g-giza"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
+  :root[data-theme="g-giza"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
 }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-giza"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-giza"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: deco */

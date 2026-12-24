@@ -18,7 +18,7 @@ ${ART} { inset: 10px 10px calc(10px + var(--hub-text)); }`,
   slab: p => `S { --fine: inset 0 0 0 2px var(--c-ink); --frame-in: 0px; --paper-top: 12px; }
 ${T} { padding: 0 12px 10px; border: 3px solid var(--c-ink); box-shadow: 6px 6px 0 ${p.b}; }
 ${ART} { inset: 0 0 calc(var(--hub-text) + 6px); border-radius: max(0px, var(--door-r) - 3px) max(0px, var(--door-r) - 3px) 0 0; border-bottom: 3px solid var(--c-ink); }
-S .hub { padding: 0 6px 6px 0; }
+S .place-doors { padding: 0 6px 6px 0; }
 S :is(.ui-btn, .home-custom) { box-shadow: 3px 3px 0 ${p.b}, inset 0 0 0 2px var(--c-ink); }
 ${barEdge('linear-gradient(var(--c-ink), var(--c-ink))', 3)}`,
 
@@ -86,7 +86,7 @@ ${barEdge(`linear-gradient(90deg, ${p.pal.map((c, i) => `${c} ${i * 12.5}% ${(i 
   // two inks that do not quite meet
   riso: p => `S { --frame-in: 0px; --paper-top: 14px; }
 ${T} { background: radial-gradient(circle, ${p.a('acc', .16)} 1.1px, transparent 1.5px) 0 0 / 7px 7px, var(--plate); box-shadow: 0 0 0 2px var(--c-accent), 7px 6px 0 1px ${p.b}; }
-S .hub { padding: 2px 9px 8px 2px; }
+S .place-doors { padding: 2px 9px 8px 2px; }
 S .hub-name { text-shadow: 2px 1.5px 0 ${p.a('b', .55)}; }
 S .home-top h1 { text-shadow: 3px 2px 0 ${p.a('b', .7)}; }
 ${barEdge(`linear-gradient(var(--c-accent) 3px, ${p.b} 3px)`, 6)}`,
@@ -100,7 +100,7 @@ ${ART} { inset: 12px 12px calc(10px + var(--hub-text)); }`,
 ${T} { border-radius: calc(var(--door-r) * 1.2) calc(var(--door-r) * 1.2) var(--door-r) var(--door-r); box-shadow: inset 0 0 0 1.5px var(--gilt), 0 16px 26px -16px rgba(0, 0, 0, .6); }
 ${ART} { inset: 12px 12px calc(10px + var(--hub-text)); border-radius: var(--arch); box-shadow: 0 0 0 1.5px var(--plate), 0 0 0 3px var(--gilt); }
 S .home-tile.hub-music .hub-art { --arch: 50% 50% 0 0 / 22% 22% 0 0; }
-S .home-tile.place-window .hub-art { --arch: 14px 14px 0 0; }
+S .home-tile.door-github .hub-art { --arch: 14px 14px 0 0; }
 ${barEdge('repeating-radial-gradient(circle at 12px 14px, transparent 0 9px, var(--gilt) 9.5px 10.5px, transparent 11px 40px) 0 0 / 24px 8px', 8)}`,
 
   bubble: p => `${T} { background: linear-gradient(rgba(255, 255, 255, ${p.dark ? .16 : .9}), transparent 42%), var(--plate); box-shadow: inset 0 0 0 1px ${p.dark ? 'rgba(255, 255, 255, .22)' : 'rgba(255, 255, 255, .9)'}, inset 0 2px 1px rgba(255, 255, 255, ${p.dark ? .4 : 1}), inset 0 -10px 16px -10px ${p.a('b', .55)}, 0 18px 28px -16px rgba(0, 0, 0, .6); }
@@ -119,22 +119,22 @@ S :is(.home-custom, .ui-btn) { border-radius: 16px 4px 16px 4px; }`,
 ${T} { box-shadow: inset 0 0 0 1px var(--c-line-2), 0 18px 26px -16px rgba(0, 0, 0, .7); }
 ${over('left: -3px; right: -3px; top: -6px; height: 19px; border-radius: 10px 10px 0 0; background: var(--snow); filter: drop-shadow(0 2px 2px rgba(10, 50, 80, .4));')}
 S { --paper-top: 15px; }
-S .hub { row-gap: 18px; }
-@media (max-width: 899px) { S .hub { row-gap: 15px; } }
+S .place-doors { row-gap: 18px; }
+@media (max-width: 899px) { S .place-doors { row-gap: 15px; } }
 ${barEdge('radial-gradient(ellipse 15px 7px at 50% 0, #fff 97%, transparent) 0 0 / 27px 8px repeat-x', 8)}`,
 
   stone: p => `${T} { background: linear-gradient(170deg, rgba(255, 255, 255, .1), transparent 30%, rgba(0, 0, 0, .22)), var(--plate); box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .17), inset -3px -3px 0 rgba(0, 0, 0, .36), 0 14px 20px -10px rgba(0, 0, 0, .8); }
 S { --frame-in: 12px; }
 @media (max-width: 899px) { S { --frame-in: 8px; } }
 ${ART} { border-radius: max(2px, var(--door-r) - 4px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), inset 0 2px 6px rgba(0, 0, 0, .5), 1.5px 2px 0 rgba(255, 255, 255, .14); }
-S :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .1); }
+S :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .1); }
 ${barEdge('linear-gradient(rgba(0, 0, 0, .55) 2px, rgba(255, 255, 255, .2) 2px 3px, transparent 3px)', 4)}`,
 
   velvet: p => `S { --gilt: ${p.gilt}; --fine: inset 0 0 0 1px var(--gilt); --frame-in: 11px; }
 @media (max-width: 899px) { S { --frame-in: 7px; } }
 ${T} { background: radial-gradient(120% 90% at 50% 0, ${p.a('b', .34)}, transparent 70%), var(--plate); box-shadow: 0 0 0 2px var(--gilt), 0 0 0 5px ${p.mix('plate', '#000000', .5)}, 0 0 0 6px var(--gilt), 0 22px 28px -12px rgba(0, 0, 0, .85); }
-S .hub { gap: 24px; padding: 0 6px 6px; }
-@media (max-width: 899px) { S .hub { gap: 16px; } ${T} { box-shadow: 0 0 0 1.5px var(--gilt), 0 0 0 4px ${p.mix('plate', '#000000', .5)}, 0 0 0 5px var(--gilt); } }
+S .place-doors { gap: 24px; padding: 0 6px 6px; }
+@media (max-width: 899px) { S .place-doors { gap: 16px; } ${T} { box-shadow: 0 0 0 1.5px var(--gilt), 0 0 0 4px ${p.mix('plate', '#000000', .5)}, 0 0 0 5px var(--gilt); } }
 ${barEdge('linear-gradient(var(--gilt) 1px, transparent 1px 3px, var(--gilt) 3px 5px)', 5)}`,
 
   // the leaf of a flip clock: a hinge on each side, a cut across the picture

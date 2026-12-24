@@ -375,7 +375,8 @@
     "paper_arxiv": "arXiv",
     "paper_top": "Top 10",
     "notes_quick": "Quick notes",
-    "forms_plate": "Forms"
+    "forms_plate": "Forms",
+    "ai_plate": "AI chat"
   },
   "paper": {
     "still": "Stop the pictures",
