@@ -98,3 +98,17 @@ rows=lambda y,n,w=156:''.join(f'<path d="M20 {y+i*13}h{w if i<n-1 else w*.6:.0f}
 front='<path d="M20 26h118M20 42h84" stroke="#31456e" stroke-width="8" stroke-linecap="round"/>'+rows(66,3)+'<rect x="20" y="106" width="156" height="78" fill="#dfe8f6"/><path d="M28 176C60 174 70 118 100 126 126 134 130 166 168 114" fill="none" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="126" r="8" fill="#31456e"/>'+rows(204,4)
 svg('arxiv',f'<rect width="480" height="300" fill="#b9402f"/><circle cx="400" cy="60" r="120" fill="#cf5a42"/>{sheet(64,58,-11,rows(30,14))}{sheet(262,30,9,rows(30,14))}{sheet(144,28,-2,front)}')
 svg('top','<rect width="480" height="300" fill="#24406e"/>'+f'<path fill="#2f5088" d="{rays(240,96,30,420,18,0,.5)}"/>'+'<path fill="#e9a23b" d="M176 150h128v150H176z"/><path fill="#c9d3e6" d="M52 200h124v100H52z"/><path fill="#d98a5b" d="M304 222h124v78H304z"/><g fill="#24406e" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle"><text x="240" y="222" font-size="58">1</text><text x="114" y="266" font-size="46">2</text><text x="366" y="282" font-size="42">3</text></g>'+star(240,86,58,'#ffd65a')+star(114,158,28,'#fff6df')+star(366,182,24,'#fff6df'))
+# ---- Biểu mẫu: a clipboard being filled in
+def ring(x,y,on): return f'<circle cx="{x}" cy="{y}" r="8" fill="#fff" stroke="#274060" stroke-width="2.600"/>'+(f'<circle cx="{x}" cy="{y}" r="4.200" fill="#d1472f"/>' if on else '')
+def bar(x,y,w,c='#9fb3c8',h=7): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h/2}" fill="{c}"/>'
+def star(x,y,on): 
+    p=''.join(('L' if i else 'M')+f'{f(x+(13 if i%2==0 else 5.6)*math.sin(i*math.pi/5))} {f(y-(13 if i%2==0 else 5.6)*math.cos(i*math.pi/5))}' for i in range(10))+'z'
+    return f'<path d="{p}" fill="{"#f2a81d" if on else "#fff"}" stroke="{"#c47f0a" if on else "#9fb3c8"}" stroke-width="2.200" stroke-linejoin="round"/>'
+svg('forms',f'''<rect width="480" height="300" fill="#8fbcd4"/><rect width="480" height="300" fill="url(#l)"/>
+<g transform="translate(120 26) rotate(-4)" filter="url(#s)"><rect x="-14" y="-6" width="248" height="330" rx="14" fill="#8a5632"/><rect x="-14" y="-6" width="248" height="5" rx="2.500" fill="#b27a4e"/><path d="M0 18H220V310H0z" fill="#fffdf7"/><path d="M66-18H154a8 8 0 0 1 8 8V14a8 8 0 0 1-8 8H66a8 8 0 0 1-8-8V-10a8 8 0 0 1 8-8z" fill="#c9d3dc"/><path d="M66-18H154a8 8 0 0 1 8 8V-6H58V-10a8 8 0 0 1 8-8z" fill="#eef3f7"/><circle cx="110" cy="2" r="7" fill="#8a5632"/>
+{bar(22,44,120,"#274060",10)}{bar(22,62,170)}
+{ring(32,96,0)}{bar(52,93,88)}{ring(32,122,1)}{bar(52,119,118,"#274060")}{ring(32,148,0)}{bar(52,145,70)}
+{bar(22,180,92,"#274060",9)}{star(36,216,1)}{star(70,216,1)}{star(104,216,1)}{star(138,216,1)}{star(172,216,0)}
+<rect x="22" y="246" width="176" height="44" rx="6" fill="#eef3f7" stroke="#9fb3c8" stroke-width="2"/></g>
+<g transform="translate(196 148) rotate(-38)" filter="url(#s)"><path d="M0 0L30-9H190V9H30z" fill="#e4572e"/><path d="M30-3H190V3H30z" fill="#f07a55"/><path d="M0 0L30-9V9z" fill="#f0cfa2"/><path d="M0 0L10-3V3z" fill="#222"/><path d="M190-9H204V9H190z" fill="#c9c9c9"/><path d="M204-9h14q6 9 0 18h-14z" fill="#f2d34b"/></g>''',
+'<filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="2" dy="7" stdDeviation="6" flood-color="#12304a" flood-opacity=".38"/></filter><radialGradient id="l" cx=".2" cy="0" r="1.100"><stop stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#2f6485" stop-opacity=".3"/></radialGradient>')

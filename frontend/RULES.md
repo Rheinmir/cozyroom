@@ -384,6 +384,26 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `fe-ui-check.mjs`, 5 giao diện x 5 cỡ màn hình.
 - **Baseline:** 0 lỗi. Đạt.
 
+## 4b. Biểu mẫu (B)
+
+### FE-B01 — Ba kiểu soạn là ba cách nhìn cùng một biểu mẫu
+- **Vì sao:** Chủ nhà chọn cả ba kiểu (24/12/2026) và đổi qua lại lúc nào cũng được. Kiểu nào giữ bản riêng thì chữ vừa gõ sẽ mất khi đổi kiểu.
+- **Đo / ngưỡng:** Tờ giấy, Bàn làm việc và Từng câu hiện đúng các câu, đúng thứ tự; sửa ở kiểu này thấy ở hai kiểu kia; không tràn ngang; nút trên điện thoại cao ≥ 44 px (fail). Mọi thay đổi đi qua `useForm.ts`.
+- **Kiểm:** [máy] `fe-ui-check.mjs`, bốn cỡ màn hình. Gõ, kéo thả, xoá, hoàn tác, lưu thật: `forms-e2e.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-B02 — Trang trả lời mặc giao diện của biểu mẫu, không lộ gì của nhà
+- **Vì sao:** Người mở link là khách. Họ chỉ được thấy biểu mẫu, và giao diện họ chọn cho Cozy Room không được đổi theo.
+- **Đo / ngưỡng:** `/f/<mã>` mặc đúng giao diện của biểu mẫu, không có thanh phòng, trình phát hay dock; lựa chọn giao diện đã lưu giữ nguyên; chữ ≥ 4,5:1; vừa màn hình 375 px. Rời trang soạn thì app mặc lại giao diện của chủ (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`, 5 giao diện x 2 cỡ màn hình.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-B03 — Trên giấy không câu nào bị cắt đôi hay rơi mất
+- **Vì sao:** Bản in là để người khác điền bằng tay; nửa câu ở tờ này nửa câu ở tờ kia thì không điền được.
+- **Đo / ngưỡng:** Tờ nào cũng đúng cỡ A4, khung nằm trong tờ, mọi câu nằm trọn trong khung, đủ số câu; "Tiết kiệm mực" có nền trắng (fail). Dịch vụ chỉ in khi trang báo đã dàn xong, không chờ theo giờ.
+- **Kiểm:** [máy] `fe-ui-check.mjs`, 5 giao diện x 2 cách in. PDF thật từ dịch vụ thật: `forms-e2e.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
 ## 5. PWA, iOS và mobile (M)
 
 ### FE-M01 — Ô nhập trên mobile có cỡ chữ ≥ 16 px

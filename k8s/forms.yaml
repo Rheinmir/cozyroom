@@ -1,0 +1,104 @@
+# Biểu mẫu: dịch vụ riêng (forms/), không đụng backend nhạc và database.
+# Dữ liệu ở /home/olive/.local/share/cozyroom-forms của máy nhà: data/ và backup/<ngày> (14 bản).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forms
+  namespace: cozyroom-k8s
+spec:
+  replicas: 1
+  # hai bản cùng ghi một thư mục thì lệch nhau, nên bản cũ tắt rồi bản mới mới lên
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: forms
+  template:
+    metadata:
+      labels:
+        app: forms
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # chỉ máy nhà có thư mục dữ liệu, xem k8s/frontend.yaml
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - rhein-e2144g-p630-16-256
+                      - rhein-k8s-s2-2698bv3-k620-8-128
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: forms
+          image: 100.88.197.64:5000/cozyroom-forms:k8s
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8090
+          env:
+            - name: COZYROOM_OWNER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cozyroom-owner
+                  key: password
+                  optional: true
+            - name: FORMS_APP
+              value: http://frontend.cozyroom-k8s.svc.cluster.local
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            httpGet:
+              path: /api/forms/health
+              port: 8090
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/forms/health
+              port: 8090
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              # Chromium chỉ chạy lúc có người tải PDF, mỗi lần một tệp
+              cpu: "2"
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          hostPath:
+            path: /home/olive/.local/share/cozyroom-forms
+            type: Directory
+        - name: tmp
+          emptyDir:
+            sizeLimit: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forms
+  namespace: cozyroom-k8s
+spec:
+  selector:
+    app: forms
+  ports:
+    - port: 8090
+      targetPort: 8090

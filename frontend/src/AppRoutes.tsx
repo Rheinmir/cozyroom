@@ -33,6 +33,10 @@ const EbooksPage = lazyPage(() => import('./pages/EbooksPage'))
 const EbookReaderPage = lazyPage(() => import('./pages/EbookReaderPage'))
 const ComicsPage = lazyPage(() => import('./pages/ComicsPage'))
 const NotesPage = lazyPage(() => import('./pages/NotesPage'))
+const FormsPage = lazyPage(() => import('./forms/FormsPage'))
+const FormPage = lazyPage(() => import('./forms/FormPage'))
+const VisitPage = lazyPage(() => import('./forms/VisitPage'))
+const PrintPage = lazyPage(() => import('./forms/PrintPage'))
 const AIAssistantPage = lazyPage(() => import('./pages/AIAssistantPage'))
 const AIStatsPage = lazyPage(() => import('./pages/AIStatsPage'))
 const MusicStatsPage = lazyPage(() => import('./pages/MusicStatsPage'))
@@ -51,7 +55,21 @@ function RouteBoundaryByPath({ children }: { children: ReactNode }) {
   return <RouteBoundary resetKey={useLocation().pathname}>{children}</RouteBoundary>
 }
 
+/** A form someone was sent: only the form, never the family's rooms or player around it. */
+const Outside = () => (
+  <RouteBoundaryByPath>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route path={ROUTES.print} element={<PrintPage />} />
+        <Route path={ROUTES.visit} element={<VisitPage />} />
+        <Route path="*" element={<VisitPage />} />
+      </Routes>
+    </Suspense>
+  </RouteBoundaryByPath>
+)
+
 export default function AppRoutes() {
+  if (useLocation().pathname.startsWith('/f/')) return <Outside />
   return (
     <DialogProvider>
     <BgSoundsProvider>
@@ -81,6 +99,8 @@ export default function AppRoutes() {
           <Route path={ROUTES.comics}      element={<ComicsPage />} />
           <Route path={ROUTES.playlists}   element={<PlaylistsPage />} />
           <Route path={ROUTES.notes}       element={<NotesPage />} />
+          <Route path={ROUTES.forms}       element={<FormsPage />} />
+          <Route path={ROUTES.form}        element={<FormPage />} />
           <Route path={ROUTES.ai}          element={<AIAssistantPage />} />
           <Route path={ROUTES.aiStats}    element={<AIStatsPage />} />
           <Route path={ROUTES.musicStats} element={<MusicStatsPage />} />

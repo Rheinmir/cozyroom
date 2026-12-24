@@ -1913,3 +1913,11 @@
 ## 2026-12-24 — frontend — Trang chủ bốn khung, giao diện Modernism
 - Tám ô lớn gom vào bốn khung Nook, Window, Desk, Cabinet; mỗi chức năng là một cửa có hình bên trong. Luật FE-A26 giữ Trang chủ không phình ra. Chi tiết: [[241226-home-corners-fe]].
 - Thêm Modernism, tổng 119 giao diện. Đã lên web, ba bản chạy đều trả đúng tệp.
+
+## 2026-12-24 — implement + deploy — Biểu mẫu
+- Trang Biểu mẫu trong phòng Ghi chú (`/notes/forms`), một cửa trong khung Desk. Ba kiểu soạn Tờ giấy, Bàn làm việc, Từng câu trên cùng một biểu mẫu; 24 loại, có bảng nhập như Excel, gửi tệp và chữ ký.
+- Link `/f/<mã>` cho người trả lời: mặc giao diện của biểu mẫu, không lộ gì của nhà. PDF khổ A4, hai cách in, bản trống và bản đã điền.
+- Dịch vụ riêng `forms/` (k8s `forms`), dữ liệu ở `~/.local/share/cozyroom-forms` của máy nhà, sao lưu mỗi ngày giữ 14 bản. Không đụng database và backend nhạc. Tắt thử dịch vụ: nhạc, sách, phim vẫn trả lời.
+- Bắt được lúc thử: Chromium in "sau một lúc" nên thỉnh thoảng trang chưa dàn xong. Sửa: dịch vụ điều khiển Chromium qua ống lệnh, chỉ in khi trang báo xong.
+- Canh: FE-B01, FE-B02, FE-B03 trong `gate.sh`; `frontend/scripts/forms-e2e.mjs` chạy dịch vụ thật từ đầu tới cuối.
+- SPEC: [[241226-form-builder-be-fe]].

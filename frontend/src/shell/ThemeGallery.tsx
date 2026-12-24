@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { setTheme } from '../theme'
+import { setTheme, type Theme } from '../theme'
 import { Chip, EmptyState, Icon, useThemeName } from '../ui'
 import { ThemeCard } from './Settings'
 import { find, LOOKS, SHELVES, type Look, type Shelf } from './themeShelves'
@@ -29,7 +29,7 @@ function ShelfRow({ shelf, looks, pick }: { shelf: Shelf; looks: Look[]; pick: (
 }
 
 /** Every look, on shelves by subject, with one search over all of them (FE-A24). Loaded when it is opened. */
-export default function ThemeGallery() {
+export default function ThemeGallery({ choose = setTheme }: { choose?: (t: Theme) => Promise<boolean> }) {
   const { t } = useTranslation()
   const theme = useThemeName()
   const [q, setQ] = useState('')
@@ -38,7 +38,7 @@ export default function ThemeGallery() {
   const byShelf = useMemo(() => SHELVES.map(s => ({ s, looks: LOOKS.filter(l => l.shelf === s) })), [])
   const hits = useMemo(() => q.trim() ? find(q, s => t(`settings.shelf_${s}`)) : null, [q, t])
   const now = LOOKS.find(l => l.key === theme)
-  const pick = (l: Look) => { setTheme(l.key).then(ok => setFailed(!ok)) }
+  const pick = (l: Look) => { choose(l.key).then(ok => setFailed(!ok)) }
   const jump = (s: Shelf) => {
     const el = box.current?.querySelector<HTMLElement>(`[data-shelf="${s}"]`), sheet = box.current?.closest<HTMLElement>('[data-sheet]'), bar = box.current?.querySelector<HTMLElement>('.tg-bar')
     if (el && sheet && bar) sheet.scrollTo({ top: sheet.scrollTop + el.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 6, behavior: 'smooth' })

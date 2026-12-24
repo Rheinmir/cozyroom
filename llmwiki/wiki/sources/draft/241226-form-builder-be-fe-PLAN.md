@@ -1,7 +1,7 @@
 ---
 type: draft
 title: 241226-form-builder-be-fe-PLAN
-status: proposed
+status: implemented
 timestamp: 2026-12-24
 task: T-241226-01
 ---
@@ -66,7 +66,7 @@ for _, p := range []string{link + "/answers", "/api/forms/f/" + f.ID, "/api/form
 - [x] **Step 2: chạy `go test ./...`**, mong đợi FAIL `undefined: newServer`.
 - [x] **Step 3: viết dịch vụ**, chạy lại, mong đợi `ok  cozyroom/forms`.
 - [x] **Step 4: thêm `location /api/forms`** trỏ `http://forms.cozyroom-k8s.svc.cluster.local:8090` qua biến, để dịch vụ tắt thì chỉ biểu mẫu báo 502; `nginx -t` báo `test is successful`.
-- [ ] **Step 5: commit** `feat(forms): service that keeps forms, answers and files`.
+- [x] **Step 5: commit** `feat(forms): service that keeps forms, answers and files`.
 
 ### Task 2: Soạn, xem thử và trả lời một form
 
@@ -84,16 +84,16 @@ for _, p := range []string{link + "/answers", "/api/forms/f/" + f.ID, "/api/form
 **Depends:** Task 1
 **Verify:** `cd frontend && node src/forms/model.check.ts && npx tsc --noEmit -p . && node scripts/fe-static.mjs`
 
-- [ ] **Step 1: viết `model.check.ts` trước**: đổi loại câu giữ lại lựa chọn đã viết, dời câu, chia phần theo tiêu đề, và `check` trả cùng từ lỗi với `model.go`:
+- [x] **Step 1: viết `model.check.ts` trước**: đổi loại câu giữ lại lựa chọn đã viết, dời câu, chia phần theo tiêu đề, và `check` trả cùng từ lỗi với `model.go`:
 
 ```ts
 eq(retype({ id: 'a', type: 'one', title: 'Món', opts: ['Lẩu', 'Nướng'] }, 'drop', t).opts, ['Lẩu', 'Nướng'])
 eq(check({ id: 'a', type: 'many', title: '', opts: ['A', 'B'], min: 2 }, { a: ['A'] }), 'few')
 ```
 
-- [ ] **Step 2: chạy** `node src/forms/model.check.ts`, mong đợi FAIL `Cannot find module`.
-- [ ] **Step 3: viết model, ba kiểu soạn, trang trả lời**, chạy lại lệnh Verify, mong đợi không lỗi.
-- [ ] **Step 4: commit** `feat(forms): editor in three styles and the answer page`.
+- [x] **Step 2: chạy** `node src/forms/model.check.ts`, mong đợi FAIL `Cannot find module`.
+- [x] **Step 3: viết model, ba kiểu soạn, trang trả lời**, chạy lại lệnh Verify, mong đợi không lỗi.
+- [x] **Step 4: commit** `feat(forms): editor in three styles and the answer page`.
 
 ### Task 3: Xem câu trả lời
 
@@ -109,9 +109,9 @@ eq(check({ id: 'a', type: 'many', title: '', opts: ['A', 'B'], min: 2 }, { a: ['
 **Depends:** Task 2
 **Verify:** `cd frontend && node src/forms/sum.check.ts`
 
-- [ ] **Step 1: viết `sum.check.ts`**: `eq(sum(q, [{ a: ['A'] }, { a: ['A', 'B'] }]), [{ label: 'A', n: 2 }, { label: 'B', n: 1 }])`; chạy, mong đợi FAIL.
-- [ ] **Step 2: viết `sum.ts`** rồi trang xem: tổng hợp từng câu bằng thanh ngang có số, từng người, xóa, tải CSV. Chạy lại, mong đợi PASS.
-- [ ] **Step 3: commit** `feat(forms): answers, summary and CSV`.
+- [x] **Step 1: viết `sum.check.ts`**: `eq(sum(q, [{ a: ['A'] }, { a: ['A', 'B'] }]), [{ label: 'A', n: 2 }, { label: 'B', n: 1 }])`; chạy, mong đợi FAIL.
+- [x] **Step 2: viết `sum.ts`** rồi trang xem: tổng hợp từng câu bằng thanh ngang có số, từng người, xóa, tải CSV. Chạy lại, mong đợi PASS.
+- [x] **Step 3: commit** `feat(forms): answers, summary and CSV`.
 
 ### Task 4: Tệp PDF
 
@@ -119,18 +119,18 @@ eq(check({ id: 'a', type: 'many', title: '', opts: ['A', 'B'], min: 2 }, { a: ['
 
 **Files:**
 - Tạo: `frontend/src/forms/Paper.tsx`, `paper-sheet.css`, `PrintPage.tsx`
-- Test: `frontend/scripts/forms-e2e.sh`
+- Test: `frontend/scripts/forms-e2e.mjs`
 
 **Interfaces:**
 - Consumes: `GET /api/forms/print/{ticket}` trả `{form, answer, mode}`; gọi `POST` cùng địa chỉ khi đã chia trang xong
 - Produces: `<Paper form answer mode onPages/>`, dùng chung cho bản xem trước trong trang soạn và cho trang in
 
 **Depends:** Task 2
-**Verify:** `bash frontend/scripts/forms-e2e.sh` in `PASS`
+**Verify:** `node frontend/scripts/forms-e2e.mjs` in `PASS`
 
-- [ ] **Step 1: viết `forms-e2e.sh`**: chạy dịch vụ thật trong container với dữ liệu tạm, tạo form 20 câu, gửi câu trả lời, tải PDF hai kiểu, kiểm khổ A4 và thời gian dưới 10 giây. Mong đợi FAIL khi chưa có trang in.
-- [ ] **Step 2: viết trang in**: đo chiều cao từng câu, câu nào không vừa thì sang tờ sau. Chạy lại, mong đợi PASS.
-- [ ] **Step 3: commit** `feat(forms): A4 PDF, ink saving and colour`.
+- [x] **Step 1: viết `forms-e2e.mjs`**: chạy dịch vụ thật trong container với dữ liệu tạm, tạo form 20 câu, gửi câu trả lời, tải PDF hai kiểu, kiểm khổ A4 và thời gian dưới 10 giây. Mong đợi FAIL khi chưa có trang in.
+- [x] **Step 2: viết trang in**: đo chiều cao từng câu, câu nào không vừa thì sang tờ sau. Chạy lại, mong đợi PASS.
+- [x] **Step 3: commit** `feat(forms): A4 PDF, ink saving and colour`.
 
 ### Task 5: Canh và đưa lên
 
@@ -146,7 +146,7 @@ eq(check({ id: 'a', type: 'many', title: '', opts: ['A', 'B'], min: 2 }, { a: ['
 **Depends:** Task 1, Task 2, Task 3, Task 4
 **Verify:** `bash frontend/scripts/gate.sh 100.88.197.64:5000/cozyroom-frontend:next` in `GATE: PASS`
 
-- [ ] **Step 1: viết ba phép kiểm kèm lỗi cố ý**, chạy `--self-test`, mong đợi mỗi phép báo `caught`.
-- [ ] **Step 2: chạy cả `gate.sh`**, mong đợi `GATE: PASS`.
-- [ ] **Step 3: đưa dịch vụ lên trước, app sau**; tắt thử dịch vụ rồi mở Nhạc và Sách, mong đợi vẫn chạy; bật lại.
-- [ ] **Step 4: commit** `feat(forms): checks and rollout`.
+- [x] **Step 1: viết ba phép kiểm kèm lỗi cố ý**, chạy `--self-test`, mong đợi mỗi phép báo `caught`.
+- [x] **Step 2: chạy cả `gate.sh`**, mong đợi `GATE: PASS`.
+- [x] **Step 3: đưa dịch vụ lên trước, app sau**; tắt thử dịch vụ rồi mở Nhạc và Sách, mong đợi vẫn chạy; bật lại.
+- [x] **Step 4: commit** `feat(forms): checks and rollout`.

@@ -78,7 +78,22 @@ const API = [
   [/^\/lyrics\/\w+\/translate$/, () => ({ source: 'lrclib', orig: ['A line of another song', 'One more foreign line', LINES[2]], lines: ['DỊCH NHẦM 1', 'DỊCH NHẦM 2', 'DỊCH ĐÚNG'] })],
   [/^\/lyrics\/tc_\w+$/, () => ({ cached: true, sources: [], results: [{ source: 'lrclib', plain: LINES.join('\n'), synced: LINES.map((text, i) => ({ time: i * 4, text })) }] })],
   [/^\/lyrics\/\w+$/, () => ({ cached: true, sources: [], results: [{ source: 'lrclib', plain: LINES.join('\n'), synced: LINES.map((text, i) => ({ time: 10 + i * 20, text })) }] })],
+  // Biểu mẫu: one form with every kind of question, for its owner and for whoever has the link
+  [/^\/forms\/mine$/, () => ['victoria', 'tron', 'g-rune'].map((look, i) => ({ ...FORM, items: undefined, id: `f${i}`, look, answers: i * 7, title: i === 1 ? '' : FORM.title }))],
+  [/^\/forms\/mine\/\w+\/answers$/, () => FORM_ANSWERS],
+  [/^\/forms\/mine\/\w+$/, () => FORM],
+  [/^\/forms\/f\/\w+$/, u => ({ ...FORM, look: u.pathname.split('/').pop().replace('_', '-') })],
+  [/^\/forms\/print\/\w+$/, u => ({ form: { ...FORM, look: u.pathname.split('/').pop().split('__')[0].replace('_', '-') }, mode: u.pathname.split('__')[1] })],
 ]
+const FORM_ITEMS = [
+  { type: 'section', title: 'Về bạn', help: 'Vài câu để gọi đúng tên.' }, { type: 'short', title: 'Tên đầy đủ', need: true }, { type: 'email', title: 'Email', need: true }, { type: 'phone', title: 'Số điện thoại' }, { type: 'number', title: 'Mấy người đi cùng', min: 0, maxv: 5 }, { type: 'link', title: 'Trang cá nhân' },
+  { type: 'yesno', title: 'Đã tới đây chưa?' }, { type: 'section', title: 'Buổi nghe nhạc' }, { type: 'one', title: 'Muốn nghe thể loại nào?', opts: ['Nhạc xưa', 'Jazz', 'Rock Việt', 'Cổ điển'], other: true }, { type: 'many', title: 'Mang gì tới?', opts: ['Đĩa than', 'Băng cassette', 'Loa nhỏ'] },
+  { type: 'drop', title: 'Tới lúc mấy giờ?', opts: ['18:00', '19:00'] }, { type: 'grid1', title: 'Chấm các bài', rows: ['Diễm xưa', 'Take Five'], cols: ['Dở', 'Được', 'Hay', 'Rất hay'] }, { type: 'gridn', title: 'Rảnh hôm nào?', rows: ['Sáng', 'Tối'], cols: ['Thứ 6', 'Thứ 7'] },
+  { type: 'scale', title: 'Thích tới đâu?', max: 10, lo: 'Không thích', hi: 'Rất thích' }, { type: 'stars', title: 'Chấm chỗ ngồi', max: 5 }, { type: 'date', title: 'Ngày sinh' }, { type: 'time', title: 'Giờ về' }, { type: 'datetime', title: 'Hẹn gọi lại' },
+  { type: 'table', title: 'Đĩa cho mượn', cols: ['Tên đĩa', 'Năm', 'Ngày trả'], kinds: ['text', 'number', 'date'], max: 3 }, { type: 'file', title: 'Ảnh bìa' }, { type: 'long', title: 'Nhắn gì cho ban tổ chức' }, { type: 'sign', title: 'Ký tên', need: true }, { type: 'text', title: 'Chỉ dùng cho buổi này.' },
+].map((x, i) => ({ id: `q${i}`, ...x }))
+const FORM = { id: 'f0', code: 'victoria', title: 'Đăng ký buổi nghe nhạc cuối năm', desc: 'Mỗi người điền một tờ.', look: 'victoria', lang: 'vi', way: 'paper', open: true, items: FORM_ITEMS, rev: 1, created: '2026-12-24T10:00:00Z', updated: '2026-12-24T10:00:00Z' }
+const FORM_ANSWERS = Array.from({ length: 9 }, (_, i) => ({ id: `a${i}`, at: '2026-12-24T10:00:00Z', vals: { q1: `Khách ${i}`, q4: i % 4, q6: i % 3 ? 'yes' : 'no', q8: i ? [['Nhạc xưa', 'Jazz', 'Rock Việt'][i % 3]] : [], ...(i ? {} : { 'q8.other': 'Bolero' }), q9: ['Loa nhỏ'], q11: ['Hay', 'Được'], q12: [['Thứ 7'], ['Thứ 6']], q13: 6 + i % 5, q14: 3 + i % 3, q15: '1990-04-12', q18: [['Abbey Road', '1969', '2027-01-05']], q20: 'Cho mình ngồi gần loa nhé.' } }))
 // The two sources of the tabs arXiv and Top 10, in the shape nginx passes on (/feeds/). DAIR.AI has no file for this year yet, as in the first days of January.
 const ago = h => new Date(Date.now() - h * 3600_000).toISOString().slice(0, 19) + 'Z', YEAR = new Date().getFullYear()
 const entry = (n, h, title, cat, more = '') => `<entry><id>http://arxiv.org/abs/2612.${String(n).padStart(5, '0')}v1</id><title>${title}</title><published>${ago(h)}</published><summary>We present a system. ${'It works on real machines and costs less than before. '.repeat(8)}${more}</summary>${['An Nguyen', 'Bo Li', 'Cy Diaz', 'Di Roy', 'Ed Fox'].map(a => `<author><name>${a}</name></author>`).join('')}<arxiv:primary_category term="${cat}"/></entry>`
@@ -161,6 +176,7 @@ const openNow = async (route, { device = PHONE, theme = 'tron', bug = {}, player
   const ls = { 'cozyroom-theme': theme, ...store }
   if (player) ls['hs-player'] = JSON.stringify({ track: TRACKS[0], queue: TRACKS.slice(0, 5), queueIdx: 0, progress: 0, repeat: 'off', shuffleMode: 'off', quality: 'auto' })
   await ctx.addInitScript(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v) }, ls)
+  if (route.startsWith('/notes/forms')) await ctx.addInitScript(() => sessionStorage.setItem('cozyroom_owner_password', 'x'))
   if (bug.js) await ctx.addInitScript(bug.js)
   const p = await ctx.newPage()
   try { return await load(p, route, bug, wait, theme, device) } catch (e) { await ctx.close().catch(() => {}); throw e }
@@ -1050,7 +1066,7 @@ const CHECKS = {
   // 23/12/2026, "Lag quá": the moving front page redrew 39 times a second for as long as it was open (4.6 MB/s to a remote screen)
   'FE-P10 a page nobody touches comes to rest: 9 s after opening it is redrawn at most twice a second': {
     bug: { css: '.app-main{animation:fe-p10 .5s linear infinite alternate}@keyframes fe-p10{to{opacity:.97}}' },
-    run: async bug => (await Promise.all(['/', '/explore/news', '/explore/reports', '/music/albums'].map(route => withPage(route, { device: DESKTOP, bug, wait: '.app-main' }, async p => {
+    run: async bug => (await Promise.all(['/', '/explore/news', '/explore/reports', '/music/albums', '/notes/forms/f0', '/f/victoria'].map(route => withPage(route, { device: DESKTOP, bug, wait: '.app-main, .v-page .f-list' }, async p => {
       await p.waitForTimeout(9000)
       const cdp = await p.context().newCDPSession(p); let n = 0
       cdp.on('Page.screencastFrame', e => { n++; cdp.send('Page.screencastFrameAck', { sessionId: e.sessionId }).catch(() => {}) })
@@ -1186,7 +1202,7 @@ const CHECKS = {
   // 24/12/2026: in Windows Aero the round "Chat" stood in a square of its own cut-off light
   'FE-S07 the light around a button is not cut off by the row or column it stands in, in every look': {
     bug: { css: '.room-tabs{margin:0!important;padding:0!important}' },
-    run: async bug => (await Promise.all(['/ai', '/ai/stats', '/music/search?q=bai', '/explore/trending', '/notes', '/system/tools', '/system/debug'].flatMap(route => [PHONE, DESKTOP].map(device => withPage(route, { device, bug: STILL(bug), wait: 'main, .app-main' }, p => p.evaluate(async ([looks, route]) => {
+    run: async bug => (await Promise.all(['/ai', '/ai/stats', '/music/search?q=bai', '/explore/trending', '/notes', '/notes/forms/f0', '/system/tools', '/system/debug'].flatMap(route => [PHONE, DESKTOP].map(device => withPage(route, { device, bug: STILL(bug), wait: 'main, .app-main' }, p => p.evaluate(async ([looks, route]) => {
       const out = new Set
       for (const t of looks) {
         document.documentElement.dataset.theme = t; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
@@ -1270,13 +1286,75 @@ const CHECKS = {
         const [width, height, t, r, b, l] = sit, device = { ...PHONE, viewport: { width, height } }, css = `:root{--safe-t:${t}px!important;--safe-r:${r}px!important;--safe-b:${b}px!important;--safe-l:${l}px!important}${bug.css ?? ''}`
         const at = async (p, where) => { await p.evaluate(() => document.querySelector('.app-main')?.scrollTo({ top: 0, behavior: 'instant' })); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `m03-${width}-${where.replace(/\W+/g, '_')}.png`) }); for (const x of (await p.evaluate(under, sit)).slice(0, 4)) bad.push(`${width}x${height} ${where}: ${x}`) }
         return [
-          ...['/', '/music', '/music/tracks', '/music/albums/al1', '/music/search?q=bai', '/video', '/read/books', '/read/comics', '/notes', '/ai', '/explore/news', '/explore/trending', '/explore/arxiv', '/system/tools'].map(route => withPage(route, { device, player: true, bug: { css }, wait: '.app-main' }, p => at(p, route))),
+          ...['/', '/music', '/music/tracks', '/music/albums/al1', '/music/search?q=bai', '/video', '/read/books', '/read/comics', '/notes', '/ai', '/explore/news', '/explore/trending', '/explore/arxiv', '/system/tools', '/notes/forms', '/notes/forms/f0'].map(route => withPage(route, { device, player: true, bug: { css }, wait: '.app-main' }, p => at(p, route))),
           withPage('/', { device, player: true, bug: STILL({ css }), wait: '.home-tile' }, async p => { await p.locator('.home-custom').click(); await p.waitForTimeout(500); await at(p, 'Tùy chỉnh') }),
           withPage('/', { device, player: true, bug: STILL({ css }), wait: '.home-tile' }, async p => { await p.locator('.mini-open, .pbar-open').filter({ visible: true }).first().click(); await p.locator('.npo').waitFor(); await p.waitForTimeout(800); await at(p, 'Đang phát') }),
         ]
       }))
       return bad
     },
+  },
+  // ── Biểu mẫu (24/12/2026). The owner chose all three editing styles: they must stay three views of one form ──
+  'FE-B01 Biểu mẫu: Tờ giấy, Bàn làm việc and Từng câu show the same questions in the same order; what is changed in one is changed in the others; on phone and laptop, nothing off the side, every button a finger wide on the phone': {
+    bug: { css: '.w-row:nth-of-type(4){display:none!important}' },
+    run: async bug => (await Promise.all([PHONE, { ...PHONE, viewport: { width: 375, height: 667 } }, DESKTOP, { viewport: { width: 1024, height: 768 } }].map(device => withPage('/notes/forms/f0', { device, bug, wait: '.s-item' }, async p => {
+      const bad = [], w = device.viewport.width, want = FORM_ITEMS.map(x => x.title), seg = n => p.locator('.ui-seg-btn', { hasText: n }).click()
+      const seen = sel => p.locator(sel).evaluateAll(l => l.filter(e => e.offsetHeight).map(e => e.querySelector('textarea')?.value || (e.matches('.c-th') ? e.querySelector('strong') : e.querySelector('.f-title, h2, .f-text')).textContent.replace(/\s*\*$/, '').trim()))
+      const fits = async at => {
+        for (const x of await p.evaluate(([at, phone]) => {
+          const out = [], m = document.querySelector('.app-main')
+          if (m.scrollWidth > m.clientWidth + 1) out.push(`${at}: the page runs off the side`)
+          if (phone) for (const e of document.querySelectorAll('.fb button:not(.s-open, [inert] *), .fb select:not([inert] *), .fb .f-in:not([inert] *)')) { const r = e.getBoundingClientRect(); if (r.width && r.height && (r.height < 43.5 || r.width < 35.5)) out.push(`${at}: "${(e.getAttribute('aria-label') || e.textContent || e.className).trim().slice(0, 30)}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`) }
+          return [...new Set(out)].slice(0, 3)
+        }, [`${w} ${at}`, w < 900])) bad.push(x)
+      }
+      const same = async (at, sel, list = want) => { const got = await seen(sel); if (got.join('|') !== list.join('|')) bad.push(`${w} ${at}: shows ${got.length} questions of ${list.length}, first difference: ${got.find((x, i) => x !== list[i]) ?? list[got.length]}`) }
+      await same('Tờ giấy', '.s-item'); await fits('Tờ giấy')
+      await p.locator('.s-item .s-open').nth(1).click(); await p.locator('.s-item.on textarea').first().fill('Bạn tên gì?')
+      const now = want.map((x, i) => i === 1 ? 'Bạn tên gì?' : x)
+      await fits('Tờ giấy, một câu đang mở')
+      await seg('Bàn làm việc'); await p.locator('.w-row').first().waitFor(); await same('Bàn làm việc', '.w-row', now); await fits('Bàn làm việc')
+      await seg('Từng câu'); await p.locator('.c-th').first().waitFor(); await same('Từng câu', '.c-th', now); await fits('Từng câu')
+      for (const x of p.errors) bad.push(`${w}: ${x}`)
+      return bad
+    })))).flat(),
+  },
+  'FE-B02 the page of whoever has the link wears the look of the form, shows no part of the house, fits the phone and leaves their own look alone; on the forms pages the app takes its own look back': {
+    bug: { js: "setInterval(() => { if (document.documentElement.dataset.theme) document.documentElement.dataset.theme = 'dune' }, 30)" },
+    run: async bug => [...await Promise.all(['victoria', 'noir', 'g_rune', 'neobrutalism', 'liquidglass'].flatMap(code => [{ ...PHONE, viewport: { width: 375, height: 667 } }, DESKTOP].map(device => withPage('/f/' + code, { device, theme: 'dune', bug, wait: '.v-page .f-list' }, p => p.evaluate(([look, w]) => {
+      const bad = [], root = document.documentElement, v = document.querySelector('.v-page'), at = `${look} ${w}`
+      if (root.dataset.theme !== look) bad.push(`${at}: the page wears "${root.dataset.theme}"`)
+      if (localStorage.getItem('cozyroom-theme') !== 'dune') bad.push(`${at}: the look the visitor chose for themselves was changed`)
+      if (document.querySelector('.room-bar, .app-dock, .mini, .pbar, .app-main')) bad.push(`${at}: a part of the house is on the page`)
+      if (v.scrollWidth > v.clientWidth + 1) bad.push(`${at}: runs off the side by ${v.scrollWidth - v.clientWidth} px`)
+      // text against what is painted under it, for every plain colour
+      const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return cv.getImageData(0, 0, 1, 1).data }
+      const lum = d => [0, 1, 2].map(i => { const x = d[i] / 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 }).reduce((s, x, i) => s + x * [.2126, .7152, .0722][i], 0)
+      const under = e => { for (; e; e = e.parentElement) { const b = rgb(getComputedStyle(e).backgroundColor); if (b[3] > 250) return b } return null }
+      for (const e of document.querySelectorAll('.f-title, .f-help, .f-text, .f-section h2, .f-section p, .f-opt span, .f-step b, .f-scale p, .f-in, .f-file span, .f-grid th, .f-table th')) {
+        const b = under(e), c = rgb(getComputedStyle(e).color); if (!b || !e.offsetHeight) continue
+        const [hi, lo] = [lum(b), lum(c)].sort((x, y) => y - x), k = (hi + .05) / (lo + .05); if (k < 4.5) bad.push(`${at}: ${e.className || e.tagName} reads ${k.toFixed(1)}:1`)
+      }
+      return [...new Set(bad)]
+    }, [code.replace('_', '-'), device.viewport.width]))))), await withPage('/notes/forms/f0', { device: DESKTOP, theme: 'dune', wait: '.s-item' }, async p => {
+      const look = () => p.evaluate(() => document.documentElement.dataset.theme), a = await look(); await p.locator('.b-name button').first().click(); await p.locator('.fl-row').first().waitFor()
+      return [...(a === 'victoria' ? [] : [`the form is written in the look "${a}", not its own`]), ...(await look() === 'dune' ? [] : ['back on the list the app does not take its own look back'])]
+    })].flat(),
+  },
+  'FE-B03 on paper no question is cut or lost: every sheet is A4, every question lies whole inside its frame, in both ways to print and in different looks': {
+    bug: { css: '.p-page .p-part{margin-bottom:60px!important}' },
+    run: async bug => (await Promise.all(['victoria', 'tron', 'noir', 'g_rune', 'neobrutalism'].flatMap(look => ['ink', 'color'].map(mode => withPage(`/f/print/${look}__${mode}`, { device: { viewport: { width: 900, height: 1300 } }, bug, wait: '.p-page' }, p => p.evaluate(([at, n, ink]) => {
+      const bad = [], pages = [...document.querySelectorAll('.p-page')]
+      for (const [i, g] of pages.entries()) {
+        const r = g.getBoundingClientRect(), b = g.querySelector('.p-body').getBoundingClientRect(), s = g.querySelector('.p-sheet').getBoundingClientRect()
+        if (Math.abs(r.width - 793.7) > 1 || Math.abs(r.height - 1122.5) > 1) bad.push(`${at}: sheet ${i + 1} is ${Math.round(r.width)} x ${Math.round(r.height)}`)
+        if (s.left < r.left || s.right > r.right + .5 || s.bottom > r.bottom + .5) bad.push(`${at}: the frame of sheet ${i + 1} leaves the paper`)
+        for (const q of g.querySelectorAll('.p-part')) { const x = q.getBoundingClientRect(); if (x.bottom > b.bottom + 1 || x.right > b.right + 1) bad.push(`${at}: "${q.textContent.slice(0, 24)}" is cut on sheet ${i + 1}`) }
+        if (ink && getComputedStyle(g).backgroundColor !== 'rgb(255, 255, 255)') bad.push(`${at}: the paper is not white`)
+      }
+      const shown = pages.reduce((s, g) => s + g.querySelectorAll('.p-part').length, 0); if (shown !== n) bad.push(`${at}: ${shown} of ${n} questions are on paper`)
+      return bad
+    }, [`${look} ${mode}`, FORM_ITEMS.length, mode === 'ink'])))))).flat(),
   },
   // ── The empty band at the bottom of the installed iPhone app (owner's screenshot, 24/12/2026) ──
   // Chromium has no such band, so the iPhone's numbers are put in: the window starts 59 px short of the 852 px screen.

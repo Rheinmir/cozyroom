@@ -8,7 +8,7 @@ import { SearchField } from './SearchField'
 import './RoomBar.css'
 
 // Routes that are a prefix of another page's route: only exact matches mark them current.
-const END = new Set<string>([ROUTES.music, ROUTES.ai])
+const END = new Set<string>([ROUTES.music, ROUTES.ai, ROUTES.notes])
 
 /** The pages of ONE room. More than fit: the row scrolls sideways and brings the current page into view. */
 export function RoomTabs({ room }: { room: Room }) {

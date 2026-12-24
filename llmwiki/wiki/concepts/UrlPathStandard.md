@@ -17,7 +17,8 @@ Every UI URL is defined once in `frontend/src/routes.ts`. Scheme: `/<module>/<co
 | video | `/video`, `/video/:id` |
 | read | `/read/books`, `/read/books/:id`, `/read/comics` |
 | explore (Nhật Báo) | `/explore/news` (`?so=YYYY-MM-DD` opens one issue), `/explore/reports`, `/explore/trending` (GitHub), `/explore/arxiv` (`?topic=software`), `/explore/top` (DAIR.AI's ten, `?week=YYYY-MM-DD`). Files, not pages: `/bao.md`, `/bao/index.json`, `/bao/<date>.json`, `/bao/<date>.md` |
-| ai / notes | `/ai`, `/ai/stats`, `/notes` |
+| ai / notes | `/ai`, `/ai/stats`, `/notes`, `/notes/forms`, `/notes/forms/:id` |
+| outside the house | `/f/:code` a form sent to someone (no shell, no player); `/f/print/:ticket` only for the forms service |
 | system | `/system/tools`, `/system/debug` |
 | root | `/` = home hub (`pages/HomePage.tsx`): greeting, eight doors (rooms), "Tùy chỉnh" |
 

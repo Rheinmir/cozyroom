@@ -1,7 +1,7 @@
 ---
 type: draft
 title: Trang tạo biểu mẫu, link trả lời và tệp PDF để in
-status: proposed
+status: implemented
 tags: [forms, pdf, theme, be, fe]
 timestamp: 2026-12-24
 task:
@@ -9,11 +9,11 @@ task:
 
 # 241226-form-builder-be-fe
 **Type:** draft
-**Status:** proposed
+**Status:** implemented, đã lên web 24/12/2026
 **Tags:** forms, pdf, theme, be, fe
 **Proposed:** 2026-12-24
 **Nhánh:** `kiluz/fe-bia`
-**Tiến độ:** chủ nhà đồng ý 24/12/2026, gồm cả bốn điều ở mục Assumptions và việc cài Chromium; T1 xong; chủ nhà chọn "cả 3 dạng" ngày 24/12/2026; đang làm T2 đến T6 theo [[241226-form-builder-be-fe-PLAN]]
+**Tiến độ:** xong T1 đến T6, đã lên web 24/12/2026. Cả ba kiểu soạn dùng chung một biểu mẫu. Kế hoạch: [[241226-form-builder-be-fe-PLAN]].
 **Sequence diagram:** [241226-form-builder-seq.html](../../../html/241226-form-builder-seq.html)
 
 ## What
@@ -64,11 +64,11 @@ Yêu cầu của chủ nhà ngày 24/12/2026: "Thêm trang tạo form giống go
 
 ## Plan
 - [x] **T1. Ba bản mẫu bấm được.** Ba cách bố trí trang soạn form và trang trả lời, xem trên máy tính và điện thoại. Chủ nhà chọn một bản rồi mới làm tiếp.
-- [ ] **T2. Dịch vụ giữ biểu mẫu.** Lưu form, câu trả lời và tệp đính kèm; khóa phần của chủ nhà; giới hạn số lần gửi; chép dự phòng mỗi ngày.
-- [ ] **T3. Trang soạn form.** Tab "Biểu mẫu" trong phòng Ghi chú: danh sách form, thêm, sửa, xếp lại câu hỏi, chọn giao diện, xem thử, mở và đóng link.
-- [ ] **T4. Trang trả lời theo link** `/f/<mã>`: mặc giao diện của form, kiểm câu bắt buộc, gửi và báo đã nhận.
-- [ ] **T5. Xem câu trả lời.** Bảng từng người, biểu đồ tổng hợp từng câu, tải tệp bảng tính.
-- [ ] **T6. Tải PDF.** Form trống để điền tay và bản đã điền; chọn giữ màu hoặc tiết kiệm mực.
+- [x] **T2. Dịch vụ giữ biểu mẫu.** Lưu form, câu trả lời và tệp đính kèm; khóa phần của chủ nhà; giới hạn số lần gửi; chép dự phòng mỗi ngày.
+- [x] **T3. Trang soạn form.** Tab "Biểu mẫu" trong phòng Ghi chú: danh sách form, thêm, sửa, xếp lại câu hỏi, chọn giao diện, xem thử, mở và đóng link.
+- [x] **T4. Trang trả lời theo link** `/f/<mã>`: mặc giao diện của form, kiểm câu bắt buộc, gửi và báo đã nhận.
+- [x] **T5. Xem câu trả lời.** Bảng từng người, biểu đồ tổng hợp từng câu, tải tệp bảng tính.
+- [x] **T6. Tải PDF.** Form trống để điền tay và bản đã điền; chọn giữ màu hoặc tiết kiệm mực.
 
 ## Requirements (FR)
 - **FR-001**: Trang soạn PHẢI có đủ các loại câu: chữ ngắn, đoạn văn, email, số điện thoại, số, link; chọn một, chọn nhiều, danh sách thả xuống, có hoặc không; thang điểm, sao; lưới chọn một, lưới chọn nhiều; ngày, giờ, ngày và giờ; tệp đính kèm; chữ ký.

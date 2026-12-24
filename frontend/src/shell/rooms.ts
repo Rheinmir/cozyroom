@@ -38,7 +38,10 @@ export const ROOMS: Room[] = [
   { key: 'films',  base: ROUTES.videos,   label: 'shell.films', titled: true,  line: 'rooms.films_line', search: true, pages: [{ to: ROUTES.videos, icon: 'video', label: 'shell.films' }] },
   { key: 'books',  base: ROUTES.ebooks,   label: 'shell.books', titled: true,  line: 'rooms.books_line', search: true, pages: [{ to: ROUTES.ebooks, icon: 'book', label: 'shell.books' }] },
   { key: 'comics', base: ROUTES.comics,   label: 'shell.comics', titled: true, line: 'rooms.comics_line', pages: [{ to: ROUTES.comics, icon: 'comic', label: 'shell.comics' }] },
-  { key: 'notes',  base: ROUTES.notes,    label: 'shell.notes', titled: true,  line: 'rooms.notes_line', pages: [{ to: ROUTES.notes, icon: 'notes', label: 'shell.notes' }] },
+  { key: 'notes',  base: ROUTES.notes,    label: 'shell.notes', titled: true,  line: 'rooms.notes_line', pages: [
+    { to: ROUTES.notes, icon: 'notes', label: 'rooms.notes_quick' },
+    { to: ROUTES.forms, icon: 't-one', label: 'forms.title' },
+  ] },
   { key: 'ai',     base: ROUTES.ai,       label: 'shell.ai', titled: true,     line: 'rooms.ai_line', pages: [
     { to: ROUTES.ai,      icon: 'ai',    label: 'rooms.ai_chat' },
     { to: ROUTES.aiStats, icon: 'stats', label: 'shell.ai_stats' },
@@ -55,7 +58,7 @@ export const ROOMS: Room[] = [
  * `holds`: how many pictures the frame has room for on the smallest phone; from there on the last one says "+N" and opens them all.
  * `wears`: the class of the look's plate the corner takes (every look colours those by name).
  */
-export type DoorKey = Exclude<RoomKey, 'paper'> | 'news' | 'github' | 'arxiv' | 'top'
+export type DoorKey = Exclude<RoomKey, 'paper'> | 'news' | 'github' | 'arxiv' | 'top' | 'forms'
 export type Door = { key: DoorKey; to: string; label: string }
 export type Place = { key: 'nook' | 'window' | 'desk' | 'cabinet'; label: string; hint: string; wears: string; holds: number; doors: Door[] }
 export const PLACES: Place[] = [
@@ -73,6 +76,7 @@ export const PLACES: Place[] = [
   ] },
   { key: 'desk', label: 'places.desk', hint: 'places.desk_hint', wears: 'hub-notes', holds: 3, doors: [
     { key: 'notes', to: ROUTES.notes, label: 'shell.notes' },
+    { key: 'forms', to: ROUTES.forms, label: 'rooms.forms_plate' },
     { key: 'ai',    to: ROUTES.ai,    label: 'shell.ai' },
   ] },
   { key: 'cabinet', label: 'places.cabinet', hint: 'places.cabinet_hint', wears: 'hub-system', holds: 2, doors: [

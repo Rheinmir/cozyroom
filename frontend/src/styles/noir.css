@@ -10,7 +10,7 @@
 :root[data-theme="noir"] .door-music { --door: var(--hub-music); --door-ink: var(--hub-music-ink); } :root[data-theme="noir"] .door-films { --door: var(--hub-films); --door-ink: var(--hub-films-ink); }
 :root[data-theme="noir"] .door-books { --door: var(--hub-books); --door-ink: var(--hub-books-ink); } :root[data-theme="noir"] .door-comics { --door: var(--hub-comics); --door-ink: var(--hub-comics-ink); }
 :root[data-theme="noir"] .door-news { --door: var(--hub-paper); --door-ink: var(--hub-paper-ink); --paper-bg: var(--hub-paper); --paper-ink: var(--hub-paper-ink); }
-:root[data-theme="noir"] :is(.door-github, .door-arxiv, .door-top, .door-system) { --door: var(--c-surface-2); --door-ink: var(--c-ink); }
+:root[data-theme="noir"] :is(.door-github, .door-arxiv, .door-top, .door-forms, .door-system) { --door: var(--c-surface-2); --door-ink: var(--c-ink); }
 :root[data-theme="noir"] .door-notes { --door: var(--hub-notes); --door-ink: var(--hub-notes-ink); } :root[data-theme="noir"] .door-ai { --door: var(--hub-ai); --door-ink: var(--hub-ai-ink); }
 :root[data-theme="noir"] .hub-screen { box-shadow: 0 0 70px 6px var(--hub-beam); }
 @media (min-width: 900px) {

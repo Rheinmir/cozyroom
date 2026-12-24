@@ -13,6 +13,7 @@ import { ThemeSwitch, LanguageSwitch, LastfmSettings, BgSoundsList, InstallHint 
 import { useInstallState } from '../shell/installPrompt'
 import comicsPic from './hub/comics.svg'
 import notesPic from './hub/notes.svg'
+import formsPic from './hub/forms.svg'
 import aiPic from './hub/ai.svg'
 import systemPic from './hub/system.svg'
 import paperPic from './hub/paper.svg'
@@ -74,6 +75,7 @@ function useDoors(): Record<DoorKey, { line?: string; art: ReactNode }> {
     arxiv: { art: <Pic src={arxivPic} /> },
     top: { art: <Pic src={topPic} /> },
     notes: { art: <Pic src={notesPic} /> },
+    forms: { art: <Pic src={formsPic} /> },
     ai: { art: <Pic src={aiPic} /> },
     system: { art: <Pic src={systemPic} /> },
   }

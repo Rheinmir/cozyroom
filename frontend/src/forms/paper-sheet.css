@@ -1,0 +1,68 @@
+/* The frame stands 24 px inside the sheet: printers leave that edge white.
+   A4 sheets, 794 × 1123 px at 96 dpi: scaled to the window on the screen, one page each in the PDF. */
+.p-pages { --z: 1; display: grid; justify-content: center; gap: 24px; }
+.p-page { width: calc(794px * var(--z)); height: calc(1123px * var(--z)); overflow: hidden; padding: calc(24px * var(--z)); background: var(--c-surface-1); box-shadow: var(--sh-2); }
+.p-measures { position: fixed; left: 0; top: 0; width: 794px; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; contain: strict; }
+.dlg.p-sheet { position: relative; inset: auto; transform: none; z-index: auto; display: flex; flex-direction: column; width: 746px; height: 1075px; max-height: none; margin: 0; padding: 28px 30px 16px; overflow: visible; animation: none; box-shadow: none; background-color: var(--c-surface-1); color: var(--c-ink); font-size: 15px; line-height: 1.45; text-align: left; }
+.p-page .p-sheet { transform: scale(var(--z)); transform-origin: 0 0; }
+.p-sheet header { padding: 14px 0 20px; text-align: center; }
+.p-sheet header h1 { margin: 0; text-wrap: balance; font-size: 34px; overflow-wrap: anywhere; }
+.p-sheet header p { margin: 6px 0 0; white-space: pre-line; }
+.p-measure { width: 794px; }
+.p-body { flex: 1; min-height: 0; }
+.p-sheet footer { padding-top: 10px; color: var(--c-ink-2); font-size: 12px; text-align: center; }
+.p-part { display: flow-root; }
+.p-q { padding-bottom: 20px; }
+.p-q[data-more], .p-more[data-more] { padding-bottom: 0; }
+.p-more { padding-bottom: 20px; }
+.p-sheet h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.p-sheet .p-help, .p-sec p { margin: 2px 0 0; color: var(--c-ink-2); font-size: 13.5px; overflow-wrap: anywhere; }
+.p-sec { padding: 6px 0 16px; }
+.p-sec::after { content: ""; display: block; margin-top: 6px; border-top: 1px solid var(--c-ink-2); }
+.p-sec h2 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
+.p-text { margin: 0; padding-bottom: 12px; overflow-wrap: anywhere; }
+.p-in { margin: 6px 0 0; font-weight: 400; overflow-wrap: anywhere; }
+.p-lines i { display: block; height: 32px; border-bottom: 1px solid var(--c-ink-2); }
+.p-half { width: 160px; }
+.p-opts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 10px; }
+.p-opt { display: flex; align-items: center; gap: 9px; min-width: 0; overflow-wrap: anywhere; }
+.p-opt i, .p-grid i { flex: none; display: inline-block; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 50%; }
+.p-sheet i.sq { border-radius: 2px; }
+.p-sheet i[data-on] { background: currentColor; box-shadow: inset 0 0 0 2.5px var(--c-surface-1); }
+.p-opt u { width: 140px; height: 18px; border-bottom: 1px solid currentColor; text-decoration: none; }
+.p-opt .p-in { margin: 0; }
+.p-scale { align-items: center; gap: 12px; }
+.p-scale b { display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid currentColor; border-radius: 50%; }
+.p-scale b[data-on] { background: var(--c-ink); color: var(--c-surface-1); }
+.p-stars { gap: 6px; }
+.p-stars .ui-icon { display: block; width: 30px; height: 30px; }
+.p-stars [data-on] .ui-icon { fill: currentColor; }
+.p-grid { width: 100%; margin-top: 8px; border-collapse: collapse; table-layout: fixed; }
+.p-grid th, .p-grid td { padding: 7px; border: 1px solid var(--c-ink-2); font-weight: 600; line-height: 1.3; text-align: center; vertical-align: middle; overflow-wrap: anywhere; }
+.p-grid tbody th { text-align: left; }
+.p-grid--in th { text-align: left; }
+.p-grid--in td { height: 32px; font-weight: 400; text-align: left; }
+.p-grid [data-num] { text-align: right; }
+.p-date { margin: 16px 0 0; }
+.p-date u { display: inline-block; width: 44px; border-bottom: 1px solid currentColor; text-decoration: none; }
+.p-date u.w { width: 70px; }
+.p-sign { width: 300px; height: 100px; margin-top: 8px; border: 1px solid var(--c-ink-2); border-radius: 6px; background: white; }
+.p-sign img { display: block; width: 100%; height: 100%; padding: 6px; object-fit: contain; }
+.p-pic { margin: 0; padding-bottom: 20px; text-align: center; }
+.p-pic img { max-width: 100%; max-height: 360px; }
+.p-pic figcaption { font-size: 13.5px; }
+
+/* Tiết kiệm mực: white paper and black words; the frame and the fonts of the look stay */
+.p-pages[data-ink] :is(.p-page, .p-sheet) { --c-ink: #111; --c-ink-2: #4a4a4a; --c-surface-1: #fff; --c-surface-2: #fff; background-color: #fff; color: #111; }
+.p-pages[data-ink] .p-sheet { background-image: none; }
+.p-pages[data-ink] .p-sheet :is(h1, h2, h3) { color: #111; -webkit-text-fill-color: #111; background: none; text-shadow: none; }
+
+/* the print page itself: only the sheets, edge to edge */
+@page { size: 210mm 297mm; margin: 0; }
+:root[data-print], :root[data-print] body { height: auto; overflow: visible; background: white; }
+:root[data-print] * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root[data-print] .p-pages { display: block; }
+:root[data-print] .p-page { width: 210mm; height: 297mm; padding: 24px; box-shadow: none; break-after: page; break-inside: avoid; }
+:root[data-print] .p-page:last-child { break-after: auto; }
+:root[data-print] .p-page .p-sheet { transform: none; }
+@media print { .p-measures { display: none; } }

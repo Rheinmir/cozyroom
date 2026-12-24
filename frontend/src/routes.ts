@@ -6,7 +6,7 @@ import { generatePath, matchPath } from 'react-router-dom'
 // Scheme: /<module>/<collection>/<id>, plural collections.
 //   music   /music ...            video   /video ...        read    /read/books, /read/comics
 //   explore /explore/news, /explore/reports, /explore/trending, /explore/arxiv, /explore/top     system  /system/tools, /system/debug
-//   ai      /ai, /ai/stats        notes   /notes
+//   ai      /ai, /ai/stats        notes   /notes, /notes/forms     f   /f/<code>: a form sent to someone, outside the rooms
 export const ROUTES = {
   home:       '/',                       // Trang chủ: the rooms (shell/rooms.ts), Tùy chỉnh
   music:      '/music',                  // Thư viện: library home (Nghe tiếp, artists, albums, playlists)
@@ -30,6 +30,10 @@ export const ROUTES = {
   arxiv:      '/explore/arxiv',          // Nhật Báo: new papers; ?topic=
   top:        '/explore/top',            // Nhật Báo: DAIR.AI's ten of the week; ?week=YYYY-MM-DD
   notes:      '/notes',
+  forms:      '/notes/forms',            // Biểu mẫu: the owner's list
+  form:       '/notes/forms/:id',        // one form: write, preview, answers, print
+  visit:      '/f/:code',                // whoever has the link answers here; no shell, no player
+  print:      '/f/print/:ticket',        // the page the forms service turns into a PDF
   ai:         '/ai',
   aiStats:    '/ai/stats',
   tools:      '/system/tools',
@@ -65,6 +69,7 @@ export const paths = {
   album:  (id: Id) => generatePath(ROUTES.album,  { id: String(id) }),
   video:  (id: Id) => generatePath(ROUTES.video,  { id: String(id) }),
   ebook:  (id: Id) => generatePath(ROUTES.ebook,  { id: String(id) }),
+  form:   (id: Id) => generatePath(ROUTES.form,   { id: String(id) }),
   search: (q: string) => `${ROUTES.search}?q=${encodeURIComponent(q)}`,
 }
 

@@ -1,0 +1,13 @@
+# The forms service (forms/): keeps forms and answers in one folder, prints them with Chromium.
+FROM golang:alpine AS build
+WORKDIR /src
+COPY forms/ ./
+RUN go vet ./... && go test ./... && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /forms .
+
+FROM alpine:3.23
+# chromium is the package of Alpine; it brings the one font it needs. The looks bring their own.
+RUN apk add --no-cache chromium
+COPY --from=build /forms /usr/local/bin/forms
+USER 1000:1000
+EXPOSE 8090
+CMD ["forms"]

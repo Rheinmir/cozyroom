@@ -1,0 +1,39 @@
+/* Câu trả lời. Bars are one colour because they show one thing (how many); the number stands beside each, so nothing is told by colour alone. */
+.r-page { width: min(860px, 100%); margin: 0 auto; }
+.r-all { margin: 0 0 12px; font-size: var(--fs-lead); font-weight: var(--fw-bold); }
+.r-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.r-card { padding: 16px 18px; border-radius: var(--r-l); background: var(--c-surface-1); box-shadow: 0 0 0 1px var(--c-line-2); }
+.r-card h3 { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: 1.35; overflow-wrap: anywhere; }
+.r-n { margin: 2px 0 0; color: var(--c-ink-2); font-size: var(--fs-small); }
+.r-stat { margin: 12px 0 0; color: var(--c-ink-2); line-height: 1.35; }
+.r-stat b { margin-right: 4px; color: var(--c-ink); font-size: var(--fs-h3); font-weight: var(--fw-heavy); }
+.r-bars { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.r-bars li { display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr) 84px; align-items: center; gap: 12px; min-height: 24px; }
+.r-bars span { font-size: var(--fs-body); line-height: 1.3; overflow-wrap: anywhere; }
+.r-bars i { height: 16px; background: linear-gradient(var(--c-accent), var(--c-accent)) 0 0 / var(--w) 100% no-repeat; border-radius: 0 4px 4px 0; box-shadow: -1px 0 0 0 var(--c-line-3); }
+.r-bars b { font-variant-numeric: tabular-nums; }
+.r-bars small { color: var(--c-ink-2); font-size: var(--fs-small); font-weight: 400; }
+.r-others { margin: 12px 0 0; color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); overflow-wrap: anywhere; }
+.r-scroll { overflow-x: auto; margin-top: 12px; }
+.r-heat, .r-table { width: 100%; border-collapse: separate; border-spacing: 2px; }
+.r-heat th, .r-table th { padding: 6px 8px; font-size: var(--fs-small); font-weight: var(--fw-semibold); line-height: 1.3; text-align: left; }
+.r-heat td, .r-heat thead th { text-align: center; }
+.r-heat tbody td { min-width: 56px; padding: 9px 6px; background: color-mix(in srgb, var(--c-accent) var(--v), var(--c-surface-2)); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.r-table td { padding: 7px 8px; background: var(--c-surface-2); line-height: 1.35; overflow-wrap: anywhere; }
+.r-table [data-num] { text-align: right; font-variant-numeric: tabular-nums; }
+.r-said { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.r-said li { padding: 9px 12px; border-radius: var(--r-m); background: var(--c-surface-2); line-height: 1.45; overflow-wrap: anywhere; }
+.r-said p, .r-one dd p { margin: 0; }
+.r-said .r-scroll { margin: 0; }
+:is(.r-said, .r-one) a { color: var(--c-accent); text-decoration: underline; }
+.r-file.ui-btn { min-height: 44px; padding: 0; text-align: left; }
+.r-one header { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: center; }
+.r-one header p { margin: 0; line-height: 1.35; }
+.r-one header small { display: block; color: var(--c-ink-2); font-size: var(--fs-small); }
+.r-one dl { display: grid; gap: 16px; margin: 16px 0; }
+.r-one dt { color: var(--c-ink-2); font-size: var(--fs-small); font-weight: var(--fw-semibold); line-height: 1.35; overflow-wrap: anywhere; }
+.r-one dd { margin: 3px 0 0; font-size: var(--fs-title); line-height: 1.45; overflow-wrap: anywhere; }
+.r-one dd .r-scroll { margin-top: 4px; }
+.r-no { color: var(--c-ink-2); font-size: var(--fs-small); }
+.r-one footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--c-line-2); }
+@media (max-width: 899px) { .r-card { padding: 14px 12px; } .r-bars li { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; } .r-bars i { grid-column: 1 / -1; grid-row: 2; height: 12px; } }
