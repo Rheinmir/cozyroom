@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','k-frame','k2-frame','k3-frame','k-crest','k-awning','k-plane','k-bg','r-frame','r-crest','r-bg','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','k-frame','k2-frame','k3-frame','k-crest','k-awning','k-plane','k-bg','r-frame','r-crest','r-bg','h-bg','h-cat','h-lights','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -635,4 +635,26 @@ b+='<g>'+''.join(sweep(i) for i in range(5))+'</g>'
 # a second bundle, lower right
 b+=''.join(f'<circle cx="1920" cy="1080" r="{520-i*31}" fill="none" stroke="{c}" stroke-width="31.800"/>' for i,c in enumerate(SX))
 svg('r-bg',1920,1080,b,'',SLICE)
+# ── Chill ── the view from a room in the evening: hills, a town out of focus, rain on the glass; a cat asleep on the door
+R.seed(2125)
+def dot(x,y,r,c,o): return f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{c}" opacity="{f(o*100)}%"/>'
+b='<rect width="1920" height="1080" fill="url(#s)"/>'
+b+=ridge(560,34,.4,9,'#5a5478',.75)+ridge(660,40,2.1,8,'#443f62',.9)+ridge(770,30,4.2,7,'#322f4b')
+LAMP=('#ffd59a','#ffbf7d','#ffe7c4','#f39c86','#a9c7d6')
+for i in range(74): # the lights of the town, out of focus
+    x=ru(0,1920); y=ru(690,1040); r=ru(9,34)*(.6+.6*(y-690)/350); c=R.choice(LAMP); b+=dot(x,y,r,c,.17)+f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r*.92)}" fill="none" stroke="{c}" stroke-width="1.6" opacity=".34"/>'
+drops=''
+for i in range(210): # drops on the glass
+    x=ru(0,1920); y=ru(0,1080); r=ru(1.8,5.4); drops+=f'<path d="M{f(x)} {f(y-r*1.25)}Q{f(x+r*1.05)} {f(y-r*.2)} {f(x+r*.86)} {f(y+r*.4)}A{f(r*.86)} {f(r*.86)} 0 0 1 {f(x-r*.86)} {f(y+r*.4)}Q{f(x-r*1.05)} {f(y-r*.2)} {f(x)} {f(y-r*1.25)}Z"/>'
+trails=''.join(f'M{f(x)} {f(y)}q{f(ru(-5,5))} {f(h*.5)} {f(ru(-3,3))} {f(h)}' for x,y,h in ((ru(0,1920),ru(-40,700),ru(110,330)) for _ in range(26)))
+b+=f'<path d="{trails}" fill="none" stroke="#dfe6f5" stroke-width="2" stroke-linecap="round" opacity=".13"/><g fill="#eef2fb" opacity=".26">{drops}</g>'
+svg('h-bg',1920,1080,b,lg('s',(0,'#262b41'),(.34,'#3f4060'),(.56,'#7d6480'),(.68,'#c08a7f'),(1,'#d9a583')),SLICE)
+svg('h-cat',220,150,'<path d="M150 84C176 82 186 96 183 114C181 128 172 134 175 144" fill="none" stroke="#171a29" stroke-width="13" stroke-linecap="round"/>'
+    '<path d="M18 86C12 66 20 54 32 48L30 27Q31 22 36 25L50 38Q58 36 66 38L79 25Q84 22 85 27L85 47C104 33 138 34 157 52C172 66 173 78 168 88Z" fill="#171a29"/>'
+    '<path d="M31 26L50 38Q58 36 66 38L84 26M85 47C104 33 138 34 157 52" fill="none" stroke="#ffcf94" stroke-width="3.4" stroke-linecap="round" opacity=".95"/>'
+    '<path d="M35 63q6 5 12 0M64 63q6 5 12 0M53 70l5 0-2.500 3Z" fill="none" stroke="#ffe2b8" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>'
+    '<path d="M36 88Q38 78 50 79Q58 80 58 88ZM70 88Q72 79 84 80Q92 81 92 88Z" fill="#23273b"/>')
+BULB=[(k*60+30,) for k in range(8)]
+sag=lambda x: 6+24*(1-((x-240)/240)**2)
+svg('h-lights',480,64,f'<path d="M0 6Q240 54 480 6" fill="none" stroke="#141724" stroke-width="2.400"/>'+''.join(f'<circle cx="{x}" cy="{f(sag(x)+15)}" r="17" fill="url(#g)"/><path d="M{x} {f(sag(x)-1)}v7" stroke="#141724" stroke-width="5"/><path d="M{x} {f(sag(x)+5)}q7.500 5 6 12a6 6 0 0 1-12 0q-1.500-7 6-12Z" fill="#ffdca6"/>' for (x,) in BULB),'<radialGradient id="g"><stop stop-color="#ffc67e" stop-opacity=".75"/><stop offset="1" stop-color="#ffc67e" stop-opacity="0"/></radialGradient>')
 print(sorted((p.name,p.stat().st_size//1024) for p in O.iterdir()))

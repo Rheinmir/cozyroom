@@ -31,7 +31,7 @@
 .room-tab:focus-visible { outline-offset: -3px; }   /* the row clips sideways: draw the ring inside */
 @media (hover: hover) {
   [data-flip]:hover .room-flip { transform: rotateX(-180deg); }
-  .room-front .ui-icon { display: none; }   /* a finger cannot turn it over: there the little house stays next to the name */
+  .room-face .ui-icon { display: none; }   /* a finger cannot turn it over: there the little house stays next to the name */
   .room-tab:not([aria-current="page"]):hover { color: var(--c-ink); background: var(--c-surface-2); }
 }
 /* an upright screen (1080 px): seven music tabs still fit next to the search field */

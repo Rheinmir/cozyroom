@@ -1,0 +1,64 @@
+/* Chill (a room in the evening: rain on the window, a string of bulbs, a cat asleep on the door) and Minimalism (white, black, a lot
+   of room, one red dot). No carved frame. Loaded after miami-retro.css. Colours are in tokens.css; the drawings are our own
+   (scripts/worlds-art.py). */
+:root:is([data-theme="chill"], [data-theme="minimalism"]) { --frame: none; --orn: none; --crest: none; --bar-edge-h: 1px; }
+:root:is([data-theme="chill"], [data-theme="minimalism"]) .home-tile::after, :root:is([data-theme="chill"], [data-theme="minimalism"]) .home-tile::before, :root:is([data-theme="chill"], [data-theme="minimalism"]) .home::before { content: none; }
+:root:is([data-theme="chill"], [data-theme="minimalism"]) :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+
+/* ── Chill ── */
+:root[data-theme="chill"] { --frame-in: 10px; --fine: inset 0 0 0 1px rgba(255, 226, 190, .16); --bar-edge: linear-gradient(90deg, transparent, rgba(255, 207, 148, .55) 20% 80%, transparent); --cat: clamp(84px, 8.4vw, 140px); }
+:root[data-theme="chill"] .app-shell::before { background: linear-gradient(rgba(38, 43, 65, .93), rgba(38, 43, 65, .88)), url(./worlds/h-bg.svg) center / cover; }
+:root[data-theme="chill"] .app-shell[data-home]::before { background: url(./worlds/h-bg.svg) center / cover; }
+:root[data-theme="chill"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 700; }
+:root[data-theme="chill"] .home-tile { border-radius: 26px; box-shadow: 0 18px 34px -18px rgba(14, 12, 28, .85); }
+:root[data-theme="chill"] .home-tile:not(.hub-paper) .hub-art { border-radius: 18px; }
+:root[data-theme="chill"] .hub-pic { filter: saturate(.72) sepia(.12) brightness(.97); }
+/* the page that lies under the lamp */
+:root[data-theme="chill"] .home-tile.hub-paper { --plate: #f3e6d3; --paper-bg: #f3e6d3; --paper-ink: #2a2836; --c-ink-2: #514a55; --c-hover: #8a3f22; padding-left: 18px; padding-right: 18px; color: #2a2836; }
+:root[data-theme="chill"] .home-tile.hub-paper .hub-name { border-bottom: 1px solid rgba(42, 40, 54, .4); font: 700 clamp(18px, 1.7vw, 32px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+/* the cat sleeps on the first door, its tail hangs over the edge */
+:root[data-theme="chill"] .home-tile.hub-music { overflow: visible; }
+:root[data-theme="chill"] .hub-crest { display: none; }
+:root[data-theme="chill"] .hub-music .hub-crest { display: block; left: auto; right: 9%; top: calc(var(--cat) * -.4); width: var(--cat); aspect-ratio: 220 / 150; transform: none; background: url(./worlds/h-cat.svg) center / contain no-repeat; }
+:root[data-theme="chill"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+/* the bulbs come on one after another when the page opens; no room for them beside the greeting on a phone */
+@media (min-width: 900px) {
+  :root[data-theme="chill"] .hub-music .hub-crest { right: 7%; }
+  :root[data-theme="chill"] .home::before { content: ""; top: 0; left: 50%; right: calc(var(--gutter) + 190px); width: auto; height: 52px; opacity: 1; box-shadow: none; background: url(./worlds/h-lights.svg) 0 0 / 390px 100% round no-repeat; animation: ch-lights 1.8s steps(12) backwards; }
+}
+@keyframes ch-lights { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* ── Minimalism ── no box round anything: a picture, its name, and room */
+:root[data-theme="minimalism"] { --frame-in: 0px; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line), var(--c-line)); --dot: #d8321a; }
+:root[data-theme="minimalism"] .app-shell::before, :root[data-theme="minimalism"] .app-shell[data-home]::before { background: var(--c-bg); }
+:root[data-theme="minimalism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name) { font-weight: 500; }
+:root[data-theme="minimalism"] .hub { gap: 15px 14px; }
+:root[data-theme="minimalism"] .home-tile { align-items: flex-start; padding: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; }
+:root[data-theme="minimalism"] .hub-crest { display: none; }
+:root[data-theme="minimalism"] .hub-music .hub-line { font-weight: 400; }
+:root[data-theme="minimalism"] .hub-art :is(.hub-pic, .hub-screen, .hub-covers, .hub-shelf) { filter: grayscale(1); }
+:root[data-theme="minimalism"] .hub-shelf { border-bottom: 0; background: var(--c-surface-2); }
+:root[data-theme="minimalism"] .home-tile.hub-paper { --paper-bg: var(--c-bg); --paper-top: 0px; }
+:root[data-theme="minimalism"] .home-tile.hub-paper .hub-name { padding-bottom: 6px; border-bottom: 1px solid var(--c-ink); font: 500 clamp(18px, 1.7vw, 32px)/1.2 var(--font-title); letter-spacing: -.03em; white-space: nowrap; }
+:root[data-theme="minimalism"] .hub-lead { font-family: var(--font-title); font-weight: 500; letter-spacing: -.015em; }
+/* the one dot: after the greeting, and under the page you are on */
+:root[data-theme="minimalism"] .home-top h1::after { content: ""; display: inline-block; width: .3em; height: .3em; margin-left: .2em; border-radius: 50%; background: var(--dot); animation: mm-dot .7s .2s cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes mm-dot { from { transform: translateY(-3em); opacity: 0; } }
+:root[data-theme="minimalism"] .room-tab[aria-current="page"] { background: radial-gradient(circle, var(--dot) 2.6px, transparent 3.2px) 50% 100% / 100% 9px no-repeat; color: var(--c-ink); font-weight: 700; box-shadow: none; }
+:root[data-theme="minimalism"] :is(.ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+:root[data-theme="minimalism"] :is(.pbar, .mini, .app-home-btn) { box-shadow: var(--sh-2), var(--fine); }
+@media (min-width: 900px) { :root[data-theme="minimalism"] .hub { gap: 30px 32px; } }
+
+@media (max-width: 899px) {
+  :root[data-theme="chill"] { --frame-in: 7px; }
+  :root[data-theme="chill"] .home-tile { border-radius: 22px; }
+  :root[data-theme="chill"] .home-tile:not(.hub-paper) .hub-art { border-radius: 16px; }
+  :root:is([data-theme="chill"], [data-theme="minimalism"]) .home-tile.hub-paper .hub-name { font-size: min(15.5px, 3.9vw); letter-spacing: -.035em; }
+  :root[data-theme="chill"] .home-tile.hub-paper .hub-name { font-size: min(13.2px, 3.3vw); }
+}
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="chill"] .hub-music .hub-crest { right: 46%; } :root:is([data-theme="chill"], [data-theme="minimalism"]) .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.7vw, 40px); } }
+@media (hover: hover) {
+  :root[data-theme="chill"] .home-tile:hover { box-shadow: 0 0 0 2px #ffcf94, 0 0 38px -4px rgba(255, 198, 126, .5); }
+  :root[data-theme="minimalism"] .hub-art :is(.hub-pic, .hub-screen, .hub-covers, .hub-shelf) { transition: filter var(--dur-slow) var(--ease-out); }
+  :root[data-theme="minimalism"] .home-tile:hover .hub-art :is(.hub-pic, .hub-screen, .hub-covers, .hub-shelf) { filter: none; transform: none; }
+}

@@ -8,7 +8,7 @@
 //   fg on bg/g1/g2 ≥ 7:1, mu on them ≥ 4.5:1, page ink-2 on the page ambient ≥ 4.5:1.
 // Ported from prototypes/redesign-2212/a-skins/a1-bia.html (toneOf, governed, setAccent, cover()).
 
-export type ThemeName = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'microsoft' | 'macos' | 'gnome' | 'liquidglass' | 'goldengate' | 'miami' | 'retro' | 'noir'
+export type ThemeName = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'microsoft' | 'macos' | 'gnome' | 'liquidglass' | 'goldengate' | 'miami' | 'retro' | 'chill' | 'minimalism' | 'noir'
 export type Hex = string
 
 export type CoverTone = {
@@ -45,6 +45,8 @@ export const THEMES: Record<ThemeName, {
   goldengate: { mode: 'light', bg: '#e9eeed', surface2: '#d8e1e1', ink: '#12292f', ink2: '#3a5157', toneInk: '#0e1f24', toward: '#ffffff', accentToward: '#3a0e05', limits: { page: 0.6, npo: 0.5 } },
   miami: { mode: 'light', bg: '#fdf2ec', surface2: '#fadfda', ink: '#17343d', ink2: '#344c55', toneInk: '#0f262e', toward: '#ffffff', accentToward: '#3d0a1d', limits: { page: 0.6, npo: 0.5 } },
   retro: { mode: 'dark', bg: '#24140c', surface2: '#4a2f1c', ink: '#fdf0d5', ink2: '#e4cca6', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  chill: { mode: 'dark', bg: '#262b41', surface2: '#414866', ink: '#fbf2e6', ink2: '#d8d2dc', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  minimalism: { mode: 'light', bg: '#ffffff', surface2: '#f0f0ee', ink: '#111111', ink2: '#474747', toneInk: '#111111', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
   noir: { mode: 'dark', bg: '#0b0b0d', surface2: '#1e1e23', ink: '#f6f5f2', ink2: '#c3c1ba', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   victoria: { mode: 'light', bg: '#f0dfbc', surface2: '#e4cfa4', ink: '#2a160a', ink2: '#553517', toneInk: '#1c1209', toward: '#fff3da', accentToward: '#1c1006', limits: { page: 0.6, npo: 0.5 } },
 }

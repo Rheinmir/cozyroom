@@ -195,6 +195,8 @@ const pixelsAt = (p, buf, pts) => p.evaluate(async ([b64, pts]) => {
 // every frame, and a few such pages starve the screenshots of every other check.
 const STILL = bug => ({ ...bug, css: FREEZE + (bug.css ?? ''), js: "HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException('autoplay blocked', 'NotAllowedError')) };" + (bug.js ?? '') })
 const OPENER = { phone: '.mini-open', desktop: '.pbar-open' }
+// rooms whose only (or first) page is titled with the room's own name
+const TWINS = ['/video', '/read/books', '/read/comics', '/notes', '/ai']
 const devName = d => d === PHONE ? 'phone' : 'desktop'
 const openNpo = async (p, device) => {
   const o = p.locator(OPENER[devName(device)])
@@ -279,8 +281,8 @@ const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' 
 
 // every theme, read from the app itself: a new one is checked without touching this file
 const LOOKS = fs.readFileSync(path.join(HERE, '../src/theme.ts'), 'utf8').match(/THEMES: Theme\[\] = \[([^\]]+)\]/)[1].match(/[\w-]+/g)
-const DESKS = ['microsoft', 'macos', 'gnome', 'liquidglass']   // three desktops and Liquid Glass: a background of their own and no carved frame
-const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', ...DESKS].includes(t))   // the ones with a frame and a backdrop
+const DESKS = ['microsoft', 'macos', 'gnome', 'liquidglass', 'chill']   // three desktops, Liquid Glass and Chill: a background of their own and no carved frame
+const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', 'minimalism', ...DESKS].includes(t))   // the ones with a frame and a backdrop
 
 const CHECKS = {
   'FE-A07 a field draws one outline': {
@@ -908,17 +910,17 @@ const CHECKS = {
   },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
   // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own
-  'FE-A17 the themes that are a place (all but Neomorphism, Noir, Liquid Glass and the three desktops) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
+  'FE-A17 the themes that are a place (all but Neomorphism, Noir, Minimalism, Chill, Liquid Glass and the three desktops) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
     bug: { css: ':root .home-tile::after{border-image:none!important}' },
     run: async bug => {
       const seen = {}, bad = [], desks = []
-      await Promise.all([...PLACES.map(t => [t]), ...DESKS.map(t => [t, t]), ['neomorphism', 'neomorphism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
+      await Promise.all([...PLACES.map(t => [t]), ...DESKS.map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
         const got = await p.evaluate(async () => {
           await document.fonts.ready
           const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.svg/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
-          return { theme: document.documentElement.dataset.theme ?? 'tron', type: `${name} ${cs('.hub-music .hub-name').textTransform} ${cs('.hub-music .hub-name').fontVariantCaps}`, loaded: document.fonts.check(`700 20px ${name}`), soft: cs('.home-tile', 'x').boxShadow, frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
+          return { theme: document.documentElement.dataset.theme ?? 'tron', type: `${name} ${cs('.hub-music .hub-name').textTransform} ${cs('.hub-music .hub-name').fontVariantCaps}`, loaded: document.fonts.check(`700 20px ${name}`), soft: cs('.home-tile', 'x').boxShadow, plate: cs('.home-tile', 'x').backgroundColor, dot: cs('.home-top h1', '::after').backgroundColor, frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
         })
-        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (DESKS.includes(want)) { if (got.frame !== 'none' || got.backdrop === 'none') bad.push(`${want}: a desktop has its own background and no carved frame`); else desks.push(got.backdrop) } else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
+        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (DESKS.includes(want)) { if (got.frame !== 'none' || got.backdrop === 'none') bad.push(`${want}: it has its own background and no carved frame`); else desks.push(got.backdrop) } else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'minimalism') { if (got.frame !== 'none' || got.backdrop !== 'none' || got.soft !== 'none' || got.plate !== 'rgba(0, 0, 0, 0)' || !/^rgb\(/.test(got.dot)) bad.push('Minimalism: a door has a box, a frame or a shadow, or the red dot is gone') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
         seen[saved] = got
         if (got.frame === 'none' || got.backdrop === 'none') bad.push(`${saved}: no ${got.frame === 'none' ? 'frame' : 'backdrop'}`)
         if (!got.loaded) bad.push(`${saved}: ${got.type} did not load`)
@@ -946,26 +948,30 @@ const CHECKS = {
     },
   },
   // 23/12/2026: "Trang chủ" and the room's name were two things side by side; the owner asked for one plate that turns over
-  'FE-A19 the name of a room is plain words on one line with its pages, turns into "Trang chủ" when pointed at or focused, keeps its width, and leads home': {
+  'FE-A19 the name of a room is plain words on one line with its pages, turns into "Trang chủ" when pointed at or focused, keeps its width, and leads home; where the title already has the name it is Trang chủ from the start': {
     bug: { css: '.room-flip{transform:none!important}' },
-    run: async bug => (await Promise.all(['/music/albums', '/explore/news', '/video', '/read/books', '/read/comics', '/notes', '/ai', '/system/tools'].map(route => withPage(route, { device: DESKTOP, bug, wait: '.room-home' }, async p => {
+    run: async bug => (await Promise.all(['/music/albums', '/explore/news', '/ai/stats', '/video', '/read/books', '/read/comics', '/notes', '/ai', '/system/tools'].map(route => withPage(route, { device: DESKTOP, bug, wait: '.room-home' }, async p => {
       const bad = [], plate = p.locator('.room-home')
       const side = () => plate.evaluate(e => { const r = e.getBoundingClientRect(), f = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.room-face'); return { text: f?.textContent ?? '', back: !!f?.matches('.room-back'), w: Math.round(r.width) } })
       const rest = await side()
+      // 24/12/2026: "Books" in the bar and "Books" as the title under it: such a page has Trang chủ in the bar, still
+      const title = await p.locator('.app-main h1').first().innerText(), twin = await p.locator('.room-home').getAttribute('data-flip') === null
+      if (rest.text.trim().toLowerCase() === title.trim().toLowerCase()) bad.push(`${route}: the bar and the title both say "${title}"`)
+      if (twin !== TWINS.includes(route)) bad.push(`${route}: ${twin ? 'the name of the room is gone from the bar' : 'the bar should say Trang chủ, the title already has the name'}`)
       const line = await p.evaluate(() => {
         const base = e => { const n = document.createRange(), c = document.createElement('canvas').getContext('2d'), s = getComputedStyle(e); n.selectNodeContents(e); c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const r = n.getBoundingClientRect(), m = c.measureText('x'); return r.bottom - r.height * m.fontBoundingBoxDescent / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) }
-        const name = document.querySelector('.room-front .room-name'), tab = document.querySelector('.room-tab'), face = getComputedStyle(name.parentElement)
+        const name = document.querySelector('.room-name'), tab = document.querySelector('.room-tab'), face = getComputedStyle(name.parentElement)
         return { off: tab ? base(name) - base(tab) : 0, card: !/, 0\)$/.test(face.backgroundColor) || face.boxShadow !== 'none' }
       })
       if (Math.abs(line.off) > 1) bad.push(`${route}: the name stands ${line.off.toFixed(1)} px off the line of its pages`)
       if (line.card) bad.push(`${route}: the name sits on a card`)
-      if (rest.back || !rest.text) bad.push(`${route}: at rest the plate says "${rest.text}", not the name of the room`)
+      if (twin ? !rest.back : rest.back || !rest.text) bad.push(`${route}: at rest the plate says "${rest.text}", not the name of the room`)
       await plate.hover(); await p.waitForTimeout(550)
       const on = await side()
       if (!on.back) bad.push(`${route}: pointed at, the plate still says "${on.text}"`)
       if (on.w !== rest.w) bad.push(`${route}: the plate changes width, ${rest.w} to ${on.w} px`)
       await p.mouse.move(700, 500); await p.waitForTimeout(550)
-      if ((await side()).back) bad.push(`${route}: the plate does not turn back`)
+      if (!twin && (await side()).back) bad.push(`${route}: the plate does not turn back`)
       await p.keyboard.press('Tab'); await plate.focus(); await p.waitForTimeout(550)
       if (!(await side()).back) bad.push(`${route}: reached with the keyboard, the plate does not say Trang chủ`)
       await plate.click(); await p.waitForTimeout(300)

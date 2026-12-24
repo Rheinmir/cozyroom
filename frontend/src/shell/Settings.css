@@ -70,6 +70,10 @@
 .set-theme[data-look="miami"] i::after { border-image: url(../styles/worlds/k-frame.svg) 100 / 20px stretch; }
 .set-theme[data-look="retro"] i { background: url(../styles/worlds/r-bg.svg) 14% 0 / 260px; }
 .set-theme[data-look="retro"] i::after { border-image: url(../styles/worlds/r-frame.svg) 100 / 20px stretch; }
+.set-theme[data-look="chill"] i { background: url(../styles/worlds/h-bg.svg) 40% 66% / 300px; }
+.set-theme[data-look="chill"] i::after { inset: 16% 14% 14%; border: 0; background: url(../styles/worlds/h-cat.svg) 72% 0 / auto 62% no-repeat, linear-gradient(#ffcf94, #f0b27c) 0 100% / 100% 64% no-repeat; }
+.set-theme[data-look="minimalism"] i { background: radial-gradient(circle, #d8321a 4.5px, transparent 5.2px) 50% 50% no-repeat, #ffffff; }
+.set-theme[data-look="minimalism"] i::after { content: none; }
 .set-theme[data-look="noir"] i { background: #0b0b0d; }
 .set-theme[data-look="noir"] i::after { border: 0; border-radius: 8px; background: linear-gradient(90deg, #e3a94f 0 48%, transparent 0 54%, #f7f3e9 0) 0 0 / 100% 58% no-repeat, linear-gradient(90deg, #d8cdb6 0 30%, transparent 0 36%, #f2d34b 0 64%, transparent 0 70%, #f4c6b8 0) 0 100% / 100% 32% no-repeat; }
 .set-theme[aria-pressed="true"] { color: var(--c-ink); font-weight: var(--fw-heavy); }

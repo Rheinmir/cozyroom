@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../ui'
 import { ROUTES } from '../routes'
-import type { Room } from './rooms'
+import { saysItself, type Room } from './rooms'
 import { SearchField } from './SearchField'
 import './RoomBar.css'
 
@@ -28,16 +28,18 @@ export function RoomTabs({ room }: { room: Room }) {
 
 /**
  * Desktop (≥ 900 px): the one bar above a room. The room's name in plain words (pointed at, it turns over into the
- * Trang chủ link), the room's own pages, and search where the room has something to search. Other rooms are reached through Trang chủ, so the page keeps the whole width.
+ * Trang chủ link; where the page's title already says that name, it is Trang chủ from the start), the room's own pages, and search where the room has something to search. Other rooms are reached through Trang chủ, so the page keeps the whole width.
  */
 export function RoomBar({ room }: { room?: Room }) {
   const { t } = useTranslation()
+  const { pathname } = useLocation()
+  const name = room && !saysItself(room, pathname) ? room : undefined
   return (
     <header className="room-bar">
-      <Link to={ROUTES.home} className="room-home" data-flip={room ? '' : undefined} aria-label={room ? `${t(room.label)}, ${t('rooms.back_home')}` : undefined}>
+      <Link to={ROUTES.home} className="room-home" data-flip={name ? '' : undefined} aria-label={name ? `${t(name.label)}, ${t('rooms.back_home')}` : undefined}>
         <span className="room-flip">
-          {room && <span className="room-face room-front"><Icon name="home" /><span className="room-name">{t(room.label)}</span></span>}
-          <span className="room-face room-back"><span className="room-name">{t('shell.home')}</span></span>
+          {name && <span className="room-face room-front"><Icon name="home" /><span className="room-name">{t(name.label)}</span></span>}
+          <span className="room-face room-back">{!name && <Icon name="home" />}<span className="room-name">{t('shell.home')}</span></span>
         </span>
       </Link>
       {room && room.pages.length > 1 ? <RoomTabs room={room} /> : <span className="room-gap" />}

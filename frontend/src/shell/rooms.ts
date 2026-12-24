@@ -12,6 +12,8 @@ export type Room = {
   label: string
   line: string
   pages: RoomPage[]
+  /** The page at `base` wears the room's own name as its title: there the bar says Trang chủ instead of the name again. */
+  titled?: boolean
   /** Desktop: the bar carries the search field (it searches music, or filters this room's list). */
   search?: boolean
 }
@@ -33,11 +35,11 @@ export const ROOMS: Room[] = [
     { to: ROUTES.arxiv,    icon: 'lyrics',   label: 'rooms.paper_arxiv' },
     { to: ROUTES.top,      icon: 'sparkle',  label: 'rooms.paper_top' },
   ] },
-  { key: 'films',  base: ROUTES.videos,   label: 'shell.films',  line: 'rooms.films_line', search: true, pages: [{ to: ROUTES.videos, icon: 'video', label: 'shell.films' }] },
-  { key: 'books',  base: ROUTES.ebooks,   label: 'shell.books',  line: 'rooms.books_line', search: true, pages: [{ to: ROUTES.ebooks, icon: 'book', label: 'shell.books' }] },
-  { key: 'comics', base: ROUTES.comics,   label: 'shell.comics', line: 'rooms.comics_line', pages: [{ to: ROUTES.comics, icon: 'comic', label: 'shell.comics' }] },
-  { key: 'notes',  base: ROUTES.notes,    label: 'shell.notes',  line: 'rooms.notes_line', pages: [{ to: ROUTES.notes, icon: 'notes', label: 'shell.notes' }] },
-  { key: 'ai',     base: ROUTES.ai,       label: 'shell.ai',     line: 'rooms.ai_line', pages: [
+  { key: 'films',  base: ROUTES.videos,   label: 'shell.films', titled: true,  line: 'rooms.films_line', search: true, pages: [{ to: ROUTES.videos, icon: 'video', label: 'shell.films' }] },
+  { key: 'books',  base: ROUTES.ebooks,   label: 'shell.books', titled: true,  line: 'rooms.books_line', search: true, pages: [{ to: ROUTES.ebooks, icon: 'book', label: 'shell.books' }] },
+  { key: 'comics', base: ROUTES.comics,   label: 'shell.comics', titled: true, line: 'rooms.comics_line', pages: [{ to: ROUTES.comics, icon: 'comic', label: 'shell.comics' }] },
+  { key: 'notes',  base: ROUTES.notes,    label: 'shell.notes', titled: true,  line: 'rooms.notes_line', pages: [{ to: ROUTES.notes, icon: 'notes', label: 'shell.notes' }] },
+  { key: 'ai',     base: ROUTES.ai,       label: 'shell.ai', titled: true,     line: 'rooms.ai_line', pages: [
     { to: ROUTES.ai,      icon: 'ai',    label: 'rooms.ai_chat' },
     { to: ROUTES.aiStats, icon: 'stats', label: 'shell.ai_stats' },
   ] },
@@ -46,6 +48,9 @@ export const ROOMS: Room[] = [
     { to: ROUTES.debug, icon: 'log',   label: 'shell.request_log' },
   ] },
 ]
+
+/** True where the page's own title already says the room's name. */
+export const saysItself = (room: Room, pathname: string) => !!room.titled && pathname.replace(/\/$/, '') === room.base
 
 /** The room a URL belongs to; undefined on Trang chủ and on unknown URLs. */
 export const roomFor = (pathname: string) => ROOMS.find(r => pathname === r.base || pathname.startsWith(r.base + '/'))

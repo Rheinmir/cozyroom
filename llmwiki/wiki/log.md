@@ -1884,3 +1884,8 @@
 
 - `frontend/prototypes/form-levels-2412/`: ô nhập, form bốn bước, yêu cầu mua có duyệt, bảng nhập như Excel (dán, kéo điền, hoàn tác, 10.000 dòng). Dữ liệu giả, chưa vào app.
 - Đề nghị: bảng nhập thành một loại câu hỏi của trang tạo biểu mẫu. Chờ chủ nhà chọn.
+
+## 2026-12-24 — frontend — tên phòng trùng tiêu đề, giao diện Chill và Minimalism
+
+- Phim, Sách, Truyện tranh, Ghi chú, Trợ lý AI: thanh trên ghi thẳng Trang chủ vì tiêu đề trang đã mang tên phòng. Các trang khác giữ tên phòng. Luật FE-A19 canh đúng năm trang này.
+- Thêm hai giao diện Chill và Minimalism, thành hai mươi ba.

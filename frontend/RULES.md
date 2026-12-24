@@ -310,8 +310,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Baseline:** 0 lỗi. Đạt.
 
 ### FE-A17 — Mỗi giao diện là một thế giới riêng, không chỉ đổi màu
-- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Mỗi giao diện (trừ Neomorphism, Noir, Liquid Glass và ba màn hình máy tính) phải nhận ra ngay từ một ảnh chụp.
-- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Microsoft, macOS, GNOME là ba màn hình máy tính: hình nền riêng, không khung chạm, không dùng logo hay hình nền của hãng. Liquid Glass cũng có hình nền riêng và không khung chạm: tấm kính trong có viền sáng; chỉ Trang chủ làm mờ thật, vì nền ở đó đứng yên; các mặt khác đủ đặc để đọc. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
+- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Mỗi giao diện (trừ Neomorphism, Noir, Minimalism, Chill, Liquid Glass và ba màn hình máy tính) phải nhận ra ngay từ một ảnh chụp.
+- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Microsoft, macOS, GNOME là ba màn hình máy tính: hình nền riêng, không khung chạm, không dùng logo hay hình nền của hãng. Liquid Glass cũng có hình nền riêng và không khung chạm: tấm kính trong có viền sáng; chỉ Trang chủ làm mờ thật, vì nền ở đó đứng yên; các mặt khác đủ đặc để đọc. Chill có cảnh nền riêng, không khung chạm. Minimalism không khung, không thẻ, không bóng, không cảnh nền: ảnh, tên, khoảng trống và một chấm đỏ. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -323,7 +323,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A19 — Tên phòng là chữ trơn, lật thành Trang chủ
 - **Vì sao:** Hai thứ đứng cạnh nhau tốn chỗ và rối. Chủ nhà muốn bình thường thấy tên phòng, rê chuột vào thì lật thành nút Trang chủ.
-- **Đo / ngưỡng:** Ở cả tám phòng trên máy tính: để yên thì hiện tên phòng, rê chuột hoặc chọn bằng bàn phím thì hiện Trang chủ, bề ngang không đổi, bấm là về (fail). Chỉ có chữ, không thẻ, không viền (chủ nhà chốt 23/12/2026); chân chữ lệch chân chữ các mục bên cạnh tối đa 1 px. Máy cảm ứng không rê được nên có thêm hình ngôi nhà cạnh tên.
+- **Đo / ngưỡng:** Ở cả tám phòng trên máy tính: để yên thì hiện tên phòng, rê chuột hoặc chọn bằng bàn phím thì hiện Trang chủ, bề ngang không đổi, bấm là về (fail). Chỉ có chữ, không thẻ, không viền (chủ nhà chốt 23/12/2026); chân chữ lệch chân chữ các mục bên cạnh tối đa 1 px. Máy cảm ứng không rê được nên có thêm hình ngôi nhà cạnh tên. Trang đã mang đúng tên phòng làm tiêu đề (Phim, Sách, Truyện tranh, Ghi chú, Trợ lý AI) thì thanh trên ghi thẳng Trang chủ, để một tên không đứng hai lần (chủ nhà chốt 24/12/2026).
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
