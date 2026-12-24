@@ -1,0 +1,143 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T2 · Dịch vụ giữ biểu mẫu",
+  "output": "241226-form-builder-t2.html",
+  "viewBox": [
+   820,
+   600
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "save",
+    "label": "Lưu",
+    "focus": [
+     "web",
+     "svc",
+     "box"
+    ],
+    "note": "Kiểm rồi mới ghi."
+   },
+   {
+    "id": "backup",
+    "label": "Dự phòng",
+    "focus": [
+     "box",
+     "bak"
+    ],
+    "note": "Giữ 14 bản."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "web",
+   "type": "frontend",
+   "label": "Trang web",
+   "sublabel": "soạn và trả lời"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Máy chủ",
+   "sublabel": "biểu mẫu"
+  },
+  {
+   "id": "box",
+   "type": "database",
+   "label": "Thư mục riêng",
+   "sublabel": "trên máy nhà"
+  },
+  {
+   "id": "bak",
+   "type": "database",
+   "label": "Bản chép",
+   "sublabel": "giữ 14 ngày"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "web",
+   "to": "svc",
+   "y": 170,
+   "label": "lưu form + mật khẩu",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m1",
+   "from": "svc",
+   "to": "web",
+   "y": 206,
+   "label": "sai mật khẩu: từ chối",
+   "variant": "security"
+  },
+  {
+   "id": "m2",
+   "from": "svc",
+   "to": "box",
+   "y": 242,
+   "label": "ghi form",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "web",
+   "to": "svc",
+   "y": 278,
+   "label": "gửi câu trả lời",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "svc",
+   "to": "web",
+   "y": 314,
+   "label": "quá nhiều lần: chặn",
+   "variant": "security"
+  },
+  {
+   "id": "m5",
+   "from": "svc",
+   "to": "box",
+   "y": 350,
+   "label": "ghi câu trả lời",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m6",
+   "from": "svc",
+   "to": "web",
+   "y": 386,
+   "label": "đã nhận",
+   "variant": "return"
+  },
+  {
+   "id": "m7",
+   "from": "box",
+   "to": "bak",
+   "y": 422,
+   "label": "chép mỗi ngày",
+   "variant": "default"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "web",
+   "from": 164,
+   "to": 394,
+   "type": "frontend"
+  },
+  {
+   "participant": "svc",
+   "from": 164,
+   "to": 394,
+   "type": "backend"
+  }
+ ],
+ "cards": []
+}

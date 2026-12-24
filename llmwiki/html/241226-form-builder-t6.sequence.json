@@ -1,0 +1,149 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T6 · Tải PDF",
+  "output": "241226-form-builder-t6.html",
+  "viewBox": [
+   820,
+   600
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "get",
+    "label": "Tải",
+    "focus": [
+     "usr",
+     "btn",
+     "svc"
+    ],
+    "note": "Bấm một lần là có tệp."
+   },
+   {
+    "id": "make",
+    "label": "Dựng tệp",
+    "focus": [
+     "svc",
+     "chr"
+    ],
+    "note": "Mỗi lần một tệp."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "usr",
+   "type": "external",
+   "label": "Người bấm tải",
+   "sublabel": "chủ nhà"
+  },
+  {
+   "id": "btn",
+   "type": "frontend",
+   "label": "Nút Tải PDF",
+   "sublabel": "hai kiểu in"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Máy chủ",
+   "sublabel": "biểu mẫu"
+  },
+  {
+   "id": "chr",
+   "type": "backend",
+   "label": "Bộ in PDF",
+   "sublabel": "bật khi cần"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "usr",
+   "to": "btn",
+   "y": 170,
+   "label": "chọn kiểu in, bấm tải",
+   "variant": "default"
+  },
+  {
+   "id": "m1",
+   "from": "btn",
+   "to": "svc",
+   "y": 206,
+   "label": "xin PDF của form",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "svc",
+   "to": "btn",
+   "y": 242,
+   "label": "đang bận: xếp hàng",
+   "variant": "security"
+  },
+  {
+   "id": "m3",
+   "from": "svc",
+   "to": "chr",
+   "y": 278,
+   "label": "mở trang in của form",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "chr",
+   "to": "svc",
+   "y": 314,
+   "label": "tệp A4 đúng giao diện",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "svc",
+   "to": "chr",
+   "y": 350,
+   "label": "tắt bộ in",
+   "variant": "default"
+  },
+  {
+   "id": "m6",
+   "from": "svc",
+   "to": "btn",
+   "y": 386,
+   "label": "tệp PDF",
+   "variant": "return"
+  },
+  {
+   "id": "m7",
+   "from": "btn",
+   "to": "usr",
+   "y": 422,
+   "label": "tải về máy",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "btn",
+   "from": 164,
+   "to": 430,
+   "type": "frontend"
+  },
+  {
+   "participant": "svc",
+   "from": 200,
+   "to": 394,
+   "type": "backend"
+  },
+  {
+   "participant": "chr",
+   "from": 272,
+   "to": 358,
+   "type": "backend"
+  }
+ ],
+ "cards": []
+}

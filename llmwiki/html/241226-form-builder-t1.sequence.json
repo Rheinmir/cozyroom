@@ -1,0 +1,122 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T1 · Ba bản mẫu bấm được",
+  "output": "241226-form-builder-t1.html",
+  "viewBox": [
+   820,
+   600
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "try",
+    "label": "Bấm thử",
+    "focus": [
+     "own",
+     "mock"
+    ],
+    "note": "Chưa có dữ liệu thật."
+   },
+   {
+    "id": "pick",
+    "label": "Chọn",
+    "focus": [
+     "own",
+     "dev"
+    ],
+    "note": "Chọn xong mới làm tiếp."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "own",
+   "type": "external",
+   "label": "Chủ nhà",
+   "sublabel": "máy tính, điện thoại"
+  },
+  {
+   "id": "mock",
+   "type": "frontend",
+   "label": "Ba bản mẫu",
+   "sublabel": "dữ liệu giả"
+  },
+  {
+   "id": "dev",
+   "type": "external",
+   "label": "Claude",
+   "sublabel": "người làm"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "dev",
+   "to": "mock",
+   "y": 170,
+   "label": "dựng ba cách bố trí",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m1",
+   "from": "dev",
+   "to": "mock",
+   "y": 206,
+   "label": "đo điện thoại, máy tính",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "mock",
+   "to": "own",
+   "y": 242,
+   "label": "ba bản để bấm thử",
+   "variant": "return"
+  },
+  {
+   "id": "m3",
+   "from": "own",
+   "to": "mock",
+   "y": 278,
+   "label": "thử soạn và trả lời",
+   "variant": "default"
+  },
+  {
+   "id": "m4",
+   "from": "own",
+   "to": "dev",
+   "y": 314,
+   "label": "chọn một bản",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m5",
+   "from": "own",
+   "to": "dev",
+   "y": 350,
+   "label": "chưa ưng: chưa làm tiếp",
+   "variant": "security"
+  },
+  {
+   "id": "m6",
+   "from": "dev",
+   "to": "own",
+   "y": 386,
+   "label": "làm bản đã chọn",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "mock",
+   "from": 164,
+   "to": 286,
+   "type": "frontend"
+  }
+ ],
+ "cards": []
+}

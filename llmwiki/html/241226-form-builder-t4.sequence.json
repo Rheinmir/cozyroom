@@ -1,0 +1,160 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T4 · Trang trả lời theo link",
+  "output": "241226-form-builder-t4.html",
+  "viewBox": [
+   820,
+   600
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "open",
+    "label": "Mở link",
+    "focus": [
+     "gst",
+     "form",
+     "svc"
+    ],
+    "note": "Không cần đăng nhập."
+   },
+   {
+    "id": "send",
+    "label": "Gửi",
+    "focus": [
+     "form",
+     "svc",
+     "box"
+    ],
+    "note": "Máy chủ kiểm lại lần nữa."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "gst",
+   "type": "external",
+   "label": "Người trả lời",
+   "sublabel": "chỉ cần link"
+  },
+  {
+   "id": "form",
+   "type": "frontend",
+   "label": "Trang trả lời",
+   "sublabel": "/f/mã"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Máy chủ",
+   "sublabel": "biểu mẫu"
+  },
+  {
+   "id": "box",
+   "type": "database",
+   "label": "Thư mục riêng",
+   "sublabel": "trên máy nhà"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "gst",
+   "to": "form",
+   "y": 170,
+   "label": "mở link",
+   "variant": "default"
+  },
+  {
+   "id": "m1",
+   "from": "form",
+   "to": "svc",
+   "y": 206,
+   "label": "xin form theo mã",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "svc",
+   "to": "form",
+   "y": 242,
+   "label": "đã đóng: báo rõ",
+   "variant": "security"
+  },
+  {
+   "id": "m3",
+   "from": "svc",
+   "to": "form",
+   "y": 278,
+   "label": "câu hỏi và giao diện",
+   "variant": "return"
+  },
+  {
+   "id": "m4",
+   "from": "form",
+   "to": "gst",
+   "y": 314,
+   "label": "form đúng giao diện",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "gst",
+   "to": "form",
+   "y": 350,
+   "label": "điền và gửi",
+   "variant": "default"
+  },
+  {
+   "id": "m6",
+   "from": "form",
+   "to": "gst",
+   "y": 386,
+   "label": "chỉ ra câu còn thiếu",
+   "variant": "security"
+  },
+  {
+   "id": "m7",
+   "from": "form",
+   "to": "svc",
+   "y": 422,
+   "label": "câu trả lời",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m8",
+   "from": "svc",
+   "to": "box",
+   "y": 458,
+   "label": "kiểm lại rồi ghi",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m9",
+   "from": "form",
+   "to": "gst",
+   "y": 494,
+   "label": "đã nhận, cảm ơn",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "form",
+   "from": 164,
+   "to": 502,
+   "type": "frontend"
+  },
+  {
+   "participant": "svc",
+   "from": 200,
+   "to": 466,
+   "type": "backend"
+  }
+ ],
+ "cards": []
+}

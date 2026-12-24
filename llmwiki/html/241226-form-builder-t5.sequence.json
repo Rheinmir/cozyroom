@@ -1,0 +1,151 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T5 · Xem câu trả lời",
+  "output": "241226-form-builder-t5.html",
+  "viewBox": [
+   820,
+   600
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "see",
+    "label": "Xem",
+    "focus": [
+     "own",
+     "res",
+     "svc"
+    ],
+    "note": "Chỉ chủ nhà xem được."
+   },
+   {
+    "id": "take",
+    "label": "Tải về",
+    "focus": [
+     "own",
+     "res"
+    ],
+    "note": "Mở bằng Excel được."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "own",
+   "type": "external",
+   "label": "Chủ nhà",
+   "sublabel": "máy tính, điện thoại"
+  },
+  {
+   "id": "res",
+   "type": "frontend",
+   "label": "Trang kết quả",
+   "sublabel": "bảng và biểu đồ"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Máy chủ",
+   "sublabel": "biểu mẫu"
+  },
+  {
+   "id": "box",
+   "type": "database",
+   "label": "Thư mục riêng",
+   "sublabel": "trên máy nhà"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "own",
+   "to": "res",
+   "y": 170,
+   "label": "mở tab Câu trả lời",
+   "variant": "default"
+  },
+  {
+   "id": "m1",
+   "from": "res",
+   "to": "svc",
+   "y": 206,
+   "label": "xin dữ liệu + mật khẩu",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "svc",
+   "to": "res",
+   "y": 242,
+   "label": "sai mật khẩu: từ chối",
+   "variant": "security"
+  },
+  {
+   "id": "m3",
+   "from": "svc",
+   "to": "box",
+   "y": 278,
+   "label": "đọc câu trả lời",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "box",
+   "to": "svc",
+   "y": 314,
+   "label": "các câu trả lời",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "svc",
+   "to": "res",
+   "y": 350,
+   "label": "bảng và tổng hợp",
+   "variant": "return"
+  },
+  {
+   "id": "m6",
+   "from": "res",
+   "to": "own",
+   "y": 386,
+   "label": "biểu đồ từng câu",
+   "variant": "return"
+  },
+  {
+   "id": "m7",
+   "from": "own",
+   "to": "res",
+   "y": 422,
+   "label": "tải bảng tính",
+   "variant": "default"
+  },
+  {
+   "id": "m8",
+   "from": "res",
+   "to": "own",
+   "y": 458,
+   "label": "tệp CSV",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "res",
+   "from": 164,
+   "to": 466,
+   "type": "frontend"
+  },
+  {
+   "participant": "svc",
+   "from": 200,
+   "to": 358,
+   "type": "backend"
+  }
+ ],
+ "cards": []
+}

@@ -1,0 +1,153 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T3 · Trang soạn form",
+  "output": "241226-form-builder-t3.html",
+  "viewBox": [
+   820,
+   600
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "edit",
+    "label": "Soạn",
+    "focus": [
+     "own",
+     "page"
+    ],
+    "note": "Mọi thay đổi tự lưu."
+   },
+   {
+    "id": "share",
+    "label": "Chia sẻ",
+    "focus": [
+     "own",
+     "page",
+     "svc"
+    ],
+    "note": "Link đóng lại được."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "own",
+   "type": "external",
+   "label": "Chủ nhà",
+   "sublabel": "máy tính, điện thoại"
+  },
+  {
+   "id": "page",
+   "type": "frontend",
+   "label": "Trang soạn",
+   "sublabel": "tab Biểu mẫu"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Máy chủ",
+   "sublabel": "biểu mẫu"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "own",
+   "to": "page",
+   "y": 170,
+   "label": "mở phòng Ghi chú, tab Biểu mẫu",
+   "variant": "default"
+  },
+  {
+   "id": "m1",
+   "from": "page",
+   "to": "svc",
+   "y": 206,
+   "label": "lấy danh sách form",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "svc",
+   "to": "page",
+   "y": 242,
+   "label": "các form đang có",
+   "variant": "return"
+  },
+  {
+   "id": "m3",
+   "from": "own",
+   "to": "page",
+   "y": 278,
+   "label": "thêm và xếp câu hỏi",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "page",
+   "to": "svc",
+   "y": 314,
+   "label": "tự lưu",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m5",
+   "from": "svc",
+   "to": "page",
+   "y": 350,
+   "label": "mất mạng: giữ lại, thử lại",
+   "variant": "security"
+  },
+  {
+   "id": "m6",
+   "from": "own",
+   "to": "page",
+   "y": 386,
+   "label": "chọn giao diện, xem thử",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m7",
+   "from": "own",
+   "to": "page",
+   "y": 422,
+   "label": "bấm tạo link",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m8",
+   "from": "svc",
+   "to": "page",
+   "y": 458,
+   "label": "mã link ngẫu nhiên",
+   "variant": "return"
+  },
+  {
+   "id": "m9",
+   "from": "page",
+   "to": "own",
+   "y": 494,
+   "label": "link để gửi đi",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "page",
+   "from": 164,
+   "to": 502,
+   "type": "frontend"
+  },
+  {
+   "participant": "svc",
+   "from": 200,
+   "to": 466,
+   "type": "backend"
+  }
+ ],
+ "cards": []
+}
