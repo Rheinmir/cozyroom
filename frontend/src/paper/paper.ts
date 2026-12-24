@@ -12,7 +12,8 @@ export type Visual =
 export type Report = { id: string; topic: string; text: string; todo: string; visual?: Visual; ev: Evidence[] }
 export type Job = { id: string; ref: string; title: string; short: string; sheet: string }
 export type Issue = { date: string; news: NewsItem[]; reports: Report[]; jobs: Job[] }
-export type IssueRef = { date: string; lead: { title: string; photo?: Photo } }
+/** reports, jobs: how many the issue has. The issues of the morning have news only. */
+export type IssueRef = { date: string; lead: { title: string; photo?: Photo }; reports: number; jobs: number }
 
 const load = async <T,>(file: string): Promise<T> => {
   const r = await fetch(`/bao/${file}`)

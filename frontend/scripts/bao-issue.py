@@ -57,7 +57,7 @@ dump = lambda p, d: p.write_text(json.dumps(d, ensure_ascii=False, separators=('
 index = {i['date']: i for i in (json.loads((OUT / 'index.json').read_text()) if (OUT / 'index.json').exists() else [])}
 for d, i in issues.items():
     dump(OUT / f'{d}.json', i); (OUT / f'{d}.md').write_text(markdown(i))
-    index[d] = dict(date=d, lead=dict(title=i['news'][0]['title'], photo=i['news'][0].get('photo')))
+    index[d] = dict(date=d, lead=dict(title=i['news'][0]['title'], photo=i['news'][0].get('photo')), reports=len(i['reports']), jobs=len(i['jobs']))
 order = sorted(index, reverse=True)
 dump(OUT / 'index.json', [index[d] for d in order])
 shutil.copyfile(OUT / f'{order[0]}.md', OUT.parent / 'bao.md')

@@ -81,7 +81,8 @@ export default function PaperReportsPage() {
   const { t, i18n } = useTranslation()
   const still = useStill()
   const [params] = useSearchParams()
-  const { data: issues, isError } = useQuery(issuesQuery)
+  const { data: all, isError } = useQuery(issuesQuery)
+  const issues = all?.filter(i => i.reports > 0)   // most mornings bring news only: the newest reports stay on the page
   const date = issues?.find(i => i.date === params.get('so'))?.date ?? issues?.[0]?.date
   const { data: issue, isError: noIssue } = useQuery(issueQuery(date))
   const day = (iso: string) => dayOf(iso).toLocaleDateString(i18n.language === 'en' ? 'en' : 'vi', { weekday: 'long', day: 'numeric', month: 'numeric' })

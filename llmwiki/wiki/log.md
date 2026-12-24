@@ -1856,3 +1856,10 @@
 
 - Chủ nhà đồng ý SPEC `241226-form-builder-be-fe` và cho cài Chromium trên máy chủ.
 - Ba bản mẫu bấm được ở `frontend/prototypes/form-builder-2412/`: Tờ giấy, Bàn làm việc, Từng câu. Cùng một form, 23 loại ô, 19 giao diện, có Soạn / Xem thử / Bản in. Đã đo bằng `design-gate`. Chờ chủ nhà chọn.
+
+## 2026-12-24 — fix + deploy — Nhật Báo tự ra số mới mỗi sáng
+
+- Chủ nhà báo quá 9 giờ mà báo chưa mới. Lịch sáng chạy đúng giờ nhưng chỉ tóm tắt bài nghiên cứu; trang Điểm tin chưa có gì tự làm, ba số trước là làm tay.
+- `frontend/scripts/news-digest.py` (mới): gom tin 26 giờ qua từ 8 nguồn, agy (rồi codex, rồi Claude Sonnet) chọn 8 tin. Link, tên nguồn và ảnh lấy từ nguồn, không lấy từ agent; con số không có trong nguồn thì bỏ tin. `bao_agents.py` là phần dùng chung với `papers-digest.py`.
+- Số báo nằm ở `~/.local/share/cozyroom-news/issues` trên máy chính, gắn chỉ đọc vào ba pod frontend ở `bao/issues/`. Có số mới không cần deploy, số cũ không mất. `/bao/base.json` là danh sách của image, để script nối thêm.
+- Lịch: 9 giờ, chạy bù 13 giờ (arXiv có hôm ra trễ). Báo cáo và phiếu việc giữ ở số gần nhất có chúng (FE-D10).

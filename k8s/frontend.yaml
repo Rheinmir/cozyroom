@@ -52,12 +52,20 @@ spec:
             - name: paper-digests
               mountPath: /usr/share/nginx/html/bao/live
               readOnly: true
+            - name: news-issues
+              mountPath: /usr/share/nginx/html/bao/issues
+              readOnly: true
       volumes:
         # Tóm tắt bài nghiên cứu, agent ghi lại mỗi sáng (frontend/scripts/papers-schedule.sh). Chưa có thì app dùng bản trong image.
         - name: paper-digests
           configMap:
             name: paper-digests
             optional: true
+        # Số báo mỗi sáng (frontend/scripts/news-digest.py) nằm ở máy này, nơi cả ba pod chạy. Máy khác thì thư mục trống, app dùng số có trong image.
+        - name: news-issues
+          hostPath:
+            path: /home/olive/.local/share/cozyroom-news/issues
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service

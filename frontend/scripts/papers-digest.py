@@ -9,8 +9,9 @@ takes over 6 minutes or answers in the wrong shape. An abstract is text from str
 is given no tools it does not need, and its answer is only ever shown as text. A number that is not in the source drops
 the whole entry. A paper that already has its entry is not read again.
 """
-import argparse, concurrent.futures as cf, datetime, json, pathlib, re, subprocess, sys, tempfile, urllib.request
+import argparse, concurrent.futures as cf, datetime, json, pathlib, re, subprocess, sys, urllib.request
 import xml.etree.ElementTree as ET
+from bao_agents import ask_agents, nums, spelled, vn
 
 HERE = pathlib.Path(__file__).resolve().parent
 ap = argparse.ArgumentParser()
@@ -65,21 +66,6 @@ Chỉ trả về một mảng JSON, không thêm chữ nào khác: [{{"id": "...
 <papers>
 {papers}
 </papers>'''
-AGENTS = [('agy', ['agy', '--sandbox', '--mode', 'plan', '--disable-slash-commands', '--print']),
-          ('codex', ['codex', 'exec', '--skip-git-repo-check', '--sandbox', 'read-only']),
-          ('Claude Sonnet', ['claude', '--model', 'sonnet', '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '-p'])]
-WORDS = 'one two three four five six seven eight nine ten eleven twelve'.split()
-spelled = lambda s: s + ' ' + ' '.join(str(i + 1) for i, w in enumerate(WORDS) if re.search(rf'\b{w}\b', s, re.I))   # "two robots" may become "2 robot"
-nums = lambda s: {re.sub(r'[.,](?=\d{3}\b)', '', x).replace(',', '.') for x in re.findall(r'\d+(?:[.,]\d+)*', s)}
-
-def vn(s):
-    """Numbers the Vietnamese way: 10,000 → 10.000 and 75.7% → 75,7%. Versions (Qwen 3.5, GLM-5.3) keep their point."""
-    s = re.sub(r'(?<![\w.,])\d{1,3}(?:,\d{3})+(?![\d,])', lambda m: m[0].replace(',', '.'), s)
-    s = re.sub(r'(?<![\w.,-])(\d+)\.(\d+)(?=(?:\s?[-–]\s?\d+(?:\.\d+)?)?\s?(?:%|lần|giờ|điểm|giây|phút|x\b))', r'\1,\2', s)
-    s = re.sub(r'(?<=\d[-–])(\d+)\.(\d+)(?=\s?(?:%|lần|giờ|điểm|giây|phút|x\b))', r'\1,\2', s)
-    s = re.sub(r'((?<=%[-–])\d+|(?<=\d/)\d+|(?<=\$)\d+|(?<![\w.,{])0)\.(\d{1,2}(?!\d)|(?<=0\.)\d+)', r'\1,\2', s)
-    return re.sub(r'((?:đạt|lên|xuống|từ|đến|còn) )(\d+)\.(\d{1,2})(?!\d|\.\d)', r'\1\2,\3', s)
-
 def judge(text, batch):
     m = re.search(r'\[\s*\{.*\}\s*\]', text, re.S)
     if not m: raise ValueError('no JSON array: ' + text.strip()[:120])
@@ -95,15 +81,9 @@ def judge(text, batch):
 
 def digest(batch):
     ask = ASK.format(n=len(batch), papers=json.dumps([{'id': i, 'title': t, 'abstract': s} for i, t, s in batch], ensure_ascii=False).replace('</', '<\\/'))
-    for name, cmd in AGENTS:
-        try:
-            with tempfile.TemporaryDirectory() as d:
-                r = subprocess.run([*cmd, ask], cwd=d, capture_output=True, text=True, timeout=360, stdin=subprocess.DEVNULL)
-            got = judge(r.stdout, batch)
-            print(f'{name}: {len(got)} of {len(batch)}', flush=True)
-            return {i: {**x, 'by': name} for i, x in got.items()}
-        except Exception as e: print(f'{name} failed: {str(e)[:200]}', flush=True)
-    return {}
+    name, got = ask_agents(ask, lambda text: judge(text, batch))
+    if got: print(f'{name}: {len(got)} of {len(batch)}', flush=True)
+    return {i: {**x, 'by': name} for i, x in (got or {}).items()}
 
 def load():
     if not a.live: return json.loads(OUT.read_text()) if OUT.exists() else {}

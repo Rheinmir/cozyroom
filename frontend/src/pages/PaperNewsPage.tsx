@@ -54,6 +54,10 @@ export default function PaperNewsPage() {
   const { data: issues, isError } = useQuery(issuesQuery)
   const date = issues?.find(i => i.date === params.get('so'))?.date ?? issues?.[0]?.date
   const { data: issue, isError: noIssue } = useQuery(issueQuery(date))
+  // the jobs for agents stay until an issue brings new ones
+  const jobDay = issues?.find(i => date && i.date <= date && i.jobs > 0)?.date
+  const { data: jobIssue } = useQuery(issueQuery(jobDay))
+  const jobs = jobIssue?.jobs ?? []
   const older = issues?.filter(i => date && i.date < date) ?? []
   const news = issue?.news ?? []
   const words = news.reduce((n, i) => n + (i.title + ' ' + i.sum).split(/\s+/).length, 0)
@@ -77,12 +81,12 @@ export default function PaperNewsPage() {
             <div className="np-left">{sides[0].map(n => <Story key={n.id} item={n} photo />)}</div>
             <div className="np-right">{sides[1].map(n => <Story key={n.id} item={n} photo />)}</div>
           </div>
-          {issue.jobs.length > 0 && (
+          {jobs.length > 0 && jobDay && (
             <section className="np-sec">
-              <h2>{t('paper.jobs')}</h2>
+              <h2>{t('paper.jobs')}{jobDay !== date && <small> {day(jobDay)}</small>}</h2>
               <p>{t('paper.jobs_hint')}</p>
               <div className="np-jobs">
-                {issue.jobs.map(j => <div key={j.id} className="np-job"><h3 lang="vi">{j.title}</h3><p lang="vi">{j.short}</p><CopyJob sheet={j.sheet} label={t('paper.copy')} /></div>)}
+                {jobs.map(j => <div key={j.id} className="np-job"><h3 lang="vi">{j.title}</h3><p lang="vi">{j.short}</p><CopyJob sheet={j.sheet} label={t('paper.copy')} /></div>)}
               </div>
             </section>
           )}

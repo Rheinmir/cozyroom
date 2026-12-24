@@ -206,6 +206,11 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ## 4. Truy cập (A)
 
+### FE-D10 — Mỗi sáng có số báo mới, mà không làm trống trang nào
+- **Vì sao:** Chủ nhà mở báo sau 9 giờ và vẫn thấy số hôm qua (24/12/2026): lịch sáng chỉ tóm tắt bài nghiên cứu, không ai làm trang nhất. Số buổi sáng chỉ có điểm tin, nên Báo cáo và phiếu việc phải giữ bài gần nhất.
+- **Đo / ngưỡng:** `news-digest.py` chạy 9 giờ và chạy bù 13 giờ. Số mới đứng đầu; phiếu việc và báo cáo lấy từ số gần nhất có chúng.
+- **Kiểm:** [máy] `fe-ui-check` FE-D10; `gate.sh` thử đặt một số mới vào thư mục buổi sáng và đọc lại.
+
 ### FE-A01 — Chữ đạt tương phản WCAG AA (4,5:1, chữ lớn 3:1)
 - **Vì sao:** Người nhà đọc trên điện thoại ngoài trời và trên laptop đặt độ sáng thấp. Chữ xám trên nền xám thì không đọc được. Vì đối tượng giờ là cả gia đình chứ không chỉ chủ nhà, PRODUCT.md ("not a compliance target") đã lỗi thời ở điểm này.
 - **Đo / ngưỡng:** `contrastFailures` = 0 (fail). Tính trên chữ đang hiển thị trong viewport, có trộn alpha và opacity. Chữ nằm trên ảnh hoặc gradient được đếm riêng là `unverifiable`.

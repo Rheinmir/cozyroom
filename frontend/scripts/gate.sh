@@ -33,6 +33,13 @@ papers() { docker exec "$W" wget -q -T 5 -O - http://127.0.0.1/bao/papers.json; 
 papers | grep -q '"by"' || { echo "GATE: /bao/papers.json is not the one of the image"; exit 1; }
 docker exec "$W" sh -c 'mkdir -p /usr/share/nginx/html/bao/live && echo morning > /usr/share/nginx/html/bao/live/papers.json'
 [ "$(papers)" = morning ] || { echo "GATE: the summaries of the morning do not replace those of the image"; exit 1; }
+# an issue written in the morning comes before those of the image, and an address that is no issue stays closed
+docker exec "$W" sh -c 'mkdir -p /usr/share/nginx/html/bao/issues/img && cd /usr/share/nginx/html/bao/issues && for f in index.json 2099-01-01.json bao.md img/x.webp; do echo morning > $f; done'
+for f in bao/index.json bao/2099-01-01.json bao.md bao/img/x.webp; do
+  [ "$(docker exec "$W" wget -q -T 5 -O - "http://127.0.0.1/$f")" = morning ] || { echo "GATE: /$f does not show the issue of the morning"; exit 1; }
+done
+docker exec "$W" wget -q -T 5 -O - http://127.0.0.1/bao/base.json | grep -q '"reports"' || { echo "GATE: /bao/base.json is not the list of the image"; exit 1; }
+[ "$(code /bao/2098-01-01.json)" = 404 ] || { echo "GATE: an issue that does not exist answers"; exit 1; }
 docker rm -f "$W" > /dev/null
 echo "nginx.conf: starts, addresses PASS, feeds are kept warm"
 node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --skip FE-P13 > "$TMP/ui" 2>&1 & A=$!

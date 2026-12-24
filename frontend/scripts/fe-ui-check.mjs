@@ -799,6 +799,24 @@ const CHECKS = {
     })))).flat(),
   },
   // 23/12/2026: the door said "Nhật Báo", behind it was only the GitHub list
+  // 24/12/2026: every morning brings an issue with news only
+  'FE-D10 a morning with news only: Nhật Báo shows it first, and the jobs and reports of the last issue that has them stay on their pages': {
+    bug: { js: 'window.wrong = 1' },   // the list does not say that the new issue has no reports and no jobs
+    run: async bug => {
+      const bad = [], js = (bug.js ?? '') + `;{ const f = window.fetch, day = '2099-01-01', json = d => new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } })
+        const news = [0, 1, 2, 3, 4, 5].map(i => ({ id: 'n' + i, topic: 'AI', title: 'Tin sáng nay ' + i, sum: 'Một câu tóm tắt.', src: 'example.org', url: 'https://example.org/' + i }))
+        window.fetch = async (u, o) => String(u).endsWith('/bao/index.json') ? json([{ date: day, lead: { title: news[0].title }, reports: window.wrong ?? 0, jobs: window.wrong ?? 0 }, ...await (await f(u, o)).json()])
+          : String(u).endsWith(day + '.json') ? json({ date: day, news, reports: [], jobs: [] }) : f(u, o) }`
+      await Promise.all([PHONE, DESKTOP].flatMap(device => [
+        withPage('/explore/news', { device, bug: { js }, wait: '.np-front' }, async p => {
+          if (!(await p.locator('.np-lead').innerText()).includes('Tin sáng nay 0')) bad.push('Điểm tin does not open on the new issue')
+          if (!await p.locator('.np-job').first().waitFor({ timeout: 8000 }).then(() => 1, () => 0)) bad.push('the jobs for agents are gone')
+        }),
+        withPage('/explore/reports', { device, bug: { js }, wait: '.np-mast' }, async p => { if (!await p.locator('.np-rep').first().waitFor({ timeout: 8000 }).then(() => 1, () => 0)) bad.push('Báo cáo is empty') }),
+      ]))
+      return bad
+    },
+  },
   'FE-A16 Nhật Báo opens on the newest issue: lead story with a photo that moves, one button (or the system setting) stops it, readable in 3 themes': {
     bug: { js: "const f = window.fetch; window.fetch = (u, o) => String(u).endsWith('/bao/index.json') ? Promise.resolve(new Response('[]', { headers: { 'content-type': 'application/json' } })) : f(u, o)" },
     run: async bug => {
