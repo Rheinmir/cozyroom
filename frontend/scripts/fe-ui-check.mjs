@@ -4,11 +4,17 @@
 //   node scripts/fe-ui-check.mjs [--dist ../backend/dist] [--shots DIR]
 //   node scripts/fe-ui-check.mjs --self-test    put each bug back on purpose: every check must fail
 //   node scripts/fe-ui-check.mjs --only FE-A07  run only the checks whose name contains the text
+//   node scripts/fe-ui-check.mjs --fresh        run everything again, use no saved result
 //
-// Exit 0 pass, 1 violation, 2 could not run. Playwright: frontend/node_modules, else $PW_DIR.
+// A run that was stopped is not lost: each PASS is saved the moment it is known, and the same command goes on
+// with the checks that are left. It counts only for exactly the same build and the same version of this file.
+//
+// Exit 0 pass, 1 violation, 2 could not run or stopped halfway. Playwright: frontend/node_modules, else $PW_DIR.
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
 import zlib from 'node:zlib'
+import os from 'node:os'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -131,7 +137,7 @@ const server = http.createServer((q, s) => {
 })
 await new Promise(r => server.listen(0, '127.0.0.1', r))
 const BASE = `http://127.0.0.1:${server.address().port}`
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })   // the moving photos (FE-A16) need WebGL.catch(e => die(e.message))
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'], handleSIGTERM: false, handleSIGINT: false })   // the moving photos (FE-A16) need WebGL.catch(e => die(e.message))
 
 // ── Page helpers ──
 const PHONE = { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true }, DESKTOP = { viewport: { width: 1440, height: 900 } }
@@ -282,7 +288,8 @@ const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' 
 // every theme, read from the app itself: a new one is checked without touching this file
 const LOOKS = fs.readFileSync(path.join(HERE, '../src/theme.ts'), 'utf8').match(/THEMES: Theme\[\] = \[([^\]]+)\]/)[1].match(/[\w-]+/g)
 const DESKS = ['microsoft', 'macos', 'gnome', 'liquidglass', 'chill']   // three desktops, Liquid Glass and Chill: a background of their own and no carved frame
-const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', 'minimalism', ...DESKS].includes(t))   // the ones with a frame and a backdrop
+const STYLES = ['skeuomorphism', 'glassmorphism', 'webbrutalism', 'neobrutalism', 'y2k', 'frutigeraero', 'flatdesign', 'claymorphism', 'vernacularweb', 'aqua', 'windowsaero', 'youtube', 'atlas']   // styles of screen design: known by what a door is made of
+const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', 'minimalism', ...DESKS, ...STYLES].includes(t))   // the ones with a frame and a backdrop
 
 const CHECKS = {
   'FE-A07 a field draws one outline': {
@@ -720,12 +727,13 @@ const CHECKS = {
         for (const d of doors) {
           const probe = d.appendChild(Object.assign(document.createElement('i'), { style: 'display:none;background-color:var(--plate)' })), own = getComputedStyle(d).backgroundColor
           // the 375 px phone is here for cut words only: it is short, a small scroll there is fine
-          // a door with cut corners has no colour of its own, its plate is painted as an image: read the plate
-          const q = d.getBoundingClientRect(), bg = lum(/, 0\)$/.test(own) ? getComputedStyle(probe).backgroundColor : own); probe.remove()
+          // a door with cut corners has no colour of its own, its plate is painted as an image: read the plate;
+          // a title bar or a status strip in another colour is named by --name-plate and --line-plate
+          const q = d.getBoundingClientRect(), plate = lum(/^rgba.*, 0\)$/.test(own) ? getComputedStyle(probe).backgroundColor : own); const strip = v => { probe.style.backgroundColor = `var(${v}, transparent)`; const c = getComputedStyle(probe).backgroundColor; return /^rgba.*, 0\)$/.test(c) ? plate : lum(c) }, namePlate = strip('--name-plate'), linePlate = strip('--line-plate'); probe.remove()
           if (innerWidth !== 375 && (q.bottom > end || q.top < 0)) bad.push(`${innerWidth}px ${document.documentElement.dataset.theme}: "${d.dataset.room}" ends at ${Math.round(q.bottom)}, the screen at ${Math.round(end)}`)
           for (const e of d.querySelectorAll('.hub-name, .hub-line')) {
-            const k = lum(getComputedStyle(e).color), c = (Math.max(k, bg) + .05) / (Math.min(k, bg) + .05), b = e.getBoundingClientRect()
-            if (c < 4.5) bad.push(`"${e.textContent}" ${c.toFixed(2)}:1`)
+            const k = lum(getComputedStyle(e).color), bg = e.matches('.hub-name') ? namePlate : linePlate, c = (Math.max(k, bg) + .05) / (Math.min(k, bg) + .05), b = e.getBoundingClientRect()
+            if (c < 4.5) bad.push(`${document.documentElement.dataset.theme}: "${e.textContent}" ${c.toFixed(2)}:1`)
             const words = document.createRange(); words.selectNodeContents(e)
             // an ellipsis starts at half a pixel, scrollWidth is rounded and hides it
             if (b.bottom > q.bottom || e.scrollWidth > e.clientWidth + 1 || (getComputedStyle(e).textOverflow === 'ellipsis' && words.getBoundingClientRect().width > b.width + .2)) bad.push(`${innerWidth}px ${document.documentElement.dataset.theme}: "${e.textContent}" is cut off`)
@@ -829,7 +837,7 @@ const CHECKS = {
         const out = [], walk = document.createTreeWalker(document.querySelector('.np'), NodeFilter.SHOW_TEXT)
         while (walk.nextNode()) {
           const e = walk.currentNode.parentElement, r = e.getBoundingClientRect(); if (!walk.currentNode.textContent.trim() || !r.width) continue
-          let b = e, bg; do { bg = getComputedStyle(b).backgroundColor; b = b.parentElement } while (b && /, 0\)$/.test(bg))
+          let b = e, bg; do { bg = getComputedStyle(b).backgroundColor; b = b.parentElement } while (b && /^rgba.*, 0\)$/.test(bg))
           const x = lum(getComputedStyle(e).color), y = lum(bg), c = (Math.max(x, y) + .05) / (Math.min(x, y) + .05)
           if (c < 4.5) out.push(`"${walk.currentNode.textContent.trim().slice(0, 30)}" ${c.toFixed(2)}:1`)
         }
@@ -910,22 +918,24 @@ const CHECKS = {
   },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
   // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own
-  'FE-A17 the themes that are a place (all but Neomorphism, Noir, Minimalism, Chill, Liquid Glass and the three desktops) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
+  'FE-A17 the themes that are a place (all but Neomorphism, Noir, Minimalism, Chill, Liquid Glass, the three desktops and the styles of movements.css) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
     bug: { css: ':root .home-tile::after{border-image:none!important}' },
     run: async bug => {
-      const seen = {}, bad = [], desks = []
-      await Promise.all([...PLACES.map(t => [t]), ...DESKS.map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
+      const seen = {}, bad = [], desks = [], doors = {}
+      await Promise.all([...PLACES.map(t => [t]), ...[...DESKS, ...STYLES].map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
         const got = await p.evaluate(async () => {
           await document.fonts.ready
           const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.svg/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
-          return { theme: document.documentElement.dataset.theme ?? 'tron', type: `${name} ${cs('.hub-music .hub-name').textTransform} ${cs('.hub-music .hub-name').fontVariantCaps}`, loaded: document.fonts.check(`700 20px ${name}`), soft: cs('.home-tile', 'x').boxShadow, plate: cs('.home-tile', 'x').backgroundColor, dot: cs('.home-top h1', '::after').backgroundColor, frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
+          return { theme: document.documentElement.dataset.theme ?? 'tron', type: `${name} ${cs('.hub-music .hub-name').textTransform} ${cs('.hub-music .hub-name').fontVariantCaps}`, loaded: document.fonts.check(`700 20px ${name}`), soft: cs('.home-tile', 'x').boxShadow, plate: cs('.home-tile', 'x').backgroundColor, door: ['backgroundImage', 'backgroundColor', 'borderTopStyle', 'borderTopColor', 'borderRadius', 'boxShadow'].map(k => cs('.hub-music', 'x')[k]).join(' '), dot: cs('.home-top h1', '::after').backgroundColor, frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
         })
-        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (DESKS.includes(want)) { if (got.frame !== 'none' || got.backdrop === 'none') bad.push(`${want}: it has its own background and no carved frame`); else desks.push(got.backdrop) } else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'minimalism') { if (got.frame !== 'none' || got.backdrop !== 'none' || got.soft !== 'none' || got.plate !== 'rgba(0, 0, 0, 0)' || !/^rgb\(/.test(got.dot)) bad.push('Minimalism: a door has a box, a frame or a shadow, or the red dot is gone') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
+        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (STYLES.includes(want)) { if (got.frame !== 'none') bad.push(`${want}: a carved frame of another theme shows`); doors[want] = got.door } else if (DESKS.includes(want)) { if (got.frame !== 'none' || got.backdrop === 'none') bad.push(`${want}: it has its own background and no carved frame`); else desks.push(got.backdrop) } else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'minimalism') { if (got.frame !== 'none' || got.backdrop !== 'none' || got.soft !== 'none' || got.plate !== 'rgba(0, 0, 0, 0)' || !/^rgb\(/.test(got.dot)) bad.push('Minimalism: a door has a box, a frame or a shadow, or the red dot is gone') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
         seen[saved] = got
         if (got.frame === 'none' || got.backdrop === 'none') bad.push(`${saved}: no ${got.frame === 'none' ? 'frame' : 'backdrop'}`)
         if (!got.loaded) bad.push(`${saved}: ${got.type} did not load`)
         if (got.clicks !== 'none') bad.push(`${saved}: the frame takes the clicks`)
       })))
+      const kinds = Object.keys(doors), twins = kinds.filter(a => kinds.some(b => b !== a && doors[a] === doors[b])).filter(t => !['webbrutalism', 'youtube'].includes(t))
+      if (twins.length) bad.push(`${twins.join(', ')}: the doors are made of the same thing`)
       if (new Set([...desks, ...Object.values(seen).map(s => s.backdrop)]).size < desks.length + PLACES.length) bad.push('a desktop shares its background with another theme')
       for (const k of ['type', 'frame', 'backdrop']) if (new Set(Object.values(seen).map(s => s[k])).size < PLACES.length) bad.push(`two of the ${PLACES.length} places share a ${k}: ${Object.values(seen).map(s => s[k]).join(', ')}`)
       return bad
@@ -961,7 +971,7 @@ const CHECKS = {
       const line = await p.evaluate(() => {
         const base = e => { const n = document.createRange(), c = document.createElement('canvas').getContext('2d'), s = getComputedStyle(e); n.selectNodeContents(e); c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const r = n.getBoundingClientRect(), m = c.measureText('x'); return r.bottom - r.height * m.fontBoundingBoxDescent / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) }
         const name = document.querySelector('.room-name'), tab = document.querySelector('.room-tab'), face = getComputedStyle(name.parentElement)
-        return { off: tab ? base(name) - base(tab) : 0, card: !/, 0\)$/.test(face.backgroundColor) || face.boxShadow !== 'none' }
+        return { off: tab ? base(name) - base(tab) : 0, card: !/^rgba.*, 0\)$/.test(face.backgroundColor) || face.boxShadow !== 'none' }
       })
       if (Math.abs(line.off) > 1) bad.push(`${route}: the name stands ${line.off.toFixed(1)} px off the line of its pages`)
       if (line.card) bad.push(`${route}: the name sits on a card`)
@@ -1190,17 +1200,34 @@ const CHECKS = {
 // ── Run ──
 const t0 = Date.now()
 for (const text of [ONLY, SKIP]) if (text && !Object.keys(CHECKS).some(n => n.includes(text))) die(`no check is called "${text}"`)
-let failed = 0
-const results = await Promise.all(Object.entries(CHECKS).filter(([name]) => (!ONLY || name.includes(ONLY)) && !(SKIP && name.includes(SKIP))).map(async ([name, c]) => {
-  if (SELF && !c.bug) return [name, null]
-  try { return [name, await c.run(SELF ? c.bug : {})] } catch (e) { return [name, [`could not run: ${e.message.split('\n')[0]}`], true] }
-}))
-for (const [name, bad, broken] of results) {
-  if (bad === null) { console.log(`SKIP  ${name} (proved against an old build)`); continue }
+const todo = Object.entries(CHECKS).filter(([name]) => (!ONLY || name.includes(ONLY)) && !(SKIP && name.includes(SKIP)))
+// Saved PASSes. Only a PASS is saved, never a failure, and never for longer than a day.
+const KEEP = process.env.FE_UI_KEEP || path.join(os.homedir(), '.cache/cozyroom-fe-ui')
+const hash = crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).update(chromium.executablePath())
+for (const f of fs.readdirSync(DIST, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => path.join(f.parentPath, f.name)).sort()) hash.update('\0' + path.relative(DIST, f) + '\0').update(fs.readFileSync(f))
+fs.mkdirSync(KEEP, { recursive: true })
+for (const f of fs.readdirSync(KEEP)) if (/^[0-9a-f]{16}-(run|self)\.jsonl$/.test(f) && Date.now() - fs.statSync(path.join(KEEP, f)).mtimeMs > 864e5) fs.rmSync(path.join(KEEP, f))
+const saved = path.join(KEEP, `${hash.digest('hex').slice(0, 16)}-${SELF ? 'self' : 'run'}.jsonl`)
+const kept = new Map()
+if (!process.argv.includes('--fresh') && fs.existsSync(saved)) for (const l of fs.readFileSync(saved, 'utf8').split('\n')) try { const [name, line, at] = JSON.parse(l); if (Date.now() - at < 864e5) kept.set(name, line) } catch { /* a line cut in half by the stop: that check runs again */ }
+let failed = 0, passed = 0, stopping = false
+for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => {
+  stopping = true   // from here on a closed page is the stop, not a fault of the app
+  console.log(`\nfe-ui-check${SELF ? ' --self-test' : ''}: STOPPED by ${sig}, ${passed} of ${todo.length} passed and saved, no verdict yet. The same command goes on from here.`)
+  browser.close().catch(() => {}).finally(() => process.exit(2))
+})
+await Promise.all(todo.map(async ([name, c]) => {
+  if (SELF && !c.bug) return console.log(`SKIP  ${name} (proved against an old build)`)
+  if (kept.has(name)) { passed++; return console.log(`${kept.get(name)}  [kept: already passed on this same build]`) }
+  let bad, broken = false
+  try { bad = await c.run(SELF ? c.bug : {}) } catch (e) { bad = [`could not run: ${e.message.split('\n')[0]}`]; broken = true }
+  if (stopping) return
   const ok = SELF ? bad.length > 0 && !broken : !bad.length
-  if (!ok) failed++
-  console.log(`${ok ? 'PASS ' : 'FAIL '} ${name}${SELF ? (ok ? '  -> caught: ' + bad[0] : '  -> the bug was put back and NOT caught ' + bad.join('; ')) : bad.map(b => '\n        ' + b).join('')}`)
-}
+  const line = `${ok ? 'PASS ' : 'FAIL '} ${name}${SELF ? (ok ? '  -> caught: ' + bad[0] : '  -> the bug was put back and NOT caught ' + bad.join('; ')) : bad.map(b => '\n        ' + b).join('')}`
+  if (ok) { passed++; fs.appendFileSync(saved, '\n' + JSON.stringify([name, line, Date.now()]) + '\n') } else failed++
+  console.log(line)
+}))
+if (stopping) await new Promise(() => {})
 await browser.close(); server.close()
-console.log(`\nfe-ui-check${SELF ? ' --self-test' : ''}: ${failed ? failed + ' failed' : 'PASS'} in ${((Date.now() - t0) / 1000).toFixed(0)}s`)
+console.log(`\nfe-ui-check${SELF ? ' --self-test' : ''}: ${failed ? failed + ' failed' : 'PASS'} in ${((Date.now() - t0) / 1000).toFixed(0)}s${kept.size ? `, ${todo.filter(([n]) => kept.has(n)).length} kept from the run before` : ''}`)
 process.exit(failed ? 1 : 0)

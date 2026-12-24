@@ -41,7 +41,7 @@
 .set-theme[data-look="dune"] i::after { border-image: url(../styles/worlds/d-frame.svg) 100 / 20px stretch; }
 .set-theme[data-look="neomorphism"] i { background: #e4e9f1; }
 .set-theme[data-look="neomorphism"] i::after { inset: 13px 16px; border: 0; border-radius: 12px; background: #e4e9f1; box-shadow: 4px 4px 9px #aab7cb, -4px -4px 9px #fff; }
-.home-sheet .set-theme:is([data-look="neomorphism"], [data-look="mediterranean"], [data-look="goldengate"], [data-look="liquidglass"]) span { display: block; font-size: 11.5px; letter-spacing: -.03em; white-space: nowrap; }
+.home-sheet .set-theme:is([data-look="neomorphism"], [data-look="mediterranean"], [data-look="goldengate"], [data-look="liquidglass"], [data-look="skeuomorphism"], [data-look="glassmorphism"], [data-look="webbrutalism"], [data-look="neobrutalism"], [data-look="frutigeraero"], [data-look="claymorphism"], [data-look="vernacularweb"], [data-look="windowsaero"]) span { display: block; font-size: 11.5px; letter-spacing: -.03em; white-space: nowrap; }
 .set-theme[data-look="wuxia"] i { background: url(../styles/worlds/w-bg.svg) 92% 0 / 190px; }
 .set-theme[data-look="wuxia"] i::after { border-image: url(../styles/worlds/w-frame.svg) 100 / 20px stretch; }
 .set-theme[data-look="gta5"] i { background: url(../styles/worlds/s-bg.svg) 50% 6% / 240px; }
@@ -74,6 +74,32 @@
 .set-theme[data-look="chill"] i::after { inset: 16% 14% 14%; border: 0; background: url(../styles/worlds/h-cat.svg) 72% 0 / auto 62% no-repeat, linear-gradient(#ffcf94, #f0b27c) 0 100% / 100% 64% no-repeat; }
 .set-theme[data-look="minimalism"] i { background: radial-gradient(circle, #d8321a 4.5px, transparent 5.2px) 50% 50% no-repeat, #ffffff; }
 .set-theme[data-look="minimalism"] i::after { content: none; }
+.set-theme[data-look="skeuomorphism"] i { background: url(../styles/worlds/u-wood.svg) center / 260px; }
+.set-theme[data-look="skeuomorphism"] i::after { inset: 14px 20px; border: 0; border-radius: 4px; background: linear-gradient(rgba(255, 224, 180, .35), rgba(30, 10, 0, .35)) 0 0 / 100% 14px no-repeat, url(../styles/worlds/u-leather.svg) 0 0 / 14px repeat-x, repeating-linear-gradient(transparent 0 6px, rgba(64, 110, 170, .35) 6px 7px), #f8f1dc; box-shadow: 0 5px 8px rgba(0, 0, 0, .7); }
+.set-theme[data-look="glassmorphism"] i { background: radial-gradient(60% 80% at 10% 10%, #6a35d8, transparent), radial-gradient(60% 80% at 95% 10%, #c03d86, transparent), radial-gradient(60% 70% at 60% 110%, #1b8fa0, transparent), #1b1040; }
+.set-theme[data-look="glassmorphism"] i::after { inset: 13px 18px; border: 0; border-radius: 9px; background: linear-gradient(140deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .14)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+.set-theme[data-look="webbrutalism"] i { background: linear-gradient(#000, #000) 12px 27px / calc(100% - 24px) 1px no-repeat, linear-gradient(#0000d6, #0000d6) 12px 38px / 46% 2px no-repeat, linear-gradient(#0000d6, #0000d6) 12px 47px / 34% 2px no-repeat, linear-gradient(#0000d6, #0000d6) 12px 56px / 40% 2px no-repeat, #fff; }
+.set-theme[data-look="webbrutalism"] i::after { inset: 13px auto auto 12px; width: 44%; height: 8px; border: 0; background: #000; }
+.set-theme[data-look="neobrutalism"] i { background: #f6f0e4; }
+.set-theme[data-look="neobrutalism"] i::after { inset: 13px 20px 17px 16px; border: 2.5px solid #000; border-radius: 7px; background: linear-gradient(#ff8ac2, #ff8ac2) 7px 6px / 30% 9px no-repeat, #ffd23f; box-shadow: 4px 4px 0 #000; }
+.set-theme[data-look="y2k"] i { background: url(../styles/worlds/y-bg.svg) 60% 55% / 230px; }
+.set-theme[data-look="y2k"] i::after { inset: 13px 18px; border: 3px solid transparent; border-radius: 9px; background: radial-gradient(circle, #58b4ff 6px, transparent 7px) 50% 60% no-repeat, linear-gradient(#0c1a55, #070f38) padding-box, linear-gradient(168deg, #fff, #7488b4 50%, #f4f8ff) border-box; }
+.set-theme[data-look="frutigeraero"] i { background: url(../styles/worlds/z-bg.svg) 30% 90% / 200px; }
+.set-theme[data-look="frutigeraero"] i::after { inset: 14px 20px 20px; border: 0; border-radius: 9px; background: linear-gradient(rgba(255, 255, 255, .9), rgba(255, 255, 255, .7) 49%, rgba(214, 239, 253, .75) 50%, rgba(255, 255, 255, .85)); box-shadow: inset 0 0 0 1px #fff, 0 4px 8px -2px rgba(8, 60, 96, .5); }
+.set-theme[data-look="flatdesign"] i { background: linear-gradient(#b03a2e, #b03a2e) 0 0 / 50% 50% no-repeat, linear-gradient(#f5c93b, #f5c93b) 100% 0 / 50% 50% no-repeat, linear-gradient(#11766a, #11766a) 0 100% / 50% 50% no-repeat, #1f6fa8; }
+.set-theme[data-look="flatdesign"] i::after { inset: 0; border: 0; background: radial-gradient(circle, #fff 8px, transparent 8.6px) 0 0 / 50% 50%; }
+.set-theme[data-look="claymorphism"] i { background: radial-gradient(70% 90% at 0 0, #ffd3e4, transparent), radial-gradient(70% 90% at 100% 100%, #c9dcff, transparent), #ebe1fb; }
+.set-theme[data-look="claymorphism"] i::after { inset: 14px 20px; border: 0; border-radius: 15px; background: #d9c6ff; box-shadow: inset 0 -5px 7px -2px rgba(96, 60, 160, .4), inset 0 5px 6px -1px #fff, 0 8px 10px -5px rgba(104, 68, 176, .6); }
+.set-theme[data-look="vernacularweb"] i { background: url(../styles/worlds/j-stars.svg) center / 120px; }
+.set-theme[data-look="vernacularweb"] i::after { inset: 20px 16px 16px; border: 3px ridge #a9a9e6; background: linear-gradient(90deg, #ff6a6a, #ffb347, #ffef5c, #6dff7a, #5fd2ff, #c69bff) 50% 40% / 80% 5px no-repeat, #000022; }
+.set-theme[data-look="aqua"] i { background: url(../styles/worlds/x-bg.svg) center / cover; }
+.set-theme[data-look="aqua"] i::after { inset: 13px 20px; border: 0; border-radius: 5px 5px 2px 2px; box-shadow: 0 5px 10px -2px rgba(6, 18, 60, .8); background: radial-gradient(circle, #e2402f 2.6px, transparent 3.2px) 4px 0 / 8px 11px no-repeat, radial-gradient(circle, #eda51c 2.6px, transparent 3.2px) 13px 0 / 8px 11px no-repeat, radial-gradient(circle, #4db02c 2.6px, transparent 3.2px) 22px 0 / 8px 11px no-repeat, linear-gradient(#9fd0ff, #1f6fe0) 88% 82% / 24px 9px no-repeat, repeating-linear-gradient(#fff 0 2px, #e6ebf3 2px 4px); }
+.set-theme[data-look="windowsaero"] i { background: url(../styles/worlds/q2-bg.svg) center / cover; }
+.set-theme[data-look="windowsaero"] i::after { inset: 13px 18px; border: 0; border-radius: 5px; background: linear-gradient(#c0402a, #c0402a) calc(100% - 5px) 0 / 15px 6px no-repeat, linear-gradient(#fbfdff, #e6eff7) 50% 76% / calc(100% - 9px) calc(100% - 14px) no-repeat, linear-gradient(112deg, rgba(255, 255, 255, .7) 0 20%, rgba(255, 255, 255, .28) 21% 50%, rgba(255, 255, 255, .55) 51% 66%, rgba(255, 255, 255, .28) 67%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 0 1px #03111d; }
+.set-theme[data-look="youtube"] i { background: #0f0f0f; }
+.set-theme[data-look="youtube"] i::after { inset: 12px 16px; border: 0; background: linear-gradient(#ff0033, #ff0033) 0 58% / 46% 3px no-repeat, linear-gradient(#3d3d3d, #3d3d3d) 0 0 / 100% 60% no-repeat, radial-gradient(circle, #c4c4c4 5px, transparent 5.6px) 0 100% / 12px 12px no-repeat, linear-gradient(#f5f5f5, #f5f5f5) 18px 82% / 50% 4px no-repeat, linear-gradient(#8a8a8a, #8a8a8a) 18px 98% / 34% 3px no-repeat; border-radius: 6px 6px 0 0; }
+.set-theme[data-look="atlas"] i { background: url(../styles/worlds/at-globe.svg) 50% 40% / auto 128% no-repeat, #090c10; }
+.set-theme[data-look="atlas"] i::after { inset: 50% 20px auto; height: 15px; border: 0; border-radius: 6px; background: linear-gradient(120deg, #39414d, #161c24 50%, #232c36); box-shadow: inset 0 0 0 1px rgba(225, 239, 255, .35); }
 .set-theme[data-look="noir"] i { background: #0b0b0d; }
 .set-theme[data-look="noir"] i::after { border: 0; border-radius: 8px; background: linear-gradient(90deg, #e3a94f 0 48%, transparent 0 54%, #f7f3e9 0) 0 0 / 100% 58% no-repeat, linear-gradient(90deg, #d8cdb6 0 30%, transparent 0 36%, #f2d34b 0 64%, transparent 0 70%, #f4c6b8 0) 0 100% / 100% 32% no-repeat; }
 .set-theme[aria-pressed="true"] { color: var(--c-ink); font-weight: var(--fw-heavy); }

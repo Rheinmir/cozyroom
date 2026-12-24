@@ -13,7 +13,7 @@ const TYPES = {
 }
 const GROUPS = [['Nhập chữ và số', ['short', 'long', 'email', 'phone', 'number', 'link']], ['Lựa chọn', ['one', 'many', 'drop', 'yesno', 'grid1', 'gridn']], ['Chấm điểm và thời gian', ['scale', 'stars', 'date', 'time', 'datetime']], ['Gửi kèm', ['file', 'sign']], ['Trình bày', ['section', 'text', 'image', 'break']]]
 const LAYOUT = new Set(['section', 'text', 'image', 'break']), CHOICE = new Set(['one', 'many', 'drop']), GRID = new Set(['grid1', 'gridn'])
-const THEMES = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'gta5', 'mediterranean', 'european', 'asian', 'american', 'african', 'microsoft', 'macos', 'gnome', 'liquidglass', 'goldengate', 'miami', 'retro', 'chill', 'minimalism', 'noir']
+const THEMES = ['tron', 'gothic', 'victoria', 'cyberpunk', 'dune', 'neomorphism', 'wuxia', 'gta5', 'mediterranean', 'european', 'asian', 'american', 'african', 'microsoft', 'macos', 'gnome', 'liquidglass', 'goldengate', 'miami', 'retro', 'chill', 'minimalism', 'skeuomorphism', 'glassmorphism', 'webbrutalism', 'neobrutalism', 'y2k', 'frutigeraero', 'flatdesign', 'claymorphism', 'vernacularweb', 'aqua', 'windowsaero', 'youtube', 'atlas', 'noir']
 const themeName = t => ({ gta5: 'GTA 5', macos: 'macOS', gnome: 'GNOME', liquidglass: 'Liquid Glass', goldengate: 'Golden Gate' })[t] ?? t[0].toUpperCase() + t.slice(1)
 
 let n = 0

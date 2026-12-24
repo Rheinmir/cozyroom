@@ -8,7 +8,7 @@
 //   fg on bg/g1/g2 ≥ 7:1, mu on them ≥ 4.5:1, page ink-2 on the page ambient ≥ 4.5:1.
 // Ported from prototypes/redesign-2212/a-skins/a1-bia.html (toneOf, governed, setAccent, cover()).
 
-export type ThemeName = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'microsoft' | 'macos' | 'gnome' | 'liquidglass' | 'goldengate' | 'miami' | 'retro' | 'chill' | 'minimalism' | 'noir'
+export type ThemeName = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'microsoft' | 'macos' | 'gnome' | 'liquidglass' | 'goldengate' | 'miami' | 'retro' | 'chill' | 'minimalism' | 'skeuomorphism' | 'glassmorphism' | 'webbrutalism' | 'neobrutalism' | 'y2k' | 'frutigeraero' | 'flatdesign' | 'claymorphism' | 'vernacularweb' | 'aqua' | 'windowsaero' | 'youtube' | 'atlas' | 'noir'
 export type Hex = string
 
 export type CoverTone = {
@@ -47,6 +47,19 @@ export const THEMES: Record<ThemeName, {
   retro: { mode: 'dark', bg: '#24140c', surface2: '#4a2f1c', ink: '#fdf0d5', ink2: '#e4cca6', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   chill: { mode: 'dark', bg: '#262b41', surface2: '#414866', ink: '#fbf2e6', ink2: '#d8d2dc', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   minimalism: { mode: 'light', bg: '#ffffff', surface2: '#f0f0ee', ink: '#111111', ink2: '#474747', toneInk: '#111111', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
+  skeuomorphism: { mode: 'dark', bg: '#2d2b29', surface2: '#484440', ink: '#fbf4e8', ink2: '#dfd5c4', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  glassmorphism: { mode: 'dark', bg: '#1b1238', surface2: '#3b2d6c', ink: '#ffffff', ink2: '#ddd6f3', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  webbrutalism: { mode: 'light', bg: '#ffffff', surface2: '#ececea', ink: '#000000', ink2: '#333333', toneInk: '#000000', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
+  neobrutalism: { mode: 'light', bg: '#f6f0e4', surface2: '#ece4d3', ink: '#000000', ink2: '#333333', toneInk: '#000000', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
+  y2k: { mode: 'dark', bg: '#080e30', surface2: '#1b2a66', ink: '#f4f9ff', ink2: '#cfe0fb', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  frutigeraero: { mode: 'light', bg: '#e9f7fe', surface2: '#d3ecfa', ink: '#08243a', ink2: '#2b4f69', toneInk: '#08243a', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
+  flatdesign: { mode: 'light', bg: '#eef1f4', surface2: '#dde3e9', ink: '#1f2430', ink2: '#434b5a', toneInk: '#1f2430', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
+  claymorphism: { mode: 'light', bg: '#f3edfd', surface2: '#e6dbf8', ink: '#2b1c4a', ink2: '#51417a', toneInk: '#2b1c4a', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
+  vernacularweb: { mode: 'dark', bg: '#05051c', surface2: '#1d1d55', ink: '#ffffff', ink2: '#d4d4ff', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  aqua: { mode: 'light', bg: '#eff2f7', surface2: '#e1e7f0', ink: '#10151c', ink2: '#414b58', toneInk: '#10151c', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
+  windowsaero: { mode: 'dark', bg: '#08182a', surface2: '#1e3b56', ink: '#ffffff', ink2: '#cfe0ee', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  youtube: { mode: 'dark', bg: '#0f0f0f', surface2: '#2e2e2e', ink: '#f5f5f5', ink2: '#c4c4c4', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
+  atlas: { mode: 'dark', bg: '#090c10', surface2: '#1b2129', ink: '#f2f4f7', ink2: '#b9c4d1', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   noir: { mode: 'dark', bg: '#0b0b0d', surface2: '#1e1e23', ink: '#f6f5f2', ink2: '#c3c1ba', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   victoria: { mode: 'light', bg: '#f0dfbc', surface2: '#e4cfa4', ink: '#2a160a', ink2: '#553517', toneInk: '#1c1209', toward: '#fff3da', accentToward: '#1c1006', limits: { page: 0.6, npo: 0.5 } },
 }

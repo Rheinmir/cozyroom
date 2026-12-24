@@ -1,7 +1,7 @@
 # The ornaments of the three themes (src/styles/worlds.css), our own drawings made by rules; no picture from any
 # film or game. Run after a change:  python3 scripts/worlds-art.py src/styles/worlds
 import math,random,pathlib,sys
-O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','k-frame','k2-frame','k3-frame','k-crest','k-awning','k-plane','k-bg','r-frame','r-crest','r-bg','h-bg','h-cat','h-lights','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
+O=pathlib.Path(sys.argv[1]); USED={'t-frame','g-frame','v-frame','c-frame','g-orn','v-orn','t-crest','g-crest','v-crest','c-crest','c-bg','d-frame','d-orn','d-crest','d-bg','w-frame','w-crest','w-stroke','w-bg','s-frame','s-star','s-bg','p-bg','q-bg','o-bg','o-icons','m-frame','m-orn','m-crest','m-bg','e-frame','e-crest','e-bg','a-frame','a-orn','a-crest','a-bg','n-frame','n-crest','n-bg','f-frame','f-orn','f-crest','f-bg','b-frame','b-crest','b-cable','b-bg','l-bg','k-frame','k2-frame','k3-frame','k-crest','k-awning','k-plane','k-bg','r-frame','r-crest','r-bg','h-bg','h-cat','h-lights','u-wood','u-leather','u-linen','i-star','y-bg','z-bg','j-stars','x-bg','q2-bg','at-globe','t-bg','g-bg','g-hall','v-wall','v-paper','v-gear','v-gear2'}
 f=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')
 def P(pts,close=False): return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in pts)+('Z' if close else '')
 ALL={}
@@ -657,4 +657,52 @@ svg('h-cat',220,150,'<path d="M150 84C176 82 186 96 183 114C181 128 172 134 175 
 BULB=[(k*60+30,) for k in range(8)]
 sag=lambda x: 6+24*(1-((x-240)/240)**2)
 svg('h-lights',480,64,f'<path d="M0 6Q240 54 480 6" fill="none" stroke="#141724" stroke-width="2.400"/>'+''.join(f'<circle cx="{x}" cy="{f(sag(x)+15)}" r="17" fill="url(#g)"/><path d="M{x} {f(sag(x)-1)}v7" stroke="#141724" stroke-width="5"/><path d="M{x} {f(sag(x)+5)}q7.500 5 6 12a6 6 0 0 1-12 0q-1.500-7 6-12Z" fill="#ffdca6"/>' for (x,) in BULB),'<radialGradient id="g"><stop stop-color="#ffc67e" stop-opacity=".75"/><stop offset="1" stop-color="#ffc67e" stop-opacity="0"/></radialGradient>')
+# ── Movements ── eleven styles of screen design; only the ones with a place or a material need a drawing
+R.seed(1984)
+b='' # walnut planks of a desk
+for i in range(8):
+    x=i*150; c=R.choice(('#4a3324','#523928','#432d1f','#4d3626')); b+=f'<rect x="{x}" width="150" height="700" fill="{c}"/>'
+    for k in range(9): y0=ru(0,150); b+=f'<path d="M{f(x+y0)} 0Q{f(x+y0+ru(-16,16))} {f(ru(150,350))} {f(x+y0+ru(-7,7))} 350T{f(x+y0)} 700" fill="none" stroke="{R.choice(("#2e1d12","#6a4a33"))}" stroke-width="{f(ru(.8,2.6))}" opacity=".34"/>'
+    b+=f'<path d="M{x} 0V700" stroke="#1d110a" stroke-width="3.500"/><path d="M{x+3} 0V700" stroke="#7d5a40" stroke-width="1.200" opacity=".5"/>'
+svg('u-wood',1200,700,b)
+b='<rect width="120" height="120" fill="#7a4524"/>' # leather: small soft pebbles, repeats without a seam
+for i in range(230):
+    x,y,r=ru(0,120),ru(0,120),ru(1.6,4.2)
+    for dx in (0,-120,120):
+        for dy in (0,-120,120):
+            if -5<x+dx<125 and -5<y+dy<125: b+=f'<ellipse cx="{f(x+dx)}" cy="{f(y+dy)}" rx="{f(r)}" ry="{f(r*.78)}" fill="{"#8a5230" if i%2 else "#6a3a1c"}" opacity=".55"/>'
+svg('u-leather',120,120,b)
+svg('u-linen',24,24,'<rect width="24" height="24" fill="#2d2b29"/><path d="'+''.join(f'M0 {y+.5}H24' for y in range(0,24,3))+'" stroke="#3a3835" stroke-width="1" stroke-dasharray="5 1 3 2 7 1"/><path d="'+''.join(f'M{x+.5} 0V24' for x in range(0,24,3))+'" stroke="#201e1c" stroke-width="1" stroke-dasharray="3 2 6 1 4 1" opacity=".7"/>')
+svg('i-star',120,120,'<path d="'+P([pol(60,60,(56 if i%2==0 else 36),math.pi*i/12) for i in range(24)],True)+'" fill="#ff8ac2" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M52 80V44L78 38V73" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"/><circle cx="45" cy="80" r="8.500"/><circle cx="71" cy="74" r="8.500"/>')
+# Y2K: a blue horizon with a grid, drops of chrome, four-point sparkles
+def spark(x,y,r,c='#fff',o=1): return f'<path d="M{f(x)} {f(y-r)}Q{f(x+r*.1)} {f(y-r*.1)} {f(x+r)} {f(y)}Q{f(x+r*.1)} {f(y+r*.1)} {f(x)} {f(y+r)}Q{f(x-r*.1)} {f(y+r*.1)} {f(x-r)} {f(y)}Q{f(x-r*.1)} {f(y-r*.1)} {f(x)} {f(y-r)}Z" fill="{c}" opacity="{o}"/>'
+b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="1560" cy="250" r="620" fill="url(#p)"/><path d="'+''.join(f'M960 640L{x} 1080' for x in range(-2400,4400,170))+''.join(f'M0 {f(640+440*(k/12)**1.9)}H1920' for k in range(13))+'" stroke="#4fa8ff" stroke-width="1.600" opacity=".5"/><path d="M0 640H1920" stroke="#bfe4ff" stroke-width="3"/>'
+for x,y,r,sx in ((210,250,96,1.5),(1700,470,130,1.35),(1120,110,58,1.7),(60,760,120,1.2),(1420,930,86,1.5)): b+=f'<path d="{blob(x,y,r,x*.01,sx,.86)}" fill="url(#c)" stroke="#e9f2ff" stroke-width="2"/><ellipse cx="{f(x-r*.4)}" cy="{f(y-r*.42)}" rx="{f(r*.42)}" ry="{f(r*.16)}" fill="#fff" opacity=".8" transform="rotate(-14 {x} {y})"/>'
+b+=''.join(spark(x,y,r) for x,y,r in ((470,120,34),(520,190,14),(1330,330,26),(830,70,18),(1840,130,30),(340,520,20),(1010,470,16)))
+svg('y-bg',1920,1080,b,lg('s',(0,'#060b2e'),(.42,'#10308c'),(.592,'#2f78e0'),(.593,'#0a1a5c'),(1,'#050a2c'))+'<radialGradient id="p"><stop stop-color="#ff6fc4" stop-opacity=".5"/><stop offset="1" stop-color="#ff6fc4" stop-opacity="0"/></radialGradient>'+lg('c',(0,'#f7fbff'),(.3,'#9db6de'),(.48,'#33508f'),(.56,'#dbe8fb'),(.8,'#8fa9d6'),(1,'#f0f6ff')),SLICE)
+# Frutiger Aero: sky, sun, a hill of grass, bubbles, a ribbon of light
+b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="330" cy="120" r="560" fill="url(#o)"/>'
+b+=''.join(f'<path d="M-40 {y}C480 {y-190} 900 {y+190} 1960 {y-110}V{y-86}C900 {y+230} 480 {y-130} -40 {y+34}Z" fill="#fff" opacity="{o}"/>' for y,o in ((470,.34),(530,.22),(400,.16)))
+b+=''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{f(r*.3)}" fill="#fff" opacity=".62"/><ellipse cx="{f(x-r*.3)}" cy="{f(y-r*.2)}" rx="{f(r*.46)}" ry="{f(r*.3)}" fill="#fff" opacity=".66"/>' for x,y,r in ((1430,170,190),(1700,300,130),(860,130,110)))
+b+='<path d="M0 850Q520 700 1060 800T1920 730V1080H0Z" fill="url(#g)"/><path d="M0 940Q640 800 1240 910T1920 860V1080H0Z" fill="url(#h)"/>'
+bl=''
+for i in range(420): x=ru(0,1920); y=ru(930,1080); h=ru(16,54); k=ru(-12,12); bl+=f'M{f(x)} {f(y)}q{f(k*.3)} {f(-h*.6)} {f(k)} {f(-h)}q{f(-k*.3+3)} {f(h*.5)} {f(5-k)} {f(h)}Z'
+b+=f'<path d="{bl}" fill="#8fd63f" opacity=".6"/>'
+for i in range(26): x,y,r=ru(40,1880),ru(80,960),ru(9,44); b+=f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".75" stroke-width="1.800"/><ellipse cx="{f(x-r*.32)}" cy="{f(y-r*.46)}" rx="{f(r*.36)}" ry="{f(r*.2)}" fill="#fff" opacity=".85"/>'
+svg('z-bg',1920,1080,b,lg('s',(0,'#58b7ee'),(.4,'#9fdcf9'),(.75,'#e4f8ff'))+'<radialGradient id="o"><stop stop-color="#fff"/><stop offset=".2" stop-color="#fffbe0" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+lg('g',(0,'#b6e65a'),(1,'#4b9d22'))+lg('h',(0,'#8ed23c'),(1,'#2c7a14')),SLICE)
+# Vernacular Web: the starry tile every home page had
+svg('j-stars',220,220,'<rect width="220" height="220" fill="#05051c"/>'+''.join(f'<circle cx="{f(ru(4,216))}" cy="{f(ru(4,216))}" r="{f(ru(.6,1.7))}" fill="{R.choice(("#fff","#fff","#ffe9a0","#a9d4ff"))}"/>' for _ in range(46))+spark(52,70,11,'#fff7c2')+spark(168,150,8,'#c9e6ff')+spark(140,34,6))
+# Aqua: folds of blue light
+b='<rect width="1920" height="1080" fill="url(#s)"/>'+''.join(f'<path d="M-60 {f(900-i*96)}C{f(420+i*22)} {f(300-i*40)} {f(980-i*10)} {f(1220-i*92)} 1980 {f(420-i*76)}V{f(520-i*66)}C{f(1100-i*10)} {f(1290-i*84)} {f(520+i*22)} {f(420-i*34)} -60 {f(1010-i*92)}Z" fill="#dff0ff" opacity="{f(100*(.05+.018*(i%4)))}%"/>' for i in range(9))
+svg('x-bg',1920,1080,b,'<linearGradient id="s" x2="1" y2="1"><stop stop-color="#3d72c8"/><stop offset=".45" stop-color="#2f62bd"/><stop offset="1" stop-color="#1a3a8a"/></linearGradient>',SLICE)
+# Windows Aero: beams of an aurora over a dark sea
+b='<rect width="1920" height="1080" fill="url(#s)"/><circle cx="380" cy="880" r="720" fill="url(#a)"/><circle cx="1560" cy="260" r="700" fill="url(#b)"/>'+''.join(f'<path d="M{x} -20L{x+w} -20L{x+w*2-760} 1100L{x-820} 1100Z" fill="url(#c)" opacity="{o}"/>' for x,w,o in ((900,150,.5),(1130,70,.4),(1420,210,.34),(1760,90,.42),(620,60,.3)))+'<path d="M-40 760C520 560 1040 900 1960 520" fill="none" stroke="#c6fff0" stroke-width="3" opacity=".4"/><path d="M-40 800C560 610 1080 930 1960 590" fill="none" stroke="#8fe6ff" stroke-width="2" opacity=".34"/>'
+svg('q2-bg',1920,1080,b,lg('s',(0,'#0a2136'),(.6,'#06263a'),(1,'#03111d'))+'<radialGradient id="a"><stop stop-color="#1f9c5c" stop-opacity=".85"/><stop offset="1" stop-color="#1f9c5c" stop-opacity="0"/></radialGradient><radialGradient id="b"><stop stop-color="#1c74b8" stop-opacity=".9"/><stop offset="1" stop-color="#1c74b8" stop-opacity="0"/></radialGradient>'+lg('c',(0,'#b8f5ff',0),(.4,'#9ff0d8',.55),(1,'#9ff0d8',0)),SLICE)
+# Atlas: a globe made of points, some of its lands lit
+R.seed(77); G=math.pi*(3-math.sqrt(5)); LAND=[(ru(-1,1),ru(-1,1),ru(-1,1),ru(.34,.62)) for _ in range(9)]; rows={}
+for i in range(1500):
+    y=1-2*(i+.5)/1500; r=math.sqrt(1-y*y); a=G*i; x,z=r*math.cos(a),r*math.sin(a)
+    if z<-.05: continue
+    lit=any(math.dist((x,y,z),[v/math.hypot(p,q,s) for v in (p,q,s)])<d for p,q,s,d in LAND); edge=1-max(z,0); o=(.8 if lit else .2)*(.55+.45*edge); k=(round(o,1),'#8fb0dc' if edge>.72 else '#e6edf6'); rows.setdefault(k,[]).append(f'M{f(500+x*470)} {f(500+y*470)}h0')
+svg('at-globe',1000,1000,'<circle cx="500" cy="500" r="498" fill="url(#g)"/><g fill="none" stroke-linecap="round" stroke-width="4.200">'+''.join(f'<path d="{"".join(v)}" stroke="{c}" opacity="{o}"/>' for (o,c),v in sorted(rows.items()))+'</g>','<radialGradient id="g"><stop offset=".6" stop-color="#7fa6d8" stop-opacity=".02"/><stop offset=".93" stop-color="#7fa6d8" stop-opacity=".12"/><stop offset="1" stop-color="#7fa6d8" stop-opacity="0"/></radialGradient>')
 print(sorted((p.name,p.stat().st_size//1024) for p in O.iterdir()))

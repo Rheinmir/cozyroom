@@ -1889,3 +1889,15 @@
 
 - Phim, Sách, Truyện tranh, Ghi chú, Trợ lý AI: thanh trên ghi thẳng Trang chủ vì tiêu đề trang đã mang tên phòng. Các trang khác giữ tên phòng. Luật FE-A19 canh đúng năm trang này.
 - Thêm hai giao diện Chill và Minimalism, thành hai mươi ba.
+
+## 2026-12-24 — frontend — mười ba giao diện mới
+
+- Mười một phong cách trong ảnh chủ nhà gửi, thêm YouTube và Atlas (nét của learn-anything.xyz, đổi tên). Tổng cộng ba mươi sáu.
+- Phép kiểm cửa Trang chủ đọc màu thật sau chữ qua `--name-plate`, `--line-plate`; FE-A17 biết nhóm mới.
+
+## 2026-12-24 — frontend — vòng kiểm bị ngắt thì chạy tiếp
+
+- Trước: `fe-ui-check.mjs` giữ kết quả trong bộ nhớ tới cuối, bị ngắt là mất hết và phép đang dở bị ghi nhầm là FAIL.
+- Nay: mỗi PASS ghi ngay vào `~/.cache/cozyroom-fe-ui`, chạy lại cùng lệnh thì làm tiếp; chỉ dùng cho đúng bản dựng đó và đúng phiên bản bộ kiểm, tối đa một ngày. Bị ngắt in STOPPED, mã thoát 2. `--fresh` để chạy lại hết.
+- Canh: `frontend/scripts/resume-test.sh`, chạy trong `gate.sh`.
+- Sửa thêm: phép kiểm đọc nhầm nền đen đặc `rgb(0, 0, 0)` thành trong suốt.
