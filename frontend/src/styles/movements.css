@@ -324,3 +324,9 @@
   :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: min(15px, 3.9vw); white-space: nowrap; }
   :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) .hub-line { letter-spacing: min(-.03em, calc((100vw - 430px) * .012)); }
 }
+/* an upright screen: the icon stands on the line of the name, not above it */
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) {
+  :root[data-theme="youtube"] .home-tile.home-tile { --av: calc(var(--name) * 1.4); --hub-text: calc(var(--name) * 1.4 + 14px); padding: 0 0 4px calc(var(--av) + 12px); align-items: flex-start; text-align: left; }
+  :root[data-theme="youtube"] .home-tile .hub-crest { left: 0; bottom: calc(4px - var(--name) * .075); transform: none; }
+  :root[data-theme="youtube"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 var(--hub-text); }
+}

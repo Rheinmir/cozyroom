@@ -15,6 +15,7 @@
 }
 .hub-crest { display: none; }   /* the carved themes show it (worlds.css) */
 .hub-art { position: absolute; inset: 0 0 var(--hub-text); z-index: -1; }
+.hub-label { display: contents; }
 .hub-name { font-size: 18px; font-weight: var(--fw-heavy); line-height: 1.25; letter-spacing: -.01em; }
 .hub-line { font-size: var(--fs-caption); line-height: 1.4; white-space: nowrap; }
 @media (max-width: 899px) { .place-cabinet .hub-line { font-size: min(12.5px, 3.2vw); letter-spacing: -.02em; } }
@@ -127,12 +128,15 @@
   .hub-shelf .hub-book { max-width: none; aspect-ratio: .62; }
   .hub-shelf .hub-book:nth-child(even) { aspect-ratio: .67; }
 }
-/* a large screen standing upright (a turned monitor, a tablet held tall): the corners stand one above the other, as on a phone */
+/* a large screen standing upright (a turned monitor, a tablet held tall): the corners stand one above the other, as on a phone.
+   Heights follow the pictures: covers near square, drawings near their own 8:5. The four names are one size, each on one line with its few words */
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) {
-  .hub { --name: clamp(24px, 2.6vw, 38px); --name-xl: clamp(38px, 4.4vw, 64px); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.75fr) minmax(0, 1.3fr) minmax(0, .9fr); }
+  .hub { --name: clamp(24px, 2.7vw, 40px); --name-xl: var(--name); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.42fr) minmax(0, 1fr) minmax(212px, .52fr); }
   .place-nook, .place-window { grid-area: auto / 1 / auto / -1; } .place-desk { grid-column: span 2; }
+  .home-tile, .place-nook { --hub-text: calc(var(--name) * 1.25 + 22px); }
+  .hub-label { display: flex; align-items: baseline; gap: clamp(9px, 1vw, 16px); max-width: 100%; }
   .hub-line { font-size: clamp(15px, 1.6vw, 22px); }
-  .home-tile { --hub-text: calc(var(--name) * 1.25 + 50px); }
+  .home-tile .hub-art { row-gap: 18px; grid-template-rows: minmax(0, 1.2fr); } .place-nook .hub-art { grid-template-rows: minmax(0, 2.1fr); }
   .door-name { font-size: clamp(17px, 1.9vw, 26px); } .door-name small { font-size: clamp(15px, 1.6vw, 21px); }
   .hub-lead { font-size: clamp(24px, 2.8vw, 40px); }
   .hub-shelf .hub-book { max-width: 30%; }

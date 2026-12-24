@@ -36,7 +36,7 @@
   :root[data-theme="g-eventhorizon"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
   :root[data-theme="g-eventhorizon"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-eventhorizon"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-eventhorizon"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-eventhorizon"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: glass */
 :root[data-theme="g-eventhorizon"][data-theme] .home-tile { background: linear-gradient(150deg, rgba(42,30,25,0.9), rgba(26,18,15,0.86)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), inset 0 1.5px 0 rgba(255, 255, 255, 0.38), 0 18px 34px -18px rgba(0, 0, 0, .6); }
 :root[data-theme="g-eventhorizon"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: 10px 10px calc(10px + var(--hub-text)); }

@@ -36,7 +36,7 @@
   :root[data-theme="g-santorini"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
   :root[data-theme="g-santorini"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-santorini"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-santorini"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-santorini"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: panel */
 :root[data-theme="g-santorini"][data-theme] .home-tile { box-shadow: 0 0 0 1px var(--c-line-2), 0 16px 26px -16px rgba(0, 0, 0, .55); }
 :root[data-theme="g-santorini"][data-theme] .np { --paper-bg: #fbfdfe; --paper-ink: #23211a; --np-ink-2: #43423d; --np-line: rgba(35,33,26,0.32); --np-mark: #1a5596; }

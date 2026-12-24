@@ -85,3 +85,9 @@
   :root[data-theme="macos"] .home-tile:hover { box-shadow: 0 0 0 1px rgba(34, 28, 66, .28), 0 24px 46px -14px rgba(34, 28, 66, .7); }
   :root[data-theme="gnome"] .home-tile:not(.hub-paper):hover .hub-art, :root[data-theme="gnome"] .home-tile.hub-paper:hover { box-shadow: 0 0 0 3px var(--c-accent), 0 12px 26px -10px rgba(0, 0, 0, .8); }
 }
+/* an upright screen: the icon stands on the line of the name, not above it */
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) {
+  :root[data-theme="gnome"] .home-tile.home-tile { --ic: calc(var(--name) * 1.4); --hub-text: calc(var(--name) * 1.4 + 14px); padding: 0 0 4px calc(var(--ic) + 12px); align-items: flex-start; text-align: left; }
+  :root[data-theme="gnome"] .home-tile .hub-crest { left: 0; bottom: calc(4px - var(--name) * .075); transform: none; }
+  :root[data-theme="gnome"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 var(--hub-text); }
+}

@@ -1921,3 +1921,8 @@
 - Bắt được lúc thử: Chromium in "sau một lúc" nên thỉnh thoảng trang chưa dàn xong. Sửa: dịch vụ điều khiển Chromium qua ống lệnh, chỉ in khi trang báo xong.
 - Canh: FE-B01, FE-B02, FE-B03 trong `gate.sh`; `frontend/scripts/forms-e2e.mjs` chạy dịch vụ thật từ đầu tới cuối.
 - SPEC: [[241226-form-builder-be-fe]].
+
+## 2026-12-24 — fix + deploy — Trang chủ trên màn dọc
+- Chủ nhà: "ở màn dọc trông cái này hơi khó chịu". Cảnh nền chừa 31% màn hình trống nên hình bị ép dẹt; tên khung mỗi nơi một cỡ, chỗ dính chỗ hở.
+- Sửa ở `HomePage.css` và `scripts/gallery/build.mjs`: cảnh nền chiếm 21% bề ngang, chiều cao theo tỉ lệ hình, bốn tên cùng cỡ và nằm một hàng với dòng mô tả.
+- Canh: FE-A21 và FE-A25 đo thêm ở mọi giao diện; bản cũ trượt, bản mới đạt.

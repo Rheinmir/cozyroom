@@ -36,7 +36,7 @@
   :root[data-theme="g-boardingpass"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
   :root[data-theme="g-boardingpass"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-boardingpass"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-boardingpass"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-boardingpass"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: ticket */
 :root[data-theme="g-boardingpass"][data-theme] .home-tile { --stub: calc(var(--hub-text) + var(--d-in) + 5px); box-shadow: none; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .28)); background:
   radial-gradient(circle 9px at 0 calc(100% - var(--stub)), transparent 97%, var(--plate)) 0 0 / 51% 100% no-repeat, radial-gradient(circle 9px at 100% calc(100% - var(--stub)), transparent 97%, var(--plate)) 100% 0 / 51% 100% no-repeat; }

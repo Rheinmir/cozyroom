@@ -36,7 +36,7 @@
   :root[data-theme="g-cave"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
   :root[data-theme="g-cave"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-cave"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-cave"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-cave"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: stone */
 :root[data-theme="g-cave"][data-theme] .home-tile { background: linear-gradient(170deg, rgba(255, 255, 255, .1), transparent 30%, rgba(0, 0, 0, .22)), var(--plate); box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .17), inset -3px -3px 0 rgba(0, 0, 0, .36), 0 14px 20px -10px rgba(0, 0, 0, .8); }
 :root[data-theme="g-cave"][data-theme] { --frame-in: 12px; }

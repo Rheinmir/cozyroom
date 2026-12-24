@@ -36,7 +36,7 @@
   :root[data-theme="g-cassette"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
   :root[data-theme="g-cassette"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-cassette"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-cassette"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-cassette"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: metal */
 :root[data-theme="g-cassette"][data-theme] .home-tile { background: linear-gradient(165deg, rgba(255, 255, 255, .16), transparent 34%, rgba(0, 0, 0, .2)), repeating-linear-gradient(90deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px), var(--plate); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1.5px 0 1px rgba(255, 255, 255, .26), 0 14px 22px -12px rgba(0, 0, 0, .8); }
 :root[data-theme="g-cassette"][data-theme] { --frame-in: 15px; --paper-top: 8px; }

@@ -141,8 +141,10 @@ export default function HomePage() {
                 </button>
               )}
             </div>
-            <h2 className="hub-name" id={`place-${p.key}`}>{t(p.label)}</h2>
-            <p className="hub-line">{t(p.hint)}</p>
+            <div className="hub-label">
+              <h2 className="hub-name" id={`place-${p.key}`}>{t(p.label)}</h2>
+              <p className="hub-line">{t(p.hint)}</p>
+            </div>
           </section>
           )
         })}

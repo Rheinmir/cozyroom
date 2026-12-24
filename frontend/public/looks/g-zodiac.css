@@ -36,7 +36,7 @@
   :root[data-theme="g-zodiac"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
   :root[data-theme="g-zodiac"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-zodiac"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-zodiac"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-zodiac"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: deco */
 :root[data-theme="g-zodiac"][data-theme] { --gilt: #dbc79e; --fine: inset 0 0 0 1px var(--gilt), inset 0 0 0 4px var(--c-surface-1), inset 0 0 0 5px var(--gilt); --frame-in: 12px; --paper-top: 8px; }
 @media (max-width: 899px) { :root[data-theme="g-zodiac"][data-theme] { --frame-in: 9px; } }

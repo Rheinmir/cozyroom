@@ -346,8 +346,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Baseline:** 0 lỗi. Đạt.
 
 ### FE-A21 — Màn hình dựng dọc có bố cục riêng
-- **Vì sao:** Trên màn 1080x1830, các cửa ở Trang chủ bị kéo thành dải cao và hẹp, lời bài hát chỉ còn một cột nhỏ.
-- **Đo / ngưỡng:** Trang chủ ở 1080x1830, 1200x1920, 1440x2560: đủ bốn khung trong một màn hình, không khung nào cao quá 1,4 lần bề ngang, không chữ nào bị cắt; màn hình đang phát chừa ít nhất 480 px cho lời (fail). Trong CSS: `(min-width: 900px) and (max-aspect-ratio: 1/1)`.
+- **Vì sao:** Trên màn 1080x1830, các cửa ở Trang chủ bị kéo thành dải cao và hẹp, lời bài hát chỉ còn một cột nhỏ. 24/12/2026, chủ nhà: "ở màn dọc trông cái này hơi khó chịu": cảnh nền chừa 31% màn hình trống nên hình bị ép dẹt, tên khung mỗi nơi một cỡ, chỗ dính chỗ hở.
+- **Đo / ngưỡng:** Trang chủ ở 1080x1830, 1200x1920, 1440x2560: đủ bốn khung trong một màn hình, không khung nào cao quá 1,4 lần bề ngang, không chữ nào bị cắt; khung đầu bắt đầu trong 26% bề ngang tính từ mép trên (cảnh nền không chừa khoảng trống), không hình nào thấp hơn 0,42 lần bề ngang của nó, bốn tên khung cùng một cỡ, không đè lên cửa và không cách cửa quá 40 px; đo ở mọi giao diện, cả bộ sưu tập; màn hình đang phát chừa ít nhất 480 px cho lời (fail). Trong CSS: `(min-width: 900px) and (max-aspect-ratio: 1/1)`.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 

@@ -36,7 +36,7 @@
   :root[data-theme="g-fossil"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
   :root[data-theme="g-fossil"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-fossil"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-fossil"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-fossil"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: paper */
 :root[data-theme="g-fossil"][data-theme] .home-tile { background: linear-gradient(150deg, rgba(255, 255, 255, .7), transparent 50%), var(--plate); box-shadow: 0 0 0 1px var(--c-line), 5px 6px 0 -2px #e9e8e0, 5px 6px 0 -1px var(--c-line-2), 0 18px 24px -14px rgba(0, 0, 0, .5); }
 :root[data-theme="g-fossil"][data-theme] .home-tile::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -9px; inset-inline-end: auto; bottom: auto; width: 74px; height: 19px; margin-left: -37px; border: 0; border-image: none; background: rgba(111,106,78,0.5); transform: rotate(-2.5deg); pointer-events: none; }

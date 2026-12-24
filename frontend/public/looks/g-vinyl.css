@@ -36,7 +36,7 @@
   :root[data-theme="g-vinyl"][data-theme] .home-top { flex: 0 1 31vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
   :root[data-theme="g-vinyl"][data-theme] .hub { flex: 1 1 530px; min-height: 530px; }
 }
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-vinyl"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-vinyl"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-vinyl"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: slab */
 :root[data-theme="g-vinyl"][data-theme] { --fine: inset 0 0 0 2px var(--c-ink); --frame-in: 0px; --paper-top: 12px; }
 :root[data-theme="g-vinyl"][data-theme] .home-tile { padding: 0 12px 10px; border: 3px solid var(--c-ink); box-shadow: 6px 6px 0 #161616; }

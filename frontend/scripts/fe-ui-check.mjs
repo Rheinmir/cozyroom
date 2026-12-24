@@ -155,6 +155,19 @@ const BASE = `http://127.0.0.1:${server.address().port}`
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'], handleSIGTERM: false, handleSIGINT: false })   // the moving photos (FE-A16) need WebGL.catch(e => die(e.message))
 
 // ── Page helpers ──
+/** In the page: what makes Trang chủ look wrong on an upright screen. Names in a title bar stand above the doors, there only the few words under them count. */
+const UPRIGHT = () => { window.UPRIGHT = () => {
+  const bad = [], box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect() }, tiles = [...document.querySelectorAll('.home-tile')]
+  const top = tiles[0].getBoundingClientRect().top; if (top > innerWidth * .26) bad.push(`${Math.round(top)} px empty above the first corner`)
+  const sizes = [...new Set(tiles.map(d => getComputedStyle(d.querySelector('.hub-name')).fontSize))]; if (sizes.length > 1) bad.push(`names in ${sizes.join(', ')}`)
+  for (const d of tiles) {
+    const q = d.getBoundingClientRect(), n = box(d.querySelector('.hub-name')), low = Math.max(...[...d.querySelectorAll('.door-name b')].map(e => box(e).bottom))
+    const gap = Math.round(Math.min(n.top > q.top + q.height / 2 ? n.top : Infinity, box(d.querySelector('.hub-line')).top) - low)
+    if (gap < -1 || gap > 40) bad.push(`"${n.width ? d.querySelector('.hub-name').textContent : d.className}" stands ${gap} px under its doors`)
+    for (const e of d.querySelectorAll('.door:not(.door-music, .door-news) .door-art')) { const r = e.getBoundingClientRect(); if (r.height < r.width * .42) bad.push(`"${e.parentElement.dataset.door}" is squashed, ${Math.round(r.width)}x${Math.round(r.height)}`) }
+  }
+  return bad
+} }
 const PHONE = { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true }, DESKTOP = { viewport: { width: 1440, height: 900 } }
 // At most 8 pages at a time, so a slow machine does not change the result
 let free = 8
@@ -176,6 +189,7 @@ const openNow = async (route, { device = PHONE, theme = 'tron', bug = {}, player
   const ls = { 'cozyroom-theme': theme, ...store }
   if (player) ls['hs-player'] = JSON.stringify({ track: TRACKS[0], queue: TRACKS.slice(0, 5), queueIdx: 0, progress: 0, repeat: 'off', shuffleMode: 'off', quality: 'auto' })
   await ctx.addInitScript(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v) }, ls)
+  await ctx.addInitScript(UPRIGHT)
   if (route.startsWith('/notes/forms')) await ctx.addInitScript(() => sessionStorage.setItem('cozyroom_owner_password', 'x'))
   if (bug.js) await ctx.addInitScript(bug.js)
   const p = await ctx.newPage()
@@ -1046,7 +1060,7 @@ const CHECKS = {
       return [...(Math.abs(dx) > 2 || Math.abs(dy) > 2 ? [`${at}: the dialog is ${dx} px right and ${dy} px below the middle`] : []), ...(cut ? [`${at}: the dialog is cut off`] : [])]
     }))))).flat(),
   },
-  'FE-A21 an upright monitor is not a narrow laptop: no door taller than 1.4 of its width, nothing cut off, Now Playing keeps room for the lyrics': {
+  'FE-A21 an upright monitor is not a narrow laptop: no door taller than 1.4 of its width, nothing cut off, no picture squashed, the four names one size and under their doors, Now Playing keeps room for the lyrics': {
     bug: { css: '@media(min-width:900px){.hub{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:1fr!important}.home-tile{grid-area:auto!important}}' },
     run: async bug => (await Promise.all([...LOOKS.map(t => [t, 1080, 1830]), ['tron', 1200, 1920], ['noir', 1440, 2560]].map(([theme, width, height]) => withPage('/', { device: { viewport: { width, height } }, theme, bug, wait: '.home-tile' }, async p => (await p.evaluate(() => { for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish() }), p.evaluate(at => {
       const doors = [...document.querySelectorAll('.home-tile')], bad = doors.length === 4 ? [] : [`${at}: ${doors.length} doors`]
@@ -1056,7 +1070,7 @@ const CHECKS = {
         if (r.bottom > innerHeight + 1) bad.push(`${at}: the "${n}" door ends below the screen`)
         for (const e of d.querySelectorAll('.hub-name, .hub-line')) if (e.scrollWidth > e.clientWidth + 1) bad.push(`${at}: "${e.textContent}" is cut off`)
       }
-      return bad
+      return bad.concat(UPRIGHT().map(x => `${at}: ${x}`))
     }, `${theme} ${width}x${height}`)))))).flat().concat(await withPage('/music/tracks', { device: { viewport: { width: 1080, height: 1830 } }, player: true, bug }, async p => {
       await p.locator('.pbar-open').click(); await p.waitForSelector('.npo-panel')
       const w = await p.locator('.npo-panel').evaluate(e => Math.round(e.getBoundingClientRect().width))
@@ -1194,6 +1208,7 @@ const CHECKS = {
           }
           const low = [...document.querySelectorAll('.home-tile')].filter(e => { const q = e.getBoundingClientRect(); return !q.width || q.bottom > innerHeight + 1 || q.right > innerWidth + 1 || q.left < -1 }).length
           if (low) out.push(at + `${low} doors run off the screen`)
+          if (innerWidth === 1080) out.push(...UPRIGHT().map(x => at + x))
         }
         return out
       }, looks)))))).flat()
