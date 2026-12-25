@@ -36,3 +36,6 @@ Khoá `modernism`, tổng cộng 119 giao diện. Nơi phải khai một giao di
 ### Thêm ngày 25/12/2026: thẻ của chủ nhà
 - Dưới các thẻ của mỗi góc có nút "Thêm mới"; góc nào đã có thẻ tự thêm thì có thêm nút "Sửa thẻ".
 - `frontend/src/links/`: `links.ts` (dữ liệu), `LinkTile.tsx` (thẻ), `LinkEditor.tsx` (khung nhập), `picture.ts` (làm nhỏ ảnh, chọn màu nền). Dịch vụ: `forms/links.go`. Luật FE-A29.
+
+## 25/12/2026: mỗi giao diện một căn nhà
+Bốn bức chung được thay bằng 120 bức riêng, vẽ bằng `frontend/scripts/room-art/rooms.sh` từ bảng `rooms.mjs`. Luật và phép kiểm: FE-A30.

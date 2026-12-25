@@ -403,6 +403,12 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `fe-ui-check.mjs`, `forms/links_test.go`.
 - **Baseline:** 0 lỗi. Đạt.
 
+### FE-A30 — Căn nhà ở Trang chủ theo giao diện đang mặc
+- **Vì sao:** Chủ nhà, 25/12/2026: "sao có mỗi theme gouache là nhà nhìn theo theme luôn thế, mấy cái khác thì chả thấy khác gì". Trước đó chỉ có bốn bức (ngày, đêm, sa mạc, Gouache) chia cho 120 giao diện.
+- **Đo / ngưỡng:** Giao diện nào cũng có một bức riêng ở `public/looks/room/<key>.webp`, không hai bức nào giống nhau; đổi giao diện là đổi nhà ngay. Đồ đạc và đường viền đứng yên một chỗ ở mọi bức vì bảng tên góc nằm theo đó; khác nhau ở tường, sàn, vải, đèn, giờ trong ngày, cảnh ngoài cửa sổ và nét vẽ. Chỉ tải bức đang mặc (fail). Thêm giao diện: một dòng trong `scripts/room-art/rooms.mjs`, chạy `scripts/room-art/rooms.sh <key>`.
+- **Kiểm:** [máy] `fe-static.mjs`, `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
 ## 4b. Biểu mẫu (B)
 
 ### FE-B01 — Ba kiểu soạn là ba cách nhìn cùng một biểu mẫu
@@ -624,6 +630,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A27 | giao diện, tiếng nền trong ngày | máy (static, ui-check) | đạt |
 | FE-A28 | mở app không tự phát nhạc | máy (ui-check) | đạt |
 | FE-A29 | thẻ chủ nhà tự thêm | máy (ui-check, go test) | đạt |
+| FE-A30 | nhà theo giao diện | máy (static, ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

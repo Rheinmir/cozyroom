@@ -168,6 +168,7 @@ const CARDS = () => {
     SETTLE()
     const bad = [], pic = document.querySelector('.room-pic img'), q = box(pic), signs = all('.room-sign'), wide = Math.min(innerWidth, innerHeight), end = Math.min(innerHeight, ...all('.pbar, .mini').map(e => box(e).top).filter(Boolean))
     if (!pic.naturalWidth) bad.push('the picture of the room did not load')
+    const own = `/looks/room/${document.documentElement.dataset.theme ?? 'tron'}.webp`; if (!pic.currentSrc.endsWith(own)) bad.push(`the room is ${pic.currentSrc.split('/').pop()}, not the one of this look`)
     if (q.width < wide * .62) bad.push(`the room is small, ${Math.round(q.width)} px on a screen of ${wide}`)
     if (signs.length !== 4) bad.push(`${signs.length} signs, expected 4`)
     signs.forEach((e, i) => {
@@ -1377,6 +1378,30 @@ const CHECKS = {
       }, looks)), 6)).flat()
     },
   },
+  // 25/12/2026: "sao có mỗi theme gouache là nhà nhìn theo theme luôn, mấy cái khác thì chả thấy khác gì"
+  'FE-A30 the room follows the look: choosing another look changes the picture, and no two looks share a room': {
+    bug: { js: "const open = HTMLImageElement.prototype.setAttribute, S = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), one = v => String(v).replace(/looks\\/room\\/[\\w-]+/, 'looks/room/noir'); HTMLImageElement.prototype.setAttribute = function (k, v) { return open.call(this, k, k === 'src' ? one(v) : v) }; Object.defineProperty(HTMLImageElement.prototype, 'src', { get: S.get, set(v) { S.set.call(this, one(v)) } })" },
+    run: async bug => (await Promise.all([
+      ...[PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.room-spot' }, async p => {
+        const bad = [], src = () => p.locator('.room-pic img').evaluate(e => e.currentSrc.split('/').pop())
+        await p.locator('.home-custom:not(.home-mute)').click(); await p.locator('.set-themes button').first().waitFor()
+        for (const i of [1, 2]) { await p.locator('.set-themes button').nth(i).click(); await p.waitForTimeout(700); const [look, now] = [await p.evaluate(() => document.documentElement.dataset.theme ?? 'tron'), await src()]; if (now !== look + '.webp') bad.push(`${devName(device)}: ${look} is worn, the room is ${now}`) }
+        return bad
+      })),
+      withPage('/', { bug, wait: '.room-spot' }, p => p.evaluate(async looks => {
+        const seen = []; for (let at = 0; at < looks.length; at += 8) seen.push(...await Promise.all(looks.slice(at, at + 8).map(async k => {   // a few at a time: each is 1280 px square once unpacked
+          const i = new Image(); i.src = `/looks/room/${k}.webp`; try { await i.decode() } catch { return { k } }
+          const c = document.createElement('canvas'); c.width = c.height = 24; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 24, 24); return { k, w: i.naturalWidth, h: i.naturalHeight, d: x.getImageData(0, 0, 24, 24).data }
+        })))
+        const bad = seen.filter(s => !s.d).map(s => `${s.k}: its room does not load`), ok = seen.filter(s => s.d)
+        for (const s of ok) if (s.w !== s.h || s.w < 1200) bad.push(`${s.k}: its room is ${s.w}x${s.h}, wanted a square of 1200 or more`)
+        // the outline is the same for all: the signs stand on it
+        for (const s of ok) { let n = 0; for (let j = 3; j < s.d.length; j += 4) if ((s.d[j] > 128) !== (ok[0].d[j] > 128)) n++; if (n > 12) bad.push(`${s.k}: its room stands elsewhere than the others`) }
+        for (let a = 0; a < ok.length; a++) for (let b = a + 1; b < ok.length; b++) { let t = 0, n = 0; for (let j = 0; j < ok[a].d.length; j += 4) if (ok[a].d[j + 3] > 200) { n++; for (let q = 0; q < 3; q++) t += Math.abs(ok[a].d[j + q] - ok[b].d[j + q]) } if (t / n / 3 < 4) bad.push(`${ok[a].k} and ${ok[b].k} have the same room`) }
+        return bad
+      }, [...LOOKS, ...GALLERY])),
+    ])).flat(),
+  },
   // 24/12/2026: in Windows Aero the round "Chat" stood in a square of its own cut-off light
   'FE-S07 the light around a button is not cut off by the row or column it stands in, in every look': {
     bug: { css: '.room-tabs{margin:0!important;padding:0!important}' },
@@ -1573,7 +1598,7 @@ const KEEP = process.env.FE_UI_KEEP || path.join(os.homedir(), '.cache/cozyroom-
 const hash = crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).update(chromium.executablePath())
 for (const f of fs.readdirSync(DIST, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => path.join(f.parentPath, f.name)).sort()) hash.update('\0' + path.relative(DIST, f) + '\0').update(fs.readFileSync(f))
 fs.mkdirSync(KEEP, { recursive: true })
-for (const f of fs.readdirSync(KEEP)) if (/^[0-9a-f]{16}-(run|self)\.jsonl$/.test(f) && Date.now() - fs.statSync(path.join(KEEP, f)).mtimeMs > 864e5) fs.rmSync(path.join(KEEP, f))
+for (const f of fs.readdirSync(KEEP)) if (/^[0-9a-f]{16}-(run|self)\.jsonl$/.test(f) && Date.now() - (fs.statSync(path.join(KEEP, f), { throwIfNoEntry: false })?.mtimeMs ?? Infinity) > 864e5) fs.rmSync(path.join(KEEP, f), { force: true })   // a run beside this one may have cleaned it away already
 const saved = path.join(KEEP, `${hash.digest('hex').slice(0, 16)}-${SELF ? 'self' : 'run'}.jsonl`)
 const kept = new Map()
 if (!process.argv.includes('--fresh') && fs.existsSync(saved)) for (const l of fs.readFileSync(saved, 'utf8').split('\n')) try { const [name, line, at] = JSON.parse(l); if (Date.now() - at < 864e5) kept.set(name, line) } catch { /* a line cut in half by the stop: that check runs again */ }

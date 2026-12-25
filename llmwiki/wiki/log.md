@@ -1954,8 +1954,16 @@
 - Khung mở chồng lên khung: Esc và phím Tab chỉ còn tác dụng ở khung trên cùng (`ui/Sheet.tsx`), trước đó Esc đóng cả hai.
 - Canh: FE-A29 (mới) đi hết một vòng thêm, sửa, bỏ ở ba cỡ màn hình và đo thẻ ở 40 giao diện; `forms/links_test.go`.
 
-## [2026-12-25] frontend | "Theo Nhật Báo" còn một nút một dòng
+## 2026-12-25 — implement + deploy — Nút "Theo Nhật Báo" còn một dòng
 
 - Chủ nhà: "chỗ chứa theme theo nhật báo chiếm nhiều quá, nút 1 dòng thôi, bỏ phần nội dung đi theo nguyên tắc less is more".
 - Trong Tùy chỉnh, nút nằm cùng hàng với "Tất cả 120"; bỏ ảnh, chủ đề, lời kể. Trên trang báo cũng chỉ còn nút.
 - Canh: FE-A27 đo chiều cao nút, chung hàng, chữ không bị cắt, bảng không chứa lời kể.
+
+## 2026-12-25 — implement + deploy — Mỗi giao diện một căn nhà riêng
+
+- Chủ nhà: "sao có mỗi theme gouache là nhà nhìn theo theme luôn thế, mấy cái khác thì chả thấy khác gì". Trước đó 120 giao diện chia nhau bốn bức.
+- `frontend/scripts/room-art/rooms.mjs` ghi mỗi giao diện một dòng: màu tường, sàn, vải; hoa văn tường và sàn; ngày hay đêm; đèn, lồng đèn hay cờ dưới trần; cảnh ngoài cửa sổ (phố, biển, núi, tuyết, sa mạc, không gian…); nét vẽ. `room.cpp` dựng cảnh, `tone.cpp` tô, `rooms.sh` vẽ hết (khoảng 40 phút) hoặc từng cái.
+- Đồ đạc đứng yên một chỗ nên bảng tên góc và vùng bấm (`SPOTS`) không đổi.
+- Ảnh ở `public/looks/room/`, khoảng 110 KB mỗi bức, chỉ tải bức đang mặc; máy không còn tải sẵn bức ngày và đêm.
+- Canh: FE-A30 (mới) xem cả 120 bức: tải được, cùng đường viền, không trùng nhau; đổi giao diện là đổi nhà.

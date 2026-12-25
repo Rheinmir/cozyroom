@@ -148,6 +148,7 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
   for (const k of keys) if (!has(`public/looks/${k}.css`)) bad(`public/looks/${k}.css is missing: run scripts/gallery/build.mjs`)
     else for (const [, u] of read(at(`public/looks/${k}.css`)).matchAll(/url\("?(\/[^")]+)/g)) if (!has('public' + u)) bad(`${k}.css asks for ${u}, which is not in public/`)
   for (const k of [...old, ...keys]) if (!has(`public/looks/t/${k}.webp`)) bad(`no photograph of ${k}: run scripts/gallery/thumbs.mjs`)
+  for (const k of [...old, ...keys]) if (!has(`public/looks/room/${k}.webp`)) fails.push(`FE-A30 ${k} has no room of its own: a line in scripts/room-art/rooms.mjs, then scripts/room-art/rooms.sh ${k}`)
   if (!/Permission is hereby granted/.test(has('public/looks/LICENSE-fragma-ui.txt') ? read(at('public/looks/LICENSE-fragma-ui.txt')) : '')) bad('public/looks/LICENSE-fragma-ui.txt must stay beside the scenes (MIT)')
 }
 

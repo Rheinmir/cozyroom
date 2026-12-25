@@ -27,7 +27,7 @@ C="$(docker create "$TAG")"; docker cp "$C:/usr/share/nginx/html" "$TMP/dist" > 
 W="$(docker run -d "$TAG")"; trap 'rm -rf "$TMP"; docker rm -f "$W" > /dev/null 2>&1' EXIT
 code() { docker exec "$W" sh -c "wget -S -T 5 -O /dev/null 'http://127.0.0.1$1' 2>&1 | awk '/HTTP\//{print \$2; exit}'"; }
 for _ in 1 2 3 4 5 6 7 8 9 10; do [ "$(code /)" = 200 ] && break; sleep 1; done
-for want in 200:/ 200:/explore/arxiv 200:/bao/index.json 200:/looks/g-halong.css 200:/looks/t/tron.webp 404:/looks/none.css 404:/feeds/arxiv/other/0 404:/feeds/arxiv/all/10 404:/feeds/http://example.org 200:/f/any; do
+for want in 200:/ 200:/explore/arxiv 200:/bao/index.json 200:/looks/g-halong.css 200:/looks/t/tron.webp 200:/looks/room/tron.webp 404:/looks/none.css 404:/feeds/arxiv/other/0 404:/feeds/arxiv/all/10 404:/feeds/http://example.org 200:/f/any; do
   got="$(code "${want#*:}")"; [ "$got" = "${want%%:*}" ] || { echo "GATE: nginx.conf answers '${got:-nothing}' for ${want#*:}, expected ${want%%:*}"; docker logs "$W" 2>&1 | tail -3; exit 1; }
 done
 # forms are a service of their own: the address must lead there (200, or 502/504 where this machine cannot reach it), never to the music backend or to a page
