@@ -67,6 +67,7 @@
 :root[data-theme="gnome"] .home-tile { padding: 0 2px; background: none; overflow: visible; text-align: center; }
 :root[data-theme="gnome"] .home-tile::before { content: none; }
 :root[data-theme="gnome"] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + var(--ic) * .74); border-radius: 14px; background: var(--c-surface-1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 12px 26px -10px rgba(0, 0, 0, .8); }
+@media (max-width: 899px) { :root[data-theme="gnome"] .home-tile { --hub-text: calc(var(--name) * 1.3 + 9px); } }   /* the symbol already keeps the name off the picture */
 :root[data-theme="gnome"] .hub-crest { display: block; z-index: 2; top: auto; left: 50%; bottom: calc(var(--hub-text) - var(--ic) * .28); width: var(--ic); aspect-ratio: 1; transform: translateX(-50%); background: url(./worlds/o-icons.svg) var(--at) 0 / 800% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
 :root[data-theme="gnome"] .hub-music { --at: 0%; } :root[data-theme="gnome"] .hub-films { --at: 28.571%; } :root[data-theme="gnome"] .hub-books { --at: 42.857%; } :root[data-theme="gnome"] .hub-comics { --at: 57.143%; } :root[data-theme="gnome"] .hub-notes { --at: 71.429%; } :root[data-theme="gnome"] .hub-ai { --at: 85.714%; } :root[data-theme="gnome"] .hub-system { --at: 100%; }
 :root[data-theme="gnome"] .hub-paper .hub-crest { display: none; }

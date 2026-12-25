@@ -1,0 +1,45 @@
+/* Psychedelic: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours (scripts/gallery/styles-art.py). */
+:root[data-theme="g-psychedelic"][data-theme] {
+  --font-sans: var(--font-system); --font-title: "Playfair Display", var(--font-serif); --title-scale: 1; --title-track: 0;
+  --r-xs: 6px; --r-s: 9px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px; --door-r: 30px;
+  --c-bg: #3b1160; --c-surface-1: #491b66; --c-surface-2: #57256d; --c-surface-3: #652e74;
+  --c-ink: #fffcf4; --c-ink-2: #cabccc; --c-ink-3: #c2b3c6;
+  --c-line: rgba(255,252,244,0.15); --c-line-2: rgba(255,252,244,0.3); --c-line-3: rgba(255,252,244,0.52);
+  --c-accent: #ffc94a; --c-on-accent: #1e0930; --c-danger: #ffa39f; --c-on-danger: #2a0506;
+  --c-scrim: rgba(24,7,38,0.74); --c-glass: rgba(59,17,96,0.95); --c-tile-ring: rgba(255,252,244,0.24); --c-gloss: rgba(255, 255, 255, 0.06);
+  --c-skel: #57256d; --c-skel-2: #652e74;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5); --sh-2: 0 2px 6px rgba(0, 0, 0, .4), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(59,17,96,0.08), rgba(59,17,96,0.2)); --cc-sh: rgba(0, 0, 0, .55);
+  --hub-screen: #ba2a62; --hub-screen-2: #ffc94a; --hub-shelf: #a22555;
+  --plate: #491b66; color-scheme: dark;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-psychedelic"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-psychedelic"][data-theme] .home-tile::after, :root[data-theme="g-psychedelic"][data-theme] .home-tile::before, :root[data-theme="g-psychedelic"][data-theme] .home::before { content: none; }
+:root[data-theme="g-psychedelic"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-psychedelic"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-psychedelic"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-psychedelic"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-psychedelic"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-psychedelic"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-psychedelic"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-psychedelic"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-psychedelic"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-psychedelic"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-psychedelic"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-psychedelic"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-psychedelic"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-psychedelic"][data-theme] .app-shell::before { background: linear-gradient(rgba(59,17,96,0.84), rgba(59,17,96,0.87)), url(/looks/style-psychedelic.webp) center / cover no-repeat; }
+:root[data-theme="g-psychedelic"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(59,17,96,0.64) 46%, rgba(59,17,96,0)), url(/looks/style-psychedelic.webp) 50% 0 / cover no-repeat, #e8357a; }
+@media (min-width: 900px) { :root[data-theme="g-psychedelic"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(59,17,96,0.64) 46%, rgba(59,17,96,0)), url(/looks/style-psychedelic.webp) center / cover no-repeat, #e8357a; } }
+:root[data-theme="g-psychedelic"][data-theme] .home-custom { background: #57256d; }
+/* the doors: rings */
+:root[data-theme="g-psychedelic"][data-theme] { --g: 5px; --r1: #ff5a1f; --r2: #ffb52e; --r3: #e8357a; --frame-in: 9px; --paper-top: 8px; }
+:root[data-theme="g-psychedelic"][data-theme] .home-tile { box-shadow: 0 0 0 var(--g) var(--r1), 0 0 0 calc(var(--g) * 2) var(--r2), 0 0 0 calc(var(--g) * 3) var(--r3); }
+:root[data-theme="g-psychedelic"][data-theme] .home-tile:nth-child(even) { --r1: #ff7fb5; --r2: #7a2a9c; --r3: #ffb52e; }
+:root[data-theme="g-psychedelic"][data-theme] .place-doors { gap: 40px 38px; padding: 15px; }
+@media (max-width: 899px) { :root[data-theme="g-psychedelic"][data-theme] { --g: 3px; } :root[data-theme="g-psychedelic"][data-theme] .place-doors { gap: 24px; padding: 9px; } }
+:root[data-theme="g-psychedelic"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: 58% 42% 46% 54% / 46% 52% 48% 54%; }
+:root[data-theme="g-psychedelic"][data-theme] .home-tile:nth-child(even):not(.hub-paper) .hub-art { border-radius: 44% 56% 56% 44% / 54% 44% 56% 46%; }
+:root[data-theme="g-psychedelic"][data-theme] :is(.home-top h1, .place-name) { font-weight: 900; }
+:root[data-theme="g-psychedelic"][data-theme] { --bar-edge: linear-gradient(#ff5a1f 2px, #ffb52e 2px 4px, #e8357a 4px); --bar-edge-h: 6px; }
+:root[data-theme="g-psychedelic"][data-theme] .np { --paper-bg: #491b66; --paper-ink: #fffcf4; --np-ink-2: #cabccc; --np-line: rgba(255,252,244,0.32); --np-mark: #ffc94a; }

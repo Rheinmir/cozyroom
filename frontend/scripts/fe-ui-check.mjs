@@ -1526,6 +1526,16 @@ const CHECKS = {
           for (const c of await p.locator('.bloom .home-tile:not(.link-tile)').all()) { const k = await c.getAttribute('data-door'), b = await c.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 }); if (!await seen(p, k)) bad.push(`the mouse is on the card ${k}, its thing does nothing`) }
           await p.mouse.move(1430, 890); await p.locator('.bloom').waitFor({ state: 'detached' }).catch(() => {})
         }
+        // 26/12/2026, "quyển sách tĩnh xong bị dịch chuyển, đang thẳng thì bị nghiêng 30 độ khỏi tủ là đủ": a real book of the shelf and the red one on the stool. They keep their pose while pointed at, then go back
+        const s = await p.locator('[data-place="nook"]').boundingBox(), turn = (cls, v) => p.locator(`.acts ${cls}`).first().evaluate((e, v) => parseFloat(getComputedStyle(e).getPropertyValue(v)), v)
+        for (const [k, cls, v, to] of [['books', '.act-book', '--lean', 30], ['comics', '.act-lid', '--open', 178]]) {
+          await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.evaluate(() => { window.moved = []; document.addEventListener('transitionrun', e => window.moved.push(e.propertyName)) }); const c = p.locator(`.petal [data-door="${k}"]`); await c.waitFor(); await p.waitForTimeout(700); const b = await c.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 })
+          if (!await p.locator(`.acts ${cls}`).first().waitFor({ timeout: 2500 }).then(() => true, () => false)) { bad.push(`${k}: nothing moves`); continue }
+          await p.waitForTimeout(2600); const end = await turn(cls, v), moved = await p.evaluate(v => window.moved.includes(v), v)
+          if (!moved || Math.abs(end - to) > 1) bad.push(`${k}: ${moved ? 'moved' : 'jumped'} to ${end} degrees, not by degrees to ${to} and staying so`)
+          if (!await p.locator(`.acts ${cls} image`).count() && k === 'books') bad.push('the book that leans is not one of the picture')
+          await p.mouse.move(1430, 890); await p.waitForTimeout(1600); if (await act(p, k).count()) bad.push(`${k}: left, but it did not go back`)
+        }
         return bad
       })
       const used = (await Promise.all([PHONE, DESKTOP].map(device => withPage('/music/tracks', { device, bug, player: true }, async p => {

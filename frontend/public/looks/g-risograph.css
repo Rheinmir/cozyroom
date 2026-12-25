@@ -1,4 +1,4 @@
-/* Risograph: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours. */
+/* Risograph: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours (scripts/gallery/styles-art.py). */
 :root[data-theme="g-risograph"][data-theme] {
   --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: -.02em;
   --r-xs: 0px; --r-s: 0px; --r-m: 0px; --r-l: 0px; --r-xl: 0px; --r-pill: 0px; --door-r: 0px;

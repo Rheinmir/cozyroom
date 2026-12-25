@@ -986,5 +986,226 @@
 "#0c3b35",
 "#ede4cf"
 ]
+},
+"artnouveau": {
+"ground": "#ddc58c",
+"greet": [
+"#605846",
+"#fffceb",
+"#9f7b4f",
+"#fcf8e7"
+],
+"all": [
+"#4d5b49",
+"#fbf3dd"
+]
+},
+"liquidchrome": {
+"ground": "#eee9f6",
+"greet": [
+"#5a5a64",
+"#f6effc",
+"#34353e",
+"#f5f0fd"
+],
+"all": [
+"#313139",
+"#f5f0fe"
+]
+},
+"destijl": {
+"ground": "#f4f2ec",
+"greet": [
+"#0d0d0e",
+"#fffffa",
+"#0d0d0e",
+"#fffffa"
+],
+"all": [
+"#070708",
+"#fffefa"
+]
+},
+"memphis": {
+"ground": "#c3efe3",
+"greet": [
+"#ade5d8",
+"#c7f1e5",
+"#afe6d9",
+"#c6f1e5"
+],
+"all": [
+"#18142f",
+"#c7f6e8"
+]
+},
+"psychedelic": {
+"ground": "#e8357a",
+"greet": [
+"#481a79",
+"#ffda66",
+"#73239f",
+"#ffe063"
+],
+"all": [
+"#3b0f3e",
+"#ffdf66"
+]
+},
+"vaporwave": {
+"ground": "#1f0f48",
+"greet": [
+"#2a1259",
+"#54237b",
+"#2a1259",
+"#fff77b"
+],
+"all": [
+"#1f0b46",
+"#fadaa1"
+]
+},
+"steampunk": {
+"ground": "#68371a",
+"greet": [
+"#160d07",
+"#de9c60",
+"#150c07",
+"#de9c60"
+],
+"all": [
+"#1a0d0b",
+"#e1b47d"
+]
+},
+"grunge": {
+"ground": "#a5352b",
+"greet": [
+"#282622",
+"#45423c",
+"#2f2d28",
+"#45423c"
+],
+"all": [
+"#0f0e0a",
+"#beb28f"
+]
+},
+"papercut": {
+"ground": "#e07c61",
+"greet": [
+"#8e2e3d",
+"#f7c09a",
+"#bd8970",
+"#f7c09a"
+],
+"all": [
+"#723740",
+"#fdeee0"
+]
+},
+"glitch": {
+"ground": "#07070d",
+"greet": [
+"#06050c",
+"#07070e",
+"#06060d",
+"#07070e"
+],
+"all": [
+"#030105",
+"#84c8af"
+]
+},
+"antidesign": {
+"ground": "#eaff2e",
+"greet": [
+"#fe3c03",
+"#eaff2e",
+"#eaff2e",
+"#eaff2e"
+],
+"all": [
+"#050505",
+"#ffffff"
+]
+},
+"inflated": {
+"ground": "#cca9c4",
+"greet": [
+"#fddeef",
+"#fee1ef",
+"#fedfef",
+"#fee1ef"
+],
+"all": [
+"#724676",
+"#fdfefa"
+]
+},
+"isometric": {
+"ground": "#d4def8",
+"greet": [
+"#8ee0cf",
+"#f6f8ff",
+"#e0e7fa",
+"#f6f9ff"
+],
+"all": [
+"#3b3fa8",
+"#ffffff"
+]
+},
+"ukiyoe": {
+"ground": "#1a345e",
+"greet": [
+"#7c9ba9",
+"#c9c6ab",
+"#7c9ba8",
+"#afb8ac"
+],
+"all": [
+"#0e2956",
+"#f6eed6"
+]
+},
+"brutalism": {
+"ground": "#a7a59e",
+"greet": [
+"#b1afa8",
+"#d1cec6",
+"#bbb9b2",
+"#d1cec7"
+],
+"all": [
+"#201f1d",
+"#e4e1d9"
+]
+},
+"bauhaus": {
+"ground": "#f3ead6",
+"greet": [
+"#f3ead6",
+"#f3ead6",
+"#f3ead6",
+"#f3ead6"
+],
+"all": [
+"#1a1917",
+"#fdf5de"
+]
+},
+"midcentury": {
+"ground": "#f3e6cd",
+"greet": [
+"#2d6e65",
+"#fbedd6",
+"#276a62",
+"#fbeed6"
+],
+"all": [
+"#462918",
+"#fbeed6"
+]
 }
 }

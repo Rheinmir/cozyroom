@@ -2037,3 +2037,10 @@
 - Chủ nhà đặt: "thêm theme zen nữa". Nền là vườn cát cào vân với đá phủ rêu, một vòng mực vẽ một nét ôm sau căn phòng khi mở trang; hình trên thẻ là viên sỏi giữa các vòng cát; không khung.
 - Hình vẽ: `frontend/scripts/zen-art.py` (nền, vòng mực); căn phòng: `scripts/room-art/rooms.mjs` mục `zen`, cảnh ngoài cửa sổ mới `garden` trong `room.cpp`.
 - `src/styles/zen.css`, màu trong `tokens.css`; kệ "calm".
+
+## 2026-12-26 — feat — 17 giao diện theo phong cách thiết kế, sách nghiêng ra và truyện mở tại chỗ
+
+- Chủ nhà gửi danh sách 19 phong cách thiết kế; Skeuomorphism và Neomorphism đã có, 17 cái còn lại là mới (138 giao diện): Art Nouveau, Liquid Chrome, De Stijl, Memphis, Psychedelic, Vaporwave, Steampunk, Grunge, Paper Cutout, Glitch, Anti-design, 3D Inflated, Isometric, Ukiyo-e, Brutalism, Bauhaus, Mid-century. Mỗi cái có nền, kiểu thẻ và căn phòng riêng.
+- Nền: `scripts/gallery/styles-art.py` rồi `styles-shot.mjs`. Thẻ: 17 kiểu trong `doors.mjs`. Phòng: 12 mẫu tường và 2 mẫu sàn mới ở cuối danh sách trong `room-art/look.h`; phòng cũ không đổi.
+- FE-A36: sách không bay ra nữa mà một quyển có thật trên tủ nghiêng 30 độ rồi giữ nguyên; quyển đỏ trên ghế đôn mở ra tại chỗ. Mỗi phòng xếp sách một kiểu nên máy vẽ chỉ chỗ (`room-art/books.sh` → `hub/shelf.gen.ts`).
+- Tên trên thẻ ở điện thoại dính sát ảnh (hở 0 đến 2 px) ở mọi giao diện kiểu trưng bày: `HomePage.css` thêm 4 px. Thẻ không có dòng phụ trên máy tính thì bỏ khoảng trống của dòng đó.

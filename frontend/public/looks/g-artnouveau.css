@@ -1,0 +1,48 @@
+/* Art Nouveau: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours (scripts/gallery/styles-art.py). */
+:root[data-theme="g-artnouveau"][data-theme] {
+  --font-sans: var(--font-system); --font-title: Alegreya, var(--font-serif); --title-scale: 1.06; --title-track: 0;
+  --r-xs: 6px; --r-s: 9px; --r-m: 14px; --r-l: 18px; --r-xl: 23px; --r-pill: 999px; --door-r: 18px;
+  --c-bg: #f3ead2; --c-surface-1: #fbf8f0; --c-surface-2: #ebdcbe; --c-surface-3: #e5d3b1;
+  --c-ink: #252019; --c-ink-2: #484339; --c-ink-3: #5e584c;
+  --c-line: rgba(37,32,25,0.15); --c-line-2: rgba(37,32,25,0.3); --c-line-3: rgba(37,32,25,0.52);
+  --c-accent: #2f5747; --c-on-accent: #ffffff; --c-danger: #a51d1d; --c-on-danger: #ffffff;
+  --c-scrim: rgba(37,32,25,0.5); --c-glass: rgba(243,234,210,0.95); --c-tile-ring: rgba(37,32,25,0.24); --c-gloss: rgba(255, 255, 255, 0.22);
+  --c-skel: #ebdcbe; --c-skel-2: #e5d3b1;
+  --sh-1: 0 1px 2px rgba(37,32,25,0.18); --sh-2: 0 2px 6px rgba(37,32,25,0.16), 0 20px 44px -14px rgba(37,32,25,0.46);
+  --amb-wash: linear-gradient(rgba(243,234,210,0.08), rgba(243,234,210,0.2)); --cc-sh: rgba(37,32,25,0.32);
+  --hub-screen: #91662e; --hub-screen-2: #2f5747; --hub-shelf: #7f5a29;
+  --plate: #fbf8f0; color-scheme: light;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-artnouveau"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-artnouveau"][data-theme] .home-tile::after, :root[data-theme="g-artnouveau"][data-theme] .home-tile::before, :root[data-theme="g-artnouveau"][data-theme] .home::before { content: none; }
+:root[data-theme="g-artnouveau"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-artnouveau"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-artnouveau"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-artnouveau"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-artnouveau"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-artnouveau"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-artnouveau"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-artnouveau"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-artnouveau"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-artnouveau"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-artnouveau"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-artnouveau"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-artnouveau"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-artnouveau"][data-theme] .app-shell::before { background: linear-gradient(rgba(243,234,210,0.84), rgba(243,234,210,0.87)), url(/looks/style-artnouveau.webp) center / cover no-repeat; }
+:root[data-theme="g-artnouveau"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(243,234,210,0.4) 46%, rgba(243,234,210,0)), url(/looks/style-artnouveau.webp) 50% 0 / cover no-repeat, #ddc58c; }
+@media (min-width: 900px) { :root[data-theme="g-artnouveau"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(243,234,210,0.4) 46%, rgba(243,234,210,0)), url(/looks/style-artnouveau.webp) center / cover no-repeat, #ddc58c; } }
+:root[data-theme="g-artnouveau"][data-theme] .home-custom { background: #ebdcbe; }
+/* the doors: nouveau */
+:root[data-theme="g-artnouveau"][data-theme] { --gilt: #9f7133; --frame-in: 13px; --paper-top: 16px; --fine: inset 0 0 0 1.5px var(--gilt); }
+@media (max-width: 899px) { :root[data-theme="g-artnouveau"][data-theme] { --frame-in: 10px; } }
+:root[data-theme="g-artnouveau"][data-theme] .home-tile { border-radius: 40px 40px 12px 12px / 30px 30px 12px 12px; box-shadow: inset 0 0 0 2px var(--gilt), inset 0 0 0 6px var(--plate), inset 0 0 0 7px rgba(47,87,71,0.8), 0 16px 24px -16px rgba(70, 50, 20, .7); }
+:root[data-theme="g-artnouveau"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: 50% 50% 14px 14px / 38% 38% 12px 12px; box-shadow: 0 0 0 2px var(--plate), 0 0 0 4px var(--gilt); }
+:root[data-theme="g-artnouveau"][data-theme] .home-tile.hub-music .hub-art { border-radius: 50% 50% 14px 14px / 28% 28% 12px 12px; }
+:root[data-theme="g-artnouveau"][data-theme] .home-tile::after { content: ""; position: absolute; z-index: 1; border: 0; border-image: none; pointer-events: none; left: 11px; right: 11px; bottom: 11px; height: 22px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2022%2022'%3E%3Cpath%20d%3D'M1%2021C3%209%209%203%2020%201M2%2020C8%2012%2014%2014%2013%2018S6%2019%209%2015'%20fill%3D'none'%20stroke%3D'%239f7133'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%2F%3E%3C%2Fsvg%3E") 0 0 / 22px 22px no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2022%2022'%3E%3Cg%20transform%3D'matrix(-1%200%200%201%2022%200)'%3E%3Cpath%20d%3D'M1%2021C3%209%209%203%2020%201M2%2020C8%2012%2014%2014%2013%2018S6%2019%209%2015'%20fill%3D'none'%20stroke%3D'%239f7133'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 100% 0 / 22px 22px no-repeat; }
+:root[data-theme="g-artnouveau"][data-theme] { --bar-edge: linear-gradient(var(--gilt) 1px, transparent 1px 3px, var(--gilt) 3px); --bar-edge-h: 4px; }
+:root[data-theme="g-artnouveau"][data-theme] .np { --paper-bg: #fbf8f0; --paper-ink: #252019; --np-ink-2: #484339; --np-line: rgba(37,32,25,0.32); --np-mark: #2f5747; }
+:root[data-theme="g-artnouveau"][data-theme] .npo-bg::after { background: linear-gradient(rgba(255, 255, 255, .12), transparent 40%, rgba(255, 255, 255, .2)); }
+:root[data-theme="g-artnouveau"][data-theme] .npl-line.is-on .npl-o { text-shadow: none; }
+:root[data-theme="g-artnouveau"][data-theme] .rl-page { --rl-ok: #245016; --rl-caution: #5a4200; --rl-warn: #7a3304; }
+:root[data-theme="g-artnouveau"][data-theme] { --viz-1: #2064bd; --viz-2: #b0480c; --viz-3: #00715e; --viz-4: #805a00; --viz-5: #b02a64; --viz-6: #2a701b; --viz-7: #6246d6; --viz-8: #b63133;
+  --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced; --viz-heat: #2370cd; --viz-ok: #2f7d1f; }

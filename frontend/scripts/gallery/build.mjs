@@ -69,7 +69,7 @@ function css(s) {
   for (const o of p.on) for (const [n, c, m] of [['ink', p.ink, 7], ['ink-2', p.ink2, 4.5], ['ink-3', p.ink3, 4.5], ['accent', p.acc, 4.5], ['danger', p.danger, 4.5]]) need(k, n, c, o, m)
   need(k, 'on-accent', p.onAcc, p.acc, 4.5); need(k, 'on-danger', p.onDanger, p.danger, 4.5)
   if (s.plate) { need(k, 'door name', p.pInk, s.plate, 7); need(k, 'door line', p.pInk2, s.plate, 5) }
-  p.pal && s.door === 'poster' && p.pal.forEach((c, i) => need(k, 'door ' + i, p.palInk[i], c, 4.6))
+  p.pal && ['poster', 'anti', 'puffy'].includes(s.door) && p.pal.forEach((c, i) => need(k, 'door ' + i, p.palInk[i], c, 4.6))
   // pages: how much of the page colour must lie over the scene so the faintest words still read on its worst spot
   let tint = .84; const worst = t => Math.min(...sc.all.flatMap(c => [contrast(p.ink3, mix(c, p.bg, t)) / 4.6, contrast(p.acc, mix(c, p.bg, t)) / 4.6, contrast(p.ink, mix(c, p.bg, t)) / 7]))
   while (worst(tint) < 1 && tint < 1) tint += .01
@@ -85,7 +85,7 @@ function css(s) {
   const homeDesk = scene ? scene : pano
     ? `linear-gradient(${p.a(sc.ground, 0)}, ${sc.ground}) 0 calc(${(56.25 * (1 - y) - 14).toFixed(2)}vw + 1px) / 100% 14vw no-repeat, ${url} 50% ${(-56.25 * y).toFixed(2)}vw / 100% auto no-repeat, ${sc.ground}`
     : `${url} center / cover no-repeat, ${sc.ground}`
-  const out = `/* ${s.n}: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. ${drawn ? 'The scene is ours.' : 'Scene after "' + s.s + '" of Fragma UI, MIT, see LICENSE-fragma-ui.txt.'} */
+  const out = `/* ${s.n}: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. ${drawn || s.s.startsWith('style-') ? 'The scene is ours (scripts/gallery/styles-art.py).' : 'Scene after "' + s.s + '" of Fragma UI, MIT, see LICENSE-fragma-ui.txt.'} */
 S {
   --font-sans: var(--font-system); --font-title: ${FONT[s.f]}; --title-scale: ${SCALE[s.f]}; --title-track: ${s.caps ? '.02em' : s.f === 'sys' ? '-.02em' : '0'};
   --r-xs: ${Math.min(6, Math.round(s.r / 3))}px; --r-s: ${Math.min(9, Math.round(s.r / 2))}px; --r-m: ${Math.min(14, Math.round(s.r * .8))}px; --r-l: ${Math.min(20, s.r)}px; --r-xl: ${Math.min(26, Math.round(s.r * 1.3))}px; --r-pill: ${s.r > 5 ? 999 : s.r}px; --door-r: ${Math.min(30, s.r)}px;
@@ -124,6 +124,7 @@ ${plaque ? `S .home-top h1 { flex: 0 1 auto; margin-right: auto; padding: 4px 16
 S .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
 @media (max-width: 899px) { S .home-tile.hub-paper .hub-name { font-size: min(12px, 3vw); } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { S .home-tile.hub-paper .hub-name { font-size: clamp(18px, 2.3vw, 34px); } }
+` : ''}${s.lower ? `S :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-transform: lowercase; }
 ` : ''}/* the doors: ${s.door} */
 ${KINDS[s.door](p)}
 ${s.edge ? `S { --bar-edge: ${s.edge}; --bar-edge-h: 3px; }\n` : ''}${s.duo ? `/* our own drawings printed in the two inks of the look */

@@ -1,4 +1,4 @@
-/* Boarding Pass: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours. */
+/* Boarding Pass: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours (scripts/gallery/styles-art.py). */
 :root[data-theme="g-boardingpass"][data-theme] {
   --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: -.02em;
   --r-xs: 5px; --r-s: 7px; --r-m: 11px; --r-l: 14px; --r-xl: 18px; --r-pill: 999px; --door-r: 14px;

@@ -1,0 +1,50 @@
+/* Memphis: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours (scripts/gallery/styles-art.py). */
+:root[data-theme="g-memphis"][data-theme] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: -.02em;
+  --r-xs: 6px; --r-s: 9px; --r-m: 14px; --r-l: 18px; --r-xl: 23px; --r-pill: 999px; --door-r: 18px;
+  --c-bg: #e2f8f1; --c-surface-1: #f5fdfa; --c-surface-2: #e6e4e6; --c-surface-3: #e8d6de;
+  --c-ink: #271f22; --c-ink-2: #454244; --c-ink-3: #5d5d5e;
+  --c-line: rgba(39,31,34,0.15); --c-line-2: rgba(39,31,34,0.3); --c-line-3: rgba(39,31,34,0.52);
+  --c-accent: #3d2fb0; --c-on-accent: #ffffff; --c-danger: #b01f1f; --c-on-danger: #ffffff;
+  --c-scrim: rgba(39,31,34,0.5); --c-glass: rgba(226,248,241,0.95); --c-tile-ring: rgba(39,31,34,0.24); --c-gloss: rgba(255, 255, 255, 0.22);
+  --c-skel: #e6e4e6; --c-skel-2: #e8d6de;
+  --sh-1: 0 1px 2px rgba(39,31,34,0.18); --sh-2: 0 2px 6px rgba(39,31,34,0.16), 0 20px 44px -14px rgba(39,31,34,0.46);
+  --amb-wash: linear-gradient(rgba(226,248,241,0.08), rgba(226,248,241,0.2)); --cc-sh: rgba(39,31,34,0.32);
+  --hub-screen: #cc4c7b; --hub-screen-2: #3d2fb0; --hub-shelf: #b3436c;
+  --plate: #f5fdfa; color-scheme: light;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-memphis"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-memphis"][data-theme] .home-tile::after, :root[data-theme="g-memphis"][data-theme] .home-tile::before, :root[data-theme="g-memphis"][data-theme] .home::before { content: none; }
+:root[data-theme="g-memphis"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-memphis"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-memphis"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-memphis"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-memphis"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-memphis"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-memphis"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-memphis"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-memphis"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-memphis"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-memphis"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-memphis"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-memphis"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-memphis"][data-theme] .app-shell::before { background: linear-gradient(rgba(226,248,241,0.88), rgba(226,248,241,0.91)), url(/looks/style-memphis.webp) center / cover no-repeat; }
+:root[data-theme="g-memphis"][data-theme] .app-shell[data-home]::before { background: url(/looks/style-memphis.webp) 0% 0 / cover no-repeat, #c3efe3; }
+@media (min-width: 900px) { :root[data-theme="g-memphis"][data-theme] .app-shell[data-home]::before { background: url(/looks/style-memphis.webp) center / cover no-repeat, #c3efe3; } }
+:root[data-theme="g-memphis"][data-theme] .home-custom { background: #e6e4e6; }
+/* the doors: confetti */
+:root[data-theme="g-memphis"][data-theme] { --k: #1b1730; --frame-in: 0px; --paper-top: 14px; --fine: inset 0 0 0 2.5px var(--k); --zig: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2014%2014'%3E%3Cpath%20d%3D'M0%2011L7%203L14%2011'%20fill%3D'none'%20stroke%3D'%231b1730'%20stroke-width%3D'3'%2F%3E%3C%2Fsvg%3E"); }
+:root[data-theme="g-memphis"][data-theme] .home-tile { border: 3px solid var(--k); padding: 0 10px 9px; --off: #ff7fb5; box-shadow: 7px 7px 0 var(--off), 7px 7px 0 2.5px var(--k); }
+:root[data-theme="g-memphis"][data-theme] .home-tile:nth-child(4n + 2) { --off: #ffd23f; } :root[data-theme="g-memphis"][data-theme] .home-tile:nth-child(4n + 3) { --off: #6f5cff; } :root[data-theme="g-memphis"][data-theme] .home-tile:nth-child(4n) { --off: #ff8a4c; }
+:root[data-theme="g-memphis"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: 0 0 calc(var(--hub-text) + 15px); border-radius: calc(var(--door-r) - 3px) calc(var(--door-r) - 3px) 0 0; border-bottom: 3px solid var(--k); }
+:root[data-theme="g-memphis"][data-theme] .home-tile:not(.hub-paper)::after { content: ""; position: absolute; z-index: 1; border: 0; border-image: none; pointer-events: none; left: 0; right: 0; bottom: calc(var(--hub-text) + 1px); height: 14px; background: var(--zig) 0 0 / 14px 14px repeat-x, linear-gradient(var(--off), var(--off)); }
+:root[data-theme="g-memphis"][data-theme] .place-doors { gap: 18px; padding: 2px 11px 11px 2px; }
+@media (max-width: 899px) { :root[data-theme="g-memphis"][data-theme] .place-doors { gap: 15px; } :root[data-theme="g-memphis"][data-theme] .home-tile { box-shadow: 5px 5px 0 var(--off), 5px 5px 0 2px var(--k); } }
+:root[data-theme="g-memphis"][data-theme] :is(.ui-btn, .home-custom) { box-shadow: 3px 3px 0 #ffd23f, inset 0 0 0 2.5px var(--k); }
+:root[data-theme="g-memphis"][data-theme] { --bar-edge: var(--zig) 0 0 / 14px 12px repeat-x, linear-gradient(90deg, #ff7fb5 0% 25%, #ffd23f 25% 50%, #6f5cff 50% 75%, #ff8a4c 75% 100%); --bar-edge-h: 12px; }
+:root[data-theme="g-memphis"][data-theme] .np { --paper-bg: #f5fdfa; --paper-ink: #271f22; --np-ink-2: #454244; --np-line: rgba(39,31,34,0.32); --np-mark: #3d2fb0; }
+:root[data-theme="g-memphis"][data-theme] .npo-bg::after { background: linear-gradient(rgba(255, 255, 255, .12), transparent 40%, rgba(255, 255, 255, .2)); }
+:root[data-theme="g-memphis"][data-theme] .npl-line.is-on .npl-o { text-shadow: none; }
+:root[data-theme="g-memphis"][data-theme] .rl-page { --rl-ok: #245016; --rl-caution: #5a4200; --rl-warn: #7a3304; }
+:root[data-theme="g-memphis"][data-theme] { --viz-1: #2064bd; --viz-2: #b0480c; --viz-3: #00715e; --viz-4: #805a00; --viz-5: #b02a64; --viz-6: #2a701b; --viz-7: #6246d6; --viz-8: #b63133;
+  --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced; --viz-heat: #2370cd; --viz-ok: #2f7d1f; }

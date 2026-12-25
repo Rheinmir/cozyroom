@@ -1,0 +1,47 @@
+/* Liquid Chrome: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours (scripts/gallery/styles-art.py). */
+:root[data-theme="g-liquidchrome"][data-theme] {
+  --font-sans: var(--font-system); --font-title: var(--font-system); --title-scale: 1; --title-track: -.02em;
+  --r-xs: 6px; --r-s: 9px; --r-m: 14px; --r-l: 20px; --r-xl: 26px; --r-pill: 999px; --door-r: 26px;
+  --c-bg: #e6e8f0; --c-surface-1: #f7f7fa; --c-surface-2: #dadde7; --c-surface-3: #d2d6e1;
+  --c-ink: #1f2023; --c-ink-2: #414246; --c-ink-3: #595a5e;
+  --c-line: rgba(31,32,35,0.15); --c-line-2: rgba(31,32,35,0.3); --c-line-3: rgba(31,32,35,0.52);
+  --c-accent: #23283a; --c-on-accent: #ffffff; --c-danger: #ab1e1e; --c-on-danger: #ffffff;
+  --c-scrim: rgba(31,32,35,0.5); --c-glass: rgba(230,232,240,0.95); --c-tile-ring: rgba(31,32,35,0.24); --c-gloss: rgba(255, 255, 255, 0.22);
+  --c-skel: #dadde7; --c-skel-2: #d2d6e1;
+  --sh-1: 0 1px 2px rgba(31,32,35,0.18); --sh-2: 0 2px 6px rgba(31,32,35,0.16), 0 20px 44px -14px rgba(31,32,35,0.46);
+  --amb-wash: linear-gradient(rgba(230,232,240,0.08), rgba(230,232,240,0.2)); --cc-sh: rgba(31,32,35,0.32);
+  --hub-screen: #71788a; --hub-screen-2: #23283a; --hub-shelf: #636979;
+  --plate: #f7f7fa; color-scheme: light;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-liquidchrome"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-liquidchrome"][data-theme] .home-tile::after, :root[data-theme="g-liquidchrome"][data-theme] .home-tile::before, :root[data-theme="g-liquidchrome"][data-theme] .home::before { content: none; }
+:root[data-theme="g-liquidchrome"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-liquidchrome"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-liquidchrome"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-liquidchrome"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-liquidchrome"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-liquidchrome"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-liquidchrome"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-liquidchrome"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-liquidchrome"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-liquidchrome"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-liquidchrome"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-liquidchrome"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-liquidchrome"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-liquidchrome"][data-theme] .app-shell::before { background: linear-gradient(rgba(230,232,240,0.89), rgba(230,232,240,0.92)), url(/looks/style-liquidchrome.webp) center / cover no-repeat; }
+:root[data-theme="g-liquidchrome"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(230,232,240,0.52) 46%, rgba(230,232,240,0)), url(/looks/style-liquidchrome.webp) 50% 0 / cover no-repeat, #eee9f6; }
+@media (min-width: 900px) { :root[data-theme="g-liquidchrome"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(230,232,240,0.52) 46%, rgba(230,232,240,0)), url(/looks/style-liquidchrome.webp) center / cover no-repeat, #eee9f6; } }
+:root[data-theme="g-liquidchrome"][data-theme] .home-custom { background: #dadde7; }
+/* the doors: mercury */
+:root[data-theme="g-liquidchrome"][data-theme] { --run: conic-gradient(from 200deg at 38% 30%, #ffffff, #aeb6c6 8%, #2c3140 13%, #f6f8fd 17%, #c3cad8 30%, #ffffff 38%, #6b7386 47%, #1f2430 50%, #ffffff 54%, #b9c1d0 70%, #4a5162 78%, #f2f4fa 82%, #ffffff); --frame-in: 7px; --paper-top: 6px; }
+:root[data-theme="g-liquidchrome"][data-theme] .home-tile { border: 6px solid transparent; background: linear-gradient(160deg, #ffffff, #f7f7fa 45%) padding-box, var(--run) border-box; box-shadow: 0 0 0 1px rgba(35, 40, 58, .28), 0 18px 26px -14px rgba(35, 40, 58, .7); }
+@media (max-width: 899px) { :root[data-theme="g-liquidchrome"][data-theme] .home-tile { border-width: 4px; } }
+:root[data-theme="g-liquidchrome"][data-theme] .home-tile:not(.hub-paper) .hub-art { box-shadow: 0 0 0 1px rgba(35, 40, 58, .35), 0 1px 0 1px #ffffff; }
+:root[data-theme="g-liquidchrome"][data-theme] :is(.ui-btn, .home-custom) { box-shadow: inset 0 1.5px 0 #ffffff, inset 0 -6px 8px -6px rgba(35, 40, 58, .5), 0 0 0 1px rgba(35, 40, 58, .3); }
+:root[data-theme="g-liquidchrome"][data-theme] { --bar-edge: linear-gradient(90deg, #ffffff, #8790a4 12%, #232838 18%, #f4f6fc 24%, #b4bccb 50%, #ffffff 62%, #2c3140 70%, #dfe4ee 78%, #8790a4); --bar-edge-h: 4px; }
+:root[data-theme="g-liquidchrome"][data-theme] .np { --paper-bg: #f7f7fa; --paper-ink: #1f2023; --np-ink-2: #414246; --np-line: rgba(31,32,35,0.32); --np-mark: #23283a; }
+:root[data-theme="g-liquidchrome"][data-theme] .npo-bg::after { background: linear-gradient(rgba(255, 255, 255, .12), transparent 40%, rgba(255, 255, 255, .2)); }
+:root[data-theme="g-liquidchrome"][data-theme] .npl-line.is-on .npl-o { text-shadow: none; }
+:root[data-theme="g-liquidchrome"][data-theme] .rl-page { --rl-ok: #245016; --rl-caution: #5a4200; --rl-warn: #7a3304; }
+:root[data-theme="g-liquidchrome"][data-theme] { --viz-1: #2064bd; --viz-2: #b0480c; --viz-3: #00715e; --viz-4: #805a00; --viz-5: #b02a64; --viz-6: #2a701b; --viz-7: #6246d6; --viz-8: #b63133;
+  --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced; --viz-heat: #2370cd; --viz-ok: #2f7d1f; }

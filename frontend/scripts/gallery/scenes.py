@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pictures of the scenes (2400x1350 PNG, taken from Fragma UI, MIT) -> public/looks/<slug>.webp + scenes.json with what build.mjs must know:
 the colour at the foot of the picture, and the darkest and lightest colours behind the greeting and anywhere.
-  python3 scenes.py DIR_WITH_PNG       (only needed when a scene is added or taken again)"""
+  python3 scenes.py DIR_WITH_PNG       (only needed when a scene is added or taken again; pictures that are not in DIR stay as they are)"""
 import json, os, re, sys
 from multiprocessing import Pool
 from PIL import Image
@@ -18,7 +18,7 @@ def ends(im):
     return [mean(px[int(n * a):int(n * b) + 1]) for a, b in ((.005, .02), (.98, .995))]
 def one(row):
     key, line = row; s = field(line, 's')
-    if s.startswith('css:'): return
+    if s.startswith('css:') or not os.path.exists(os.path.join(sys.argv[1], s + '.png')): return
     big = Image.open(os.path.join(sys.argv[1], s + '.png')).convert('RGB'); a = big.resize((400, 225), Image.LANCZOS)
     y, x = field(line, 'y'), field(line, 'x', .5)
     f = os.path.join(OUT, s + '.webp')
@@ -29,5 +29,6 @@ def one(row):
     foot = sorted(a.crop((0, 221, 400, 225)).getdata(), key=sum)
     return key, os.path.getsize(f) // 1024, {'ground': hexs(foot[len(foot) // 2]), 'greet': [*ends(a.crop((0, top, 150, top + 27))), *ends(a.crop((left, 0, left + int(phone * .8), 18)))], 'all': ends(a)}
 with Pool(6) as p: got = [r for r in p.map(one, rows) if r]
-json.dump({k: v for k, _, v in got}, open(os.path.join(HERE, 'scenes.json'), 'w'), indent=0)
+was = json.load(open(os.path.join(HERE, 'scenes.json'))); new = {**was, **{k: v for k, _, v in got}}
+json.dump({k: new[k] for k, _ in rows if k in new}, open(os.path.join(HERE, 'scenes.json'), 'w'), indent=0)
 print(len(rows), 'looks,', len(got), 'pictures,', sum(k for _, k, _ in got), 'KB;', 'largest', sorted((k, n) for n, k, _ in got)[-5:])

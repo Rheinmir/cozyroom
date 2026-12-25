@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { LIBRARY_STALE_TIME, fetchVideos } from '../../api'
 import { MEDIA } from '../../endpoints'
@@ -6,16 +6,17 @@ import { usePlayer } from '../../PlayerContext'
 import type { DoorKey } from '../../shell/rooms'
 import { roomPic } from '../../theme'
 import { useThemeName } from '../../ui'
+import { SHELF } from './shelf.gen'
 import { GLASS, THINGS } from './things.gen'
 import './Acts.css'
 
-/* What each thing of the room does when it is used (FE-A36): the thing itself moves. A book is pulled out of the shelf, a comic opens and
- * turns its pages, the cat breathes. Where it can, the part that moves is cut out of the picture that is worn, so it fits every look.
+/* What each thing of the room does when it is used (FE-A36): the thing itself moves. A book leans out of the shelf, the comic
+ * on the stool opens, the cat breathes. Where it can, the part that moves is cut out of the picture that is worn, so it fits every look.
  * Drawn in thousandths of the picture. It happens once and is over, except for the gramophone while a song plays. */
-type Kit = { pic: string; id: string; still?: string }
+type Kit = { pic: string; id: string; theme: string; still?: string }
 const css = (o: Record<string, string | number>) => o as CSSProperties
 /** A piece of the picture that is worn, cut out along `d`, to be moved by the class around it. */
-const Piece = ({ d, name, pic, id }: { d: string; name: string } & Kit) =>
+const Piece = ({ d, name, pic, id }: { d: string; name: string } & Pick<Kit, 'pic' | 'id'>) =>
   <><clipPath id={`${id}${name}`}><path d={d} /></clipPath><g clipPath={`url(#${id}${name})`}><image href={pic} width="1000" height="1000" /></g></>
 
 const HORN = 'M291 430Q302 431 308 440Q321 444 325 455Q327 466 330 476Q334 487 329 498Q322 508 320 518Q314 528 302 530Q295 542 285 544Q275 542 267 537Q254 538 250 529Q247 519 242 511Q234 503 237 493Q240 484 238 474Q240 462 249 456Q256 447 259 438Q267 431 278 434Q285 431 291 430Z'
@@ -27,21 +28,28 @@ const SPARK = 'M0 -22C2 -6 6 -2 22 0C6 2 2 6 0 22C-2 6 -6 2 -22 0C-6 -2 -2 -6 0 
 /** A melody: a soft line that swells and falls, 480 long, so that it can flow by one of its waves. */
 const TUNE = 'M-80 0' + 'q20 -17 40 0t40 0'.repeat(6)
 
-/** One book of the shelf: its back at x, y (lower left corner), w wide, h high. It slides out along the floor's own direction, and its cover comes to light. */
-const Book = ({ x, y, w, h, i }: { x: number; y: number; w: number; h: number; i: number }) => (
-  <g style={css({ '--i': i })}>
-    <path className="act-slot" d={`M${x} ${y}V${y - h}l${w} ${-.56 * w}V${y - .56 * w}Z`} />
-    <g transform={`matrix(1 .56 0 1 ${x} ${y - h})`}><g className="act-cover"><rect width="38" height={h} /><rect className="act-page" x="6" y="7" width="26" height="3" /><rect className="act-page" x="6" y="13" width="17" height="2" /></g></g>
-    <g transform={`matrix(1 .56 1 -.56 ${x} ${y - h})`}><rect className="act-cover act-page" width="38" height={w} /></g>
-    <g className="act-back"><path d={`M${x} ${y}V${y - h}l${w} ${-.56 * w}V${y - .56 * w}Z`} /><path className="act-line" d={`M${x + 1} ${y - h * .78}l${w - 2} ${-.56 * (w - 2)}M${x + 1} ${y - h * .2}l${w - 2} ${-.56 * (w - 2)}`} /></g>
-  </g>
-)
+/** A book of the shelf that is worn leans out of it, standing on the lower edge of its back. Three faces, all in its own colours: the cover (a line of its back drawn wide), the pages on top, the back itself. */
+const Lean = ({ theme, ...kit }: Kit) => {
+  const book = SHELF[theme]; if (!book) return null
+  const [x, y, w, h] = book, at = x + w * .45
+  return (
+    <g className="act-book" transform={`translate(${x} ${y})`} style={css({ '--h': h })}>
+      <clipPath id={`${kit.id}o`}><path d={`M0 9V${-h * 1.3}H${h}V9Z`} /></clipPath><clipPath id={`${kit.id}c`}><path d={`M0 0V${-h}H27V0Z`} /></clipPath>
+      <g clipPath={`url(#${kit.id}o)`}><g className="act-side"><g clipPath={`url(#${kit.id}c)`}><image href={kit.pic} width="1000" height="1000" preserveAspectRatio="none" transform={`matrix(12 0 0 1 ${-12 * at} ${-(y - .56 * (at - x))})`} /></g><path className="act-shade" d={`M0 0V${-h}H27V0Z`} /></g></g>
+      <path className="act-pages" d={`M0 0H${h * .577}V${w}H0Z`} />
+      <g className="act-spine"><g transform={`translate(${-x} ${-y})`}><Piece {...kit} name="b" d={`M${x} ${y}V${y - h}l${w} ${-.56 * w}V${y - .56 * w}Z`} /></g><path className="act-edge" d={`M0 0V${-h}l${w} ${-.56 * w}V${-.56 * w}Z`} /></g>
+    </g>
+  )
+}
 /** One page of the comic: frames and a shout. `k` tells the pages apart. */
 const Page = ({ k }: { k: number }) => <>
   <rect width="42" height="56" rx="1.5" className="act-paper" />
   <path className="act-ink" d={k % 2 ? 'M4 5H38V24H4ZM4 28H19V51H4ZM23 28H38V51H23Z' : 'M4 5H19V30H4ZM23 5H38V30H23ZM4 34H38V51H4Z'} />
   <path className="act-pop" d={k % 2 ? 'M21 8L24 12L30 10L27 15L31 19L24 18L21 22L18 18L11 19L15 15L12 10L18 12Z' : 'M21 36L24 40L31 38L28 43L32 47L24 46L21 50L18 46L10 47L14 43L11 38L18 40Z'} />
 </>
+
+/** What turns over the back of the comic. A leaf comes twice, for what lies on top changes as it turns: closed, the cover hides all; open, the last one turned does. */
+const Leaf = ({ cls, i = 0, children }: { cls: string; i?: number; children: ReactNode }) => <g className={`act-turn ${cls}`} style={css({ '--i': i })}>{children}</g>
 
 const ACTS: Record<DoorKey, (kit: Kit) => ReactNode> = {
   // the horn breathes, a melody flows out of it, three small notes drift along
@@ -57,13 +65,15 @@ const ACTS: Record<DoorKey, (kit: Kit) => ReactNode> = {
     <g className="act-screen" transform="matrix(1 -.58 0 1 197 345)"><rect width="119" height="100" />{still && <image href={still} width="119" height="100" preserveAspectRatio="xMidYMid slice" />}</g>
     {[[393, 508], [414, 520]].map(([x, y]) => <g key={x} transform={`matrix(.78 .45 0 1 ${x} ${y})`}><g className="act-reel">{[0, 120, 240].map(a => <circle key={a} transform={`rotate(${a}) translate(0 -9.5)`} r="3.1" />)}</g></g>)}
   </>,
-  books: () => <><Book x={440} y={250} w={9} h={43} i={0} /><Book x={431} y={340} w={9} h={34} i={1} /><Book x={449} y={287} w={8} h={32} i={2} /></>,
-  comics: () => (
-    <g className="act-comic"><g transform="translate(508 470) rotate(-6)">
-      <rect className="act-hard" x="-45" y="-3" width="90" height="62" rx="2.5" />
-      <g transform="translate(-42 0)"><Page k={0} /></g><Page k={1} />
-      {[2, 1, 0].map(i => <g key={i} className="act-leaf" style={css({ '--i': i })}><Page k={i} /></g>)}
-    </g></g>
+  books: kit => <Lean {...kit} />,
+  // the red comic on the stool: its cover opens, two pages turn, and it lies open. In the comic's own plane: 42 wide, 56 high, its back at 0
+  comics: kit => (
+    <g transform="translate(497.1 542.3)">
+      <Leaf cls="act-lies"><Page k={1} /></Leaf>
+      <Leaf cls="act-lid act-under"><Page k={0} /></Leaf>{[0, 1].map(i => <Leaf key={i} cls="act-leaf act-under" i={i}><Page k={i + 1} /></Leaf>)}
+      {[1, 0].map(i => <Leaf key={i} cls="act-leaf act-over" i={i}><Page k={i} /></Leaf>)}
+      <Leaf cls="act-lid act-over"><g transform="matrix(1.7279 -.0875 .1618 2.9881 0 0) translate(-497.1 -542.3)"><Piece {...kit} name="k" d="M497.1 542.3L521.3 543L519.6 561.7L495.3 561Z" /></g></Leaf>
+    </g>
   ),
   // behind the panes, not over them
   github: ({ id }) => <><clipPath id={`${id}g`}><path d={GLASS} /></clipPath><g clipPath={`url(#${id}g)`}>{[[628, 214, 1.15], [676, 226, .8]].map(([x, y, s], i) =>
@@ -93,14 +103,21 @@ const ACTS: Record<DoorKey, (kit: Kit) => ReactNode> = {
   </>,
 }
 
+/** These keep their pose while they are pointed at, and go back into it when one leaves. */
+const POSED = ['books', 'comics']
+const BACK = 700   // ms, longer than the way back in Acts.css
+
 /** lit: the thing whose card is pointed at. just: the one that was pressed, or whose room one has come back from. */
 export function Acts({ lit, just }: { lit: string | null; just: string | null }) {
   const { isPlaying } = usePlayer(), { data: videos } = useQuery({ queryKey: ['videos'], queryFn: fetchVideos, staleTime: LIBRARY_STALE_TIME })
-  const pic = roomPic(useThemeName()), id = useId()
-  const film = videos?.[0], still = film && (film.poster_url || `${MEDIA}/video-posters/${film.id}`), now = new Set([lit, just, isPlaying ? 'music' : null])
+  const theme = useThemeName(), pic = roomPic(theme), id = useId()
+  const film = videos?.[0], still = film && (film.poster_url || `${MEDIA}/video-posters/${film.id}`), now = [lit, just, isPlaying ? 'music' : null]
+  const [posed, setPosed] = useState<string[]>([]), more = POSED.filter(k => now.includes(k) && !posed.includes(k)), gone = posed.filter(k => !now.includes(k)).join()
+  if (more.length) setPosed([...posed, ...more])
+  useEffect(() => { if (!gone) return; const t = setTimeout(() => setPosed(p => p.filter(k => !gone.split(',').includes(k))), BACK); return () => clearTimeout(t) }, [gone])
   return (
     <svg className="acts" viewBox="0 0 1000 1000" aria-hidden="true">
-      {(Object.keys(ACTS) as DoorKey[]).filter(k => now.has(k)).map(k => <g key={k} data-act={k}>{ACTS[k]({ pic, id, still })}</g>)}
+      {(Object.keys(ACTS) as DoorKey[]).filter(k => now.includes(k) || posed.includes(k)).map(k => <g key={k} data-act={k} className={now.includes(k) ? undefined : 'is-back'}>{ACTS[k]({ pic, id, theme, still })}</g>)}
     </svg>
   )
 }

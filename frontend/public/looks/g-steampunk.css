@@ -1,0 +1,43 @@
+/* Steampunk: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours (scripts/gallery/styles-art.py). */
+:root[data-theme="g-steampunk"][data-theme] {
+  --font-sans: var(--font-system); --font-title: Alegreya, var(--font-serif); --title-scale: 1.06; --title-track: 0;
+  --r-xs: 3px; --r-s: 5px; --r-m: 8px; --r-l: 10px; --r-xl: 13px; --r-pill: 999px; --door-r: 10px;
+  --c-bg: #24160d; --c-surface-1: #312116; --c-surface-2: #3e2d21; --c-surface-3: #4b382a;
+  --c-ink: #fefbf6; --c-ink-2: #c1bbb5; --c-ink-3: #b0a9a2;
+  --c-line: rgba(254,251,246,0.15); --c-line-2: rgba(254,251,246,0.3); --c-line-3: rgba(254,251,246,0.52);
+  --c-accent: #f2bd6a; --c-on-accent: #120b07; --c-danger: #ff8f8a; --c-on-danger: #2a0506;
+  --c-scrim: rgba(14,9,5,0.74); --c-glass: rgba(36,22,13,0.95); --c-tile-ring: rgba(254,251,246,0.24); --c-gloss: rgba(255, 255, 255, 0.06);
+  --c-skel: #3e2d21; --c-skel-2: #4b382a;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5); --sh-2: 0 2px 6px rgba(0, 0, 0, .4), 0 20px 44px -14px rgba(0, 0, 0, .9);
+  --amb-wash: linear-gradient(rgba(36,22,13,0.08), rgba(36,22,13,0.2)); --cc-sh: rgba(0, 0, 0, .55);
+  --hub-screen: #844d23; --hub-screen-2: #f2bd6a; --hub-shelf: #74431f;
+  --plate: #312116; color-scheme: dark;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-steampunk"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-steampunk"][data-theme] .home-tile::after, :root[data-theme="g-steampunk"][data-theme] .home-tile::before, :root[data-theme="g-steampunk"][data-theme] .home::before { content: none; }
+:root[data-theme="g-steampunk"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-steampunk"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-steampunk"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-steampunk"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-steampunk"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-steampunk"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-steampunk"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-steampunk"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-steampunk"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-steampunk"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-steampunk"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-steampunk"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-steampunk"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-steampunk"][data-theme] .app-shell::before { background: linear-gradient(rgba(36,22,13,0.84), rgba(36,22,13,0.87)), url(/looks/style-steampunk.webp) center / cover no-repeat; }
+:root[data-theme="g-steampunk"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(36,22,13,0.44) 46%, rgba(36,22,13,0)), url(/looks/style-steampunk.webp) 0% 0 / cover no-repeat, #68371a; }
+@media (min-width: 900px) { :root[data-theme="g-steampunk"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(36,22,13,0.44) 46%, rgba(36,22,13,0)), url(/looks/style-steampunk.webp) center / cover no-repeat, #68371a; } }
+:root[data-theme="g-steampunk"][data-theme] .home-custom { background: #3e2d21; }
+/* the doors: brass */
+:root[data-theme="g-steampunk"][data-theme] { --cast: linear-gradient(150deg, #f6d692, #b87c3a 22%, #7a4a20 38%, #dba85c 52%, #8f5a28 70%, #e8bd74 86%, #6e421c); --frame-in: 17px; --paper-top: 14px; --fine: inset 0 0 0 1px #6e421c, inset 0 0 0 3px #d9a45a, inset 0 0 0 4px #3a200e; }
+@media (max-width: 899px) { :root[data-theme="g-steampunk"][data-theme] { --frame-in: 13px; } }
+:root[data-theme="g-steampunk"][data-theme] .home-tile { background: radial-gradient(120% 90% at 50% 0, rgba(255, 210, 140, .12), transparent 60%), var(--plate); box-shadow: 0 0 0 1px #1a0e06, 0 18px 24px -12px rgba(0, 0, 0, .9); }
+:root[data-theme="g-steampunk"][data-theme] .home-tile::after { content: ""; position: absolute; z-index: 1; border: 0; border-image: none; pointer-events: none; inset: 0; border-radius: inherit; background: radial-gradient(circle at 38% 34%, #fff0c8 0 .8px, #d9a45a 2px, #6e421c 4.2px, #2a1408 4.6px 5.2px, transparent 5.7px) 4px 4px / 13px 13px no-repeat, radial-gradient(circle at 38% 34%, #fff0c8 0 .8px, #d9a45a 2px, #6e421c 4.2px, #2a1408 4.6px 5.2px, transparent 5.7px) calc(100% - 4px) 4px / 13px 13px no-repeat, radial-gradient(circle at 38% 34%, #fff0c8 0 .8px, #d9a45a 2px, #6e421c 4.2px, #2a1408 4.6px 5.2px, transparent 5.7px) 4px calc(100% - 4px) / 13px 13px no-repeat, radial-gradient(circle at 38% 34%, #fff0c8 0 .8px, #d9a45a 2px, #6e421c 4.2px, #2a1408 4.6px 5.2px, transparent 5.7px) calc(100% - 4px) calc(100% - 4px) / 13px 13px no-repeat, linear-gradient(90deg, #8f5a28, #f0c878 40%, #8f5a28) 0 0 / 100% 9px no-repeat, linear-gradient(90deg, #6e421c, #d9a45a 60%, #6e421c) 0 100% / 100% 9px no-repeat, linear-gradient(#e0b066, #7a4a20) 0 0 / 9px 100% no-repeat, linear-gradient(#c08a48, #6e421c) 100% 0 / 9px 100% no-repeat; }
+:root[data-theme="g-steampunk"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: 6px; box-shadow: 0 0 0 1.5px #2a1408, 0 0 0 3.5px #c98f48, 0 0 0 4.5px #2a1408; }
+:root[data-theme="g-steampunk"][data-theme] .hub-pic { filter: sepia(.32) saturate(.95); }
+:root[data-theme="g-steampunk"][data-theme] { --bar-edge: linear-gradient(#f0c878 1px, #b87c3a 1px 3px, #5e3414 3px); --bar-edge-h: 5px; }
+:root[data-theme="g-steampunk"][data-theme] .np { --paper-bg: #312116; --paper-ink: #fefbf6; --np-ink-2: #c1bbb5; --np-line: rgba(254,251,246,0.32); --np-mark: #f2bd6a; }

@@ -366,7 +366,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-A24 — Phòng trưng bày giao diện: lướt theo kệ, tìm là thấy
 - **Vì sao:** Hơn một trăm giao diện mà xếp một danh sách thì không ai chọn nổi. Chủ nhà muốn lướt theo chủ đề cho sướng, và gõ là ra.
 - **Đo / ngưỡng:** Mỗi giao diện đứng đúng một lần trên một kệ, có ảnh chụp thật của nó; nút tên kệ đưa tới đúng kệ; gõ không dấu vẫn ra ("phu si" ra Fuji), gõ sai thì có lời gợi ý; bấm là đổi ngay, tải lại trang vẫn còn; tải hỏng thì giữ giao diện cũ và nói rõ (fail). CSS của bộ sưu tập chỉ tải khi được chọn, không nằm trong gói chính.
-- **Thêm giao diện:** một dòng trong `scripts/gallery/specs.mjs`, chạy `scenes.py`, `build.mjs`, `looks-list.mjs`, `vite build`, `thumbs.mjs`. Bìa trong ảnh chụp là hình tự vẽ, không dùng bìa đĩa của nhà. Cảnh nền lấy từ Fragma UI (MIT): `LICENSE-fragma-ui.txt` phải nằm cạnh ảnh.
+- **Thêm giao diện:** một dòng trong `scripts/gallery/specs.mjs`, chạy `scenes.py`, `build.mjs`, `looks-list.mjs`, `vite build`, `thumbs.mjs`; căn phòng: một dòng trong `scripts/room-art/rooms.mjs`, chạy `rooms.sh <key>` rồi `books.sh`. Bìa trong ảnh chụp là hình tự vẽ, không dùng bìa đĩa của nhà. Cảnh nền lấy từ Fragma UI (MIT): `LICENSE-fragma-ui.txt` phải nằm cạnh ảnh.
 - **Kiểm:** [máy] `fe-static.mjs` (đủ tệp), `fe-ui-check.mjs`, `gate.sh` (địa chỉ `/looks/`).
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -439,8 +439,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A35.
 
 ### FE-A36 — Đang dùng gì thì đồ vật đó trong phòng hoạt động
-- **Vì sao:** Chủ nhà, 26/12/2026: "mở nhạc thì cái loa phát nhạc ra … tương tự với phim … đang dùng gì thì có tương tác của đồ vật đó"; rồi "làm dạng hoạt ảnh của vật thể … book thì rút sách ra, comics thì quyển truyện mở trang, riêng phần phát nhạc … mượt mà nhẹ nhàng du dương".
-- **Đo / ngưỡng:** Cả 12 chức năng có động tác riêng (`src/pages/hub/Acts.tsx`), và chính món đồ cử động, không phải hình dán lên nó: phần cử động cắt từ ảnh phòng đang mặc khi cắt được: chạy một lần khi chỉ vào, khi bấm, khi từ phòng đó về Trang chủ (fail). Chỉ loa kèn chạy tiếp, và chỉ khi có bài đang phát, theo từng nấc `steps()` như FE-P10, 4 đến 30 nấc mỗi giây (fail), không vòng sóng, không giật theo nhịp; tạm dừng thì loa im (fail). Mới mở app thì cả phòng đứng yên (fail).
+- **Vì sao:** Chủ nhà, 26/12/2026: "mở nhạc thì cái loa phát nhạc ra … tương tự với phim … đang dùng gì thì có tương tác của đồ vật đó"; rồi "làm dạng hoạt ảnh của vật thể … book thì rút sách ra, comics thì quyển truyện mở trang, riêng phần phát nhạc … mượt mà nhẹ nhàng du dương"; rồi "hoạt ảnh quyển sách đỏ trên bàn cơ … tủ sách lấy sách ra cũng thế là quyển sách tĩnh xong bị dịch chuyển, ví dụ đang thẳng thì bị nghiêng 30 độ khỏi tủ là đủ".
+- **Đo / ngưỡng:** Cả 12 chức năng có động tác riêng (`src/pages/hub/Acts.tsx`), và chính món đồ cử động, không phải hình dán lên nó: phần cử động cắt từ ảnh phòng đang mặc khi cắt được: chạy một lần khi chỉ vào, khi bấm, khi từ phòng đó về Trang chủ (fail). Chỉ loa kèn chạy tiếp, và chỉ khi có bài đang phát, theo từng nấc `steps()` như FE-P10, 4 đến 30 nấc mỗi giây (fail), không vòng sóng, không giật theo nhịp; tạm dừng thì loa im (fail). Sách và truyện giữ dáng khi còn được chỉ vào: một quyển có thật trên tủ nghiêng ra 30 độ, quyển đỏ trên ghế đôn mở ra ngay tại chỗ; rời đi thì trở lại như cũ (fail). Mỗi giao diện xếp sách một kiểu nên chỗ của quyển sách do máy vẽ chỉ ra (`scripts/room-art/books.sh` → `shelf.gen.ts`), thiếu một giao diện là fail. Mới mở app thì cả phòng đứng yên (fail).
 - **Thêm một chức năng:** thêm một mục vào `ACTS`; thiếu thì không biên dịch được.
 - **Kiểm:** [máy] FE-A36.
 

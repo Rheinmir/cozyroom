@@ -149,6 +149,8 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
     else for (const [, u] of read(at(`public/looks/${k}.css`)).matchAll(/url\("?(\/[^")]+)/g)) if (!has('public' + u)) bad(`${k}.css asks for ${u}, which is not in public/`)
   for (const k of [...old, ...keys]) if (!has(`public/looks/t/${k}.webp`)) bad(`no photograph of ${k}: run scripts/gallery/thumbs.mjs`)
   for (const k of [...old, ...keys]) if (!has(`public/looks/room/${k}.webp`)) fails.push(`FE-A30 ${k} has no room of its own: a line in scripts/room-art/rooms.mjs, then scripts/room-art/rooms.sh ${k}`)
+  const shelf = fs.readFileSync(path.join(ROOT, 'src/pages/hub/shelf.gen.ts'), 'utf8')
+  for (const k of [...old, ...keys]) if (!shelf.includes(`'${k}': [`)) fails.push(`FE-A36 ${k}: no book leans out of its shelf: run scripts/room-art/books.sh`)
   if (!/Permission is hereby granted/.test(has('public/looks/LICENSE-fragma-ui.txt') ? read(at('public/looks/LICENSE-fragma-ui.txt')) : '')) bad('public/looks/LICENSE-fragma-ui.txt must stay beside the scenes (MIT)')
 }
 

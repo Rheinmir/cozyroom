@@ -1,4 +1,4 @@
-/* North Pole Post: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours. */
+/* North Pole Post: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours (scripts/gallery/styles-art.py). */
 :root[data-theme="g-northpole"][data-theme] {
   --font-sans: var(--font-system); --font-title: "Newsreader Sign", var(--font-serif); --title-scale: 1.08; --title-track: 0;
   --r-xs: 1px; --r-s: 2px; --r-m: 3px; --r-l: 4px; --r-xl: 5px; --r-pill: 4px; --door-r: 4px;

@@ -119,5 +119,22 @@
 ["g-boardingpass","Boarding Pass","print","boarding pass ve may bay san bay du lich cam flight ticket airport travel orange sang light"],
 ["g-runway","Runway","print","runway duong bang bang gio bay san bay vang den airport departure board yellow toi dark"],
 ["g-ballpit","Ball Pit","print","ball pit nha bong tre em nhieu mau vui kids colourful balls fun sang light"],
-["g-portico","Portico","print","portico cong vom art deco xanh kem khach san hotel arch green cream sang light"]
+["g-portico","Portico","print","portico cong vom art deco xanh kem khach san hotel arch green cream sang light"],
+["g-artnouveau","Art Nouveau","design","art nouveau tan nghe thuat mucha hoa la uon luon co dien paris flower organic curve vintage sang light"],
+["g-liquidchrome","Liquid Chrome","design","liquid chrome crom long bac kim loai chay thuy ngan metal silver mercury sang light"],
+["g-destijl","De Stijl","design","de stijl mondrian van doesburg ha lan luoi do vang xanh duong den dutch grid primary sang light"],
+["g-memphis","Memphis","design","memphis thap nien 80 ngoan ngoeo hoa tiet sac so vui eighties squiggle confetti sang light"],
+["g-psychedelic","Psychedelic","design","psychedelic ao giac thap nien 60 hippie hoa song mau woodstock sixties trippy flower toi dark"],
+["g-vaporwave","Vaporwave","design","vaporwave hoang hon neon tim hong cot hy lap co windows 95 synthwave retro sunset aesthetic toi dark"],
+["g-steampunk","Steampunk","design","steampunk banh rang dong hoi nuoc may moc da thuoc dong ho gear brass steam copper toi dark"],
+["g-grunge","Grunge","design","grunge bui bam rach muc loang bang dinh rock thap nien 90 nirvana dirty torn ink nineties toi dark"],
+["g-papercut","Paper Cutout","design","paper cutout cat giay nhieu lop thu cong la san ho paper layers craft coral sang light"],
+["g-glitch","Glitch","design","glitch loi nhieu song lech mau ky thuat so hacker rgb error digital noise toi dark"],
+["g-antidesign","Anti-design","design","anti-design pha cach lon xon choi xau ma dep noi loan ugly chaos rebel acid sang light"],
+["g-inflated","3D Inflated","design","3d inflated bong bay phong cang tron de thuong balloon puffy glossy bubble sang light"],
+["g-isometric","Isometric","design","isometric khoi lap phuong goc nghieng thanh pho ti hon 3d cube city block sang light"],
+["g-ukiyoe","Ukiyo-e","design","ukiyo-e tranh khac go nhat song lon hokusai phu si edo japan woodblock great wave sang light"],
+["g-brutalism","Brutalism","design","brutalism be tong tho kien truc khoi nang xam concrete architecture raw slab sang light"],
+["g-bauhaus","Bauhaus","design","bauhaus duc hinh tron vuong tam giac do vang xanh weimar geometry circle square triangle sang light"],
+["g-midcentury","Mid-century","design","mid-century mid-century modern thap nien 50 go tech eames ghe sao no atomic teak fifties starburst sang light"]
 ]

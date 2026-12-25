@@ -69,7 +69,7 @@
 
 /* a card. --hub-text: the height its words take; the picture has the rest */
 .home-tile {
-  --hub-text: calc(var(--name) * 1.3 + 9px); position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0;
+  --hub-text: calc(var(--name) * 1.3 + 13px); position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0;
   overflow: hidden; padding: 0 8px 5px; border-radius: var(--r-m); box-shadow: inset 0 0 0 1px var(--c-tile-ring); -webkit-tap-highlight-color: transparent;
 }
 .home-tile:active { transform: scale(.98); }
@@ -154,7 +154,8 @@
   .place-doors { gap: 14px; grid-auto-rows: clamp(168px, 25vh, 270px); }
   .corner-sheet .hub-shelf .hub-book:nth-child(3) { display: block; }
   .hub-line { font-size: clamp(13px, .86vw, 17px); }
-  .home-tile { --hub-text: calc(var(--name) * 1.3 + clamp(13px, .86vw, 17px) * 1.4 + 12px); }
+  .home-tile { --hub-text: calc(var(--name) * 1.3 + clamp(13px, .86vw, 17px) * 1.4 + 13px); }
+  .home-tile:not(:has(.hub-line)) { --hub-text: calc(var(--name) * 1.3 + 14px); }   /* no second line, no empty place for it */
 }
 @media (max-width: 899px) { :is(.place-doors, .link-look) :is(.hub-line, .hub-lead) { display: none; } }   /* a small card has room for its name */
 /* a large screen standing upright (a turned monitor, a tablet held tall): as on a phone, everything larger */
