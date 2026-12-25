@@ -31,18 +31,18 @@ export function Outlines({ place, lit }: { place?: Place; lit: string | null }) 
   )
 }
 
-// Where each petal stands, in cards from the middle of the flower. More than five: around the middle one, ring after ring.
-const FEW = [[], [[0, 0]], [[-.56, 0], [.56, 0]], [[0, -.62], [.57, .5], [-.57, .5]], [[0, -1.05], [.6, 0], [0, 1.05], [-.6, 0]], [[0, -1.18], [1.02, -.36], [.62, .8], [-.62, .8], [-1.02, -.36]]]
-function petals(n: number): number[][] {
-  if (n < FEW.length) return FEW[n]
-  const all: number[][] = []
-  for (let r = -3; r <= 3; r++) for (let q = -3; q <= 3; q++) all.push([(q + (r % 2 ? .5 : 0)) * 1.06, r * 1.07])
-  return all.sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0])).slice(0, n)
+const GAP = 14
+/** The ways n cards can be laid out, in cards from the middle: one column, one row, and the blocks between. A short last row stands in the middle. */
+function layouts(n: number): number[][][] {
+  return Array.from({ length: n }, (_, k) => k + 1).filter(c => c === 1 || c === n || n % c === 0 || c === Math.ceil(Math.sqrt(n))).map(c => {
+    const rows = Math.ceil(n / c)
+    return Array.from({ length: n }, (_, i) => { const r = Math.floor(i / c), inRow = r === rows - 1 ? n - r * c : c; return [i % c - (inRow - 1) / 2, r - (rows - 1) / 2] })
+  })
 }
 type Box = [l: number, t: number, r: number, b: number]
 const over = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
 
-/** The cards of the corner the mouse rests on: they come out of its sign on a spiral, one after the other, and stand like petals beside the things they belong to. */
+/** The cards of the corner the mouse rests on: a hand of cards, laid down beside its sign and spread out into a straight row, column or block. */
 export function Bloom({ place, cards, closing, lit, onPoint, onEnter }: { place: Place; cards: ReactNode[]; closing: boolean; lit: number; onPoint: (i: number | null) => void; onEnter: () => void }) {
   const at = useRef<HTMLDivElement>(null), n = cards.length
   useLayoutEffect(() => {
@@ -53,34 +53,36 @@ export function Bloom({ place, cards, closing, lit, onPoint, onEnter }: { place:
       const sign = document.querySelector(`.room-spot[data-place="${place.key}"] .room-sign`)!.getBoundingClientRect()
       const own = new Set(place.doors.map(d => d.key as string)), thing = (key: string): Box => { const [l, t, r, b] = THINGS[key].box; return [pic.left + l * k, pic.top + t * k, pic.left + r * k, pic.top + b * k] }
       const mine = [...own].filter(x => x in THINGS).map(thing), rest = [...OWNER.keys()].filter(x => !own.has(x)).map(thing)
-      const [sx, sy] = [sign.left + sign.width / 2, sign.top + sign.height / 2], spots = petals(n)
+      const [sx, sy] = [sign.left + sign.width / 2, sign.top + sign.height / 2], ways = layouts(n)
       const frame: Box = [home.left + 12, home.top + 12, home.right - 12, home.bottom - 12]
-      const kept = [...document.querySelectorAll('.home-top > *, .recent > *')].map((e): Box => { const r = document.createRange(); r.selectNodeContents(e); const q = e.matches('h1') ? r.getBoundingClientRect() : e.getBoundingClientRect(); return [q.left - 6, q.top - 6, q.right + 6, q.bottom + 6] })
-      let best = { cost: Infinity, x: sx, y: sy, w: 150 }
+      const kept = [...document.querySelectorAll('.home-top > *, .recent > *')].map((e): Box => { const r = document.createRange(); r.selectNodeContents(e); const q = e.matches('h1') ? r.getBoundingClientRect() : e.getBoundingClientRect(); return [q.left - 6, q.top - 6, q.right + 6, q.bottom + 26]   /* an ornament may stand out above a card */ })
+      let best = { cost: Infinity, x: sx, y: sy, w: 150, spots: ways[0] }
       for (const w of [Math.min(196, Math.max(150, pic.width * .17)), 144]) {
-        const h = w * .9
-        for (let X = 0; X <= 44; X++) for (let Y = 0; Y <= 30; Y++) {
+        const h = w * .9, W = w + GAP, H = h + GAP
+        for (const spots of ways) for (let X = 0; X <= 44; X++) for (let Y = 0; Y <= 30; Y++) {
           const x = frame[0] + (frame[2] - frame[0]) * X / 44, y = frame[1] + (frame[3] - frame[1]) * Y / 30
           // first of all nothing off the screen and nothing over the things of this corner; then off the buttons of the page, near the sign, and off the other things
           let cost = Math.hypot(x - sx, y - sy) * 34 + (w === 144 ? 5000 : 0)
           for (const [px, py] of spots) {
-            const b: Box = [x + px * w - w / 2, y + py * h - h / 2, x + px * w + w / 2, y + py * h + h / 2]
+            const b: Box = [x + px * W - w / 2, y + py * H - h / 2, x + px * W + w / 2, y + py * H + h / 2]
             cost += (w * h - over(b, frame)) * 40 + over(b, [sign.left, sign.top, sign.right, sign.bottom]) * 4
             for (const m of mine) { const o = over(b, m); if (o) cost += o * 9 + o / ((m[2] - m[0]) * (m[3] - m[1])) * 60000 }   // a small thing is gone sooner than a big one
             for (const m of kept) cost += over(b, m) * 7
             for (const m of rest) cost += over(b, m) * .25
             if (cost > best.cost) break
           }
-          if (cost < best.cost) best = { cost, x, y, w }
+          if (cost < best.cost) best = { cost, x, y, w, spots }
         }
       }
-      const { x, y, w } = best, h = w * .9
+      const { x, y, w, spots } = best, h = w * .9, cells = spots.map(([px, py]) => [px * (w + GAP), py * (h + GAP)])
+      // the hand lies on the place next to the sign; the others slide out from under it, the nearest first
+      const near = cells.map(([cx, cy], i) => [Math.hypot(x + cx - sx, y + cy - sy), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]), [ox, oy] = cells[near[0]]
+      const far = Math.hypot(sx - x - ox, sy - y - oy) || 1, [tx, ty] = [(sx - x - ox) / far * 22, (sy - y - oy) / far * 22]
       el.style.cssText = `left:${x - home.left}px;top:${y - home.top}px;--w:${w}px;--h:${h}px`
       ;[...el.querySelectorAll<HTMLElement>('.petal')].forEach((p, i) => {
-        const [px, py] = spots[i], dx = px * w, dy = py * h
-        p.style.setProperty('--t', `${Math.atan2(dy, dx)}rad`); p.style.setProperty('--r', `${Math.hypot(dx, dy)}px`)
-        // all of them start at the sign
-        p.style.setProperty('--x', `${sx - x}px`); p.style.setProperty('--y', `${sy - y}px`); p.style.setProperty('--i', `${i}`)
+        const k = near.indexOf(i), set = (name: string, v: string | number) => p.style.setProperty(name, `${v}`)
+        set('--x', `${cells[i][0]}px`); set('--y', `${cells[i][1]}px`); set('--i', k); p.style.zIndex = `${n - k}`
+        set('--from-x', `${ox + tx}px`); set('--from-y', `${oy + ty}px`); set('--tilt', `${(k - (n - 1) / 2) * 4}deg`)
       })
     }
     lay()

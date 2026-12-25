@@ -421,12 +421,17 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `fe-ui-check.mjs`, `gate.sh` (địa chỉ).
 - **Baseline:** 0 lỗi. Đạt.
 
-### FE-A33 — Rê chuột vào một góc: đồ vật sáng viền, thẻ nở ra bên cạnh
+### FE-A33 — Rê chuột vào một góc: đồ vật sáng viền, thẻ trải ra bên cạnh
 - **Vì sao:** Chủ nhà, 25/12/2026: "lúc hover lên không thấy selected border trên từng vật phẩm … hiện các thẻ ra motion kiểu nở hoa spiral hiện từng lá bài … hover on lá nào thì border selected lên vật thể tương ứng".
-- **Đo / ngưỡng:** Mỗi chức năng có một món đồ trong phòng (fail): loa kèn là Nhạc, kính thiên văn là arXiv, robot là Trợ lý AI. Rê vào góc thì mỗi món có viền mảnh, thẻ nở từ bảng tên ra chỗ trống, không ra ngoài màn hình, không đè nút của trang, không che quá một phần tư món nào của góc đó (fail). Thẻ và món đồ của nó sáng cùng lúc, chỉ vào bên nào cũng vậy, cả khi góc đã mở (fail). Rê chậm từ góc sang thẻ thì thẻ không đóng (fail). Rê ngang một góc rồi dừng ở góc khác thì góc cuối cùng mở, kể cả khi máy bận (fail). Ngón tay chạm thì mở khung thẻ như cũ (fail). Thẻ tự thêm lấy món còn dư trong góc.
+- **Đo / ngưỡng:** Mỗi chức năng có một món đồ trong phòng (fail): loa kèn là Nhạc, kính thiên văn là arXiv, robot là Trợ lý AI. Rê vào góc thì mỗi món có viền mảnh, xấp thẻ đặt xuống cạnh bảng tên rồi trải ra chỗ trống thành hàng, cột hoặc khối thẳng: đúng cỡ, không thẻ nào chạm thẻ nào, xong trong 0,7 giây (fail; kiểu xoắn ốc đầu tiên bị chủ nhà chê không đẹp vì thẻ bé, nghiêng và chồng nhau khi bay), không ra ngoài màn hình, không đè nút của trang, không che quá một phần tư món nào của góc đó (fail). Thẻ và món đồ của nó sáng cùng lúc, chỉ vào bên nào cũng vậy, cả khi góc đã mở (fail). Rê chậm từ góc sang thẻ thì thẻ không đóng (fail). Rê ngang một góc rồi dừng ở góc khác thì góc cuối cùng mở, kể cả khi máy bận (fail). Đổi góc thì thẻ của góc mới hiện ngay khi tay tới, không đợi chuột đứng yên; chỉ khi tay đang đi về phía các thẻ đang mở thì góc nằm trên đường đi mới phải chờ (fail). Ngón tay chạm thì mở khung thẻ như cũ (fail). Thẻ tự thêm lấy món còn dư trong góc.
 - **Thêm một chức năng:** gắn `TAG` cho món đồ trong `scripts/room-art/room.cpp`, thêm khoá vào `things.mjs`, chạy `things.sh`. Dời đồ trong `room.cpp` thì cũng chạy lại.
 - **Kiểm:** [máy] `fe-static.mjs`, `fe-ui-check.mjs` (mọi giao diện).
 - **Baseline:** 0 lỗi. Đạt.
+
+### FE-A34 — Nút phụ dưới các thẻ thì nhẹ hơn thẻ; bấm chuột không hiện viền bàn phím
+- **Vì sao:** Chủ nhà, 25/12/2026: "sao 2 nút này kỳ thế". Hai nút to ngang thẻ, dán vào đáy thẻ, chìm trong bóng của thẻ. Một nút còn đeo viền đen: trình duyệt vẽ viền focus quanh nút vừa bấm chuột ngay khi có phím nào được nhấn, kể cả phím chụp màn hình.
+- **Đo / ngưỡng:** "Thêm mới" và "Sửa thẻ" cách thẻ ≥ 14 px, cách nhau ≥ 24 px, hẹp hơn thẻ, cao ≥ 44 px (fail). Bấm bằng chuột rồi nhấn Shift: không có viền; nhấn Tab: có viền (fail). Tab, mũi tên, Home, End là phím đi lại (`main.tsx`, `data-mouse`).
+- **Kiểm:** [máy] FE-A34.
 
 ## 4b. Biểu mẫu (B)
 
@@ -652,7 +657,8 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A30 | nhà theo giao diện | máy (static, ui-check) | đạt |
 | FE-A31 | đổi giao diện một lần | máy (static, ui-check) | đạt |
 | FE-A32 | một giao diện cho mọi app trong nhà | máy (ui-check, gate) | đạt |
-| FE-A33 | rê chuột: đồ vật sáng viền, thẻ nở ra | máy (static, ui-check) | đạt |
+| FE-A33 | rê chuột: đồ vật sáng viền, thẻ trải ra | máy (static, ui-check) | đạt |
+| FE-A34 | nút phụ nhẹ hơn thẻ, bấm chuột không hiện viền | máy (ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

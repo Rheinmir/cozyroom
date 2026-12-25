@@ -1264,7 +1264,7 @@ const CHECKS = {
         await feed(p, 'dune'); await open(p); await say('victoria', 'a look chosen before')
         await p.locator('.home-custom:not(.home-mute)').click(); await b.waitFor(); await p.waitForTimeout(400)
         // one line, with the button of the gallery beside it, and nothing told around it
-        const box = await b.boundingBox(), all = await p.locator('.home-sheet .set-all').boundingBox(); if (box.height < 43.5 || box.height > 60 || Math.abs(all.y - box.y) > 1) bad.push(`the paper takes ${Math.round(box.height)} px of the settings, or a line of its own`)
+        const [box, all] = await p.evaluate(() => { SETTLE(); return ['.home-sheet .day-look', '.home-sheet .set-all'].map(s => { const { y, height } = document.querySelector(s).getBoundingClientRect(); return { y, height } }) }); if (box.height < 43.5 || box.height > 60 || Math.abs(all.y - box.y) > 1) bad.push(`the paper takes ${Math.round(box.height)} px of the settings, or a line of its own`)
         if (await p.locator('.home-sheet .set-more').evaluate(e => [...e.querySelectorAll('.ui-btn-label')].some(x => x.scrollWidth > x.clientWidth))) bad.push('a button of the looks is cut')
         for (const w of [look.why, look.topic]) if ((await p.locator('.home-sheet').textContent()).includes(w)) bad.push(`the settings tell "${w}"`)
         await b.click(); await p.waitForTimeout(300); await say('dune', 'after following the paper')
@@ -1326,11 +1326,17 @@ const CHECKS = {
       const lit = () => { const g = document.querySelectorAll('.things .is-lit'); return g.length === 1 && parseFloat(getComputedStyle(g[0].lastElementChild).strokeWidth) >= 3 ? g[0].dataset.thing : `${g.length} things` }
       const mid = async l => { const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2] }
       const ways = await Promise.all(sizes.map(device => withPage('/', { device, bug, wait: '.room-spot' }, async p => {
+        // out of the corner and its cards: a place on the edge of the screen that is not beside them
+        const away = async () => p.mouse.move(...await p.evaluate(() => { const all = [...document.querySelectorAll('.petal, .room-spot[data-on]')].map(e => e.getBoundingClientRect()), out = ([x, y]) => x < Math.min(...all.map(r => r.left)) - 30 || x > Math.max(...all.map(r => r.right)) + 30 || y < Math.min(...all.map(r => r.top)) - 30 || y > Math.max(...all.map(r => r.bottom)) + 30; return [[3, innerHeight / 2], [innerWidth - 3, innerHeight / 2], [3, 3], [3, innerHeight - 3], [innerWidth - 3, innerHeight - 3]].find(out) ?? [3, 3] }))
         const bad = [], at = `${device.viewport.width} px: `, no = (ok, what) => { if (!ok) bad.push(at + what) }
         for (const place of ['nook', 'window', 'desk', 'cabinet']) {
           await p.mouse.move(...await mid(p.locator(`[data-place="${place}"]`)), { steps: 3 }); if (!await p.locator(`.bloom .place-${place} .petal`).first().waitFor({ timeout: 3000 }).then(() => true, () => false)) { no(false, `${place}: no cards come`); continue }
           await p.waitForTimeout(250); bad.push(...(await p.evaluate(() => {
-            const out = CARDS(true), doors = [...document.querySelectorAll('.bloom .home-tile')].map(e => e.dataset.door), things = [...document.querySelectorAll('.things g')], r = e => e.getBoundingClientRect()
+            // 25/12/2026, "không được đẹp": they came out small and slanted, over each other, and landed out of line
+            const fly = [...document.querySelectorAll('.petal')].map(e => e.getAnimations().find(x => x.animationName === 'petal')?.effect.getComputedTiming().endTime ?? 0)
+            const out = CARDS(true), at = [...document.querySelectorAll('.petal')].map(e => e.getBoundingClientRect()), doors = [...document.querySelectorAll('.bloom .home-tile')].map(e => e.dataset.door), things = [...document.querySelectorAll('.things g')], r = e => e.getBoundingClientRect()
+            if (Math.max(...fly) > 700) out.push(`the cards take ${Math.round(Math.max(...fly))} ms to lie still`)
+            at.forEach((a, i) => { const rest = at.filter((_, j) => j !== i); if (rest.length && !rest.some(b => Math.abs(a.top - b.top) < 2 || Math.abs(a.left - b.left) < 2)) out.push(`card ${i + 1} stands out of line`); if (rest.some(b => a.left < b.right + 8 && b.left < a.right + 8 && a.top < b.bottom + 8 && b.top < a.bottom + 8)) out.push(`card ${i + 1} touches another`) })
             if (things.map(g => g.dataset.thing).join() !== doors.join()) out.push(`cards ${doors}, but lines around ${things.map(g => g.dataset.thing)}`)
             for (const t of document.querySelectorAll('.petal')) { const c = r(t); if (c.left < 0 || c.top < 0 || c.right > innerWidth || c.bottom > innerHeight) out.push(`the card ${t.textContent} is off the screen`)
               // over a thing of its own corner: none may lose a quarter of itself
@@ -1341,19 +1347,19 @@ const CHECKS = {
           await p.waitForTimeout(500)   // the cards have landed
           const cards = p.locator('.bloom .home-tile'), n = await cards.count()
           // slowly from the corner to the first card, as a hand does it
-          // a machine that holds this hand still for longer than the 160 ms after which another corner takes over: the walk is made again
+          // a machine that holds this hand still for longer than the 110 ms after which another corner takes over: the walk is made again
           let there = false
           for (let go = 0; go < 4 && !there; go++) {
-            if (go) { await p.mouse.move(3, device.viewport.height / 2); await p.locator('.bloom').waitFor({ state: 'detached' }); await p.mouse.move(...await mid(p.locator(`[data-place="${place}"]`)), { steps: 3 }); await p.locator(`.bloom .place-${place} .petal`).nth(n - 1).waitFor(); await p.waitForTimeout(700) }
+            if (go) { await away(); await p.locator('.bloom').waitFor({ state: 'detached' }); await p.mouse.move(...await mid(p.locator(`[data-place="${place}"]`)), { steps: 3 }); await p.locator(`.bloom .place-${place} .petal`).nth(n - 1).waitFor(); await p.waitForTimeout(700) }
             const [x, y] = await mid(p.locator(`[data-place="${place}"]`)), [X, Y] = await mid(cards.first())
             await p.evaluate(() => { let at = 0; window.STOOD = 0; window.WALK?.abort(); window.WALK = new AbortController(); addEventListener('pointermove', () => { const t = performance.now(); if (at) window.STOOD = Math.max(window.STOOD, t - at); at = t }, { capture: true, signal: window.WALK.signal }) })
             for (let k = 1; k <= 12; k++) { await p.mouse.move(x + (X - x) * k / 12, y + (Y - y) * k / 12); await p.waitForTimeout(60) }
             there = await p.locator(`.bloom:not([data-closing]) .place-${place} .petal`).count() === n
-            if (!there && await p.evaluate(() => window.STOOD) < 130) break
+            if (!there && await p.evaluate(() => window.STOOD) < 90) break
           }
           no(there, `${place}: the cards are gone before the mouse reaches them`); if (await cards.count() !== n || !there) continue
           for (let i = 0; i < n; i++) { const door = await cards.nth(i).getAttribute('data-door'); await p.mouse.move(...await mid(cards.nth(i)), { steps: 6 }); await p.waitForTimeout(60); const now = await p.evaluate(lit); no(now === door, `${place}: the mouse is on the card ${door}, lit is ${now}`) }
-          await p.mouse.move(3, device.viewport.height / 2); await p.locator('.bloom').waitFor({ state: 'detached', timeout: 3000 }).catch(() => no(false, `${place}: the cards stay after the mouse left`))
+          await away(); await p.locator('.bloom').waitFor({ state: 'detached', timeout: 3000 }).catch(() => no(false, `${place}: the cards stay after the mouse left`))
         }
         if (bad.length) return bad
         // the other way: from the thing to its card. The robot stands in the open, its middle is robot
@@ -1371,6 +1377,15 @@ const CHECKS = {
         go('nook'); await new Promise(r => st(r, 1500)); window.setTimeout = st
         const open = document.querySelector('.bloom .place')?.className ?? 'no cards'
         return !crossed ? ['nothing waits before the cards come, this check tests nothing'] : open.includes('place-window') ? [] : [`the mouse crossed "nook" and stopped on "window", open is: ${open}`]
+      })))
+      // 25/12/2026, "chuyển hover từ khu vực này sang khu vực khác bị 1 khoảng delay": every little move set the clock back, so the other corner came only once the hand was quite still, 0.8 to 1.3 s
+      ways.push(await withPage('/', { device: DESKTOP, bug, wait: '.room-spot' }, p => p.evaluate(async () => {
+        const at = k => { const r = document.querySelector(`[data-place="${k}"]`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }, nap = ms => new Promise(r => setTimeout(r, ms))
+        const go = (x, y) => document.elementFromPoint(x, y).dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y })), open = k => !!document.querySelector(`.bloom .place-${k}`)
+        const [a, b] = [at('nook'), at('window')]; go(...a); for (let i = 0; i < 200 && !open('nook'); i++) await nap(20)
+        await nap(700); for (let k = 1; k <= 8; k++) { go(a[0] + (b[0] - a[0]) * k / 8, a[1] + (b[1] - a[1]) * k / 8); await nap(16) }
+        let n = 0; for (; n < 120 && !open('window'); n++) { go(b[0] + n % 4, b[1] + n % 3); await nap(16) }   // the hand has arrived and is never quite still
+        return open('window') ? [] : ['the hand has come from "nook" to "window" and trembles a little: the cards of "window" do not come']
       })))
       if (ways.flat().length) return ways.flat()   // broken already: no need to go through every look
       const looks = await inTurn([...LOOKS, ...GALLERY].map(theme => ({ theme })), ({ theme }) => withPage('/', { device: DESKTOP, theme, bug: STILL(bug), wait: '.room-spot' }, async p => {
@@ -1451,6 +1466,26 @@ const CHECKS = {
       }))
       return [...flow.flat(), ...down, ...looks.flat()]
     },
+  },
+  // 25/12/2026, "sao 2 nút này kỳ thế": as big as the cards, stuck to them and to each other, in their shadow, one with a dark ring that a key had brought out
+  'FE-A34 the buttons under the cards of a corner stand clear of them and are quieter; a button pressed with the mouse gets no keyboard ring, Tab brings the ring back': {
+    bug: { js: "addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root .place-more{margin-top:4px}:root[data-mouse] :focus-visible{outline:2px solid!important}'; document.head.append(s) })" },   // js: the page is opened a second time
+    run: async bug => (await Promise.all([PHONE, DESKTOP].flatMap(device => ['neomorphism', 'tron', 'neobrutalism'].map(theme => withPage('/', { device, theme, bug, wait: '.room-spot' }, async p => {
+      await p.route('**/forms/links', r => r.fulfill({ json: [{ id: 'x', place: 'desk', name: 'AGs', url: 'https://a.example.com/', pic: '', fit: 'icon', tone: '#dbd4e9' }] }))
+      await p.goto(BASE + '/?goc=desk'); const two = p.locator('.place-more button'), at = `${device.viewport.width} px ${theme}: `, bad = []; await two.nth(1).waitFor(); await p.waitForTimeout(500)
+      bad.push(...await p.evaluate(() => { SETTLE(); const r = e => e.getBoundingClientRect(), [a, b] = [...document.querySelectorAll('.place-more button')].map(r), cards = [...document.querySelectorAll('.place-doors > *')].map(r), low = Math.max(...cards.map(c => c.bottom)), out = []
+        if (a.top - low < 14) out.push(`the buttons stand ${Math.round(a.top - low)} px under the cards`)
+        if (b.left - a.right < 24) out.push(`${Math.round(b.left - a.right)} px between the two buttons`)
+        if (Math.max(a.width, b.width) > cards[0].width * .9) out.push('a button is as wide as a card')
+        if (Math.min(a.height, b.height) < 44) out.push('a button is too low for a finger')
+        return out }))
+      if (device === DESKTOP) {
+        const ring = () => p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle !== 'none')
+        await two.nth(1).click(); await two.nth(1).click(); await p.keyboard.press('Shift'); if (await ring()) bad.push('pressed with the mouse, then Shift: a ring around the button')
+        await p.keyboard.press('Shift+Tab'); if (!await ring()) bad.push('Tab: no ring to be seen')
+      }
+      return bad.map(x => at + x)
+    }))))).flat(),
   },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {
     bug: { css: ':root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name{letter-spacing:1.6em!important}' },

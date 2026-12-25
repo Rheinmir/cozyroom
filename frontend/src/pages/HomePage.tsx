@@ -216,8 +216,8 @@ export default function HomePage() {
         {corner && <div className="hub"><section className={`place place-${corner.key}`}><div className="place-doors" data-n={corner.doors.length + added.length} onPointerOver={point} onFocus={point} onPointerLeave={() => mouse.setLit(null)}>{corner.doors.map(door)}{added.map((l, i) => <LinkTile key={l.id} link={l} wears={plates[i]} onEdit={changing ? () => setEdit({ link: l, wears: plates[i] }) : undefined} />)}</div></section></div>}
         {corner && (
           <div className="place-more">
-            <Button icon="plus" onClick={() => setEdit({ wears: plates[added.length] })}>{t('links.new')}</Button>
-            {added.length > 0 && <Button icon={changing ? 'check' : 'edit'} aria-pressed={changing} onClick={() => setChanging(!changing)}>{t(changing ? 'links.done' : 'links.change')}</Button>}
+            <Button variant="ghost" icon="plus" onClick={() => setEdit({ wears: plates[added.length] })}>{t('links.new')}</Button>
+            {added.length > 0 && <Button variant="ghost" icon={changing ? 'check' : 'edit'} aria-pressed={changing} onClick={() => setChanging(!changing)}>{t(changing ? 'links.done' : 'links.change')}</Button>}
           </div>
         )}
       </Sheet>

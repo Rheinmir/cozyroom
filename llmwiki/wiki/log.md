@@ -1992,3 +1992,21 @@
 - Điện thoại không đổi. Trong góc đã mở, rê lên thẻ cũng làm món đồ sáng.
 - Lần kiểm tra trước khi đưa lên bắt được: máy bận thì cú rê cuối rơi vào khoảng giữa lúc hẹn mở thẻ và lúc thẻ hiện, bị bỏ lỡ (8/468 lần), thẻ của góc cũ nằm lại. `useCorner.ts` nay xét lại vị trí chuột sau khi thẻ hiện (0/440).
 - Canh: FE-A33 (mới). FE-S04 nay mở trang lần lượt vì 41 trang cùng lúc làm máy bận quá hạn.
+
+## 2026-12-25 — implement + deploy — Trang chủ: thẻ trải ra như trải bài, thay cho xoắn ốc
+
+- Chủ nhà: kiểu nở hoa nhìn không đẹp, chọn chuyển động khác. Xem từng khung hình: thẻ bay ra bé 20%, nghiêng, chồng nhau, đáp thành hình thoi so le.
+- `Bloom.tsx`: xấp thẻ đúng cỡ đặt cạnh bảng tên, lá gần nhất nằm trên, các lá khác trượt ra từ dưới nó (0,46 giây, cách nhau 35 ms). Chỗ đặt chọn giữa một cột, một hàng và các khối, cách nhau 14 px.
+- Canh: FE-A33 thêm điều thẻ thẳng hàng, không chạm nhau, xong trong 0,7 giây; trượt trên bản 6f7a1e6.
+
+## 2026-12-25 — fix + deploy — Hai nút "Thêm mới", "Sửa thẻ" trong góc phòng
+
+- Chủ nhà: "sao 2 nút này kỳ thế". Nay là nút chữ, cách thẻ 16 px, một nút mỗi đầu hàng.
+- Viền đen quanh nút: trình duyệt hiện viền focus khi có phím bất kỳ nhấn sau cú bấm chuột (kể cả Shift, PrintScreen). `main.tsx` ghi `data-mouse`; viền chỉ hiện khi đi bằng Tab, mũi tên, Home, End.
+- Canh: FE-A34 (mới), trượt trên bản 6f7a1e6.
+
+## 2026-12-26 — fix + deploy — Đổi góc trên Trang chủ không còn trễ
+
+- Chủ nhà: chuyển hover từ khu vực này sang khu vực khác bị một khoảng trễ. Đo trên bản đang chạy: 0,8 đến 1,3 giây. Góc mới chỉ mở khi chuột đứng yên 160 ms, mà mỗi cú nhích lại đếm từ đầu.
+- `useCorner.ts` nay xem hướng tay trong 0,1 giây cuối (`headsFor`): đi về phía thẻ thì giữ thẻ, đi hướng khác thì đổi góc sau 40 ms.
+- Canh: FE-A33 thêm điều này, trượt trên bản 6f7a1e6. FE-A27 đo hai nút trong cùng một lúc (trước đó trượt oan khi khung còn đang mở).

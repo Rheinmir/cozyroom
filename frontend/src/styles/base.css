@@ -34,6 +34,7 @@ button, a, [role="button"], input, select, textarea { touch-action: manipulation
 
 /* Keyboard focus (FE-A03): one ring for the whole app, in the accent of the theme. */
 :focus-visible { outline: 2.5px solid var(--c-focus); outline-offset: 2px; }
+[data-mouse] :focus-visible:not(input, textarea, select) { outline: none; }   /* pressed with the mouse (main.tsx, FE-A34) */
 
 /* Reduced motion: no transitions, animations run once and end at once. */
 @media (prefers-reduced-motion: reduce) {

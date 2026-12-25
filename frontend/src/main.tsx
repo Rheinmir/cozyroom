@@ -30,6 +30,11 @@ document.addEventListener('error', e => {
   if (img instanceof HTMLImageElement && img.src !== VINYL && isMusicArt(img.src)) img.src = VINYL
 }, true)
 
+// The focus ring is for who walks with the keys (FE-A34). A browser also draws it around a button pressed with the mouse once any key goes down, even the one that takes a screenshot.
+const root = document.documentElement
+addEventListener('pointerdown', () => root.setAttribute('data-mouse', ''), true)
+addEventListener('keydown', e => { if (/^(Tab|Arrow|Home|End)/.test(e.key)) root.removeAttribute('data-mouse') }, true)
+
 meetHouse()   // what another app of the house put on since the last visit (FE-A32)
 
 createRoot(document.getElementById('root')!).render(
