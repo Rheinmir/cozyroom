@@ -538,6 +538,38 @@
   --hub-shelf: #6b3a22;
   color-scheme: light;
 }
+:root[data-theme="gouache"] {
+  --font-sans: var(--font-system); --font-title: "Playfair Display", var(--font-serif); --title-scale: 1.14; --title-track: .01em;
+  --r-xs: 2px; --r-s: 2px; --r-m: 3px; --r-l: 4px; --r-xl: 5px; --r-pill: 5px;
+  --c-bg: #f6f1e6;
+  --c-surface-1: #fdfaf2;
+  --c-surface-2: #e9dfc8;
+  --c-surface-3: #dccca8;
+  --c-ink: #1a1713;
+  --c-ink-2: #48423a;
+  --c-ink-3: #4e473d;
+  --c-line: rgba(28, 25, 22, .16);
+  --c-line-2: rgba(28, 25, 22, .32);
+  --c-line-3: rgba(28, 25, 22, .56);
+  --c-accent: #0e6246;
+  --c-on-accent: #ffffff;
+  --c-danger: #96251c;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(24, 21, 18, .56);
+  --c-glass: rgba(246, 241, 230, .95);
+  --c-tile-ring: rgba(28, 25, 22, .26);
+  --c-gloss: rgba(255, 255, 255, .2);
+  --c-skel: #e8ddc4;
+  --c-skel-2: #f3ebd9;
+  --sh-1: 0 1px 2px rgba(28, 25, 22, .2);
+  --sh-2: 0 2px 6px rgba(28, 25, 22, .2), 0 20px 44px -14px rgba(28, 25, 22, .5);
+  --amb-wash: linear-gradient(rgba(246, 241, 230, .1), rgba(246, 241, 230, .24));
+  --cc-sh: rgba(28, 25, 22, .34);
+  --hub-screen: #0e6246;
+  --hub-screen-2: #2c2824;
+  --hub-shelf: #1c1916;
+  color-scheme: light;
+}
 /* << regions */
 /* >> desktops */
 :root[data-theme="microsoft"] {

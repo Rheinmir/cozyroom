@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ROUTES } from '../routes'
 import { CopyJob, Mast, useStill } from '../paper/Mast'
 import { LivePhoto } from '../paper/LivePhoto'
+import { DayLookCard } from '../shell/DayLook'
 import { dayOf, issueQuery, issuesQuery, type NewsItem } from '../paper/paper'
 
 function Story({ item, lead, photo, short }: { item: NewsItem; lead?: boolean; photo?: boolean; short?: boolean }) {
@@ -81,6 +82,7 @@ export default function PaperNewsPage() {
             <div className="np-left">{sides[0].map(n => <Story key={n.id} item={n} photo />)}</div>
             <div className="np-right">{sides[1].map(n => <Story key={n.id} item={n} photo />)}</div>
           </div>
+          {date === issues?.[0]?.date && issue.look && <div className="np-sec np-look"><DayLookCard /></div>}
           {jobs.length > 0 && jobDay && (
             <section className="np-sec">
               <h2>{t('paper.jobs')}{jobDay !== date && <small> {day(jobDay)}</small>}</h2>

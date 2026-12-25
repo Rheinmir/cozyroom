@@ -198,6 +198,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [queue,       setQueue]      = useState<Track[]>       (init.current?.queue      ?? [])
   const [queueIdx,    setQueueIdx]   = useState<number>        (init.current?.queueIdx   ?? -1)
   const [isPlaying,   setPlaying]    = useState(false)
+  const playingRef = useRef(isPlaying)
+  playingRef.current = isPlaying
   const [progress,    setProgress]   = useState(init.current?.progress ?? 0)
   const [duration,    setDuration]   = useState(init.current?.track?.duration_s ?? 0)
   const [repeat,      setRepeat]     = useState<RepeatMode>    (init.current?.repeat      ?? 'off')
@@ -246,10 +248,13 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  // Restore last session — set src, seek, and resume playback
+  // Restore last session — set src and seek. Opening the app never starts music (FE-A28); only a page that reloads itself
+  // while a song plays (a new version, staleChunk) goes on: sessionStorage lives as long as the tab.
   useEffect(() => {
     const s = init.current
     if (!s?.track) return
+    let wasOn = false
+    try { wasOn = sessionStorage.getItem('hs-on') === '1' } catch { /* private mode */ }
     const trackId = s.track.id
     const q = s.quality ?? 'lossless'
     // YouTube tracks live on their own element (getActive() returns it): restoring onto audioA left
@@ -260,12 +265,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       el.preload = 'auto'
       const seek = () => {
         el.currentTime = s.progress ?? 0
-        el.play().then(() => setPlaying(true)).catch(() => {})
+        if (wasOn) el.play().then(() => setPlaying(true)).catch(() => {})
       }
       el.addEventListener('loadedmetadata', seek, { once: true })
       el.load()
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { try { sessionStorage.setItem('hs-on', isPlaying ? '1' : '0') } catch { /* private mode */ } }, [isPlaying])
 
   // Persist state to localStorage (progress saved separately on pause)
   useEffect(() => {
@@ -589,6 +596,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const onError = (e: Event) => {
       const el = e.target as HTMLAudioElement
       if (el !== getActive()) return
+      const wanted = playingRef.current   // a song that only waits at opening is loaded again, not started (FE-A28)
       const err = el.error
       const tId = trackRef.current?.id ?? 'unknown'
       const errMsg = err?.message || 'Unknown playback error'
@@ -650,7 +658,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             const onReady = () => {
               retryPendingRef.current[tId] = false
               el.currentTime = currentPos
-              el.play().catch(console.error)
+              if (wanted) el.play().catch(console.error)
             }
             el.addEventListener('canplay', onReady, { once: true })
             el.load()
@@ -673,7 +681,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         const onReady = () => {
           saveQualityOverride(tId, 'lossless')
           el.currentTime = currentPos
-          el.play().catch(console.error)
+          if (wanted) el.play().catch(console.error)
         }
         el.addEventListener('canplay', onReady, { once: true })
         el.load()
@@ -698,7 +706,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           const onReady = () => {
             saveQualityOverride(tId, 'lossless-clean')
             el.currentTime = currentPos
-            el.play().catch(console.error)
+            if (wanted) el.play().catch(console.error)
           }
           el.addEventListener('canplay', onReady, { once: true })
           el.load()
@@ -716,7 +724,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           const onReady = () => {
             saveQualityOverride(tId, '320')
             el.currentTime = currentPos
-            el.play().catch(console.error)
+            if (wanted) el.play().catch(console.error)
           }
           el.addEventListener('canplay', onReady, { once: true })
           el.load()
@@ -855,35 +863,13 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const seek = (s: number) => { getActive().currentTime = s; setProgress(s) }
 
-  // First gesture anywhere in the app = the user gesture browsers want before audio may run.
-  // It (1) builds the AudioContext/analyser graph (no UI reads the analyser any more; the graph stays so desktop
-  // playback is routed exactly as before; initAudioCtx is
-  // idempotent and a no-op on iOS, which must keep plain audio for background playback) and
-  // (2) if a track is loaded but nothing plays, the first tap on EMPTY space starts it. Taps on links,
-  // buttons, inputs and other controls are never hijacked: they only unlock the audio graph.
-  // Disarms once playback runs. Replaces the old "Start listening" button.
-  const gestureRef = useRef({ track, isPlaying, toggle })
-  gestureRef.current = { track, isPlaying, toggle }
+  // First gesture anywhere in the app = the user gesture browsers want before audio may run: it builds the AudioContext
+  // graph (initAudioCtx is idempotent and a no-op on iOS, which must keep plain audio for background playback).
+  // It starts no song: music plays when somebody presses play (FE-A28).
   useEffect(() => {
-    const CONTROL = 'a,button,input,textarea,select,summary,label,[role="button"],[role="slider"],[role="tab"],[role="link"],[contenteditable="true"]'
-    const off = () => {
-      window.removeEventListener('pointerdown', onPointer, true)
-      window.removeEventListener('keydown', onKey, true)
-    }
-    const onKey = () => { initAudioCtx() }
-    const onPointer = (e: Event) => {
-      initAudioCtx()
-      const g = gestureRef.current
-      if (g.isPlaying) { off(); return }
-      if (!g.track) return
-      const el = e.target as Element | null
-      if (el?.closest?.(CONTROL)) return
-      g.toggle()
-      off()
-    }
-    window.addEventListener('pointerdown', onPointer, true)
-    window.addEventListener('keydown', onKey, true)
-    return off
+    window.addEventListener('pointerdown', initAudioCtx, { capture: true, once: true })
+    window.addEventListener('keydown', initAudioCtx, { capture: true, once: true })
+    return () => { window.removeEventListener('pointerdown', initAudioCtx, true); window.removeEventListener('keydown', initAudioCtx, true) }
   }, [initAudioCtx])
 
   const prev = () => {

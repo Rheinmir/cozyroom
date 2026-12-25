@@ -1,0 +1,11 @@
+#include "rt.h"
+// Two palm leaves and white hydrangeas, as flat shapes for gouache.cpp: they crown a card. crest <N> <out>
+struct L{F x,y,X,Y,w;V c;bool petal;};
+int main(int ac,char**av){int N=atoi(av[1]);vector<float> c(N*N*3),a(N*N),k(N*N),dir(N*N);vector<int> reg(N*N);vector<L> v;Rng r(8);const V g[]={hex(0x2f7032),hex(0x3f8a35),hex(0x1f5a30),hex(0x63a03c),hex(0x0e6246)};
+ auto frond=[&](F x,F y,F an,F bend,F len,F ll){const int n=24;F st=len/n;for(int i=0;i<n;i++){F X=x+cosf(an)*st,Y=y-sinf(an)*st,t=i/(F)n;if(i>1)for(int s:{-1,1}){F q=an+s*(1.05f-.62f*t)+(r()-.5f)*.12f,l=ll*sinf(M_PI*(.13f+.80f*t))*(.85f+.3f*r());v.push_back({X,Y,X+cosf(q)*l,Y-sinf(q)*l+l*.10f,.012f+.004f*r(),g[int(r()*5)%5],false});}v.push_back({x,y,X,Y,.007f,hex(0x7f8f3a),false});x=X;y=Y;an+=bend;}};
+ for(int s:{-1,1}){F b=s>0?0:M_PI;frond(.5f+s*.05f,.56f,b+s*.28f,-s*.050f,.40f,.105f);frond(.5f+s*.05f,.54f,b+s*.72f,-s*.062f,.34f,.10f);frond(.5f+s*.04f,.52f,b+s*1.15f,-s*.055f,.24f,.085f);}
+ for(int i=0;i<9;i++){F t=(i-4)/4.f;v.push_back({.5f+t*.10f,.585f,.5f+t*.19f,.645f-.03f*fabsf(t),.034f,g[i%3],true});}
+ for(int i=0;i<58;i++){F q=i*2.4f,R=sqrtf(1-i/58.f),x=.5f+cosf(q)*R*.135f,y=.535f+sinf(q)*R*.088f,o=r()*3,z=.017f;V w=mix(hex(0xfffdf4),hex(0xdfe0c4),.75f*clampf((y-.50f)/.12f,0,1)*(.6f+.5f*r()));for(int p=0;p<4;p++){F e=o+p*M_PI/2;v.push_back({x,y,x+cosf(e)*z*1.7f,y+sinf(e)*z*1.7f,z*.92f,w*(.95f+.07f*r()),true});}v.push_back({x-.003f,y,x+.003f,y,.006f,hex(0xd9c266),true});}
+ for(size_t j=0;j<v.size();j++){L&l=v[j];F dx=l.X-l.x,dy=l.Y-l.y,n=sqrtf(dx*dx+dy*dy);dx/=n;dy/=n;F m=l.w+.01f;int x0=max(0.f,(min(l.x,l.X)-m)*N),x1=min(N-1.f,(max(l.x,l.X)+m)*N),y0=max(0.f,(min(l.y,l.Y)-m)*N),y1=min(N-1.f,(max(l.y,l.Y)+m)*N);
+  for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){F px=(x+.5f)/N-l.x,py=(y+.5f)/N-l.y,u=(px*dx+py*dy)/n,w=fabsf(px*dy-py*dx);if(u<0||u>1||w>l.w*(l.petal?sqrtf(sinf(M_PI*clampf(.12f+u*.8f,0,1))):powf(sinf(M_PI*clampf(.10f+u*.9f,0,1)),.8f))*.5f*(l.petal?2:1))continue;int i=y*N+x;V q=l.c*(.80f+.3f*u);if(l.c.x>.7f)q=q*1.75f;c[i*3]=q.x;c[i*3+1]=q.y;c[i*3+2]=q.z;a[i]=1;reg[i]=j+2;dir[i]=atan2f(dy,dx);}}
+ FILE*f=fopen(av[2],"wb");fwrite(&N,4,1,f);fwrite(c.data(),4,c.size(),f);fwrite(a.data(),4,a.size(),f);fwrite(k.data(),4,k.size(),f);fwrite(reg.data(),4,reg.size(),f);fwrite(dir.data(),4,dir.size(),f);fclose(f);}

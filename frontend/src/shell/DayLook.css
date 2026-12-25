@@ -1,0 +1,15 @@
+/* The look of the day: photograph, reason, one button. */
+.day-look { display: grid; grid-template-columns: minmax(0, 116px) minmax(0, 1fr); align-items: start; gap: 10px 14px; margin-bottom: 14px; }
+.day-look img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: var(--r-m); background: var(--c-skel); box-shadow: 0 0 0 1px var(--c-line); object-fit: cover; }
+.day-look-say { min-width: 0; }
+.day-look h3 { margin: 0 0 2px; font-size: var(--fs-body); font-weight: var(--fw-heavy); line-height: 1.3; text-wrap: balance; }
+.day-look p { margin: 2px 0 0; font-size: var(--fs-small); line-height: 1.45; color: var(--c-ink-2); text-wrap: pretty; }
+.day-look .day-look-is { margin-bottom: 4px; color: var(--c-ink); }
+.day-look .ui-btn { grid-column: 1 / -1; justify-self: start; min-width: 0; max-width: 100%; }
+.day-look .day-look-fail { grid-column: 1 / -1; color: var(--c-danger); }
+/* on the paper it is a notice set in the faces of the paper */
+.np .day-look { max-width: 620px; margin: 0 auto; color: var(--paper-ink); }
+.np .day-look h3 { font-size: 20px; font-weight: 800; line-height: 1.3; }
+.np .day-look p { font: 500 16px/1.46 var(--np-text); color: var(--np-ink-2); }
+.np .day-look img { border-radius: 0; box-shadow: 0 0 0 1px var(--paper-ink); }
+.np .day-look .ui-btn { min-height: 44px; border-radius: 0; background: var(--paper-ink); color: var(--paper-bg); box-shadow: none; font: 500 16px/1.3 var(--np-text); }

@@ -7,6 +7,7 @@
 .home-custom { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: var(--tap); height: var(--tap); border-radius: var(--r-pill); background: var(--c-surface-2); font-weight: var(--fw-semibold); }
 .home-custom .ui-icon { width: 21px; height: 21px; }
 .home-custom span { display: none; }
+.home-top:has(.home-mute) { gap: var(--sp-2); }
 /* the backdrop of the look steps back: the room is the picture here */
 .app-shell[data-home]::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(70% 60% at 50% 52%, color-mix(in srgb, var(--c-bg) 86%, transparent), color-mix(in srgb, var(--c-bg) 52%, transparent)); }
 

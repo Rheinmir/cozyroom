@@ -17,6 +17,7 @@ import { PlayerBar } from './PlayerBar'
 import { SearchField, type SearchFieldHandle } from './SearchField'
 import { BgSoundsList } from './Settings'
 import { useDesktop } from './useDesktop'
+import { DayLookKeeper } from './DayLook'
 import './installPrompt'   // captures `beforeinstallprompt` as early as possible
 import './AppShell.css'
 
@@ -66,6 +67,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
+      <DayLookKeeper />
       <NowPlaying />
       <Sheet open={queueOpen && !npoOpen} onClose={() => setQueueOpen(false)} label={t('player.queue')} cancelLabel={t('ui.close')} className="app-queue">
         <NpQueue />

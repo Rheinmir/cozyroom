@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LIBRARY_STALE_TIME, fetchEbooks, fetchPlayStats, fetchStats, fetchVideos } from '../api'
 import { MEDIA } from '../endpoints'
+import { useBgSounds } from '../BgSoundsContext'
 import { Cover, Icon, IconButton, Sheet, SkeletonRows, type IconName } from '../ui'
 import { LivePhoto } from '../paper/LivePhoto'
 import { dayOf, issuesQuery } from '../paper/paper'
@@ -128,6 +129,7 @@ function useCloser(at: number) {
  */
 export default function HomePage() {
   const { t } = useTranslation()
+  const bg = useBgSounds()
   const doors = useDoors()
   const install = useInstallState()
   const picture = useRoomPicture()
@@ -155,10 +157,12 @@ export default function HomePage() {
     )
   }
 
+  // a sound that starts by itself is silenced where one sees it first
   return (
     <div className="home" data-corner={corner?.key}>
       <header className="home-top">
         <h1>{t(`hub.greeting_${greeting}`)}</h1>
+        {bg.day && <button type="button" className="home-custom home-mute" aria-label={t('settings.day_mute')} title={t('settings.day_mute')} onClick={() => bg.setActive(null)}><Icon name="sound" /></button>}
         <button type="button" ref={btn} className="home-custom" aria-label={t('shell.appearance')} aria-haspopup="dialog" aria-expanded={sheet !== ''} onClick={() => setSheet('settings')}>
           <Icon name="settings" /><span>{t('shell.appearance')}</span>
         </button>

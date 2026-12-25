@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react'
 import { API } from './endpoints'
+import { stopDaySound } from './theme'
 
 export type BgSoundName = string
 
@@ -16,6 +17,11 @@ interface BgState {
 interface BgSoundsCtx extends BgState {
   sounds: AvailableSound[]
   isPlaying: boolean
+  /** the sound of the day (shell/DayLook.tsx): it is on by itself, below any sound chosen by hand */
+  day: BgSoundName | null
+  setDay: (name: BgSoundName | null) => void
+  /** a song or a film is on: the sound of the day waits. One chosen by hand goes on. */
+  hush: (quiet: boolean) => void
   panelOpen: boolean
   setPanelOpen: (open: boolean) => void
   setActive: (name: BgSoundName | null) => void
@@ -23,6 +29,7 @@ interface BgSoundsCtx extends BgState {
 }
 
 const STORAGE_KEY = 'bg-sounds'
+const GESTURES = ['pointerup', 'touchend', 'keydown'] as const
 
 // Noise sounds shown first in the list — served as files from Apple's originals
 const NOISE_SOUNDS: AvailableSound[] = [
@@ -54,6 +61,9 @@ export function BgSoundsProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<BgState>(loadState)
   const [ambientSounds, setAmbientSounds] = useState<AvailableSound[]>([])
   const [panelOpen, setPanelOpen] = useState(false)
+  const [day, setDay] = useState<BgSoundName | null>(null)
+  const [quiet, hush] = useState(false)
+  const sounding = state.active ?? (quiet ? null : day)
 
   const audioRef   = useRef<HTMLAudioElement | null>(null)
   const playingRef = useRef<BgSoundName | null>(null)
@@ -86,18 +96,24 @@ export function BgSoundsProvider({ children }: { children: ReactNode }) {
         if (audio.duration > 10) audio.currentTime = Math.random() * audio.duration
       })
     }
-    audio.play().catch(() => {})
     playingRef.current = name
+    // a browser lets nothing sound before the first touch: the sound starts with it, if it is still wanted then
+    audio.play().catch(e => { if (e?.name === 'NotAllowedError') GESTURES.forEach(g => document.addEventListener(g, onTouch, true)) })
   }
+  const onTouch = useRef(() => {
+    if (!playingRef.current || !audioRef.current) return done()
+    audioRef.current.play().then(done, () => {})
+  }).current
+  function done() { GESTURES.forEach(g => document.removeEventListener(g, onTouch, true)) }
 
   // Handle active sound switch — stop old, start new
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!state.active) { stopAll(); return }
-    if (playingRef.current === state.active) return
+    if (!sounding) { stopAll(); return }
+    if (playingRef.current === sounding) return
     stopAll()
-    startSound(state.active, state.volume)
-  }, [state.active]) // intentionally omit state.volume to avoid restart on volume change
+    startSound(sounding, state.volume)
+  }, [sounding]) // intentionally omit state.volume to avoid restart on volume change
 
   // Handle volume changes — update in-place, never restart
   useEffect(() => {
@@ -110,6 +126,7 @@ export function BgSoundsProvider({ children }: { children: ReactNode }) {
   }, [state.active, state.volume])
 
   const setActive = useCallback((name: BgSoundName | null) => {
+    setDay(null); stopDaySound()   // a choice by hand, silence too, ends the sound of the day
     setState(s => ({ ...s, active: name }))
   }, [])
 
@@ -121,10 +138,11 @@ export function BgSoundsProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      active: state.active,
+      active: state.active ?? day,
       volume: state.volume,
+      day, setDay, hush,
       sounds: allSounds,
-      isPlaying: state.active !== null,
+      isPlaying: (state.active ?? day) !== null,
       panelOpen,
       setPanelOpen,
       setActive,

@@ -1939,3 +1939,10 @@
 - Tranh vẽ bằng chương trình của nhà (`frontend/scripts/room-art/make.sh`), ba bản cùng một bố cục: ban ngày cho giao diện sáng, ban đêm có đèn cho giao diện tối, bản sa mạc cho Dune. Công cụ vẽ ngoài hết lượt nhiều ngày nên bỏ.
 - Canh: bài đo trang chủ, FE-A15, FE-A21, FE-A25, FE-A26 viết lại theo căn phòng; các bài mở nhiều trang chạy tám trang một lượt (FE-A21 từ 82 giây còn 12). Trình duyệt của bài đo giữ bộ nhớ hình trong /dev/shm thay vì ghi ra đĩa: cả bộ từ 13 phút còn 8. Ảnh phòng trưng bày chụp nền và thẻ, không chụp căn phòng vì giao diện nào cũng giống nhau.
 - Ghi chú: [[241226-home-corners-fe]].
+
+## 2026-12-25 — implement + deploy — Giao diện Gouache, giao diện trong ngày
+- Chủ nhà gửi một bức tranh màu bột (phòng trà khách sạn, nhung xanh ngọc, tường vàng, cây cọ, hoa trắng): "thêm theme cho kiểu art này". Gouache là giao diện thứ 120: tranh nền, căn phòng, khung thẻ, bó hoa trên thẻ đều vẽ bằng nét cọ, tự vẽ mới, không lấy lại bức tranh gửi tới và không có người trong tranh.
+- Cách vẽ: chương trình vẽ phòng xuất thêm hình khối và hướng của từng vật, `gouache.cpp` đặt nét cọ theo hướng đó, để hở giấy trắng giữa hai mảng màu. Nguồn ở `frontend/scripts/room-art`, chạy lại bằng `make.sh`. Ba bản phòng cũ giữ nguyên từng điểm ảnh.
+- "Dựa trên bài báo chọn theme trong ngày luôn": mỗi sáng sau khi tờ báo ra, `frontend/scripts/day-look.py` nói chủ đề đáng chú ý nhất của ngày, chọn giao diện và tiếng nền hợp với nó, ghi lý do vào số báo. Hôm nay: Noel, Winter Cabin, tiếng lò sưởi. Ai chưa từng chọn giao diện thì tự được mặc; ai đã chọn thì bấm "Theo Nhật Báo mỗi ngày" trong Tùy chỉnh hoặc cuối trang Điểm tin.
+- Tiếng nền trong ngày tự bật từ lần chạm đầu, nhường khi nghe nhạc hay xem phim, có nút tắt trên Trang chủ. Mở app không tự phát nhạc nữa: bỏ việc phát tiếp bài cũ và mẹo "chạm chỗ trống thì phát" trong `PlayerContext.tsx`.
+- Canh: FE-A27, FE-A28 (mới), FE-A17 nhận cả tranh nền dạng ảnh. Bài tự kiểm bắt được chính bài đo FE-A27 viết sai lúc đầu (bỏ qua nửa kết quả), đã sửa.

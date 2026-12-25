@@ -47,6 +47,10 @@ Yêu cầu của chủ nhà ngày 23/12/2026: "theme của cozyroom thì dừng 
 | **Gothic** | Lòng nhà thờ, cửa kính hoa hồng, nến | Đá chạm vòm nhọn, dây gai, hoa bốn cánh | Grenze Gotisch cho tên, Alegreya cho chữ thường | Luồng sáng đung đưa chậm |
 | **Victoria** | Nhà máy lúc hoàng hôn, hoặc giấy dán tường hoa | Đồng thau, đinh tán, bánh răng | Playfair Display cho tên, Alegreya cho chữ thường | Bánh răng quay |
 
+### Thêm ngày 25/12/2026: Gouache và giao diện trong ngày
+- **Gouache:** theo bức tranh chủ nhà gửi. Nhung xanh ngọc, tường vàng đất, sơn mài đen, cây cọ, hoa trắng, giấy hở giữa các nét. Chữ Playfair Display viết thường. Tranh vẽ bằng `frontend/scripts/room-art` (`court.h`, `gouache.cpp`, `frame.cpp`, `crest.cpp`); có bản căn phòng riêng.
+- **Giao diện trong ngày:** `frontend/scripts/day-look.py` chạy sau `news-digest.py` mỗi sáng, ghi `look` (chủ đề của ngày, mã giao diện, tiếng nền, một câu lý do) vào số báo và `index.json`. App đọc ở `src/shell/DayLook.tsx`. Danh sách để chọn: `public/looks/index.json`, làm bằng `scripts/looks-list.mjs`. Luật FE-A27, FE-A28.
+
 ## Approaches
 | | Ưu | Nhược |
 |---|---|---|

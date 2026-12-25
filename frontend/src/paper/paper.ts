@@ -11,9 +11,11 @@ export type Visual =
   | { type: 'line'; cap: string; src: string; points: [string, number][] }
 export type Report = { id: string; topic: string; text: string; todo: string; visual?: Visual; ev: Evidence[] }
 export type Job = { id: string; ref: string; title: string; short: string; sheet: string }
-export type Issue = { date: string; news: NewsItem[]; reports: Report[]; jobs: Job[] }
+/** What the day is about, and the look and background sound the paper chose for it (scripts/day-look.py). */
+export type DayLook = { key: string; why: string; topic?: string; sound?: string }
+export type Issue = { date: string; news: NewsItem[]; reports: Report[]; jobs: Job[]; look?: DayLook }
 /** reports, jobs: how many the issue has. The issues of the morning have news only. */
-export type IssueRef = { date: string; lead: { title: string; photo?: Photo }; reports: number; jobs: number }
+export type IssueRef = { date: string; lead: { title: string; photo?: Photo }; reports: number; jobs: number; look?: DayLook }
 
 const load = async <T,>(file: string): Promise<T> => {
   const r = await fetch(`/bao/${file}`)

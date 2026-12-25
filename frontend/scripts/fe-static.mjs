@@ -16,6 +16,7 @@
 // FE-P12  nginx.conf compresses JS and CSS
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
@@ -148,6 +149,12 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
     else for (const [, u] of read(at(`public/looks/${k}.css`)).matchAll(/url\("?(\/[^")]+)/g)) if (!has('public' + u)) bad(`${k}.css asks for ${u}, which is not in public/`)
   for (const k of [...old, ...keys]) if (!has(`public/looks/t/${k}.webp`)) bad(`no photograph of ${k}: run scripts/gallery/thumbs.mjs`)
   if (!/Permission is hereby granted/.test(has('public/looks/LICENSE-fragma-ui.txt') ? read(at('public/looks/LICENSE-fragma-ui.txt')) : '')) bad('public/looks/LICENSE-fragma-ui.txt must stay beside the scenes (MIT)')
+}
+
+// ── FE-A27 ── (the morning chooser reads this list: a look that is not in it is never the look of the day)
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/looks-list.mjs'), '--check'], { encoding: 'utf8' })
+  if (r.status) fails.push('FE-A27 ' + (r.stdout.trim() || r.stderr.trim().slice(0, 300)))
 }
 
 // ── FE-A16 ── (an issue that is half there would show as an empty paper, or as a story without its photo)

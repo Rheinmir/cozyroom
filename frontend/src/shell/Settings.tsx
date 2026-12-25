@@ -8,6 +8,7 @@ import { setLanguage, type Lang } from '../i18n/i18n'
 import { useBgSounds } from '../BgSoundsContext'
 import { Button, Chip, Icon, Segmented, useThemeName } from '../ui'
 import { useInstallState, promptInstall } from './installPrompt'
+import { DayLookCard } from './DayLook'
 import './Settings.css'
 
 // Settings as small pieces: Trang chủ shows them all in the sheet behind "Tùy chỉnh".
@@ -30,6 +31,7 @@ export function ThemeSwitch({ onAll }: { onAll: () => void }) {
   const [list] = useState(() => { const six = THEMES.slice(0, 6); return six.includes(theme) ? six : [...six.slice(0, 5), theme] })
   return (
     <>
+      <DayLookCard />
       <div role="group" aria-label={t('settings.theme')} className="set-themes">{list.map(n => <ThemeCard key={n} look={n} />)}</div>
       <Button className="set-all" onClick={onAll}>{t('settings.theme_all', { n: ALL_THEMES.length })}</Button>
     </>
@@ -122,7 +124,7 @@ export function BgSoundsList() {
       <div className="set-chips" role="group" aria-label={t('settings.bg')}>
         <Chip pressed={!active} onClick={() => setActive(null)}>{t('settings.bg_off')}</Chip>
         {sounds.map(s => (
-          <Chip key={s.name} pressed={active === s.name} onClick={() => setActive(active === s.name ? null : s.name)}>{s.label}</Chip>
+          <Chip key={s.name} pressed={active === s.name} onClick={() => setActive(active === s.name ? null : s.name)}>{t(`settings.sound_${s.name}`, { defaultValue: s.label })}</Chip>
         ))}
       </div>
       <label className="set-vol">

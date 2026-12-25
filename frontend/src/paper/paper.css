@@ -25,6 +25,7 @@
 :root[data-theme="african"] .np { --paper-bg: #171a3b; --paper-ink: #fdf1d8; --np-ink-2: #d3c7ba; --np-line: rgba(240, 200, 140, .32); --np-mark: #e2632f; }
 :root[data-theme="baroque"] .np { --paper-bg: #220d0f; --paper-ink: #fbeed4; --np-ink-2: #dcc6a8; --np-line: rgba(226, 176, 76, .34); --np-mark: #e2b04c; }
 :root[data-theme="indochine"] .np { --paper-bg: #fbf3dc; --paper-ink: #23271f; --np-ink-2: #494a3c; --np-line: rgba(74, 46, 22, .36); --np-mark: #1f6a5e; }
+:root[data-theme="gouache"] .np { --paper-bg: #fbf7ec; --paper-ink: #1a1713; --np-ink-2: #48423a; --np-line: rgba(28, 25, 22, .34); --np-mark: #0e6246; }
 :root[data-theme="microsoft"] .np { --paper-bg: #f4f6fa; --paper-ink: #10182a; --np-ink-2: #3d4860; --np-line: rgba(20, 40, 90, .32); --np-mark: #0b5cad; }
 :root[data-theme="macos"] .np { --paper-bg: #ffffff; --paper-ink: #1d1d1f; --np-ink-2: #48484d; --np-line: rgba(40, 38, 60, .28); --np-mark: #0b55b8; }
 :root[data-theme="gnome"] .np { --paper-bg: #242428; --paper-ink: #ffffff; --np-ink-2: #d0d0d5; --np-line: rgba(255, 255, 255, .28); --np-mark: #4a90e0; }

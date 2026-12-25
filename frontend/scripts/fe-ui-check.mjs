@@ -240,7 +240,7 @@ const openNow = async (route, { device = PHONE, theme = 'tron', bug = {}, player
   await ctx.route(u => u.origin !== BASE, r => r.abort())
   const ls = { 'cozyroom-theme': theme, ...store }
   if (player) ls['hs-player'] = JSON.stringify({ track: TRACKS[0], queue: TRACKS.slice(0, 5), queueIdx: 0, progress: 0, repeat: 'off', shuffleMode: 'off', quality: 'auto' })
-  await ctx.addInitScript(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v) }, ls)
+  await ctx.addInitScript(o => { for (const [k, v] of Object.entries(o)) if (v !== null) localStorage.setItem(k, v) }, ls)   // theme: null = never chose a look
   await ctx.addInitScript(CARDS)
   if (route.startsWith('/notes/forms')) await ctx.addInitScript(() => sessionStorage.setItem('cozyroom_owner_password', 'x'))
   if (bug.js) await ctx.addInitScript(bug.js)
@@ -262,6 +262,14 @@ const load = async (p, route, bug, wait, theme, device) => {
   if (SHOTS && !SELF) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, `${route.replace(/\W+/g, '_')}-${theme}-${device === PHONE ? 'phone' : 'desktop'}.png`) }) }
   return p
 }
+// What sounds right now. Background sounds are refused before the first touch, as every browser does; songs are let through.
+const EARS = () => {
+  const all = window.ears = new Set(), P = HTMLMediaElement.prototype, play = P.play, pause = P.pause; let touched = false
+  for (const g of ['pointerup', 'touchend', 'keydown']) window.addEventListener(g, () => { touched = true }, true)
+  P.play = function () { all.add(this); if (!this.src.includes('/ambient-sounds/')) { this.heard = true; return play.call(this) } if (!touched) return Promise.reject(new DOMException('no touch yet', 'NotAllowedError')); this.heard = true; return Promise.resolve() }
+  P.pause = function () { this.heard = false; return pause.call(this) }
+}
+const HEARD = () => [...window.ears].filter(e => e.heard).map(e => e.src.includes('/ambient-sounds/') ? e.src.split('/').pop() : 'SONG').join()
 const FREEZE = '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}'
 // Pixels of two screenshots, decoded by the browser itself
 const pixels = (p, buf) => p.evaluate(async b64 => {
@@ -1039,7 +1047,7 @@ const CHECKS = {
       await Promise.all([...PLACES.map(t => [t]), ...[...DESKS, ...STYLES].map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/?goc=nook', { device: DESKTOP, theme: saved, bug, wait: '.room-spot' }, async p => {
         const got = await p.evaluate(async () => {
           await document.fonts.ready
-          const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.svg/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
+          const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.(?:svg|webp)/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
           return { theme: document.documentElement.dataset.theme ?? 'tron', type: `${name} ${cs('.hub-music .hub-name').textTransform} ${cs('.hub-music .hub-name').fontVariantCaps}`, loaded: document.fonts.check(`700 20px ${name}`), soft: cs('.home-tile', 'x').boxShadow, plate: cs('.home-tile', 'x').backgroundColor, door: ['backgroundImage', 'backgroundColor', 'borderTopStyle', 'borderTopColor', 'borderRadius', 'boxShadow'].map(k => cs('.hub-music', 'x')[k]).join(' '), dot: cs('.home-top h1', '::after').backgroundColor, frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
         })
         if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (STYLES.includes(want)) { if (got.frame !== 'none') bad.push(`${want}: a carved frame of another theme shows`); doors[want] = got.door } else if (DESKS.includes(want)) { if (got.frame !== 'none' || got.backdrop === 'none') bad.push(`${want}: it has its own background and no carved frame`); else desks.push(got.backdrop) } else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'minimalism') { if (got.frame !== 'none' || got.backdrop !== 'none' || got.soft !== 'none' || got.plate !== 'rgba(0, 0, 0, 0)' || !/^rgb\(/.test(got.dot)) bad.push('Minimalism: a door has a box, a frame or a shadow, or the red dot is gone') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
@@ -1238,6 +1246,53 @@ const CHECKS = {
       const [t, bg] = await p.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.documentElement).getPropertyValue('--c-bg').trim()])
       return t === 'g-fuji' && fs.readFileSync(path.join(DIST, 'looks/g-fuji.css'), 'utf8').includes(`--c-bg: ${bg};`) ? [] : [`a saved gallery look opens as ${t} on ${bg}`]
     })).flat(),
+  },
+  'FE-A27 the look of the day: comes by itself only to who never chose, one tap follows the paper and one tap brings the own look back, a hand-made choice ends it, a form keeps its look; its sound starts with the first touch, waits while a song plays, and one tap ends it': {
+    bug: { js: "{ const get = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return k === 'cozyroom-look-day' ? 'on' : get.call(this, k) } }" },   // everybody follows, asked or not
+    run: async bug => {
+      const list = JSON.parse(fs.readFileSync(path.join(DIST, 'bao/index.json'), 'utf8')), look = { key: 'dune', topic: 'Sa mạc nở hoa', sound: 'ocean', why: 'Hôm nay có tin về sa mạc, nên tờ báo chọn giao diện cát.' }
+      const feed = (p, key) => p.route('**/bao/index.json', r => r.fulfill({ json: [{ ...list[0], look: { ...look, key } }, ...list.slice(1)] }))
+      const now = p => p.evaluate(() => document.documentElement.dataset.theme ?? 'tron'), open = async p => { await p.goto(BASE + '/'); await p.locator('.room-spot').first().waitFor(); await p.waitForTimeout(900) }
+      return [...await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, theme: 'victoria', bug, wait: '.room-spot' }, async p => {
+        const bad = [], at = `${device.viewport.width} px: `, card = p.locator('.home-sheet .day-look'), say = async (want, when) => { const t = await now(p); if (t !== want) bad.push(`${when}: ${t}, wanted ${want}`) }
+        // withPage puts the saved look back on every load: the later loads here must find what the app itself saved
+        await feed(p, 'dune'); await open(p); await say('victoria', 'a look chosen before')
+        await p.locator('.home-custom:not(.home-mute)').click(); await card.waitFor(); await p.waitForTimeout(400)
+        const said = await card.textContent(); for (const w of [look.why, look.topic, 'Sóng biển']) if (!said.includes(w)) bad.push(`the card does not say "${w}"`)
+        const b = card.locator('.ui-btn'), box = await b.boundingBox(); if (box.height < 43.5) bad.push(`the button is ${box.height} px high`)
+        await b.click(); await p.waitForTimeout(300); await say('dune', 'after following the paper')
+        await b.click(); await p.waitForTimeout(300); await say('victoria', 'after going back to the own look')
+        await b.click(); await p.waitForTimeout(300); await p.locator('.home-sheet .set-theme[data-look="gothic"]').click(); await p.waitForTimeout(300); await say('gothic', 'a look chosen by hand')
+        if (await p.evaluate(() => localStorage.getItem('cozyroom-look-day')) !== 'off') bad.push('the paper still changes the look after a choice by hand')
+        return bad.map(b => at + b)
+      }))), await withPage('/', { theme: null, player: true, bug, wait: '.room-spot' }, async p => {
+        await p.addInitScript(EARS); await feed(p, 'dune'); await open(p)
+        const bad = [], mute = p.locator('.home-mute'), heard = () => p.evaluate(HEARD), hear = async (want, when) => { const h = await heard(); if (h !== want) bad.push(`${when} "${h || 'nothing'}" sounds, wanted "${want || 'nothing'}"`) }
+        await hear('', 'before the first touch'); await p.mouse.click(5, 300); await p.waitForTimeout(300); await hear('ocean', 'after the first touch')
+        const song = p.locator('.mini-pp').first()
+        await song.click(); await p.waitForTimeout(400); await hear('SONG', 'while a song plays'); await song.click(); await p.waitForTimeout(400); await hear('ocean', 'after the song was paused')
+        const b = await mute.boundingBox(); if (!b || Math.min(b.width, b.height) < 43.5) bad.push('no button of 44 px on Trang chủ ends the sound')
+        else { await mute.click(); await p.waitForTimeout(200); await hear('', 'after one tap on silence'); await open(p); await p.mouse.click(5, 300); await p.waitForTimeout(300); await hear('', 'silence was chosen, the page opened again:') }
+        const first = await now(p); if (first !== 'dune') bad.push(`who never chose sees ${first}, wanted the look of the day`)
+        await p.unroute('**/bao/index.json'); await feed(p, 'g-fuji'); await open(p); const next = await now(p); if (next !== 'g-fuji') bad.push(`the next morning brings ${next}, wanted the new look`)
+        await p.unroute('**/bao/index.json'); await feed(p, 'g-not-known-yet'); await open(p); if (await now(p) !== 'g-fuji') bad.push('a look this version does not know changed the page')
+        // the form of the mock is dressed as Victoria: the paper's look waits until the form is closed
+        await p.unroute('**/bao/index.json'); await feed(p, 'gothic'); await p.evaluate(() => sessionStorage.setItem('cozyroom_owner_password', 'x')); await p.goto(BASE + '/notes/forms/f0'); await p.locator('.s-item').first().waitFor(); await p.waitForTimeout(900)
+        if (await now(p) !== 'victoria') bad.push(`an open form wears ${await now(p)} instead of its own look`)
+        await open(p); if (await now(p) !== 'gothic') bad.push(`after the form the page wears ${await now(p)}, wanted the look of the day`)
+        return bad
+      })].flat()
+    },
+  },
+  'FE-A28 opening the app starts no music: the last song waits where it was; a page that reloads itself in the middle of a song plays on': {
+    bug: { js: "try { sessionStorage.setItem('hs-on', '1') } catch {}" },   // every opening taken for a reload in the middle of a song
+    run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, player: true, wait: '.room-spot' }, async p => {
+      const bad = [], song = p.locator('.mini-pp, .pbar-pp').filter({ visible: true }).first(), hear = async (want, when) => { const h = await p.evaluate(HEARD); if (h !== want) bad.push(`${device.viewport.width} px: ${when} "${h || 'nothing'}" plays, wanted "${want || 'nothing'}"`) }
+      await p.addInitScript(EARS); await p.evaluate(() => sessionStorage.clear()); await p.goto(BASE + '/'); await p.locator('.room-spot').first().waitFor(); await p.waitForTimeout(1200)
+      await hear('', 'just opened:'); await p.mouse.click(5, 300); await p.keyboard.press('Shift'); await p.waitForTimeout(400); await hear('', 'after a touch on an empty place'); if (!await p.evaluate(() => localStorage.getItem('hs-player'))) bad.push('the last song is forgotten')
+      await song.click(); await p.waitForTimeout(500); await hear('SONG', 'after a tap on play'); await p.reload(); await p.locator('.room-spot').first().waitFor(); await p.waitForTimeout(1200); await hear('SONG', 'after the page reloaded itself:')
+      return bad
+    })))).flat(),
   },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {
     bug: { css: ':root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name{letter-spacing:1.6em!important}' },

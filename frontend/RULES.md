@@ -323,7 +323,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A17 — Mỗi giao diện là một thế giới riêng, không chỉ đổi màu
 - **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Mỗi giao diện (trừ Neomorphism, Noir, Minimalism, Chill, Liquid Glass, ba màn hình máy tính và nhóm phong cách trong `movements.css`) phải nhận ra ngay từ một ảnh chụp.
-- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Microsoft, macOS, GNOME là ba màn hình máy tính: hình nền riêng, không khung chạm, không dùng logo hay hình nền của hãng. Liquid Glass cũng có hình nền riêng và không khung chạm: tấm kính trong có viền sáng; chỉ Trang chủ làm mờ thật, vì nền ở đó đứng yên; các mặt khác đủ đặc để đọc. Nhóm phong cách (Skeuomorphism, Glassmorphism, Web Brutalism, Neobrutalism, Y2K, Frutiger Aero, Flat Design, Claymorphism, Vernacular Web, Aqua, Windows Aero, YouTube, Atlas) không khung chạm: nhận ra nhau bằng chất liệu của cánh cửa, không hai giao diện nào chung một chất liệu; không dùng logo hay hình của hãng. Chill có cảnh nền riêng, không khung chạm. Minimalism không khung, không thẻ, không bóng, không cảnh nền: ảnh, tên, khoảng trống và một chấm đỏ. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Bộ sưu tập (tên bắt đầu bằng `g-`) không khung chạm: mỗi cái có một cảnh nền riêng và một kiểu cửa hợp với cảnh, xem FE-A24, FE-A25. Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
+- **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`, riêng Gouache vẽ cọ bằng `scripts/room-art`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Microsoft, macOS, GNOME là ba màn hình máy tính: hình nền riêng, không khung chạm, không dùng logo hay hình nền của hãng. Liquid Glass cũng có hình nền riêng và không khung chạm: tấm kính trong có viền sáng; chỉ Trang chủ làm mờ thật, vì nền ở đó đứng yên; các mặt khác đủ đặc để đọc. Nhóm phong cách (Skeuomorphism, Glassmorphism, Web Brutalism, Neobrutalism, Y2K, Frutiger Aero, Flat Design, Claymorphism, Vernacular Web, Aqua, Windows Aero, YouTube, Atlas) không khung chạm: nhận ra nhau bằng chất liệu của cánh cửa, không hai giao diện nào chung một chất liệu; không dùng logo hay hình của hãng. Chill có cảnh nền riêng, không khung chạm. Minimalism không khung, không thẻ, không bóng, không cảnh nền: ảnh, tên, khoảng trống và một chấm đỏ. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Bộ sưu tập (tên bắt đầu bằng `g-`) không khung chạm: mỗi cái có một cảnh nền riêng và một kiểu cửa hợp với cảnh, xem FE-A24, FE-A25. Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -366,7 +366,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-A24 — Phòng trưng bày giao diện: lướt theo kệ, tìm là thấy
 - **Vì sao:** Hơn một trăm giao diện mà xếp một danh sách thì không ai chọn nổi. Chủ nhà muốn lướt theo chủ đề cho sướng, và gõ là ra.
 - **Đo / ngưỡng:** Mỗi giao diện đứng đúng một lần trên một kệ, có ảnh chụp thật của nó; nút tên kệ đưa tới đúng kệ; gõ không dấu vẫn ra ("phu si" ra Fuji), gõ sai thì có lời gợi ý; bấm là đổi ngay, tải lại trang vẫn còn; tải hỏng thì giữ giao diện cũ và nói rõ (fail). CSS của bộ sưu tập chỉ tải khi được chọn, không nằm trong gói chính.
-- **Thêm giao diện:** một dòng trong `scripts/gallery/specs.mjs`, chạy `scenes.py`, `build.mjs`, `vite build`, `thumbs.mjs`. Bìa trong ảnh chụp là hình tự vẽ, không dùng bìa đĩa của nhà. Cảnh nền lấy từ Fragma UI (MIT): `LICENSE-fragma-ui.txt` phải nằm cạnh ảnh.
+- **Thêm giao diện:** một dòng trong `scripts/gallery/specs.mjs`, chạy `scenes.py`, `build.mjs`, `looks-list.mjs`, `vite build`, `thumbs.mjs`. Bìa trong ảnh chụp là hình tự vẽ, không dùng bìa đĩa của nhà. Cảnh nền lấy từ Fragma UI (MIT): `LICENSE-fragma-ui.txt` phải nằm cạnh ảnh.
 - **Kiểm:** [máy] `fe-static.mjs` (đủ tệp), `fe-ui-check.mjs`, `gate.sh` (địa chỉ `/looks/`).
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -382,6 +382,18 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Chủ nhà, 24/12/2026: "cứ bung hết ra như này mai mốt thêm chức năng làm gì"; 25/12/2026: "biến nook thành từng công trình thật, ấn vào mới show bộ thẻ để xem nội dung có gì", rồi chốt "dựng góc phòng". Bốn góc cố định: Nook (nghe, xem, đọc), Window (tin bên ngoài), Desk (viết, hỏi), Cabinet (máy móc). Chức năng mới là một thẻ nữa trong góc hợp với nó (`PLACES` ở `src/shell/rooms.ts`), trang chủ không đổi. Mỗi thẻ mang viền của giao diện, bảng bọc ngoài chỉ có tên góc ("phần nook bọc ngoài cùng đừng làm mấy khung bên trong"). Hàng "Vừa mở" để chỗ hay vào vẫn chỉ cách một lần bấm.
 - **Đo / ngưỡng:** Bốn bảng tên nằm đúng góc của mình, không bị cắt, không đè nhau, bấm được, vùng bấm ≥ 44 px, chữ ≥ 4,5:1; cả trang trong một màn hình kể cả khi đang phát nhạc. Bấm một góc: tranh phóng lại gần, thẻ hiện ra, góc đó còn thấy bên cạnh. Quay lại và Esc đóng góc; đi vào một phòng rồi quay lại thì góc vẫn mở. Chất chín thẻ vào một góc: trang chủ không dài thêm, bảng cuộn tới được thẻ cuối, thẻ không nhỏ hơn 100x88 px (fail). Vị trí bảng tên và vùng bấm: `SPOTS` ở `src/pages/hub/room.ts`, tính theo tranh.
 - **Kiểm:** [máy] `fe-ui-check.mjs`, mọi giao diện; phần chín thẻ: 6 giao diện x 5 cỡ màn hình.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A27 — Giao diện và tiếng nền trong ngày theo Nhật Báo
+- **Vì sao:** Chủ nhà, 25/12/2026: "chúng ta có theme nên dựa trên bài báo chọn theme trong ngày luôn", rồi nói rõ: "chủ đề đáng chú ý của ngày ấy, cũng như chọn background noise mặc định mở cho phù hợp luôn". Mỗi sáng tờ báo ra xong, `scripts/day-look.py` nhờ agent nói chủ đề đáng chú ý nhất của ngày (chuyện lớn nhất hoặc ngày lễ lớn), chọn giao diện và tiếng nền hợp với nó, kèm một câu nói vì sao, ghi vào số báo. Ba mươi ngày không lặp lại; không agent nào viết được thì chọn theo từ gợi tả.
+- **Đo / ngưỡng:** Người chưa từng chọn giao diện thì tự được mặc bộ trong ngày; ai đã chọn thì giữ nguyên cho tới khi bấm "Theo Nhật Báo mỗi ngày". Bấm lần nữa thì về đúng giao diện cũ; tự tay chọn bộ khác thì thôi theo báo. Biểu mẫu đang mở giữ áo của nó. Tiếng nền bật từ lần chạm đầu tiên (trình duyệt không cho kêu sớm hơn), nhường khi có bài hát hay phim, và tắt bằng một nút 44 px ngay trên Trang chủ; đã tắt tay hoặc chọn tiếng khác thì không tự bật nữa. Giao diện mà bản app này chưa biết thì bỏ qua (fail). `public/looks/index.json` phải khớp danh sách giao diện: thêm giao diện thì chạy `scripts/looks-list.mjs` (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`, `fe-static.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A28 — Mở app không tự phát nhạc
+- **Vì sao:** Chủ nhà, 25/12/2026: "không mở nhạc ngay". Trước đó app phát tiếp bài cũ ngay khi mở, và một "mẹo" trong `PlayerContext.tsx` biến lần chạm đầu tiên vào chỗ trống thành nút phát.
+- **Đo / ngưỡng:** Mở app, chạm chỗ trống, bấm một phím: không bài nào kêu; bài cũ vẫn chờ ở đúng chỗ đang nghe dở. Chỉ trang tự tải lại giữa lúc đang nghe (có bản mới) mới phát tiếp (fail).
+- **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)
@@ -602,6 +614,8 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A13 | gập nút hiếm dùng | máy (ui-check) | **fail**, đã sửa |
 | FE-A24 | phòng trưng bày giao diện | máy (static, ui-check, gate) | đạt |
 | FE-A25 | 80 giao diện bộ sưu tập | máy (ui-check, check.ts) | đạt |
+| FE-A27 | giao diện, tiếng nền trong ngày | máy (static, ui-check) | đạt |
+| FE-A28 | mở app không tự phát nhạc | máy (ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |
