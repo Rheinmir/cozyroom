@@ -12,13 +12,13 @@ static int Ke(const char*n,vector<const char*> names){auto i=KV.find(n);if(i!=KV
 static void readLook(const char*path){ifstream f(path);string l;while(getline(f,l)){auto p=l.find(' ');if(p!=string::npos)KV[l.substr(0,p)]=l.substr(p+1);}LOOK=true;}
 enum{W_PLAIN,W_STRIPE,W_DAMASK,W_PANEL,W_TILE,W_BRICK,W_SHOJI,W_DECO,W_GRID,W_BOARD,W_BLOCK,W_DOTS,W_LOG,W_WAVE};
 enum{F_PLANK,F_HERRING,F_CHECK,F_TILE,F_TATAMI,F_GRID,F_SMOOTH,F_MARBLE};
-enum{O_VILLAGE,O_CITY,O_SEA,O_SNOW,O_FOREST,O_MOUNTAIN,O_DESERT,O_SPACE,O_GRID,O_PALMS,O_HILLS,O_PLAIN,O_SAVANNA,O_BRIDGE,O_WHITE};
+enum{O_VILLAGE,O_CITY,O_SEA,O_SNOW,O_FOREST,O_MOUNTAIN,O_DESERT,O_SPACE,O_GRID,O_PALMS,O_HILLS,O_PLAIN,O_SAVANNA,O_BRIDGE,O_WHITE,O_GARDEN};
 enum{S_BULBS,S_LANTERNS,S_NEON,S_NONE,S_FLAGS,S_GARLAND};
 static int WP=0,FP=0,OUT=0,STR=0;static vector<V> blocks;static V wall2,neon,neon2,winc,s0,s1,hill1,hill2,disc;static bool stars=false,cloud=false,hasDisc=false;
 static thread_local V EM;   // light a pattern gives off by itself (neon lines, lit windows)
 static void setLook(V wall,V wallDark){
  WP=Ke("wallpat",{"plain","stripe","damask","panel","tile","brick","shoji","deco","grid","board","block","dots","log","wave"});FP=Ke("floorpat",{"plank","herring","check","tile","tatami","grid","smooth","marble"});
- OUT=Ke("out",{"village","city","sea","snow","forest","mountain","desert","space","grid","palms","hills","plain","savanna","bridge","white"});STR=Ke("string",{"bulbs","lanterns","neon","none","flags","garland"});
+ OUT=Ke("out",{"village","city","sea","snow","forest","mountain","desert","space","grid","palms","hills","plain","savanna","bridge","white","garden"});STR=Ke("string",{"bulbs","lanterns","neon","none","flags","garland"});
  blocks=Kl("blocks");wall2=K("wall2",wallDark*.8f);neon=K("neon",hex(0x35d6ff));neon2=K("neon2",neon);winc=K("win",hex(0xffc765));s0=K("sky0",hex(0xfdeccb));s1=K("sky1",hex(0x7cc3dc));hill1=K("hill1",hex(0x9cc4b4));hill2=K("hill2",hex(0x7fae72));disc=K("disc",hex(0xfff3cf));hasDisc=KV.count("disc");stars=KV.count("stars");cloud=KV.count("cloud");(void)wall;}
 static F edge(F x,F w){x=fr(x);return min(x,1-x)<w?1.f:0.f;}
 // q runs along the wall, z up; both in metres

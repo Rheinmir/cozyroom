@@ -1,0 +1,47 @@
+/* Zen: a raked garden. Each picture is a pebble that lies in the sand of its card, with the furrows of the rake around it. Nothing is framed.
+   Same parts as rooms.css: backdrop, type, one short movement. Colours are in tokens.css; the drawings are our own (scripts/zen-art.py). */
+@property --zn-turn { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+:root[data-theme="zen"] {
+  --frame: none; --orn: none; --crest: none; --frame-in: 12px; --fine: inset 0 0 0 1px var(--c-line); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px;
+  --furrow: rgba(120, 112, 88, .2); --pebble: 47% 53% 51% 49% / 56% 58% 42% 44%;
+}
+:root[data-theme="zen"] :is(.home-tile::after, .home-tile::before) { content: none; }
+:root[data-theme="zen"] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+
+/* ── the garden ── */
+:root[data-theme="zen"] .app-shell::before { background: linear-gradient(rgba(228, 226, 216, .9), rgba(228, 226, 216, .94)), url(./worlds/zen-bg.svg) center / cover; }
+:root[data-theme="zen"] .app-shell[data-home]::before { background: url(./worlds/zen-bg.svg) center bottom / cover; }
+
+/* ── type ── */
+:root[data-theme="zen"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 500; }
+
+/* ── the cards ── */
+:root[data-theme="zen"] .home-tile { border-radius: 18px; box-shadow: var(--sh-1), var(--fine); background: repeating-radial-gradient(ellipse 120% 100% at 50% 40%, transparent 0 9px, var(--furrow) 9px 10.5px) , var(--c-surface-1); }
+:root[data-theme="zen"] .home-tile:not(.hub-paper) .hub-art { border-radius: var(--pebble); box-shadow: 0 0 0 5px var(--c-surface-1), 0 0 0 6.5px var(--furrow), 0 8px 12px 2px rgba(74, 68, 50, .3); width: min(100% - 12px, 230px); margin: 5px auto 12px; }   /* on a card as wide as two it keeps its shape */
+:root[data-theme="zen"] .home-tile:not(.hub-paper):nth-child(even) .hub-art { --pebble: 54% 46% 44% 56% / 58% 50% 50% 42%; }
+:root[data-theme="zen"] .hub-crest { display: none; }
+:root[data-theme="zen"] .hub-pic { filter: saturate(.7) sepia(.08); }
+:root[data-theme="zen"] .home-tile.hub-paper { --plate: #f7f4ea; --paper-bg: #f7f4ea; background: var(--paper-bg); }
+:root[data-theme="zen"] .home-tile.hub-paper .hub-name { border-bottom: 1px solid var(--c-line-2); font: 500 clamp(18px, 1.7vw, 32px)/1.3 var(--font-title); letter-spacing: -.01em; white-space: nowrap; }
+
+/* ── controls ── */
+:root[data-theme="zen"] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+
+/* one circle in one stroke, drawn behind the house when the page opens; it stays */
+:root[data-theme="zen"] .home::before { content: none; }
+:root[data-theme="zen"] .room-pic { isolation: isolate; }
+:root[data-theme="zen"] .room-pic::before {
+  content: ""; position: absolute; z-index: -1; inset: -5% -5% -7%; opacity: .34; pointer-events: none;
+  background: url(./worlds/zen-enso.svg) center / contain no-repeat; -webkit-mask: conic-gradient(from -19deg, #000 var(--zn-turn), transparent calc(var(--zn-turn) + 8deg)); mask: conic-gradient(from -19deg, #000 var(--zn-turn), transparent calc(var(--zn-turn) + 8deg));
+  animation: zn-turn 2.2s .15s cubic-bezier(.45, .05, .25, 1) backwards;
+}
+@keyframes zn-turn { from { --zn-turn: 0deg; } to { --zn-turn: 360deg; } }
+
+@media (max-width: 899px) {
+  :root[data-theme="zen"] { --frame-in: 8px; }
+  :root[data-theme="zen"] .home-tile { border-radius: 16px; }
+  :root[data-theme="zen"] .home-tile:not(.hub-paper) .hub-art { width: min(100% - 12px, 190px); margin: 4px auto 9px; }
+  :root[data-theme="zen"] .home-tile.hub-paper .hub-name { font-size: min(14.5px, 3.7vw); letter-spacing: -.02em; }
+}
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="zen"] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.7vw, 40px); } }
+@media (hover: hover) { :root[data-theme="zen"] .home-tile:hover .hub-pic { filter: none; } }

@@ -35,6 +35,7 @@
 :root[data-theme="retro"] .np { --paper-bg: #f6e9c9; --paper-ink: #2a1206; --np-ink-2: #5a3519; --np-line: rgba(90, 46, 16, .38); --np-mark: #a8360f; }
 :root[data-theme="chill"] .np { --paper-bg: #f3e6d3; --paper-ink: #2a2836; --np-ink-2: #514a55; --np-line: rgba(42, 40, 54, .34); --np-mark: #8a3f22; }
 :root[data-theme="minimalism"] .np { --paper-bg: #ffffff; --paper-ink: #111111; --np-ink-2: #474747; --np-line: rgba(0, 0, 0, .26); --np-mark: #c0260f; }
+:root[data-theme="zen"] .np { --paper-bg: #f7f4ea; --paper-ink: #26241f; --np-ink-2: #4b473d; --np-line: rgba(38, 36, 31, .3); --np-mark: #9c2f1c; }
 :root[data-theme="modernism"] .np { --paper-bg: #ffffff; --paper-ink: #111111; --np-ink-2: #474747; --np-line: rgba(0, 0, 0, .26); --np-mark: #b01e10; }
 :root[data-theme="skeuomorphism"] .np { --paper-bg: #f8f1dc; --paper-ink: #3a2413; --np-ink-2: #5a4029; --np-line: rgba(60, 30, 10, .32); --np-mark: #a3301c; }
 :root[data-theme="glassmorphism"] .np { --paper-bg: #251a4d; --paper-ink: #ffffff; --np-ink-2: #d6cdf0; --np-line: rgba(255, 255, 255, .32); --np-mark: #c44d92; }

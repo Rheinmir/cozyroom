@@ -391,7 +391,7 @@ const GALLERY = [...fs.readFileSync(path.join(HERE, '../src/gallery.gen.ts'), 'u
 const LOOKS = fs.readFileSync(path.join(HERE, '../src/theme.ts'), 'utf8').match(/THEMES: Theme\[\] = \[([^\]]+)\]/)[1].match(/[\w-]+/g)
 const DESKS = ['microsoft', 'macos', 'gnome', 'liquidglass', 'chill']   // three desktops, Liquid Glass and Chill: a background of their own and no carved frame
 const STYLES = ['skeuomorphism', 'glassmorphism', 'webbrutalism', 'neobrutalism', 'y2k', 'frutigeraero', 'flatdesign', 'modernism', 'claymorphism', 'vernacularweb', 'aqua', 'windowsaero', 'youtube', 'atlas']   // styles of screen design: known by what a door is made of
-const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', 'minimalism', ...DESKS, ...STYLES].includes(t))   // the ones with a frame and a backdrop
+const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', 'minimalism', 'zen', ...DESKS, ...STYLES].includes(t))   // the ones with a frame and a backdrop
 
 const CHECKS = {
   'FE-A07 a field draws one outline': {
@@ -1048,11 +1048,11 @@ const CHECKS = {
   },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
   // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own
-  'FE-A17 the themes that are a place (all but Neomorphism, Noir, Minimalism, Chill, Liquid Glass, the three desktops and the styles of movements.css) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
+  'FE-A17 the themes that are a place (all but Neomorphism, Noir, Minimalism, Zen, Chill, Liquid Glass, the three desktops and the styles of movements.css) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
     bug: { css: ':root .home-tile::after{border-image:none!important}' },
     run: async bug => {
       const seen = {}, bad = [], desks = [], doors = {}
-      await Promise.all([...PLACES.map(t => [t]), ...[...DESKS, ...STYLES].map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/?goc=nook', { device: DESKTOP, theme: saved, bug, wait: '.room-spot' }, async p => {
+      await Promise.all([...PLACES.map(t => [t]), ...[...DESKS, ...STYLES].map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['zen', 'zen'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/?goc=nook', { device: DESKTOP, theme: saved, bug, wait: '.room-spot' }, async p => {
         const got = await p.evaluate(async () => {
           await document.fonts.ready
           const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.(?:svg|webp)/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]

@@ -18,7 +18,7 @@ const CLASSIC: Record<Classic, [Shelf, string]> = {
   neomorphism: ['design', 'nổi mềm xám soft'], liquidglass: ['design', 'kính lỏng apple ios glass'], skeuomorphism: ['design', 'giống thật da gỗ sổ tay leather wood notebook'], glassmorphism: ['design', 'kính mờ tím frosted glass'],
   webbrutalism: ['design', 'thô mộc trắng đen gạch chân raw'], neobrutalism: ['design', 'viền đen màu sặc sỡ khối bold blocks'], frutigeraero: ['design', 'nước cỏ bóng xanh windows vista gloss'], modernism: ['design', 'hiện đại chủ nghĩa mondrian bauhaus de stijl lưới đỏ vàng xanh đen kiến trúc grid primary colours'], flatdesign: ['design', 'phẳng khối màu flat'], claymorphism: ['design', 'đất nặn pastel tím clay'],
   microsoft: ['desktop', 'windows ô vuông xanh tiles'], macos: ['desktop', 'apple mac máy tính'], gnome: ['desktop', 'linux ubuntu'], aqua: ['desktop', 'mac cũ apple nước xanh old mac'], windowsaero: ['desktop', 'windows 7 vista kính xanh glass'], youtube: ['desktop', 'video đỏ đen red'], atlas: ['desktop', 'quả cầu bản đồ học tập globe learn'],
-  chill: ['calm', 'thư giãn mèo hoàng hôn relax cat'], noir: ['calm', 'đen đơn giản black plain'], minimalism: ['calm', 'tối giản trắng simple white'],
+  chill: ['calm', 'thư giãn mèo hoàng hôn relax cat'], noir: ['calm', 'đen đơn giản black plain'], minimalism: ['calm', 'tối giản trắng simple white'], zen: ['calm', 'thiền vườn cát đá rêu nhật tĩnh lặng garden sand stone moss japan'],
 }
 
 /** Without accents and capitals, so "phu si" finds "Phú Sĩ". */

@@ -2031,3 +2031,9 @@
 - FE-A35: bỏ logo lò lửa. Biểu tượng của thẻ trình duyệt và của nút nổi là ảnh phòng thu nhỏ, `public/looks/icon/`, do `scripts/room-art/icons.py` cắt. App đã cài dùng `icon-room-*.png`.
 - FE-A37: máy có chuột (cả màn hình dọc) thì nút nổi là căn phòng không nền; điện thoại vẫn tròn.
 - FE-S04 trượt ở bản trước vì bài kiểm chuyển nửa triệu số qua JSON cho mỗi ảnh, làm nghẽn các trang khác. Nay so ảnh ngay trong trang: 12 giây thay cho hơn 60.
+
+## 2026-12-26 — feat — Giao diện Zen, giao diện thứ 121
+
+- Chủ nhà đặt: "thêm theme zen nữa". Nền là vườn cát cào vân với đá phủ rêu, một vòng mực vẽ một nét ôm sau căn phòng khi mở trang; hình trên thẻ là viên sỏi giữa các vòng cát; không khung.
+- Hình vẽ: `frontend/scripts/zen-art.py` (nền, vòng mực); căn phòng: `scripts/room-art/rooms.mjs` mục `zen`, cảnh ngoài cửa sổ mới `garden` trong `room.cpp`.
+- `src/styles/zen.css`, màu trong `tokens.css`; kệ "calm".

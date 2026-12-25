@@ -845,6 +845,36 @@
   --hub-screen: #d9d9d6; --hub-screen-2: #b9b9b5; --hub-shelf: #111111;
   color-scheme: light;
 }
+:root[data-theme="zen"] {
+  --font-sans: var(--font-system); --font-title: "Newsreader Sign", var(--font-serif); --title-scale: 1.1; --title-track: -.01em;
+  --r-xs: 6px; --r-s: 9px; --r-m: 12px; --r-l: 16px; --r-xl: 22px; --r-pill: 999px;
+  --c-bg: #e4e2d8;
+  --c-surface-1: #f1efe6;
+  --c-surface-2: #dcd9cc;
+  --c-surface-3: #cfccbd;
+  --c-ink: #26241f;
+  --c-ink-2: #474338;
+  --c-ink-3: #524d41;
+  --c-line: rgba(58, 52, 36, .15);
+  --c-line-2: rgba(58, 52, 36, .3);
+  --c-line-3: rgba(58, 52, 36, .54);
+  --c-accent: #465630;
+  --c-on-accent: #fbf8ee;
+  --c-danger: #93290f;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(38, 36, 28, .5);
+  --c-glass: rgba(241, 239, 230, .96);
+  --c-tile-ring: rgba(58, 52, 36, .16);
+  --c-gloss: rgba(255, 255, 255, .16);
+  --c-skel: #dbd8cb;
+  --c-skel-2: #e8e5da;
+  --sh-1: 0 1px 2px rgba(74, 68, 50, .2);
+  --sh-2: 0 2px 6px rgba(74, 68, 50, .14), 0 20px 40px -16px rgba(74, 68, 50, .5);
+  --amb-wash: linear-gradient(rgba(228, 226, 216, .2), rgba(228, 226, 216, .4));
+  --cc-sh: rgba(74, 68, 50, .32);
+  --hub-screen: #8fa083; --hub-screen-2: #c9d6d2; --hub-shelf: #5d4b39;
+  color-scheme: light;
+}
 :root[data-theme="skeuomorphism"] {
   --font-sans: var(--font-system); --font-title: Alegreya, var(--font-serif); --title-scale: 1.08; --title-track: 0;
   --r-xs: 4px; --r-s: 7px; --r-m: 9px; --r-l: 10px; --r-xl: 12px; --r-pill: 999px;
