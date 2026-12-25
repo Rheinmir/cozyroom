@@ -26,6 +26,7 @@ import arxivPic from './hub/arxiv.svg'
 import topPic from './hub/top.svg'
 import { Acts } from './hub/Acts'
 import { Bloom, Outlines, thingsOf } from './hub/Bloom'
+import { Moods } from './hub/Moods'
 import { SPOTS, useHouse } from './hub/room'
 import { useCorner } from './hub/useCorner'
 import './HomePage.css'
@@ -187,6 +188,7 @@ export default function HomePage() {
       <nav className="room" aria-label={t('rooms.choose')}>
         <div className="room-pic" ref={room} {...mouse.pic}>
           <div ref={house} />
+          <Moods />
           <Outlines place={shown} lit={mouse.lit} />
           <Acts lit={mouse.lit} just={just} />
           {PLACES.map(p => {

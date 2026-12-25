@@ -1,11 +1,12 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayer, type ShuffleMode, type RepeatMode } from '../PlayerContext'
 import { useBgSounds } from '../BgSoundsContext'
 import { trackArt } from '../api'
 import FavoritePill from '../components/FavoritePill'
-import { Cover, IconButton, Icon, coverWidth, coverToneStyle, useCoverTone } from '../ui'
+import { Cover, IconButton, Icon, Sheet, coverWidth, coverToneStyle, useCoverTone } from '../ui'
 import { fmtTime } from './format'
+import { BgSoundsList } from './Settings'
 import './PlayerBar.css'
 
 const NEXT_SHUFFLE: Record<ShuffleMode, ShuffleMode> = { off: 'smart', smart: 'shuffle', shuffle: 'off' }
@@ -23,6 +24,8 @@ export function PlayerBar() {
     setRepeat, setShuffleMode, setNpoOpen, setNpoTab, queueOpen, setQueueOpen,
   } = usePlayer()
   const bg = useBgSounds()
+  // beside its button, with nothing dark over the page: on Trang chủ one sees in the room what is chosen (FE-A39)
+  const [sounds, setSounds] = useState<HTMLElement | null>(null)
   const tone = useCoverTone(track?.album_id || null, track?.album_id || track?.id)
   if (!track) return null
   const pct = duration > 0 ? Math.min(100, (progress / duration) * 100) : 0
@@ -67,7 +70,11 @@ export function PlayerBar() {
         <button type="button" className="pbar-x" aria-pressed={queueOpen} onClick={() => setQueueOpen(v => !v)}>
           <Icon name="queue" /><span>{t('shell.queue')}</span>
         </button>
-        <IconButton icon="sound" label={t('shell.bg_sounds')} pressed={bg.isPlaying} onClick={() => bg.setPanelOpen(true)} />
+        <IconButton icon="sound" label={t('shell.bg_sounds')} pressed={bg.isPlaying} onClick={e => setSounds(e.currentTarget)} />
+        <Sheet open={!!sounds} onClose={() => setSounds(null)} anchor={sounds} label={t('settings.bg')}>
+          <h2 className="app-sheet-title">{t('settings.bg')}</h2>
+          <BgSoundsList />
+        </Sheet>
       </div>
     </footer>
   )

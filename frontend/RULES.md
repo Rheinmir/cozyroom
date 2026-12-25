@@ -454,6 +454,12 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Đo / ngưỡng:** Có bài đang phát thì tiêu đề là "Tên bài · Nghệ sĩ" ở mọi trang; dừng thì về Cozyroom (fail). Chuyển bài không nháy qua chữ Cozyroom.
 - **Kiểm:** [máy] FE-A38.
 
+### FE-A39 — Âm thanh nền nhìn thấy được trong phòng
+- **Vì sao:** Chủ nhà, 26/12/2026: "night, ocean, rain, stream thì hiệu ứng ngoài cửa sổ, fireplace thì hiện hình củi đốt trong màn hình chiếu, noise thì tui liên tưởng tới rè ti vi trắng nhưng có 3 loại".
+- **Đo / ngưỡng:** Âm thanh nào đang nghe thì cảnh của nó hiện, tắt thì mất ngay (fail). Đêm, biển, mưa, suối nằm sau khung kính, không đè rèm hay kính thiên văn; lửa và ba loại rì rào nằm trên màn chiếu; tám cảnh khác nhau (fail). Hạt nhiễu trông như tiếng của nó: đều là hạt vừa trắng đen, thanh là hạt mịn, sáng, nhanh, trầm là mảng lớn, tối, chậm. Mọi chuyển động theo nấc `steps()` như FE-P10 (fail). Khung chọn âm thanh trên máy tính nằm cạnh nút của nó, không che cửa sổ hay màn chiếu, không làm tối phòng (fail).
+- **Thêm một âm thanh:** thêm một mục vào `OUTSIDE` hoặc `SCREEN` (`src/pages/hub/Moods.tsx`); chưa có thì phòng đứng yên như cũ. Viền kính và viền màn lấy từ `room.cpp` qua `things.sh`.
+- **Kiểm:** [máy] FE-A39.
+
 ## 4b. Biểu mẫu (B)
 
 ### FE-B01 — Ba kiểu soạn là ba cách nhìn cùng một biểu mẫu
@@ -684,6 +690,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A36 | đồ vật hoạt động khi được dùng | máy (ui-check) | đạt |
 | FE-A37 | bong bóng đi nhanh | máy (ui-check) | đạt |
 | FE-A38 | thẻ trình duyệt nói tên bài | máy (ui-check) | đạt |
+| FE-A39 | âm thanh nền nhìn thấy trong phòng | máy (ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

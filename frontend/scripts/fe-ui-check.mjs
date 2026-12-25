@@ -1617,6 +1617,37 @@ const CHECKS = {
       await pp.click(); await says('Cozyroom', 'paused'); return bad.map(b => at + b)
     })))).flat(),
   },
+  // 26/12/2026, "mấy cái noise này … cũng có ý tưởng cho hoạt ảnh … hiệu ứng ngoài cửa sổ … củi đốt trong màn hình chiếu … rè ti vi"
+  'FE-A39 the background sound is seen in the room while it is heard: weather and water in the window, fire and the three noises on the screen, each its own; in steps; chosen from the player bar, the panel hides neither': {
+    bug: { css: '.moods{display:none}' },
+    run: async bug => {
+      const WINDOW = ['night', 'ocean', 'rain', 'stream'], CLOTH = ['fire', 'balanced-noise', 'bright-noise', 'dark-noise'], sounds = [...WINDOW, ...CLOTH]
+      const heard = active => ({ 'bg-sounds': JSON.stringify({ active, volume: 0 }) })
+      const views = await inTurn(sounds.map(s => ({ s })), ({ s }) => withPage('/', { device: DESKTOP, theme: 'dune', bug, store: heard(s), wait: '.room-spot' }, async p => {
+        const bad = [], m = p.locator('.moods'); if (!await m.isVisible()) return { bad: [`${s}: nothing to be seen`] }
+        if (await m.getAttribute('data-mood') !== s) bad.push(`${s}: the room shows ${await m.getAttribute('data-mood')}`)
+        await p.waitForTimeout(900)
+        bad.push(...(await p.evaluate(() => { const l = document.querySelector('.moods').getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations === Infinity), out = []
+          if (!l.length) out.push('it does not move'); const smooth = l.filter(a => ![a.effect.getTiming().easing, ...a.effect.getKeyframes().map(k => k.easing)].some(e => e?.includes('steps'))); if (smooth.length) out.push(`${smooth.length} movements without steps`); return out })).map(x => `${s}: ${x}`))
+        // the picture itself: the place of this sound is another one than without it, the other place is untouched
+        const r = await p.locator('.room-pic').boundingBox(), cut = async ([x, y, w, h]) => (await p.screenshot({ clip: { x: r.x + r.width * x, y: r.y + r.height * y, width: r.width * w, height: r.height * h } })).toString('base64')
+        const view = [await cut([.668, .29, .03, .08]), await cut([.205, .375, .04, .05])]
+        await p.addStyleTag({ content: '.moods{display:none!important}' }); const bare = [await cut([.668, .29, .03, .08]), await cut([.205, .375, .04, .05])], own = WINDOW.includes(s) ? 0 : 1
+        if (view[own] === bare[own]) bad.push(`${s}: ${own ? 'the screen' : 'the window'} shows nothing of it`); if (view[1 - own] !== bare[1 - own]) bad.push(`${s}: it is seen in the wrong place`)
+        return { bad, pic: view[own] }
+      }), 4)
+      const bad = views.flatMap(v => v.bad), pics = views.map(v => v.pic).filter(Boolean); if (new Set(pics).size !== pics.length) bad.push('two sounds look the same')
+      await withPage('/', { device: DESKTOP, theme: 'dune', player: true, bug, wait: '.room-spot' }, async p => {
+        if (await p.locator('.moods').count()) bad.push('no sound, and yet a view')
+        await p.locator('.pbar-extra button').last().click(); const s = p.locator('[data-sheet]'); await s.waitFor(); await s.locator('.set-chips button').nth(1).click(); await p.locator('.moods').waitFor({ timeout: 4000 }).catch(() => bad.push('a sound was chosen, the room does not show it'))
+        const b = await s.boundingBox(), r = await p.locator('.room-pic').boundingBox()
+        for (const [x, y, w, h, name] of [[.62, .2, .15, .24, 'the window'], [.195, .28, .12, .165, 'the screen']]) if (b.x < r.x + r.width * (x + w) && b.x + b.width > r.x + r.width * x && b.y < r.y + r.height * (y + h) && b.y + b.height > r.y + r.height * y) bad.push(`the panel lies over ${name}`)
+        if (await p.locator('.ui-scrim').evaluate(e => getComputedStyle(e).backgroundColor) !== 'rgba(0, 0, 0, 0)') bad.push('the room is dark behind the panel')
+        await s.locator('.set-chips button').first().click(); await p.waitForTimeout(200); if (await p.locator('.moods').count()) bad.push('the sound is off, the view stays')
+      })
+      return bad
+    },
+  },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {
     bug: { css: ':root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name{letter-spacing:1.6em!important}' },
     run: async bug => {

@@ -2,7 +2,6 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlayer } from '../PlayerContext'
-import { useBgSounds } from '../BgSoundsContext'
 import { useScrollRestoration } from '../useScrollRestoration'
 import { ROUTES, isRoute } from '../routes'
 import { IconButton, Sheet, useCoverAccent } from '../ui'
@@ -16,7 +15,6 @@ import { TabBar } from './TabBar'
 import { MiniPlayer } from './MiniPlayer'
 import { PlayerBar } from './PlayerBar'
 import { SearchField, type SearchFieldHandle } from './SearchField'
-import { BgSoundsList } from './Settings'
 import { useDesktop } from './useDesktop'
 import { DayLookKeeper } from './DayLook'
 import './installPrompt'   // captures `beforeinstallprompt` as early as possible
@@ -39,7 +37,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null)
   useScrollRestoration(mainRef)
   const { track, isPlaying, npoOpen, queueOpen, setQueueOpen, playbackError, setPlaybackError } = usePlayer()
-  const bg = useBgSounds()
   const { pathname } = useLocation()
   useEffect(() => { noteVisit(pathname) }, [pathname])
   // the tab says what is playing (FE-A38); between two songs it waits a moment before it says the name of the app again
@@ -79,10 +76,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <NowPlaying />
       <Sheet open={queueOpen && !npoOpen} onClose={() => setQueueOpen(false)} label={t('player.queue')} cancelLabel={t('ui.close')} className="app-queue">
         <NpQueue />
-      </Sheet>
-      <Sheet open={bg.panelOpen} onClose={() => bg.setPanelOpen(false)} label={t('settings.bg')} cancelLabel={t('ui.close')}>
-        <h2 className="app-sheet-title">{t('settings.bg')}</h2>
-        <BgSoundsList />
       </Sheet>
       {playbackError && (
         <div className="app-toast" role="alert">

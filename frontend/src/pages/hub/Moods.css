@@ -1,0 +1,38 @@
+/* The background sound, seen (hub/Moods.tsx, FE-A39). Each colour has some of the look in it, so the view belongs to the room. */
+.moods { --m: 24%; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; animation: m-in .6s var(--ease-out) both; }
+@keyframes m-in { from { opacity: 0; } }
+.moods :is(.m-star, .m-boat, .m-flame) { transform-box: fill-box; transform-origin: center; }
+.m-dark { fill: color-mix(in oklab, var(--c-accent) var(--m), #101a3c); } .m-dusk { fill: color-mix(in oklab, var(--c-accent) var(--m), #24336b); opacity: .7; }
+.m-hill { fill: color-mix(in oklab, var(--c-accent) var(--m), #17264a); } .m-near { fill: color-mix(in oklab, var(--c-accent) 12%, #0a1226); }
+.m-moon { fill: #fff2c4; } .m-halo { fill: #fff2c4; opacity: .12; } .m-star { fill: #fff8dc; } .m-fly { fill: #e6ff7a; }
+.m-air { fill: color-mix(in oklab, var(--c-accent) var(--m), #bfe3f2); } .m-sun { fill: #ffd98a; } .m-cloud { fill: #fff; opacity: .85; }
+.m-sea { fill: color-mix(in oklab, var(--c-accent) var(--m), #2f86ad); } .m-glint { stroke: #ffe3a3; stroke-width: 3; stroke-linecap: round; }
+.m-hull { fill: #7a3f2a; } .m-sail { fill: #fffaf0; }
+.m-wave { stroke: #eefaff; stroke-width: 2.5; } .m-wave0 { fill: color-mix(in oklab, var(--c-accent) var(--m), #2a7ba3); } .m-wave1 { fill: color-mix(in oklab, var(--c-accent) var(--m), #226b92); } .m-wave2 { fill: color-mix(in oklab, var(--c-accent) var(--m), #1b5b80); } .m-wave3 { fill: color-mix(in oklab, var(--c-accent) var(--m), #154b6c); }
+.m-grey { fill: color-mix(in oklab, var(--c-accent) var(--m), #7f90a3); } .m-storm { fill: color-mix(in oklab, var(--c-accent) var(--m), #55657a); }
+.m-far { fill: color-mix(in oklab, var(--c-accent) var(--m), #6b8f86); } .m-wet { fill: color-mix(in oklab, var(--c-accent) var(--m), #47665e); }
+.m-rain { fill: none; stroke: #eaf5ff; stroke-width: 2.2; stroke-linecap: round; } .m-rain1 { stroke-width: 1.4; opacity: .6; } .m-drop { fill: none; stroke: #eaf5ff; stroke-width: 1.6; }
+.m-field { fill: color-mix(in oklab, var(--c-accent) var(--m), #86b86a); } .m-water { fill: color-mix(in oklab, var(--c-accent) var(--m), #4fa9cf); }
+.m-run { fill: none; stroke: #f2fcff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 9 15; } .m-stone { fill: color-mix(in oklab, var(--c-accent) 14%, #8a8f94); } .m-reed { fill: none; stroke: color-mix(in oklab, var(--c-accent) 14%, #3f6b3a); stroke-width: 3; stroke-linecap: round; }
+
+.m-beam { fill: #fff3c9; opacity: .16; }
+.m-brick { fill: color-mix(in oklab, var(--c-accent) 16%, #8b4a38); } .m-joint { fill: none; stroke: #0004; stroke-width: 1.6; } .m-hole { fill: #180c0a; stroke: #0006; stroke-width: 4; } .m-heat { fill: #ff7a1f; opacity: .22; }
+.m-f1 { fill: #f2541b; } .m-f2 { fill: #ffa726; } .m-f3 { fill: #ffe98a; } .m-log { stroke: #5b3322; stroke-width: 11; stroke-linecap: round; } .m-cut { stroke: #d79a63; stroke-width: 7; stroke-linecap: round; } .m-spark { fill: #ffc34d; }
+.m-snow { image-rendering: pixelated; } .m-snow-dark { image-rendering: auto; } .m-lines { stroke: #fff; stroke-width: 1; opacity: .35; } .m-band { fill: #000; opacity: .5; }
+
+/* few beats and in steps: what is drawn anew is a window or a screen, a few times a second */
+.m-star, .m-fly, .m-spark, .m-flame { animation: m-turn 1.8s calc(var(--i) * -.6s) steps(1) infinite; }
+@keyframes m-turn { 0% { opacity: 1; } 33.4% { opacity: .15; } }
+.m-star { animation-duration: 4.8s; animation-delay: calc(var(--i) * -1.6s); } .m-fly { animation-duration: 3.6s; animation-delay: calc(var(--i) * -1.2s); } .m-spark { animation-duration: .9s; animation-delay: calc(var(--i) * -.3s); }
+.m-flame { animation-name: m-frame; animation-duration: .75s; animation-delay: calc(var(--i) * -.25s); }
+@keyframes m-frame { 0% { opacity: 1; } 33.4% { opacity: 0; } }
+.m-wave { animation: m-wave 3.2s steps(8) infinite; } .m-wave1, .m-wave3 { animation-direction: reverse; }
+@keyframes m-wave { to { transform: translateX(40px); } }
+.m-boat { animation: m-boat 3.2s steps(1) infinite; } @keyframes m-boat { 25% { transform: translateY(1.5px) rotate(2deg); } 50% { transform: translateY(2.5px); } 75% { transform: translateY(1px) rotate(-2deg); } }
+.m-glint { stroke-dasharray: 12 5; animation: m-run 3.2s steps(4) infinite; }
+.m-rain { animation: m-rain .6s steps(4) infinite; } .m-rain1 { animation-duration: 1.2s; animation-timing-function: steps(8); } @keyframes m-rain { to { transform: translate(-5.3px, 30px); } }
+.m-drop { animation: m-turn 1.2s calc(var(--i) * -.6s) steps(1) infinite; }
+.m-run { animation: m-run 1.2s calc(var(--i) * -.3s) steps(6) infinite; } @keyframes m-run { to { stroke-dashoffset: -24; } }
+.m-snow { animation: m-snow .8s steps(1) infinite; } .m-snow-bright { animation-duration: .5s; } .m-snow-dark { animation-duration: 2.4s; }
+@keyframes m-snow { 0% { transform: translate(0, 0); } 17% { transform: translate(-31px, 22px); } 33% { transform: translate(18px, -37px); } 50% { transform: translate(-12px, -19px); } 67% { transform: translate(37px, 28px); } 83% { transform: translate(-40px, -8px); } }
+.m-band { animation: m-band 4s steps(16) infinite; } @keyframes m-band { to { transform: translateY(190px); } }

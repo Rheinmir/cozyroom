@@ -2018,3 +2018,9 @@
 - FE-A37: `shell/RoomBubble.tsx` + `RoomPanel.tsx`. Mặt bong bóng là căn phòng; bấm ra Trang chủ, 12 thẻ và thẻ tự thêm, hình cắt từ căn phòng theo `things.gen.ts`. Thay nút Trang chủ trên điện thoại.
 - Gặp khi làm: Chrome kéo nhầm tấm ảnh nằm dưới bong bóng (chặn ở `mousedown`); kéo nhanh thì con trỏ rời bong bóng trước khi nó bám (giữ con trỏ ngay lúc nhấn). Khung nhỏ mở phía trên nút (`ui/Sheet`) nay nở lên trên khi nội dung tới muộn, không đè nút.
 - FE-A38: thẻ trình duyệt hiện "Tên bài · Nghệ sĩ" khi có bài đang phát (`AppShell.tsx`).
+
+## 2026-12-26 — feat + deploy — Âm thanh nền có hình trong phòng
+
+- Chủ nhà nghĩ ra: đêm, biển, mưa, suối ở ngoài cửa sổ; củi cháy và nhiễu ti vi trên màn chiếu. `pages/hub/Moods.tsx`, FE-A39.
+- Viền kính và viền màn chiếu lấy từ bộ vẽ phòng (`room.cpp`, thẻ 25 và 26), nên cảnh nằm đúng sau thanh cửa, rèm và kính thiên văn ở cả 120 giao diện.
+- Khung chọn âm thanh chuyển từ giữa màn hình về cạnh nút trên thanh phát nhạc (`PlayerBar.tsx`).

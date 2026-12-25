@@ -102,6 +102,7 @@ TAG=5; if(OUT)outside();else{box(1.1,-3.3,-.2,6.6,.05,1.95,m({1,1,1},T_SKY,NIGHT
   house(.95,-1.25,1.2,C.cream,C.red,-14);house(2.2,-1.05,1.15,hex(DUNE?0xe8bd80:0xf2d9b0),DUNE?C.brass:C.teal,10);house(3.7,-1.3,1.15,hex(DUNE?0xdca765:0xf6e6c8),C.cap,-8);house(.6,-2.6,1.0,C.cream,DUNE?C.brass:hex(0x6a7fa0),6);house(2.9,-2.55,1.0,hex(0xf0d0a0),C.red,12);house(1.8,-2.75,.85,C.cream,C.cap,-6);
   for(int i=0;i<30;i++){F x=R.r(-.6,5.2),y=R.r(-2.9,-.6);bool near=false;for(V h:{V(.95,-1.25,0),V(2.2,-1.05,0),V(3.7,-1.3,0),V(.6,-2.6,0),V(2.9,-2.55,0),V(1.8,-2.75,0)})if(len(V(x,y,0)-h)<.8)near=true;if(near)continue;F s=R.r(.13,.22);V c=mix(K("tree",DUNE?hex(0x9a9a4e):hex(0x5f9a55)),K("tree2",DUNE?hex(0x8a7a3e):hex(0x3f7a4c)),R());if(!DUNE&&R()<.18)c=hex(0xe9a0a8);tube({x,y,.2},{x,y,.2f+s*1.5f},.03,m(C.wood2));sph(x,y,.2+s*2.1,s,s,s*1.15,m(c,T_GRASS));}
  }
+ if(getenv("ROOM_THINGS")){TAG=25;box((wx0+wx1)/2,-.2,wz0-.2,wx1-wx0+.3,.01,wz1-wz0+.4,m({1,1,1}));TAG=5;}   // where one looks out
  {Mat f=m(C.trim);F cx=(wx0+wx1)/2,w=wx1-wx0,h=wz1-wz0;box(cx,-.06,wz1-.02,w+.36,.34,.2,f);box(cx,.04,wz0-.14,w+.5,.42,.16,f);for(F x:{wx0+.02f,wx1-.02f})box(x,-.08,wz0,.2,.3,h,f);
   for(int i=1;i<4;i++)box(wx0+w*i/4,-.12,wz0,i==2?.13:.08,.12,h,f);box(cx,-.12,wz0+h*.66,w,.1,.08,f);
   // seat of the bay
@@ -131,7 +132,7 @@ TAG=3; {const F y0=1.0,y1=3.7,D=.72,H=4.35;F cy=(y0+y1)/2;box(.05,cy,0,.1,y1-y0,
  // big plant in the back corner
 TAG=13; plant(1.25,.72,0,1.15,30,1);
  // cinema screen on the wall, console, projector
-TAG=2; {F cy=5.45;box(.10,cy,2.0,.10,2.75,2.05,wd2());{Mat f=m({1,1,1},T_FILM,NIGHT?1.9:.95);box(.17,cy,2.12,.05,2.5,1.8,f);}cyl(.2,cy,0,.001,.001,m(C.dark));tube({.2,cy-1.45,4.2},{.2,cy+1.45,4.2},.12,m(C.cream));for(F s:{-1.45f,1.45f})sph(.2,cy+s,4.2,.13,.07,.13,brs());
+TAG=2; {F cy=5.45;box(.10,cy,2.0,.10,2.75,2.05,wd2());{Mat f=m({1,1,1},T_FILM,NIGHT?1.9:.95);TAG=26;box(.17,cy,2.12,.05,2.5,1.8,f);TAG=2;}cyl(.2,cy,0,.001,.001,m(C.dark));tube({.2,cy-1.45,4.2},{.2,cy+1.45,4.2},.12,m(C.cream));for(F s:{-1.45f,1.45f})sph(.2,cy+s,4.2,.13,.07,.13,brs());
 TAG=0;  box(.42,cy,.12,.72,2.6,.78,wd());box(.42,cy,.9,.8,2.72,.07,wd2());for(int i=0;i<3;i++){box(.79,cy-.86+i*.86,.2,.03,.76,.62,i==1?wd2():m(C.wood*.8f,T_GRAIN));if(i!=1){add(CYL,tr(.81,cy-.86+i*.86,.51)*ry(90),{.24,.24,.02},m(C.dark));add(CYL,tr(.83,cy-.86+i*.86,.51)*ry(90),{.09,.09,.02},m(C.metal));}else{F y=cy-.36+.02;while(y<cy+.33){V c=bookc();box(.83,y+.03,.24,.03,.045,.5,m(c));y+=.058;}}}
   for(int k=0;k<3;k++)add(CYL,tr(.42,cy+.95,.99+k*.09),{.3-.02f*k,.3-.02f*k,.035},m(k==1?C.metal:C.dark*1.5f));rbox(.42,cy-.95,.97,.34,.46,.34,.05,m(C.red));box(.60,cy-.95,1.05,.02,.36,.18,m(C.cream));}
  // projector on a stool

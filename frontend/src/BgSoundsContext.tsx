@@ -22,8 +22,8 @@ interface BgSoundsCtx extends BgState {
   setDay: (name: BgSoundName | null) => void
   /** a song or a film is on: the sound of the day waits. One chosen by hand goes on. */
   hush: (quiet: boolean) => void
-  panelOpen: boolean
-  setPanelOpen: (open: boolean) => void
+  /** what is heard now: not the sound of the day while it waits */
+  sounding: BgSoundName | null
   setActive: (name: BgSoundName | null) => void
   setVolume: (v: number) => void
 }
@@ -60,7 +60,6 @@ const Ctx = createContext<BgSoundsCtx | null>(null)
 export function BgSoundsProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<BgState>(loadState)
   const [ambientSounds, setAmbientSounds] = useState<AvailableSound[]>([])
-  const [panelOpen, setPanelOpen] = useState(false)
   const [day, setDay] = useState<BgSoundName | null>(null)
   const [quiet, hush] = useState(false)
   const sounding = state.active ?? (quiet ? null : day)
@@ -143,8 +142,7 @@ export function BgSoundsProvider({ children }: { children: ReactNode }) {
       day, setDay, hush,
       sounds: allSounds,
       isPlaying: (state.active ?? day) !== null,
-      panelOpen,
-      setPanelOpen,
+      sounding,
       setActive,
       setVolume,
     }}>
