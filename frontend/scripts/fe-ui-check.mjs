@@ -150,7 +150,8 @@ const server = http.createServer((q, s) => {
   if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, 'index.html')
   if (/^\/looks\/.*\.webp$/.test(u.pathname)) s.setHeader('cache-control', 'public, max-age=86400')   // as nginx.conf does
   if (u.pathname.startsWith('/assets/') && !f.endsWith('index.html')) s.setHeader('cache-control', 'public, max-age=31536000, immutable')   // as nginx.conf does
-  send(200, TYPES[path.extname(f)] ?? 'application/octet-stream', fs.readFileSync(f))
+  const give = () => send(200, TYPES[path.extname(f)] ?? 'application/octet-stream', fs.readFileSync(f))
+  if (q.headers['x-slow-pictures'] && /\.(webp|svg)$/.test(f)) setTimeout(give, 350 + 500 * Math.random()); else give()
 })
 await new Promise(r => server.listen(0, '127.0.0.1', r))
 const BASE = `http://127.0.0.1:${server.address().port}`
@@ -185,13 +186,14 @@ const CARDS = () => {
     for (const e of last) { const r = box(e), n = words(e); if (n.right > r.right - 1 || r.height < 44) bad.push(`"${e.textContent}" under "Vừa mở" is cut or too low`); if (r.bottom > end + 1) bad.push(`"${e.textContent}" under "Vừa mở" ends at ${Math.round(r.bottom)}, the screen at ${Math.round(end)}`) }
     return bad
   }
-  window.CARDS = () => {
+  window.CARDS = which => {   // CARDS(true): the cards that open around the mouse. CORNERS calls it with the name of the open corner
+    const flower = which === true
     SETTLE()
-    const bad = [], sheet = document.querySelector('.corner-sheet'); if (!sheet) return ['no corner is open']
-    const q = box(sheet), corner = new URLSearchParams(location.search).get('goc'), spot = box(document.querySelector(`[data-place="${corner}"]`))
+    const bad = [], sheet = document.querySelector(flower ? '.bloom' : '.corner-sheet'); if (!sheet) return ['no corner is open']
+    const q = flower ? { left: 0, top: 0, right: innerWidth, bottom: innerHeight } : box(sheet), corner = new URLSearchParams(location.search).get('goc'), spot = !flower && box(document.querySelector(`[data-place="${corner}"]`))
     if (q.top < 0 || q.bottom > innerHeight + 1 || q.left < 0 || q.right > innerWidth + 1) bad.push(`${corner}: the cards run off the screen`)
     // the corner itself stays in sight: its middle lies in what the cards leave free
-    const x = spot.left + spot.width / 2, y = spot.top + spot.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight || (x > q.left && x < q.right && y > q.top && y < q.bottom)) bad.push(`${corner}: the corner is not in sight beside its cards`)
+    const x = spot.left + spot.width / 2, y = spot.top + spot.height / 2; if (!flower) if (x < 0 || y < 0 || x > innerWidth || y > innerHeight || (x > q.left && x < q.right && y > q.top && y < q.bottom)) bad.push(`${corner}: the corner is not in sight beside its cards`)
     for (const d of sheet.querySelectorAll('.home-tile')) {
       const c = box(d), art = d.querySelector('.hub-art'), a = box(art), name = d.querySelector('.hub-name'), n = words(name), line = d.querySelector('.hub-line'), l = line && words(line), at = `"${d.dataset.door ?? name.textContent}"`, below = n.top > c.top + c.height / 2
       if (c.right > q.right + 1 || c.left < q.left - 1 || c.top < q.top - 1) bad.push(`${at} is outside its corner`)
@@ -552,7 +554,7 @@ const CHECKS = {
   },
   'FE-S04 an open row menu hides what is behind it': {
     bug: { css: '[data-sheet]{background:var(--no-such-token)!important}' },
-    run: async bug => (await Promise.all([...LOOKS.map(t => [t, PHONE]), ['tron', DESKTOP]].map(async ([theme, device]) => {
+    run: async bug => (await inTurn([...LOOKS.map(t => [t, PHONE]), ['tron', DESKTOP]], async ([theme, device]) => {   // all at once: 41 pages, too many for a busy machine
       const p = await open('/music/tracks', { theme, device, bug })
       await p.locator('[data-track-row] [data-row-more]').first().click()
       const menu = p.locator('[data-sheet]').first()
@@ -572,7 +574,7 @@ const CHECKS = {
       for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 12) n++
       const pct = 100 * n / (a.length / 4)
       await p.context().close(); return pct > 1 ? [`${theme} ${device === PHONE ? 'phone' : 'desktop'}: the page shows through ${pct.toFixed(0)}% of the menu`] : []
-    }))).flat(),
+    })).flat(),
   },
   'FE-S02/S03 a confirm dialog is opaque, Esc cancels it, leaves nothing behind and gives focus back': {
     bug: { js: "window.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopImmediatePropagation() }, true)" },
@@ -1289,6 +1291,97 @@ const CHECKS = {
       })].flat()
     },
   },
+  'FE-A32 one look for every app of the house: a look put on in another app is worn from the first paint and when the app comes back to the front, a choice here is told to the others with the day of the paper, and a card of the house carries it along': {
+    bug: { js: "Object.defineProperty(document, 'cookie', { get: () => '', set() {} })" },
+    run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, theme: 'victoria', bug, wait: '.room-spot' }, async p => {
+      const bad = [], x = p.context(), at = `${device.viewport.width} px: `, no = (ok, what) => { if (!ok) bad.push(at + what) }
+      const list = JSON.parse(fs.readFileSync(path.join(DIST, 'bao/index.json'), 'utf8')), day = list[0].date
+      await p.route('**/bao/index.json', r => r.fulfill({ json: [{ ...list[0], look: { key: 'dune', topic: 'x', why: 'x' } }, ...list.slice(1)] }))
+      const tell = v => x.addCookies([{ name: 'home_look', value: v, url: BASE }]), said = async () => (await x.cookies(BASE)).find(c => c.name === 'home_look')?.value
+      const worn = async (want, when) => { await p.waitForFunction(w => (document.documentElement.dataset.theme ?? 'tron') === w, want, { timeout: 5000 }).catch(() => {}); const t = await p.evaluate(() => document.documentElement.dataset.theme ?? 'tron'); no(t === want, `${when}: ${t}, wanted ${want}`) }
+      const open = async () => { await p.goto(BASE + '/'); await p.locator('.room-spot').first().waitFor() }
+      no(await said() === 'victoria', `the look chosen before is told as "${await said()}"`)
+      // the first paint: what stands on the page before a line of the app has run
+      await tell('gothic'); await p.addInitScript(() => { window.worn = []; new MutationObserver(() => window.worn.push(document.documentElement.dataset.theme)).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-theme'] }) })
+      await open(); await worn('gothic', 'another app put on Gothic'); const seen = await p.evaluate(() => [...new Set(window.worn)].join()); no(seen === 'gothic', `the page opened as ${seen}, one after the other`)
+      await tell('g-fuji'); await p.evaluate(() => window.dispatchEvent(new Event('focus'))); await worn('g-fuji', 'back from another app that wears Fuji')
+      await tell('g-not-known-yet'); await open(); await worn('victoria', 'a look this version does not know: the own look')
+      // a choice here
+      await p.locator('.home-custom:not(.home-mute)').click(); await p.locator('.home-sheet .set-theme[data-look="tron"]').click(); await worn('tron', 'chosen by hand'); await p.waitForTimeout(100); no(await said() === 'tron', `a choice by hand is told as "${await said()}"`)
+      await p.locator('.home-sheet .day-look').click(); await worn('dune', 'following the paper'); await p.waitForTimeout(100); no(await said() === `dune.${day}`, `the look of the day is told as "${await said()}"`)
+      // another app had the paper of tomorrow first: the older list here does not take it back
+      await tell('gothic.2099-01-01'); await open(); await worn('gothic', 'the look of a newer issue'); await p.waitForTimeout(700); await worn('gothic', 'a moment later'); no(await said() === 'gothic.2099-01-01', `the newer issue was overwritten with "${await said()}"`)
+      // the cards: to an app of the house with the look, to any other place without
+      const links = [{ id: 'a', place: 'desk', name: 'Trong nhà', url: BASE + '/x?a=1' }, { id: 'b', place: 'desk', name: 'Ngoài', url: 'https://example.com/y' }]
+      await p.route(u => /\/forms\/links$/.test(u.pathname), r => r.fulfill({ json: links })); await p.goto(BASE + '/?goc=desk'); await p.locator('.link-tile').nth(1).waitFor()
+      const to = await p.evaluate(() => { document.addEventListener('click', e => e.preventDefault()); return [...document.querySelectorAll('.link-tile')].map(a => { a.click(); return a.href }) })
+      no(to[0] === `${links[0].url}&look=gothic.2099-01-01`, `the card of the house leads to ${to[0]}`); no(to[1] === links[1].url, `a card of another place leads to ${to[1]}`)
+      return bad
+    })))).flat(),
+  },
+  'FE-A33 the mouse rests on a corner: a line around each of its things, its cards open beside them and cover none; the card pointed at and its thing are marked together, both ways, also in the open corner; a finger gets the sheet as before': {
+    bug: { css: '.things .is-lit path:last-child{stroke-width:1.5!important}' },
+    run: async bug => {
+      const sizes = [DESKTOP, { viewport: { width: 1786, height: 1000 } }, { viewport: { width: 1080, height: 1830 } }, { viewport: { width: 1100, height: 720 } }]
+      const lit = () => { const g = document.querySelectorAll('.things .is-lit'); return g.length === 1 && parseFloat(getComputedStyle(g[0].lastElementChild).strokeWidth) >= 3 ? g[0].dataset.thing : `${g.length} things` }
+      const mid = async l => { const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2] }
+      const ways = await Promise.all(sizes.map(device => withPage('/', { device, bug, wait: '.room-spot' }, async p => {
+        const bad = [], at = `${device.viewport.width} px: `, no = (ok, what) => { if (!ok) bad.push(at + what) }
+        for (const place of ['nook', 'window', 'desk', 'cabinet']) {
+          await p.mouse.move(...await mid(p.locator(`[data-place="${place}"]`)), { steps: 3 }); if (!await p.locator(`.bloom .place-${place} .petal`).first().waitFor({ timeout: 3000 }).then(() => true, () => false)) { no(false, `${place}: no cards come`); continue }
+          await p.waitForTimeout(250); bad.push(...(await p.evaluate(() => {
+            const out = CARDS(true), doors = [...document.querySelectorAll('.bloom .home-tile')].map(e => e.dataset.door), things = [...document.querySelectorAll('.things g')], r = e => e.getBoundingClientRect()
+            if (things.map(g => g.dataset.thing).join() !== doors.join()) out.push(`cards ${doors}, but lines around ${things.map(g => g.dataset.thing)}`)
+            for (const t of document.querySelectorAll('.petal')) { const c = r(t); if (c.left < 0 || c.top < 0 || c.right > innerWidth || c.bottom > innerHeight) out.push(`the card ${t.textContent} is off the screen`)
+              // over a thing of its own corner: none may lose a quarter of itself
+              for (const g of things) { const q = r(g), w = Math.min(c.right, q.right) - Math.max(c.left, q.left), h = Math.min(c.bottom, q.bottom) - Math.max(c.top, q.top); if (w > 0 && h > 0 && w * h > q.width * q.height * .25) out.push(`the card ${t.textContent} lies over the thing ${g.dataset.thing}`) }
+              for (const e of document.querySelectorAll('.home-custom')) { const q = r(e); if (Math.min(c.right, q.right) - Math.max(c.left, q.left) > 8 && Math.min(c.bottom, q.bottom) - Math.max(c.top, q.top) > 8) out.push(`the card ${t.textContent} lies over a button of the page`) } }
+            return out
+          })).map(x => `${at}${place}: ${x}`))
+          await p.waitForTimeout(500)   // the cards have landed
+          const cards = p.locator('.bloom .home-tile'), n = await cards.count()
+          // slowly from the corner to the first card, as a hand does it
+          // a machine that holds this hand still for longer than the 160 ms after which another corner takes over: the walk is made again
+          let there = false
+          for (let go = 0; go < 4 && !there; go++) {
+            if (go) { await p.mouse.move(3, device.viewport.height / 2); await p.locator('.bloom').waitFor({ state: 'detached' }); await p.mouse.move(...await mid(p.locator(`[data-place="${place}"]`)), { steps: 3 }); await p.locator(`.bloom .place-${place} .petal`).nth(n - 1).waitFor(); await p.waitForTimeout(700) }
+            const [x, y] = await mid(p.locator(`[data-place="${place}"]`)), [X, Y] = await mid(cards.first())
+            await p.evaluate(() => { let at = 0; window.STOOD = 0; window.WALK?.abort(); window.WALK = new AbortController(); addEventListener('pointermove', () => { const t = performance.now(); if (at) window.STOOD = Math.max(window.STOOD, t - at); at = t }, { capture: true, signal: window.WALK.signal }) })
+            for (let k = 1; k <= 12; k++) { await p.mouse.move(x + (X - x) * k / 12, y + (Y - y) * k / 12); await p.waitForTimeout(60) }
+            there = await p.locator(`.bloom:not([data-closing]) .place-${place} .petal`).count() === n
+            if (!there && await p.evaluate(() => window.STOOD) < 130) break
+          }
+          no(there, `${place}: the cards are gone before the mouse reaches them`); if (await cards.count() !== n || !there) continue
+          for (let i = 0; i < n; i++) { const door = await cards.nth(i).getAttribute('data-door'); await p.mouse.move(...await mid(cards.nth(i)), { steps: 6 }); await p.waitForTimeout(60); const now = await p.evaluate(lit); no(now === door, `${place}: the mouse is on the card ${door}, lit is ${now}`) }
+          await p.mouse.move(3, device.viewport.height / 2); await p.locator('.bloom').waitFor({ state: 'detached', timeout: 3000 }).catch(() => no(false, `${place}: the cards stay after the mouse left`))
+        }
+        if (bad.length) return bad
+        // the other way: from the thing to its card. The robot stands in the open, its middle is robot
+        const robot = async () => { const [x, y] = await p.evaluate(() => { const r = document.querySelector('.room-pic').getBoundingClientRect(); return [r.left + r.width * .358, r.top + r.height * .64] }); await p.mouse.move(x, y, { steps: 3 }); return [x, y] }
+        const spot = await robot(); await p.locator('.petal').first().waitFor(); await robot(); await p.waitForTimeout(150); no(await p.locator('.petal[data-lit] [data-door="ai"]').count() === 1, 'the mouse is on the robot, but its card is not marked')
+        await p.mouse.click(...spot); await p.locator('.corner-sheet .home-tile[data-door="notes"]').waitFor(); no(!await p.locator('.bloom').count(), 'the flower stays over the open corner')
+        await p.waitForTimeout(600); await p.locator('.corner-sheet .home-tile[data-door="forms"]').hover(); await p.waitForTimeout(80); const now = await p.evaluate(lit); no(now === 'forms', `in the open corner the mouse is on Form, lit is ${now}`)
+        return bad
+      })))
+      // 25/12/2026, the gate on a busy machine: the mouse crossed one corner and stopped on another in the very moment the cards of the first came. That move was lost, the wrong cards stayed
+      ways.push(await withPage('/', { device: DESKTOP, bug, wait: '.room-spot' }, p => p.evaluate(async () => {
+        const go = k => { const e = document.querySelector(`[data-place="${k}"]`), r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })) }
+        const st = window.setTimeout; let crossed = false
+        window.setTimeout = (f, ms, ...a) => st(ms > 40 && ms < 200 ? () => { f(); if (!crossed) { crossed = true; go('window') } } : f, ms, ...a)
+        go('nook'); await new Promise(r => st(r, 1500)); window.setTimeout = st
+        const open = document.querySelector('.bloom .place')?.className ?? 'no cards'
+        return !crossed ? ['nothing waits before the cards come, this check tests nothing'] : open.includes('place-window') ? [] : [`the mouse crossed "nook" and stopped on "window", open is: ${open}`]
+      })))
+      if (ways.flat().length) return ways.flat()   // broken already: no need to go through every look
+      const looks = await inTurn([...LOOKS, ...GALLERY].map(theme => ({ theme })), ({ theme }) => withPage('/', { device: DESKTOP, theme, bug: STILL(bug), wait: '.room-spot' }, async p => {
+        const bad = []; await p.evaluate(() => document.fonts.ready)
+        for (const place of ['nook', 'window', 'desk', 'cabinet']) { await p.mouse.move(...await mid(p.locator(`[data-place="${place}"]`)), { steps: 2 }); if (!await p.locator(`.bloom .place-${place} .petal`).first().waitFor({ timeout: 5000 }).then(() => true, () => false)) { bad.push(`${theme} ${place}: no cards come`); continue } bad.push(...(await p.evaluate(() => CARDS(true))).map(x => `${theme} ${place}: ${x}`)) }
+        return bad
+      }))
+      const finger = await withPage('/', { device: PHONE, bug, wait: '.room-spot' }, async p => { await p.locator('[data-place="nook"]').tap(); await p.locator('.corner-sheet').waitFor(); return await p.locator('.bloom').count() ? ['a finger gets the flower and the sheet'] : [] })
+      return [...ways.flat(), ...looks.flat(), ...finger]
+    },
+  },
   'FE-A28 opening the app starts no music: the last song waits where it was; a page that reloads itself in the middle of a song plays on': {
     bug: { js: "try { sessionStorage.setItem('hs-on', '1') } catch {}" },   // every opening taken for a reload in the middle of a song
     run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, player: true, wait: '.room-spot' }, async p => {
@@ -1407,23 +1500,30 @@ const CHECKS = {
   // 25/12/2026: "khi tui đổi theme nhà không chuyển style cùng lúc với bg"
   'FE-A31 a look changes in one go: on a slow line, in the first frame of the new look its background, its frames and its house are all there': {
     bug: { js: "HTMLImageElement.prototype.decode = () => Promise.resolve()" },   // the look no longer waits for its pictures
-    run: async bug => (await Promise.all([PHONE, DESKTOP].flatMap(device => [['tron', 'gothic'], ['tron', 'miami'], ['victoria', 'gouache'], ['gothic', 'g-fuji']].map(([from, to]) => withPage('/', { device, theme: from, bug, wait: '.room-spot' }, async p => {
-      await p.evaluate(() => window.PICTURE()); await p.route(/\.(webp|svg)(\?|$)/, async r => { await new Promise(ok => setTimeout(ok, 350 + 500 * Math.random())); await r.continue().catch(() => {}) })
+    run: async bug => (await Promise.all([PHONE, DESKTOP].flatMap(device => [['tron', 'gothic'], ['tron', 'miami'], ['victoria', 'gouache'], ['gothic', 'g-fuji']].map(async ([from, to]) => { const once = () => withPage('/', { device, theme: from, bug, wait: '.room-spot' }, async p => {
+      await p.evaluate(() => window.PICTURE())
+      // the server is slow, not a route: with a route the browser keeps no picture at all, and asks for each one again
+      await p.context().unrouteAll(); await p.setExtraHTTPHeaders({ 'x-slow-pictures': '1' })
       await p.locator('.home-custom:not(.home-mute)').click(); await p.locator('.set-all').click(); await p.locator(`.theme-sheet [data-look="${to}"]`).first().waitFor({ state: 'attached' })
       return p.evaluate(([to, at]) => new Promise(done => {
         const html = document.documentElement, end = performance.now() + 9000, asked = performance.now(), card = document.querySelector(`.theme-sheet [data-look="${to}"]`); let marked = false
         // everything the screen is made of: css pictures of what is in sight, and the house
-        const shown = () => { const l = new Set(); for (const e of document.querySelectorAll('html, body, body *')) { if (e.closest('.theme-sheet') || !e.checkVisibility()) continue; const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; for (const s of ['', '::before', '::after']) { const c = getComputedStyle(e, s || null); if (s && c.content === 'none') continue; for (const v of [c.backgroundImage, c.borderImageSource, c.maskImage]) for (const [, u] of v.matchAll(/url\("?([^")]+)/g)) if (!/^(data:|#)/.test(u)) l.add(u) } } return [...l] }
+        const shown = () => { const l = new Set(); for (const e of document.querySelectorAll('html, body, body *')) { if (e.closest('.theme-sheet') || !e.checkVisibility()) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue; for (const s of ['', '::before', '::after']) { const c = getComputedStyle(e, s || null); if (s && c.content === 'none') continue; for (const v of [c.backgroundImage, c.borderImageSource, c.maskImage]) for (const [, u] of v.matchAll(/url\("?([^")]+)/g)) if (!/^(data:|#)/.test(u)) l.add(u) } } return [...l] }
         const look = () => {
           marked ||= card.getAttribute('aria-busy') === 'true' || card.getAttribute('aria-pressed') === 'true'
           if (html.dataset.theme !== to) return performance.now() > end ? done([`${at} ${to}: was never put on`]) : requestAnimationFrame(look)
           const now = performance.now(), img = document.querySelector('.room-pic img'), late = []; if (!img.currentSrc.endsWith(`/${to}.webp`) || !img.complete || !img.naturalWidth) late.push('the house')
+          const took = Math.round(now - asked)
           // a picture that is asked for only now, or once more, was not there in that frame
-          setTimeout(() => { for (const u of shown()) { const l = performance.getEntriesByName(new URL(u, location.href).href); if (!l.some(e => e.responseEnd > 0 && e.responseEnd <= now) || l.some(e => e.startTime >= now - 1)) late.push(u.split('/').pop()) } done([...(late.length ? [`${at} ${to}: the look is on, still missing: ${late.slice(0, 4).join(', ')}`] : []), ...(marked ? [] : [`${at} ${to}: the tapped card was not marked while the look was on its way (${Math.round(now - asked)} ms)`])]) }, 1100)
+          setTimeout(() => { for (const u of shown()) { const l = performance.getEntriesByName(new URL(u, location.href).href); if (!l.some(e => e.responseEnd > 0 && e.responseEnd <= now) || l.some(e => e.startTime >= now - 1)) late.push(u.split('/').pop()) } done([...(late.length ? [`${at} ${to}: the look is on, still missing after ${took} ms: ${late.slice(0, 4).join(', ')}`] : []), ...(marked ? [] : [`${at} ${to}: the tapped card was not marked while the look was on its way (${took} ms)`])]) }, 1100)
         }
         card.click(); requestAnimationFrame(look)
       }), [to, devName(device)])
-    }))))).flat(),
+    })
+      // after 4 s a look is put on with what is there: a machine too busy to load it by then says nothing about the app, twice more it may try
+      let bad = []; for (let n = 0; n < 3; n++) { bad = await once(); if (!bad.length || !(Number(bad[0].match(/after (\d+) ms/)?.[1]) >= 3990)) break }
+      return bad
+    })))).flat(),
   },
   // 24/12/2026: in Windows Aero the round "Chat" stood in a square of its own cut-off light
   'FE-S07 the light around a button is not cut off by the row or column it stands in, in every look': {

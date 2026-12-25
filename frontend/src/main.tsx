@@ -2,6 +2,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
+import { meetHouse } from './theme'
 // A1 "Bìa" design tokens + base; every component imports its own CSS next to it
 import './styles/tokens.css'
 import './styles/base.css'
@@ -28,6 +29,8 @@ document.addEventListener('error', e => {
   const img = e.target
   if (img instanceof HTMLImageElement && img.src !== VINYL && isMusicArt(img.src)) img.src = VINYL
 }, true)
+
+meetHouse()   // what another app of the house put on since the last visit (FE-A32)
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

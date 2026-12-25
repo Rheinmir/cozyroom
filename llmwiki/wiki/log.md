@@ -1974,3 +1974,21 @@
 - `src/theme.ts`: `ready()` lấy đủ ảnh của giao diện rồi `put()` mới đổi, một khung hình. Căn nhà đưa vào trang bằng chính phần tử ảnh đã tải (`houseOf`), ảnh nền được giữ bằng một phần tử mặc sẵn chúng. Mở "Tùy chỉnh" là sáu giao diện của danh sách ngắn được lấy trước.
 - `nginx.conf`: ảnh `.webp` trong `/looks/` giữ một ngày.
 - Canh: FE-A31 (mới), luật tĩnh và phép kiểm; cả hai trượt trên bản f281cf4, đạt trên bản mới.
+
+## 2026-12-25 — implement + deploy — Một giao diện cho mọi app trong nhà
+
+- Chủ nhà: ảnh thẻ AGs lạc quẻ giữa các thẻ khác, và muốn "stream theme xuyên suốt từ cozyroom qua các app khác", theo cả giao diện của báo mỗi ngày.
+- `src/theme.ts`: cookie `home_look` trên tên miền chung, `<khoá>` hoặc `<khoá>.<ngày của số báo>`; `meetHouse()` đọc khi mở và khi app hiện lại, `setTheme()` và `wearDay()` ghi, `passLook()` gắn `?look=` vào thẻ dẫn tới app cùng tên miền. Script đầu `index.html` đọc cookie trước lần vẽ đầu.
+- `nginx.conf`: `/bao/index.json` cho app khác đọc, để app mở trước cozyroom vẫn biết giao diện của ngày.
+- Thẻ tự thêm: bỏ dòng địa chỉ web, ảnh được nhuộm màu như tranh vẽ của các thẻ khác ở mọi giao diện.
+- Phần AGs nằm ở repo agentdock, theo cùng giao ước.
+- Canh: FE-A32 (mới) và thêm một điều cho FE-A29; cả hai trượt trên bản f281cf4.
+
+## 2026-12-25 — implement + deploy — Trang chủ: rê chuột thì đồ vật sáng viền, thẻ nở ra
+
+- Chủ nhà: lúc hover không thấy viền trên từng vật phẩm; muốn thẻ hiện ra kiểu nở hoa xoắn ốc, rê lên lá nào thì vật tương ứng có viền.
+- `scripts/room-art/room.cpp` nay ghi mỗi khối thuộc món đồ nào (`TAG`); `things.sh` vẽ viền ra `src/pages/hub/things.gen.ts` (một bộ cho 120 bức vì đồ đứng yên một chỗ).
+- `src/pages/hub/Bloom.tsx` (viền, bông hoa thẻ, tìm chỗ trống), `useCorner.ts` (chuột đang ở góc nào, khi nào mở và đóng).
+- Điện thoại không đổi. Trong góc đã mở, rê lên thẻ cũng làm món đồ sáng.
+- Lần kiểm tra trước khi đưa lên bắt được: máy bận thì cú rê cuối rơi vào khoảng giữa lúc hẹn mở thẻ và lúc thẻ hiện, bị bỏ lỡ (8/468 lần), thẻ của góc cũ nằm lại. `useCorner.ts` nay xét lại vị trí chuột sau khi thẻ hiện (0/440).
+- Canh: FE-A33 (mới). FE-S04 nay mở trang lần lượt vì 41 trang cùng lúc làm máy bận quá hạn.

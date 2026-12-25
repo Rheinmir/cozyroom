@@ -41,6 +41,29 @@
 .place-doors { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 136px; }
 .place-doors > :nth-child(odd):last-child { grid-column: 1 / -1; }   /* no empty place at the end */
 
+/* the mouse rests on a corner: a light around its things, and its cards open like a flower beside them (hub/Bloom.tsx, FE-A33) */
+.things { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-linejoin: round; }
+.things path { vector-effect: non-scaling-stroke; }
+.things path:first-child { stroke: var(--c-bg); stroke-width: 4; opacity: .55; }
+.things path:last-child { stroke: var(--c-ink); stroke-width: 1.5; opacity: .8; }
+.things .is-lit path:first-child { stroke-width: 9; opacity: .85; }
+.things .is-lit path:last-child { stroke: var(--c-accent); stroke-width: 4; opacity: 1; stroke-dasharray: 1; animation: thing-line .42s var(--ease-out); }
+@keyframes thing-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.bloom { --w: 150px; --h: 135px; position: absolute; z-index: 3; width: 0; height: 0; transition: opacity .16s, scale .16s; }
+.bloom[data-closing] { opacity: 0; scale: .9; pointer-events: none; }
+.bloom .hub { --name: clamp(15px, calc(var(--w) * .1), 19px); }
+.petal { position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) / -2); display: grid; width: var(--w); height: var(--h); border-radius: var(--r-m); transform: rotate(var(--t)) translateX(var(--r)) rotate(calc(var(--t) * -1)); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); animation: petal .56s calc(var(--i) * 60ms) cubic-bezier(.2, .8, .3, 1) backwards, petal-flies calc(.45s + var(--i) * 60ms); }
+@keyframes petal-flies { from, to { pointer-events: none; } }   /* a card on its way must not catch the click meant for what it passes */
+@keyframes petal { from { opacity: 0; translate: var(--x) var(--y); scale: .2; transform: rotate(calc(var(--t) - 250deg)) translateX(0px) rotate(calc(200deg - var(--t))); } 40% { opacity: 1; } }
+.petal:hover { z-index: 1; }
+.petal::after { content: ""; position: absolute; inset: -5px; border-radius: calc(var(--r-m) + 5px); box-shadow: 0 0 0 3px var(--c-accent), 0 0 0 5px var(--c-bg); opacity: 0; transition: opacity .12s; pointer-events: none; }
+.petal:is(:hover, [data-lit])::after { opacity: 1; }
+.bloom .place { margin: 0; padding: 0; }
+.bloom :is(.hub-line, .hub-lead) { display: none; }
+.bloom .hub .home-tile { --st: 8px; --hub-status: 8px; }   /* the looks whose cards are windows keep a bar for that line */
+.room-spot[data-on] .room-sign { box-shadow: 0 0 0 2px var(--c-accent), 0 5px 14px -5px rgba(0, 0, 0, .55); }
+@media (prefers-reduced-motion: reduce) { .petal, .things .is-lit path:last-child { animation: none; } }
+
 /* the owner adds a card of their own (links/) */
 .place-more { display: flex; gap: 8px; margin-top: 10px; }
 .place-more .ui-btn { flex: 1; }
@@ -57,7 +80,7 @@
 .hub-name { font-size: var(--name); font-weight: var(--fw-bold); line-height: 1.3; letter-spacing: -.01em; white-space: nowrap; }
 .hub-line { font-size: 12px; line-height: 1.4; white-space: nowrap; }
 /* the cards of a corner are all one size, so are their names, whatever the look says elsewhere */
-:root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name { font-size: var(--name); letter-spacing: var(--title-track, -.01em); }
+:root :is(.corner-sheet, .bloom) .home-tile.home-tile.home-tile.home-tile .hub-name { font-size: var(--name); letter-spacing: var(--title-track, -.01em); }
 
 /* what a door shows */
 .door-github .hub-pic { object-position: 50% 24%; }   /* the star over the curve stays in the picture */

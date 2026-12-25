@@ -398,7 +398,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A29 — Chủ nhà tự thêm thẻ vào một góc
 - **Vì sao:** Chủ nhà, 25/12/2026: "nó là 1 thẻ ấn vào là redirect về thôi … trong panel này thêm nút thêm mới, thì add được tên + link + ảnh hoặc tự lấy favicon làm ảnh đại diện". Thẻ nằm ở dịch vụ biểu mẫu (`forms/links.go`), không nằm trong code, nên máy nào trong nhà cũng thấy và repo công khai không lộ đường dẫn. Khách mở trang cũng thấy thẻ, vì vậy chỉ nhận địa chỉ web không kèm tên hay mật khẩu.
-- **Đo / ngưỡng:** Chưa có mật khẩu chủ nhà thì hỏi mật khẩu trước, không hiện khung nhập. Gõ `vidu.com` cũng nhận; `javascript:` hay chữ thường thì báo ngay, không gửi đi. Tên và ảnh lấy từ chính trang đó, tên đã gõ thì giữ; trang không cho ảnh thì thẻ mang chữ cái đầu và nói rõ. Sửa tên không gửi lại ảnh. Esc chỉ đóng khung trên cùng. Dịch vụ tắt thì các thẻ của app vẫn còn. Đang phát nhạc thì thẻ mở sang tab mới để bài không dừng (fail). Ba kiểu thẻ (biểu tượng, ảnh, chữ cái) nguyên vẹn ở mọi giao diện, tên dài kết thúc bằng dấu ba chấm (fail).
+- **Đo / ngưỡng:** Chưa có mật khẩu chủ nhà thì hỏi mật khẩu trước, không hiện khung nhập. Gõ `vidu.com` cũng nhận; `javascript:` hay chữ thường thì báo ngay, không gửi đi. Tên và ảnh lấy từ chính trang đó, tên đã gõ thì giữ; trang không cho ảnh thì thẻ mang chữ cái đầu và nói rõ. Sửa tên không gửi lại ảnh. Esc chỉ đóng khung trên cùng. Dịch vụ tắt thì các thẻ của app vẫn còn. Đang phát nhạc thì thẻ mở sang tab mới để bài không dừng (fail). Giao diện nào nhuộm màu tranh vẽ trên thẻ thì nhuộm cả ảnh của thẻ tự thêm; thẻ không ghi địa chỉ web (fail). Ba kiểu thẻ (biểu tượng, ảnh, chữ cái) nguyên vẹn ở mọi giao diện, tên dài kết thúc bằng dấu ba chấm (fail).
 - **An toàn:** Dịch vụ chỉ đi lấy ảnh ở địa chỉ công khai, kiểm lại lúc nối máy nên chuyển hướng vào trong nhà cũng bị chặn; chỉ chủ nhà sai được nó đi lấy. Ảnh được vẽ lại thành PNG hoặc JPEG nhỏ trước khi lưu, không lưu SVG.
 - **Kiểm:** [máy] `fe-ui-check.mjs`, `forms/links_test.go`.
 - **Baseline:** 0 lỗi. Đạt.
@@ -413,6 +413,19 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Chủ nhà, 25/12/2026: "khi tui đổi theme nhà không chuyển style cùng lúc với bg". Nền đổi ngay, căn nhà đến sau 0,1 đến 0,6 giây. Lớp lỗi: một lần đổi trạng thái mà các phần trên màn hình tự đi lấy ảnh riêng, nên hiện lệch nhau.
 - **Đo / ngưỡng:** Trên đường truyền chậm giả, ở khung hình đầu của giao diện mới thì căn nhà và mọi ảnh nền, khung đều đã có (fail). Thẻ vừa chọn được đánh dấu ngay trong lúc đợi (fail). Đợi tối đa 4 giây. Chỉ `put()` trong `src/theme.ts` được đặt `data-theme` (fail); ảnh thay theo giao diện lấy qua một hàm ở đó (như `houseOf`) và nằm trong `ready()`, không ghép đường dẫn `/looks/…` ở nơi khác (fail).
 - **Kiểm:** [máy] `fe-static.mjs`, `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A32 — Một giao diện cho mọi app trong nhà
+- **Vì sao:** Chủ nhà, 25/12/2026: "stream theme xuyên suốt từ cozyroom qua các app khác như agentdock … chuyển qua lại cũng chuyển theme theo nhật báo hàng ngày". cozyroom là cửa chính, sang app khác mà khác màu thì như đi lạc sang web khác.
+- **Đo / ngưỡng:** Cookie `home_look` trên tên miền chung nói đang mặc gì: `<khoá>` là chọn tay, `<khoá>.<ngày của số báo>` là theo báo. Giao diện app khác vừa đổi phải có từ lần vẽ đầu và khi app hiện lại; chọn ở đây thì cookie đổi theo; số báo mới hơn không bị bản cũ ghi đè; khoá lạ thì giữ nguyên (fail). Thẻ dẫn tới app cùng tên miền mang thêm `?look=`, thẻ dẫn đi nơi khác thì không (fail). Chỉ `/bao/index.json` cho app khác đọc (fail). Chỉ `src/theme.ts` ghi cookie này.
+- **Kiểm:** [máy] `fe-ui-check.mjs`, `gate.sh` (địa chỉ).
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A33 — Rê chuột vào một góc: đồ vật sáng viền, thẻ nở ra bên cạnh
+- **Vì sao:** Chủ nhà, 25/12/2026: "lúc hover lên không thấy selected border trên từng vật phẩm … hiện các thẻ ra motion kiểu nở hoa spiral hiện từng lá bài … hover on lá nào thì border selected lên vật thể tương ứng".
+- **Đo / ngưỡng:** Mỗi chức năng có một món đồ trong phòng (fail): loa kèn là Nhạc, kính thiên văn là arXiv, robot là Trợ lý AI. Rê vào góc thì mỗi món có viền mảnh, thẻ nở từ bảng tên ra chỗ trống, không ra ngoài màn hình, không đè nút của trang, không che quá một phần tư món nào của góc đó (fail). Thẻ và món đồ của nó sáng cùng lúc, chỉ vào bên nào cũng vậy, cả khi góc đã mở (fail). Rê chậm từ góc sang thẻ thì thẻ không đóng (fail). Rê ngang một góc rồi dừng ở góc khác thì góc cuối cùng mở, kể cả khi máy bận (fail). Ngón tay chạm thì mở khung thẻ như cũ (fail). Thẻ tự thêm lấy món còn dư trong góc.
+- **Thêm một chức năng:** gắn `TAG` cho món đồ trong `scripts/room-art/room.cpp`, thêm khoá vào `things.mjs`, chạy `things.sh`. Dời đồ trong `room.cpp` thì cũng chạy lại.
+- **Kiểm:** [máy] `fe-static.mjs`, `fe-ui-check.mjs` (mọi giao diện).
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)
@@ -638,6 +651,8 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A29 | thẻ chủ nhà tự thêm | máy (ui-check, go test) | đạt |
 | FE-A30 | nhà theo giao diện | máy (static, ui-check) | đạt |
 | FE-A31 | đổi giao diện một lần | máy (static, ui-check) | đạt |
+| FE-A32 | một giao diện cho mọi app trong nhà | máy (ui-check, gate) | đạt |
+| FE-A33 | rê chuột: đồ vật sáng viền, thẻ nở ra | máy (static, ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

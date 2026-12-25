@@ -1,7 +1,7 @@
 /* A card the owner added (LinkTile.tsx): the same card as the others, with the picture of another place on it. */
 .link-tile { text-align: inherit; }
 /* the names of the app fit by design; what a person typed may not */
-.link-tile :is(.hub-name, .hub-line) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.link-tile .hub-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .link-ground { position: absolute; inset: 0; display: grid; grid-template: 100% / 100%; place-items: center; background: color-mix(in srgb, var(--c-accent) 20%, var(--c-surface-2)); color: var(--c-ink); }
 .link-ground::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 120% at 20% 0, rgba(255, 255, 255, .22), transparent 60%, rgba(0, 0, 0, .1)); }   /* the light the drawings of the app have */
 .link-ground img { width: auto; max-width: 82%; height: 64%; max-height: 128px; border-radius: 18%; object-fit: contain; }
@@ -10,7 +10,5 @@
 :root:is([data-theme="gnome"], [data-theme="youtube"]) .home-tile.link-tile .hub-crest { background: var(--pic, none) center / cover no-repeat var(--ground, var(--c-accent)); }
 :root[data-theme="gnome"] .home-tile.link-tile .hub-crest { border-radius: 24%; }
 :root[data-theme="neobrutalism"] .home-tile.link-tile .hub-crest { display: none; }
-/* cards that are windows, the name in the bar on top: the picture has the rest, as on the other cards of Desk */
-:root:is([data-theme="macos"], [data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .home-tile.link-tile .hub-line { display: none; }
 .link-pen { position: absolute; top: 8px; right: 8px; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c-ink); color: var(--c-bg); }
 .link-pen .ui-icon { width: 18px; height: 18px; }

@@ -27,9 +27,10 @@ struct X{V a{1,0,0},b{0,1,0},c{0,0,1},o;  // columns
   X operator*(const X&m)const{return{dr(m.a),dr(m.b),dr(m.c),pt(m.o)};}
   X inv()const{V r0=cross(b,c),r1=cross(c,a),r2=cross(a,b);F d=1/dot(a,r0);r0=r0*d;r1=r1*d;r2=r2*d;X i;i.a={r0.x,r1.x,r2.x};i.b={r0.y,r1.y,r2.y};i.c={r0.z,r1.z,r2.z};i.o=i.dr(o)*-1;return i;}};
 enum{BOX,CYL,SPH,RBOX,TORUS,GEAR,HORN};
-struct Prim{int t;X w,i;V h;F p,q;Mat m;V lo,hi;int id;};
+struct Prim{int t;X w,i;V h;F p,q;Mat m;V lo,hi;int id,tag=0;};
+static int TAG=0;   // which thing of the room this is (things.mjs); 0: none
 static vector<Prim> P;static vector<X> G{X()};static int curId=0;static bool oneId=false;
-static void add(int t,X l,V h,Mat m,F p=0,F q=0){Prim r;r.t=t;r.w=G.back()*l;r.i=r.w.inv();r.h=h;r.p=p;r.q=q;r.m=m;r.id=oneId?curId:++curId;r.lo={1e9,1e9,1e9};r.hi={-1e9,-1e9,-1e9};V H=h;if(t==CYL)H={max(h.x,h.y),max(h.x,h.y),h.z};if(t==TORUS)H={h.x+h.y,h.x+h.y,h.y};if(t==GEAR)H={h.x*1.2f,h.x*1.2f,h.z};if(t==HORN)H={h.x*1.05f,h.x*1.05f,h.z};
+static void add(int t,X l,V h,Mat m,F p=0,F q=0){Prim r;r.t=t;r.w=G.back()*l;r.i=r.w.inv();r.h=h;r.p=p;r.q=q;r.m=m;r.id=oneId?curId:++curId;r.tag=TAG;r.lo={1e9,1e9,1e9};r.hi={-1e9,-1e9,-1e9};V H=h;if(t==CYL)H={max(h.x,h.y),max(h.x,h.y),h.z};if(t==TORUS)H={h.x+h.y,h.x+h.y,h.y};if(t==GEAR)H={h.x*1.2f,h.x*1.2f,h.z};if(t==HORN)H={h.x*1.05f,h.x*1.05f,h.z};
   for(int k=0;k<8;k++){V c=r.w.pt({k&1?H.x:-H.x,k&2?H.y:-H.y,k&4?H.z:-H.z});r.lo={min(r.lo.x,c.x),min(r.lo.y,c.y),min(r.lo.z,c.z)};r.hi={max(r.hi.x,c.x),max(r.hi.y,c.y),max(r.hi.z,c.z)};}r.lo=r.lo-V(1e-3,1e-3,1e-3);r.hi=r.hi+V(1e-3,1e-3,1e-3);P.push_back(r);}
 static X tr(F x,F y,F z){X m;m.o={x,y,z};return m;} static X rz(F d){F a=d*M_PI/180,c=cosf(a),s=sinf(a);X m;m.a={c,s,0};m.b={-s,c,0};return m;} static X rx(F d){F a=d*M_PI/180,c=cosf(a),s=sinf(a);X m;m.b={0,c,s};m.c={0,-s,c};return m;} static X ry(F d){F a=d*M_PI/180,c=cosf(a),s=sinf(a);X m;m.a={c,0,-s};m.c={s,0,c};return m;} static X sc(F s){X m;m.a={s,0,0};m.b={0,s,0};m.c={0,0,s};return m;}
 struct Grp{Grp(X m){G.push_back(G.back()*m);}~Grp(){G.pop_back();}};

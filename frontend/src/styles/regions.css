@@ -73,7 +73,7 @@
 :root[data-theme="american"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.86); }
 :root[data-theme="african"] .hub-pic { filter: grayscale(1) brightness(.86) contrast(1.14); }
 :root[data-theme="african"] .hub-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.86); }
-:root:is([data-theme="asian"], [data-theme="american"], [data-theme="african"]) :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art::after { content: ""; position: absolute; inset: 0; background: var(--duo); mix-blend-mode: color; }
+:root:is([data-theme="asian"], [data-theme="american"], [data-theme="african"]) :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art::after { content: ""; position: absolute; inset: 0; background: var(--duo); mix-blend-mode: color; }
 :root[data-theme="asian"] { --duo: linear-gradient(170deg, #f0a13c, #b2261f); }
 :root[data-theme="american"] { --duo: linear-gradient(170deg, #dcb860, #1d7a66); }
 :root[data-theme="african"] { --duo: linear-gradient(170deg, #f0a93a, #c2402c); }

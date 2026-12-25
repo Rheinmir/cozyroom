@@ -28,7 +28,7 @@ function apply(t: Theme, save: boolean) {
 }
 
 /** A look chosen by hand. It ends the look of the day. */
-export function setTheme(t: Theme): Promise<boolean> { keep(DAY, 'off'); return put(t, true) }
+export function setTheme(t: Theme): Promise<boolean> { keep(DAY, 'off'); return put(t, true).then(ok => { if (ok && getTheme() === t && !followsDay()) share(t); return ok }) }
 
 const houses = new Map<Theme, HTMLImageElement>()
 /** The house on Trang chủ in a look (scripts/room-art/rooms.sh), as the very picture that was fetched: put into the page it is there at once, whatever the browser keeps. */
@@ -60,13 +60,15 @@ function hold(t: Theme, urls: string[]) {
   document.body.append(e); shelf.set(t, e)
   if (shelf.size > 8) { const [old, was] = shelf.entries().next().value!; was.remove(); shelf.delete(old) }
 }
-const bring = (url: string) => { const i = new Image(); i.src = url; return i.decode().catch(() => {}) }
+// Before the little pictures of the list: on a slow line the look just chosen would wait behind them.
+const bring = (url: string) => { const i = new Image(); i.fetchPriority = 'high'; i.src = url; return i.decode().catch(() => {}) }
 /** Fetches everything a look shows: its scene and frames, and its house where the house is on the screen. A picture that cannot be had does not hold the look back. */
 export function ready(t: Theme): Promise<unknown> {
   const all = new Set<string>(), house = document.querySelector('.room-pic') ? houseOf(t).decode().catch(() => {}) : null
   for (const s of document.styleSheets) try { pictures(t, s.cssRules, s.href ?? location.href, all) } catch { /* a sheet of another site */ }
+  const here = [...all].map(bring)
   hold(t, [...all])
-  return Promise.all([house, ...[...all].map(bring)])
+  return Promise.all([house, ...here])
 }
 
 function sheet(t: Theme): Promise<boolean> {
@@ -101,10 +103,46 @@ const kept = (k: string) => { try { return localStorage.getItem(k) } catch { ret
 const keep = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* private mode */ } }
 export const followsDay = () => { const v = kept(DAY); return v ? v === 'on' : !kept(KEY) }
 /** Today's look. A form on the screen keeps its own; the look of the day is there once the form is closed. */
-export const wearDay = (t: Theme) => { keep(DAY, 'on'); if (!dressed) return put(t, true); keep(KEY, t); return Promise.resolve(true) }
-export const startDay = (t: Theme) => { keep(OWN, getTheme()); keep(SOUND, 'on'); return wearDay(t) }
+export function wearDay(t: Theme, date: string): Promise<boolean> {
+  const tell = (ok: boolean) => { if (ok && followsDay() && getTheme() === t) share(t, date); return ok }
+  keep(DAY, 'on')
+  if (!dressed && wornLook() !== t) return put(t, true).then(tell)
+  keep(KEY, t); return Promise.resolve(tell(true))
+}
+export const startDay = (t: Theme, date: string) => { keep(OWN, getTheme()); keep(SOUND, 'on'); return wearDay(t, date) }
 /** The background sound of the day comes with its look, until a sound (or silence) is chosen by hand. */
 export const hearsDay = () => followsDay() && kept(SOUND) !== 'off'
 export const stopDaySound = () => keep(SOUND, 'off')
 /** Back to the look the person had before. */
 export const stopDay = () => { const own = kept(OWN); return setTheme(ALL_THEMES.find(t => t === own) ?? 'tron') }
+
+/* One look for every app of the house (FE-A32). A cookie on the domain they share says what is worn: `<look>`, or
+ * `<look>.<date of the issue>` for who follows the paper. Each app reads it when it opens and when it comes back to the front,
+ * and writes it when a look is chosen in it. The inline script in index.html reads it before the first paint. */
+const SHARED = 'home_look'
+const domain = () => { const p = location.hostname.split('.'); return p.length > 2 && !/^\d+$/.test(p[p.length - 1]) ? p.slice(1).join('.') : '' }
+function share(t: Theme, date?: string) {
+  const d = domain()
+  document.cookie = `${SHARED}=${t}${date ? `.${date}` : ''}; path=/; max-age=31536000; samesite=lax${d && `; domain=.${d}`}${location.protocol === 'https:' ? '; secure' : ''}`
+}
+const told = () => new RegExp(`(?:^|; )${SHARED}=(([a-z0-9-]{1,40})(?:\\.(\\d{4}-\\d\\d-\\d\\d))?)(?:;|$)`).exec(document.cookie)
+/** The issue whose look the house wears, '' when it was chosen by hand. */
+export const sharedDay = () => told()?.[3] ?? ''
+/** Puts on what another app of the house has put on since. A look this version does not know is left alone. */
+export function meetHouse() {
+  const m = told(), t = ALL_THEMES.find(x => x === m?.[2])
+  if (t) {
+    if (!m?.[3]) keep(DAY, 'off')
+    else if (!followsDay()) { keep(OWN, getTheme()); keep(DAY, 'on') }
+    if (t !== getTheme()) keep(KEY, t)
+  } else if (kept(KEY) && !followsDay()) share(getTheme())
+  if (!dressed && wornLook() !== getTheme()) put(getTheme(), false)
+}
+/** The address of another app of the house, with the look in it: an app on the home screen of an iPhone keeps its cookies to itself. */
+export function passLook(url: string): string {
+  try {
+    const u = new URL(url), d = domain(), look = told()?.[1]
+    if (!look || !(d ? u.hostname.endsWith(`.${d}`) : u.hostname === location.hostname)) return url
+    u.searchParams.set('look', look); return u.href
+  } catch { return url }
+}

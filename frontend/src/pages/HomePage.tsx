@@ -24,7 +24,9 @@ import paperPic from './hub/paper.svg'
 import githubPic from './hub/github.svg'
 import arxivPic from './hub/arxiv.svg'
 import topPic from './hub/top.svg'
+import { Bloom, Outlines, thingsOf } from './hub/Bloom'
 import { SPOTS, useHouse } from './hub/room'
+import { useCorner } from './hub/useCorner'
 import './HomePage.css'
 
 const ThemeGallery = lazyPage(() => import('../shell/ThemeGallery'))
@@ -145,7 +147,9 @@ export default function HomePage() {
   const room = useCloser(at)
   const { data: links = [] } = useQuery(linksQuery)
   const [changing, setChanging] = useState(false), [edit, setEdit] = useState<{ link?: LinkCard; wears: string } | null>(null)
-  const added = links.filter(l => l.place === corner?.key), plates = platesFor(corner?.doors.map(d => d.wears) ?? [], added.length + 1)
+  const mouse = useCorner(!!corner || sheet !== ''), shown = corner ?? PLACES.find(p => p.key === mouse.on)
+  const added = links.filter(l => l.place === shown?.key), plates = platesFor(shown?.doors.map(d => d.wears) ?? [], added.length + 1)
+  const things = shown ? thingsOf(shown) : []
   const btn = useRef<HTMLButtonElement>(null)
   const h = new Date().getHours()
   const greeting = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
@@ -163,6 +167,9 @@ export default function HomePage() {
     )
   }
 
+  // in the open corner too, the thing of a card is lit in the picture beside it
+  const point = (e: { target: EventTarget; currentTarget: Element }) => { const i = [...e.currentTarget.children].findIndex(c => c.contains(e.target as Node)); mouse.setLit(things[i] ?? null) }
+
   // a sound that starts by itself is silenced where one sees it first
   return (
     <div className="home" data-corner={corner?.key}>
@@ -174,15 +181,16 @@ export default function HomePage() {
         </button>
       </header>
       <nav className="room" aria-label={t('rooms.choose')}>
-        <div className="room-pic" ref={room}>
+        <div className="room-pic" ref={room} {...mouse.pic}>
           <div ref={house} />
+          <Outlines place={shown} lit={mouse.lit} />
           {PLACES.map(p => {
             const { box: [x, y, w, h], sign } = SPOTS[p.key], names = p.doors.map(d => t(d.label))
             return (
               <button
-                key={p.key} type="button" className="room-spot" data-place={p.key} aria-haspopup="dialog" aria-expanded={p === corner}
+                key={p.key} type="button" className="room-spot" data-place={p.key} data-on={p.key === mouse.on || undefined} aria-haspopup="dialog" aria-expanded={p === corner}
                 style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
-                onClick={() => setParams({ goc: p.key }, { state: { here: true } })}
+                onClick={e => setParams({ goc: e.detail && mouse.hit(e)?.place || p.key }, { state: { here: true } })}
               >
                 <span className="room-sign" style={{ left: `${(sign[0] - x) / w * 100}%`, top: `${(sign[1] - y) / h * 100}%` }}>
                   <b className="place-name">{t(p.label)}</b>
@@ -193,6 +201,10 @@ export default function HomePage() {
           })}
         </div>
       </nav>
+      {shown && !corner && (
+        <Bloom key={shown.key} place={shown} closing={mouse.closing} lit={things.indexOf(mouse.lit ?? '')} onPoint={i => mouse.setLit(i === null ? null : things[i] ?? null)} onEnter={mouse.stay}
+          cards={[...shown.doors.map(door), ...added.map((l, i) => <LinkTile key={l.id} link={l} wears={plates[i]} />)]} />
+      )}
       <nav className="recent" aria-labelledby="recent">
         <h2 id="recent">{t('hub.recent')}</h2>
         {recent.map(d => <Link key={d.key} to={d.to} data-recent={d.key}><span className={`recent-art door-${d.key}`} aria-hidden="true">{d.key === 'news' ? <Pic src={paperPic} /> : doors[d.key].art}</span>{t(d.label)}</Link>)}
@@ -201,7 +213,7 @@ export default function HomePage() {
         open={!!corner} onClose={leave} label={corner ? t(corner.label) : ''} side className="corner-sheet"
         header={corner && <><h2 className="place-name">{t(corner.label)}</h2><p className="place-hint">{t(corner.hint)}</p><IconButton icon="close" label={t('ui.close')} onClick={leave} /></>}
       >
-        {corner && <div className="hub"><section className={`place place-${corner.key}`}><div className="place-doors" data-n={corner.doors.length + added.length}>{corner.doors.map(door)}{added.map((l, i) => <LinkTile key={l.id} link={l} wears={plates[i]} onEdit={changing ? () => setEdit({ link: l, wears: plates[i] }) : undefined} />)}</div></section></div>}
+        {corner && <div className="hub"><section className={`place place-${corner.key}`}><div className="place-doors" data-n={corner.doors.length + added.length} onPointerOver={point} onFocus={point} onPointerLeave={() => mouse.setLit(null)}>{corner.doors.map(door)}{added.map((l, i) => <LinkTile key={l.id} link={l} wears={plates[i]} onEdit={changing ? () => setEdit({ link: l, wears: plates[i] }) : undefined} />)}</div></section></div>}
         {corner && (
           <div className="place-more">
             <Button icon="plus" onClick={() => setEdit({ wears: plates[added.length] })}>{t('links.new')}</Button>

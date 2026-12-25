@@ -94,7 +94,7 @@ static void scene(){
  // corner posts
  box(-.05,9.93,0,.44,.2,W,wd2());box(9.93,-.05,0,.2,.44,W,wd2());
  // ── WINDOW: outside
- if(OUT)outside();else{box(1.1,-3.3,-.2,6.6,.05,1.95,m({1,1,1},T_SKY,NIGHT?.75:1.5));box(1.1,-1.8,-.1,6.6,3,.3,m(K("ground",DUNE?hex(0xd9a060):hex(0x86b26c)),T_GRASS));
+TAG=5; if(OUT)outside();else{box(1.1,-3.3,-.2,6.6,.05,1.95,m({1,1,1},T_SKY,NIGHT?.75:1.5));box(1.1,-1.8,-.1,6.6,3,.3,m(K("ground",DUNE?hex(0xd9a060):hex(0x86b26c)),T_GRASS));
   auto house=[&](F x,F y,F s,V wl,V rf,F rot){Grp g(tr(x,y,.2)*rz(rot)*sc(s));box(0,0,0,.8,.7,.75,m(wl));
     if(DUNE){add(SPH,[&]{X q;q.a={.42,0,0};q.b={0,.36,0};q.c={0,0,.35};q.o={0,0,.75};return q;}(),{1,1,1},m(rf));}
     else{{One o;box(0,0,0,.78,.68,.76,m(wl));for(int k=0;k<6;k++)box(0,0,.75+k*.05,.78,2*(.345f-k*.06f),.05,m(wl));}box(0,.205,.87,.98,.58,.06,m(rf),rx(-40));box(0,-.205,.87,.98,.58,.06,m(rf*.85f),rx(40));box(.25,.16,.95,.13,.13,.32,m(C.cap));}
@@ -105,21 +105,21 @@ static void scene(){
  {Mat f=m(C.trim);F cx=(wx0+wx1)/2,w=wx1-wx0,h=wz1-wz0;box(cx,-.06,wz1-.02,w+.36,.34,.2,f);box(cx,.04,wz0-.14,w+.5,.42,.16,f);for(F x:{wx0+.02f,wx1-.02f})box(x,-.08,wz0,.2,.3,h,f);
   for(int i=1;i<4;i++)box(wx0+w*i/4,-.12,wz0,i==2?.13:.08,.12,h,f);box(cx,-.12,wz0+h*.66,w,.1,.08,f);
   // seat of the bay
-  box(cx,.52,0,w+.3,.94,.92,wd());for(int i=0;i<4;i++)box(wx0+w*(i+.5)/4,1.0,.16,w/4-.16,.03,.6,wd2());box(cx,.53,.92,w+.42,1.04,.08,wd2());rbox(cx,.52,1.0,w+.1,.9,.2,.09,m(C.teal));
+TAG=16;  box(cx,.52,0,w+.3,.94,.92,wd());for(int i=0;i<4;i++)box(wx0+w*(i+.5)/4,1.0,.16,w/4-.16,.03,.6,wd2());box(cx,.53,.92,w+.42,1.04,.08,wd2());rbox(cx,.52,1.0,w+.1,.9,.2,.09,m(C.teal));
   rbox(wx0+.55,.38,1.16,.62,.26,.6,.12,m(C.mustard),rx(-14));rbox(wx0+1.15,.42,1.16,.56,.24,.52,.11,m(C.red),rx(-16)*rz(6));rbox(wx1-.5,.38,1.16,.62,.26,.6,.12,m(C.cream),rx(-14));
   // curtains
-  tube({wx0-.75,.3,4.98},{wx1+.75,.3,4.98},.055,brs());sph(wx0-.8,.3,4.98,.1,.1,.1,brs());sph(wx1+.8,.3,4.98,.1,.1,.1,brs());
+TAG=5;  tube({wx0-.75,.3,4.98},{wx1+.75,.3,4.98},.055,brs());sph(wx0-.8,.3,4.98,.1,.1,.1,brs());sph(wx1+.8,.3,4.98,.1,.1,.1,brs());
   V cc=K("curtain",DUNE?C.red:GOU?C.cream:hex(0xd9803f));for(int s=0;s<2;s++)for(int i=0;i<7;i++){F x=s?wx1+.62-i*.13:wx0-.62+i*.13;F in=s?-1:1;V a(x,.3+.05*(i%2),4.95),b(x-in*i*.035,.32+.05*(i%2),3.0),c(x-in*i*.095,.32+.05*(i%2),2.35),d(x-in*i*.05,.34+.05*(i%2),1.12);Mat q=m(cc*(i%2?1.f:.86f));One o;tube(a,b,.085,q);tube(b,c,.085,q,.06);tube(c,d,.06,q,.1);}
   for(int s=0;s<2;s++)add(TORUS,tr(s?wx1+.38:wx0-.38,.34,2.36)*sc(1),{.30,.045,0},brs());
   // telescope
-  V piv(5.15,2.35,1.95),dir=norm(V(-.42,-.62,.50));for(int i=0;i<3;i++){F a=i*2.094f+.5f;V ft(piv.x+cosf(a)*.72f,piv.y+sinf(a)*.72f,0);tube(piv,ft,.055,wd2(),.04);sph(ft.x,ft.y,.05,.07,.07,.06,brs());}
+TAG=6;  V piv(5.15,2.35,1.95),dir=norm(V(-.42,-.62,.50));for(int i=0;i<3;i++){F a=i*2.094f+.5f;V ft(piv.x+cosf(a)*.72f,piv.y+sinf(a)*.72f,0);tube(piv,ft,.055,wd2(),.04);sph(ft.x,ft.y,.05,.07,.07,.06,brs());}
   add(CYL,tr(piv.x,piv.y,.85),{.26,.26,.025},brs());sph(piv.x,piv.y,piv.z+.02,.15,.15,.15,brs());V o=piv+V(0,0,.2);tube(o-dir*.95f,o+dir*.75f,.15,m(K("scope",GOU?C.dark:DUNE?C.teal:hex(0x2f5f77))),.19);tube(o+dir*.75f,o+dir*1.5f,.225,m(K("scope",GOU?C.dark:DUNE?C.teal:hex(0x2f5f77))),.235);tube(o+dir*1.42f,o+dir*1.6f,.27,brs());tube(o+dir*.62f,o+dir*.8f,.25,brs());tube(o-dir*1.0f,o-dir*.84f,.185,brs());tube(o-dir*1.35f,o-dir*1.0f,.09,brs());tube(o-dir*1.45f,o-dir*1.33f,.125,m(C.dark));tube(o+V(0,0,.24)-dir*.3f,o+V(0,0,.24)+dir*.35f,.05,brs());
  }
  // newspaper rack and bundle
- {Grp g(tr(7.05,1.9,0)*rz(-28));for(F s:{-.62f,.62f}){tube({s,-.3,0},{s,.0,1.75},.045,wd());tube({s,.42,0},{s,.0,1.75},.045,wd());}for(int i=0;i<4;i++){F z=.42+i*.38,y=.38-z*.21;tube({-.66,y,z},{.66,y,z},.035,wd2());X r=rx(-14);for(F s:{-.3f,.31f})box(s+R.r(-.03,.03),y+.05,z-.30,.53,.03,.40,m(C.cream,T_NEWS),r);}tube({-.66,0,1.75},{.66,0,1.75},.05,wd2());}
- {Grp g(tr(5.95,3.0,0)*rz(18));for(int i=0;i<6;i++)box(R.r(-.03,.03),R.r(-.03,.03),i*.075,.62,.8,.07,i==5?m(C.cream,T_NEWS):m(C.cream*(i%2?.82f:.95f)));box(0,0,0,.05,.82,.46,m(C.red));}
+TAG=8; {Grp g(tr(7.05,1.9,0)*rz(-28));for(F s:{-.62f,.62f}){tube({s,-.3,0},{s,.0,1.75},.045,wd());tube({s,.42,0},{s,.0,1.75},.045,wd());}for(int i=0;i<4;i++){F z=.42+i*.38,y=.38-z*.21;tube({-.66,y,z},{.66,y,z},.035,wd2());X r=rx(-14);for(F s:{-.3f,.31f})box(s+R.r(-.03,.03),y+.05,z-.30,.53,.03,.40,m(C.cream,T_NEWS),r);}tube({-.66,0,1.75},{.66,0,1.75},.05,wd2());}
+TAG=7; {Grp g(tr(5.95,3.0,0)*rz(18));for(int i=0;i<6;i++)box(R.r(-.03,.03),R.r(-.03,.03),i*.075,.62,.8,.07,i==5?m(C.cream,T_NEWS):m(C.cream*(i%2?.82f:.95f)));box(0,0,0,.05,.82,.46,m(C.red));}
  // ── NOOK: tall shelves on the left wall, near the back corner
- {const F y0=1.0,y1=3.7,D=.72,H=4.35;F cy=(y0+y1)/2;box(.05,cy,0,.1,y1-y0,H,wd2());for(F y:{y0,cy,y1})box(D/2,y,0,D,.1,H,wd());box(D/2,cy,H,D+.16,y1-y0+.3,.14,wd2());box(D/2,cy,H+.14,D+.04,y1-y0+.14,.08,wd());box(D/2+.02,cy,0,D+.06,y1-y0+.12,.26,wd2());
+TAG=3; {const F y0=1.0,y1=3.7,D=.72,H=4.35;F cy=(y0+y1)/2;box(.05,cy,0,.1,y1-y0,H,wd2());for(F y:{y0,cy,y1})box(D/2,y,0,D,.1,H,wd());box(D/2,cy,H,D+.16,y1-y0+.3,.14,wd2());box(D/2,cy,H+.14,D+.04,y1-y0+.14,.08,wd());box(D/2+.02,cy,0,D+.06,y1-y0+.12,.26,wd2());
   F zs[]={.26,1.05,1.86,2.66,3.48};for(int i=0;i<5;i++){box(D/2,cy,zs[i]-.04,D,y1-y0,.08,wd());for(int s=0;s<2;s++){F a=y0+.06+s*(cy-y0),b=a+(cy-y0)-.12;F hh=.70;
    if(i==2&&s==1){books(D/2,a,a+.62,zs[i]+.04,hh,D-.16);sph(D/2,b-.33,zs[i]+.32,.22,.22,.22,m(K("globe",DUNE?C.brass:hex(0x5b9fb5))));cyl(D/2,b-.33,zs[i]+.04,.12,.08,brs());add(TORUS,tr(D/2,b-.33,zs[i]+.32)*rx(75),{.25,.018,0},brs());}
    else if(i==3&&s==0){books(D/2,a+.5,b,zs[i]+.04,hh,D-.16);plant(D/2+.02,a+.25,zs[i]+.04,.5,9,2);}
@@ -129,45 +129,45 @@ static void scene(){
   // rolling ladder
   V a(1.42,3.25,0),b(.85,3.25,3.9);for(F s:{-.22f,.22f})tube(a+V(0,s,0),b+V(0,s,0),.04,wd());for(int i=1;i<9;i++){V p=mix(a,b,i/9.f);tube(p+V(0,-.22,0),p+V(0,.22,0),.03,wd2());}}
  // big plant in the back corner
- plant(1.25,.72,0,1.15,30,1);
+TAG=13; plant(1.25,.72,0,1.15,30,1);
  // cinema screen on the wall, console, projector
- {F cy=5.45;box(.10,cy,2.0,.10,2.75,2.05,wd2());{Mat f=m({1,1,1},T_FILM,NIGHT?1.9:.95);box(.17,cy,2.12,.05,2.5,1.8,f);}cyl(.2,cy,0,.001,.001,m(C.dark));tube({.2,cy-1.45,4.2},{.2,cy+1.45,4.2},.12,m(C.cream));for(F s:{-1.45f,1.45f})sph(.2,cy+s,4.2,.13,.07,.13,brs());
-  box(.42,cy,.12,.72,2.6,.78,wd());box(.42,cy,.9,.8,2.72,.07,wd2());for(int i=0;i<3;i++){box(.79,cy-.86+i*.86,.2,.03,.76,.62,i==1?wd2():m(C.wood*.8f,T_GRAIN));if(i!=1){add(CYL,tr(.81,cy-.86+i*.86,.51)*ry(90),{.24,.24,.02},m(C.dark));add(CYL,tr(.83,cy-.86+i*.86,.51)*ry(90),{.09,.09,.02},m(C.metal));}else{F y=cy-.36+.02;while(y<cy+.33){V c=bookc();box(.83,y+.03,.24,.03,.045,.5,m(c));y+=.058;}}}
+TAG=2; {F cy=5.45;box(.10,cy,2.0,.10,2.75,2.05,wd2());{Mat f=m({1,1,1},T_FILM,NIGHT?1.9:.95);box(.17,cy,2.12,.05,2.5,1.8,f);}cyl(.2,cy,0,.001,.001,m(C.dark));tube({.2,cy-1.45,4.2},{.2,cy+1.45,4.2},.12,m(C.cream));for(F s:{-1.45f,1.45f})sph(.2,cy+s,4.2,.13,.07,.13,brs());
+TAG=0;  box(.42,cy,.12,.72,2.6,.78,wd());box(.42,cy,.9,.8,2.72,.07,wd2());for(int i=0;i<3;i++){box(.79,cy-.86+i*.86,.2,.03,.76,.62,i==1?wd2():m(C.wood*.8f,T_GRAIN));if(i!=1){add(CYL,tr(.81,cy-.86+i*.86,.51)*ry(90),{.24,.24,.02},m(C.dark));add(CYL,tr(.83,cy-.86+i*.86,.51)*ry(90),{.09,.09,.02},m(C.metal));}else{F y=cy-.36+.02;while(y<cy+.33){V c=bookc();box(.83,y+.03,.24,.03,.045,.5,m(c));y+=.058;}}}
   for(int k=0;k<3;k++)add(CYL,tr(.42,cy+.95,.99+k*.09),{.3-.02f*k,.3-.02f*k,.035},m(k==1?C.metal:C.dark*1.5f));rbox(.42,cy-.95,.97,.34,.46,.34,.05,m(C.red));box(.60,cy-.95,1.05,.02,.36,.18,m(C.cream));}
  // projector on a stool
- {Grp g(tr(3.35,5.35,0)*rz(90));for(int i=0;i<3;i++){F a=i*2.094f+1;tube({cosf(a)*.12f,sinf(a)*.12f,.95},{cosf(a)*.36f,sinf(a)*.36f,0},.035,wd());}cyl(0,0,.93,.3,.07,wd2());rbox(0,0,1.0,.36,.62,.4,.05,m(K("scope",DUNE?C.teal:hex(0x4d6f7a))));tube({0,.3,1.22},{0,.5,1.22},.1,brs(),.12);for(F s:{-.2f,.24f}){add(CYL,tr(0,s,1.68)*ry(90),{.26,.26,.045},m(C.dark*1.4f));add(CYL,tr(0,s,1.68)*ry(90),{.08,.08,.06},brs());}}
+TAG=2; {Grp g(tr(3.35,5.35,0)*rz(90));for(int i=0;i<3;i++){F a=i*2.094f+1;tube({cosf(a)*.12f,sinf(a)*.12f,.95},{cosf(a)*.36f,sinf(a)*.36f,0},.035,wd());}cyl(0,0,.93,.3,.07,wd2());rbox(0,0,1.0,.36,.62,.4,.05,m(K("scope",DUNE?C.teal:hex(0x4d6f7a))));tube({0,.3,1.22},{0,.5,1.22},.1,brs(),.12);for(F s:{-.2f,.24f}){add(CYL,tr(0,s,1.68)*ry(90),{.26,.26,.045},m(C.dark*1.4f));add(CYL,tr(0,s,1.68)*ry(90),{.08,.08,.06},brs());}}
  // gramophone on a round table
- {Grp g(tr(1.75,7.15,0));cyl(0,0,0,.36,.07,wd2());cyl(0,0,.07,.08,.95,wd());cyl(0,0,1.0,.62,.08,wd2());add(TORUS,tr(0,0,1.04),{.62,.035,0},wd());Grp h(rz(-38)*sc(1.12));rbox(0,0,.98,.78,.78,.34,.03,wd());box(0,0,.98,.86,.86,.08,wd2());for(F s:{-1.f,1.f})box(0,.40*1,1.12,.5,.02,.12,brs());cyl(0,0,1.32,.34,.05,m(C.dark));cyl(0,0,1.37,.11,.01,m(C.red));
+TAG=1; {Grp g(tr(1.75,7.15,0));cyl(0,0,0,.36,.07,wd2());cyl(0,0,.07,.08,.95,wd());cyl(0,0,1.0,.62,.08,wd2());add(TORUS,tr(0,0,1.04),{.62,.035,0},wd());Grp h(rz(-38)*sc(1.12));rbox(0,0,.98,.78,.78,.34,.03,wd());box(0,0,.98,.86,.86,.08,wd2());for(F s:{-1.f,1.f})box(0,.40*1,1.12,.5,.02,.12,brs());cyl(0,0,1.32,.34,.05,m(C.dark));cyl(0,0,1.37,.11,.01,m(C.red));
   V a(-.32,-.30,1.32),b(-.36,-.36,1.75),c(-.18,-.20,2.05);tube(a,b,.055,brs());tube(b,c,.06,brs(),.075);X q=along(c,c+V(.55,.62,.34));q.o=c+norm(V(.55,.62,.34))*.55f;add(HORN,q,{.74,0,.62},brs());tube({.44,0,1.14},{.64,0,1.14},.025,brs());}
  // armchair, stool, blanket, lamp, little rug
- {X q=tr(2.75,3.15,.0)*rz(-62);{Grp g(q);add(BOX,tr(.0,.45,.015),{1.45,1.35,.015},m(C.teal,T_RUG2));}
-  Grp g(q*tr(0,0,.03));Mat a=m(K("sofa",DUNE||GOU?C.teal:hex(0x3a8a86))),b=m(K("sofa2",DUNE||GOU?C.teal*1.2f:hex(0x4ca09a)));for(F x:{-.5f,.5f})for(F y:{-.4f,.45f})cyl(x,y,0,.05,.22,wd2(),.07);rbox(0,0,.2,1.35,1.2,.42,.12,a);rbox(0,.08,.56,.98,1.05,.26,.11,b);rbox(0,-.52,.4,1.3,.34,1.42,.16,a,rx(9));rbox(0,-.34,.78,.92,.22,.86,.1,b,rx(9));for(F s:{-.62f,.62f}){rbox(s,.05,.35,.28,1.18,.66,.13,a);}rbox(.12,-.12,.84,.5,.2,.46,.09,m(C.mustard),rx(16)*ry(10));
+TAG=0; {X q=tr(2.75,3.15,.0)*rz(-62);{Grp g(q);add(BOX,tr(.0,.45,.015),{1.45,1.35,.015},m(C.teal,T_RUG2));}
+TAG=4;  Grp g(q*tr(0,0,.03));Mat a=m(K("sofa",DUNE||GOU?C.teal:hex(0x3a8a86))),b=m(K("sofa2",DUNE||GOU?C.teal*1.2f:hex(0x4ca09a)));for(F x:{-.5f,.5f})for(F y:{-.4f,.45f})cyl(x,y,0,.05,.22,wd2(),.07);rbox(0,0,.2,1.35,1.2,.42,.12,a);rbox(0,.08,.56,.98,1.05,.26,.11,b);rbox(0,-.52,.4,1.3,.34,1.42,.16,a,rx(9));rbox(0,-.34,.78,.92,.22,.86,.1,b,rx(9));for(F s:{-.62f,.62f}){rbox(s,.05,.35,.28,1.18,.66,.13,a);}rbox(.12,-.12,.84,.5,.2,.46,.09,m(C.mustard),rx(16)*ry(10));
   rbox(.62,.1,1.0,.34,.6,.04,.02,m(C.red));rbox(.79,.1,.52,.04,.6,.5,.02,m(C.red));
   Grp f(tr(-.05,1.38,0));for(F x:{-.3f,.3f})for(F y:{-.2f,.2f})cyl(x,y,0,.035,.2,wd2(),.05);rbox(0,0,.18,.86,.62,.28,.1,b);box(.05,.02,.46,.36,.5,.05,m(C.cream),rz(20));box(.05,.02,.505,.37,.51,.02,m(C.red),rz(20));}
- {F x=1.55,y=4.15;y=2.25;x=1.62;cyl(x,y,0,.28,.06,brs());tube({x,y,.05},{x,y,2.55},.03,brs());add(CYL,tr(x,y,2.72),{.42,.22,.24},glow(K("lamp",NIGHT?hex(0xffc56a):hex(0xffe3a8)),NIGHT?2.6:.55));if(NIGHT)Ls.push_back({{x,y,2.55},.16,K("lamplight",hex(0xffb050))*34*Kf("lamps",1)});else Ls.push_back({{x,y,2.55},.16,hex(0xffc070)*3.2f});}
+TAG=14; {F x=1.55,y=4.15;y=2.25;x=1.62;cyl(x,y,0,.28,.06,brs());tube({x,y,.05},{x,y,2.55},.03,brs());add(CYL,tr(x,y,2.72),{.42,.22,.24},glow(K("lamp",NIGHT?hex(0xffc56a):hex(0xffe3a8)),NIGHT?2.6:.55));if(NIGHT)Ls.push_back({{x,y,2.55},.16,K("lamplight",hex(0xffb050))*34*Kf("lamps",1)});else Ls.push_back({{x,y,2.55},.16,hex(0xffc070)*3.2f});}
  // ── DESK: free standing at the lower left
- {Grp g(tr(2.75,9.0,0)*rz(0));box(0,-.08,1.42,3.05,1.42,.11,wd2());box(0,-.08,1.36,2.95,1.32,.07,wd());for(F s:{-1.08f,1.08f}){box(s,-.08,.1,.72,1.18,1.26,wd());for(int i=0;i<3;i++){box(s,.52,.18+i*.4,.62,.03,.35,m(C.wood*1.15f,T_GRAIN));sph(s,.56,.36+i*.4,.045,.03,.045,brs());}box(s,-.08,0,.78,1.24,.12,wd2());}box(1.45,-.08,.2,.02,1.0,1.05,m(C.wood*1.1f,T_GRAIN));box(0,-.6,.5,1.45,.06,.86,wd());
+TAG=9; {Grp g(tr(2.75,9.0,0)*rz(0));box(0,-.08,1.42,3.05,1.42,.11,wd2());box(0,-.08,1.36,2.95,1.32,.07,wd());for(F s:{-1.08f,1.08f}){box(s,-.08,.1,.72,1.18,1.26,wd());for(int i=0;i<3;i++){box(s,.52,.18+i*.4,.62,.03,.35,m(C.wood*1.15f,T_GRAIN));sph(s,.56,.36+i*.4,.045,.03,.045,brs());}box(s,-.08,0,.78,1.24,.12,wd2());}box(1.45,-.08,.2,.02,1.0,1.05,m(C.wood*1.1f,T_GRAIN));box(0,-.6,.5,1.45,.06,.86,wd());
   F z=1.53;box(-.15,.14,z,.72,.52,.02,m(C.cream,T_NOTE),rz(8));box(.02,.06,z+.02,.62,.46,.018,m(K("cream",hex(0xfffaf0)),T_NOTE),rz(-9));box(.62,.25,z,.42,.36,.02,m(K("rug2",hex(DUNE?0xf0c890:0xf6d5c8)),T_NOTE),rz(24));
   cyl(.52,-.25,z,.12,.16,m(K("scope",DUNE?C.teal:hex(0x35506f))));cyl(.52,-.25,z+.16,.07,.05,brs());tube({.52,-.25,z+.15},{.70,-.40,z+.78},.012,m(C.cream));{X q=along({.61,-.32,z+.5},{.72,-.42,z+.92});X s;s.a=q.a*.085f;s.b=q.b*.02f;s.c=q.c*.28f;s.o={.67,-.375,z+.68};add(SPH,s,{1,1,1},m(C.cream));}
   // typewriter
   {Grp t(tr(-.02,-.36,z)*rz(4));}
   for(int k=0;k<4;k++)box(-1.12+R.r(-.03,.03),-.42,z+k*.11,.62-.03*k,.46,.105,m(bookc()),rz(R.r(-9,9)));{F y=-.42;cyl(-1.12,y,z+.44,.1,.17,m(C.cream));add(TORUS,tr(-1.12+.12,y,z+.53)*rx(90),{.05,.017,0},m(C.cream));}
   // banker's lamp
-  {F x=1.12,y=-.42;cyl(x,y,z,.2,.05,brs());tube({x,y,z},{x,y,z+.62},.028,brs());tube({x-.36,y+.05,z+.68},{x+.36,y+.05,z+.68},.17,glow(K("desk",NIGHT?hex(0x8fe0a0):hex(DUNE?0xd98f2f:0x4fa27a)),NIGHT?1.1:.25));sph(x,y+.05,z+.86,.05,.05,.05,brs());if(NIGHT)Ls.push_back({V(2.75+x,9.0+y+.1,z+.52),.12,K("lamplight",hex(0xffb85a))*15*Kf("lamps",1)});else Ls.push_back({V(2.75+x,9.0+y+.1,z+.52),.12,hex(0xffc070)*1.0f});}
-  {F x=-.95,y=.22;cyl(x,y,z,.13,.24,m(C.red));for(int i=0;i<5;i++)tube({x,y,z+.1},{x+.1f*cosf(i*1.3f),y+.1f*sinf(i*1.3f),z+.5f},.018,m(bookc()));}
+TAG=19;  {F x=1.12,y=-.42;cyl(x,y,z,.2,.05,brs());tube({x,y,z},{x,y,z+.62},.028,brs());tube({x-.36,y+.05,z+.68},{x+.36,y+.05,z+.68},.17,glow(K("desk",NIGHT?hex(0x8fe0a0):hex(DUNE?0xd98f2f:0x4fa27a)),NIGHT?1.1:.25));sph(x,y+.05,z+.86,.05,.05,.05,brs());if(NIGHT)Ls.push_back({V(2.75+x,9.0+y+.1,z+.52),.12,K("lamplight",hex(0xffb85a))*15*Kf("lamps",1)});else Ls.push_back({V(2.75+x,9.0+y+.1,z+.52),.12,hex(0xffc070)*1.0f});}
+TAG=9;  {F x=-.95,y=.22;cyl(x,y,z,.13,.24,m(C.red));for(int i=0;i<5;i++)tube({x,y,z+.1},{x+.1f*cosf(i*1.3f),y+.1f*sinf(i*1.3f),z+.5f},.018,m(bookc()));}
   // chair behind
-  Grp c(tr(-.05,-1.35,0)*rz(6));for(F x:{-.32f,.32f}){tube({x,.3,0},{x,.3,.78},.04,wd2());tube({x,-.32,0},{x*.96f,-.42,2.05},.045,wd2());}rbox(0,0,.76,.82,.78,.14,.05,m(C.red));for(int i=0;i<3;i++)tube({-.32,-.36-.02f*i,1.25+i*.33f},{.32,-.36-.02f*i,1.25+i*.33f},.05,wd());}
+TAG=0;  Grp c(tr(-.05,-1.35,0)*rz(6));for(F x:{-.32f,.32f}){tube({x,.3,0},{x,.3,.78},.04,wd2());tube({x,-.32,0},{x*.96f,-.42,2.05},.045,wd2());}rbox(0,0,.76,.82,.78,.14,.05,m(C.red));for(int i=0;i<3;i++)tube({-.32,-.36-.02f*i,1.25+i*.33f},{.32,-.36-.02f*i,1.25+i*.33f},.05,wd());}
  // pin board and shelf on the wall behind the desk
- {F y=8.55;box(.06,y,2.35,.1,2.1,1.55,wd2());box(.09,y,2.45,.08,1.9,1.35,m(K("cork",DUNE?hex(0xc08a50):hex(0xc99a62))));V nc[]={C.cream,hex(0xf6c8b0),hex(0xf5e08a),hex(0xb9dbd4),C.cream,hex(0xf6d5c8),hex(0xf5e08a),C.cream};if(LOOK){nc[1]=mix(C.red,C.cream,.6f);nc[2]=mix(C.mustard,C.cream,.35f);nc[3]=mix(C.teal,C.cream,.6f);nc[5]=mix(C.red,C.cream,.75f);nc[6]=nc[2];}for(int i=0;i<8;i++){F yy=y-.72+(i%4)*.48+R.r(-.04,.04),z=2.52+(i/4)*.64+R.r(-.03,.05);box(.145,yy,z,.02,.36,.44,i==1||i==6?m({1,1,1},T_PIC1):m(nc[i],T_NOTE),rx(R.r(-7,7)));sph(.17,yy,z+.4,.035,.035,.035,m(C.red));}
-  box(.24,y+.05,1.95-.25,.44,1.9,.07,wd());plant(.27,y+.72,1.77,.42,10,2);box(.24,y-.5,1.77,.24,.5,.34,m(C.mustard));}
+TAG=10; {F y=8.55;box(.06,y,2.35,.1,2.1,1.55,wd2());box(.09,y,2.45,.08,1.9,1.35,m(K("cork",DUNE?hex(0xc08a50):hex(0xc99a62))));V nc[]={C.cream,hex(0xf6c8b0),hex(0xf5e08a),hex(0xb9dbd4),C.cream,hex(0xf6d5c8),hex(0xf5e08a),C.cream};if(LOOK){nc[1]=mix(C.red,C.cream,.6f);nc[2]=mix(C.mustard,C.cream,.35f);nc[3]=mix(C.teal,C.cream,.6f);nc[5]=mix(C.red,C.cream,.75f);nc[6]=nc[2];}for(int i=0;i<8;i++){F yy=y-.72+(i%4)*.48+R.r(-.04,.04),z=2.52+(i/4)*.64+R.r(-.03,.05);box(.145,yy,z,.02,.36,.44,i==1||i==6?m({1,1,1},T_PIC1):m(nc[i],T_NOTE),rx(R.r(-7,7)));sph(.17,yy,z+.4,.035,.035,.035,m(C.red));}
+TAG=20;  box(.24,y+.05,1.95-.25,.44,1.9,.07,wd());plant(.27,y+.72,1.77,.42,10,2);box(.24,y-.5,1.77,.24,.5,.34,m(C.mustard));}
  // robot
- {Grp g(tr(5.35,8.35,0)*rz(-40)*sc(1.12));Mat b=m(C.robot),d=m(C.dark*1.3f),w=m(C.cream);for(F s:{-.2f,.2f}){rbox(s,.06,0,.27,.4,.16,.07,d);tube({s,0,.14},{s,0,.42},.07,m(C.metal));}rbox(0,0,.4,.78,.6,.74,.16,b);rbox(0,.27,.5,.5,.1,.42,.05,w);add(CYL,tr(-.12,.335,.80)*rx(-90),{.05,.05,.012},m(C.red,0,NIGHT?1.5:.1));add(CYL,tr(.02,.335,.80)*rx(-90),{.05,.05,.012},m(C.mustard,0,NIGHT?1.5:.1));box(0,.335,.58,.34,.015,.1,m(C.teal));
+TAG=11; {Grp g(tr(5.35,8.35,0)*rz(-40)*sc(1.12));Mat b=m(C.robot),d=m(C.dark*1.3f),w=m(C.cream);for(F s:{-.2f,.2f}){rbox(s,.06,0,.27,.4,.16,.07,d);tube({s,0,.14},{s,0,.42},.07,m(C.metal));}rbox(0,0,.4,.78,.6,.74,.16,b);rbox(0,.27,.5,.5,.1,.42,.05,w);add(CYL,tr(-.12,.335,.80)*rx(-90),{.05,.05,.012},m(C.red,0,NIGHT?1.5:.1));add(CYL,tr(.02,.335,.80)*rx(-90),{.05,.05,.012},m(C.mustard,0,NIGHT?1.5:.1));box(0,.335,.58,.34,.015,.1,m(C.teal));
   tube({0,0,1.12},{0,0,1.24},.12,m(C.metal));rbox(0,0,1.2,.96,.68,.66,.2,b);rbox(0,.29,1.28,.74,.14,.46,.1,d);for(F s:{-.17f,.17f})sph(s,.365,1.54,.075,.03,.10,m(K("eyes",hex(0xaef5ff)),0,NIGHT?4:1.3));tube({-.08,.37,1.38},{.08,.37,1.38},.016,m(K("eyes",hex(0xaef5ff)),0,NIGHT?3:1.1));
   tube({0,0,1.86},{0,0,2.1},.022,m(C.metal));sph(0,0,2.15,.075,.075,.075,m(C.red,0,NIGHT?2:.2));for(F s:{-.5f,.5f})add(CYL,tr(s,0,1.53)*ry(90),{.13,.13,.05},m(C.metal));
   tube({.42,0,1.0},{.66,.12,.78},.07,m(C.metal));sph(.68,.14,.74,.1,.1,.1,b);tube({-.42,0,1.0},{-.68,.14,1.28},.07,m(C.metal));sph(-.71,.16,1.35,.1,.1,.1,b);}
- {Grp g(tr(.95,9.2,0));cyl(0,0,0,.3,.62,m(C.cap,T_GRAIN),.36);for(int i=0;i<5;i++)tube({0,0,.3},{.22f*cosf(i*1.26f),.22f*sinf(i*1.26f),1.25f+.1f*(i%2)},.055,m(C.cream*(i%2?.86f:1.f)));}
+TAG=21; {Grp g(tr(.95,9.2,0));cyl(0,0,0,.3,.62,m(C.cap,T_GRAIN),.36);for(int i=0;i<5;i++)tube({0,0,.3},{.22f*cosf(i*1.26f),.22f*sinf(i*1.26f),1.25f+.1f*(i%2)},.055,m(C.cream*(i%2?.86f:1.f)));}
  // ── CABINET on the right wall
- {Grp g(tr(8.45,.72,0));Mat k=m(GOU?C.wood*.9f:K("cab",DUNE?hex(0x7a4a28):hex(0x3f7263))),k2=m(GOU?C.green:K("cab2",DUNE?hex(0x5e371d):hex(0x2f5a4e)));box(0,0,.12,2.5,1.24,3.55,k);box(0,.02,0,2.62,1.34,.2,k2);box(0,.02,3.6,2.66,1.38,.14,k2);for(F x:{-1.22f,1.22f})box(x,.62,.2,.12,.06,3.4,brs());box(0,.63,1.62,2.4,.05,.09,brs());
+TAG=12; {Grp g(tr(8.45,.72,0));Mat k=m(GOU?C.wood*.9f:K("cab",DUNE?hex(0x7a4a28):hex(0x3f7263))),k2=m(GOU?C.green:K("cab2",DUNE?hex(0x5e371d):hex(0x2f5a4e)));box(0,0,.12,2.5,1.24,3.55,k);box(0,.02,0,2.62,1.34,.2,k2);box(0,.02,3.6,2.66,1.38,.14,k2);for(F x:{-1.22f,1.22f})box(x,.62,.2,.12,.06,3.4,brs());box(0,.63,1.62,2.4,.05,.09,brs());
   // upper left: window with gears
   box(-.5,.61,1.8,1.3,.05,1.65,m(C.dark));for(F x:{-1.15f,.15f})box(x,.65,1.8,.08,.07,1.65,brs());for(F z:{1.8f,3.4f})box(-.5,.65,z,1.36,.07,.08,brs());
   auto gear=[&](F x,F z,F r,F n,Mat q){add(GEAR,tr(x,.70,z)*rx(-90),{r,0,.05},q,n,0);cyl(0,0,-9,.001,.001,q);};
@@ -187,11 +187,11 @@ static void scene(){
    for(F s:{.54f,.70f})tube({s-.035,.445,.30},{s+.035,.445,.30},.012,m(C.dark));}
   if(NIGHT)Ls.push_back({V(8.0,1.75,1.0),.2,K("tank",hex(0x60e0d0))*2.6f});}
  // tool box and cable by the cabinet
- {Grp g(tr(9.05,2.75,0)*rz(-14));box(0,0,0,.95,.55,.42,m(C.red));box(0,0,.42,.99,.59,.05,m(C.red*.7f));tube({-.3,0,.62},{.3,0,.62},.035,m(C.dark));for(F s:{-.3f,.3f})tube({s,0,.45},{s,0,.62},.03,m(C.metal));for(F s:{-.25f,.25f})box(s,.285,.28,.12,.03,.14,brs());}
- for(int k=0;k<3;k++)add(TORUS,tr(9.2,4.05,.07+k*.1),{.34-.02f*k,.055,0},m(k%2?C.mustard:C.mustard*.85f));
- {Grp g(tr(9.35,5.75,0));plant(0,0,0,1.05,24,0);}
+TAG=22; {Grp g(tr(9.05,2.75,0)*rz(-14));box(0,0,0,.95,.55,.42,m(C.red));box(0,0,.42,.99,.59,.05,m(C.red*.7f));tube({-.3,0,.62},{.3,0,.62},.035,m(C.dark));for(F s:{-.3f,.3f})tube({s,0,.45},{s,0,.62},.03,m(C.metal));for(F s:{-.25f,.25f})box(s,.285,.28,.12,.03,.14,brs());}
+TAG=23; for(int k=0;k<3;k++)add(TORUS,tr(9.2,4.05,.07+k*.1),{.34-.02f*k,.055,0},m(k%2?C.mustard:C.mustard*.85f));
+TAG=24; {Grp g(tr(9.35,5.75,0));plant(0,0,0,1.05,24,0);}
  // ── the middle: round rug, low table with tea, a pouf
- {X q=tr(6.35,5.95,.0);{Grp g(q);cyl(0,0,0,2.0,.035,m(C.rug,T_RUG));}Grp g(q);for(int i=0;i<4;i++){F a=i*1.571f+.6f;tube({cosf(a)*.42f,sinf(a)*.42f,.5},{cosf(a)*.6f,sinf(a)*.6f,.03},.045,wd2());}cyl(0,0,.5,.82,.09,wd());add(TORUS,tr(0,0,.55),{.82,.035,0},wd2());
+TAG=0; {X q=tr(6.35,5.95,.0);{Grp g(q);cyl(0,0,0,2.0,.035,m(C.rug,T_RUG));}Grp g(q);for(int i=0;i<4;i++){F a=i*1.571f+.6f;tube({cosf(a)*.42f,sinf(a)*.42f,.5},{cosf(a)*.6f,sinf(a)*.6f,.03},.045,wd2());}cyl(0,0,.5,.82,.09,wd());add(TORUS,tr(0,0,.55),{.82,.035,0},wd2());
   sph(-.12,-.1,.78,.23,.23,.19,m(DUNE?C.brass:C.teal));cyl(-.12,-.1,.95,.08,.04,brs());sph(-.12,-.1,1.02,.04,.04,.04,brs());tube({.06,-.1,.76},{.24,-.1,.92},.035,m(DUNE?C.brass:C.teal));add(TORUS,tr(-.36,-.1,.80)*rx(90),{.11,.025,0},m(DUNE?C.brass:C.teal));for(V c:{V(.35,.28,0),V(-.25,.42,0)}){cyl(c.x,c.y,.59,.16,.025,m(C.cream));cyl(c.x,c.y,.61,.07,.12,m(C.cream),.10);cyl(c.x,c.y,.725,.085,.01,m(C.wood2));}}
  {Grp g(tr(8.45,7.2,0));add(SPH,[&]{X s;s.a={.55,0,0};s.b={0,.55,0};s.c={0,0,.32};s.o={0,0,.32};return s;}(),{1,1,1},m(C.mustard));sph(0,0,.63,.06,.06,.03,m(C.red));}
  // a toy train in the front corner
@@ -200,9 +200,9 @@ static void scene(){
   rbox(1.05,0,.16,.75,.36,.16,.03,m(C.red));tube({.85,0,.46},{1.4,0,.46},.16,m(DUNE?C.brass:C.teal));box(.78,0,.3,.3,.4,.42,m(C.red));box(.78,0,.72,.38,.48,.05,m(C.dark));cyl(1.27,0,.58,.05,.17,m(C.dark),.08);sph(1.42,0,.46,.05,.06,.06,brs());wh(.8);wh(1.08);wh(1.33);
   rbox(.18,0,.16,.68,.4,.3,.03,m(C.mustard));for(int i=0;i<5;i++)sph(.0+i*.09,.05*(i%2?1:-1),.48,.08,.08,.07,m(bookc()));wh(0);wh(.36);rbox(-.62,0,.16,.68,.4,.3,.03,m(K("scope",DUNE?C.teal:hex(0x4d6f9a))));box(-.62,0,.46,.5,.26,.14,wd());wh(-.8);wh(-.44);tube({.5,0,.22},{.7,0,.22},.03,m(C.metal));tube({-.3,0,.22},{-.14,0,.22},.03,m(C.metal));}
  // pictures on the right wall over the cabinet side and between shelves and corner
- {box(1.25,.05,2.75,.95,.08,1.2,brs());box(1.25,.10,2.85,.75,.03,1.0,m({1,1,1},T_PIC2));}
+TAG=17; {box(1.25,.05,2.75,.95,.08,1.2,brs());box(1.25,.10,2.85,.75,.03,1.0,m({1,1,1},T_PIC2));}
  // string of little lamps along the cornice
- if(STR)strings(W);else for(int w=0;w<2;w++)for(int i=0;i<15;i++){F t=(i+.5f)/15*9.6f+.2f,s=fr(t/2.4f),z=W-.42-.42*(4*s*(1-s));V p=w?V(t,.22,z):V(.22,t,z);{F t2=t+.64f,s2=fr(t2/2.4f),z2=W-.42-.42*(4*s2*(1-s2));V q=w?V(t2,.22,z2):V(.22,t2,z2);if(i<14)tube(p,q,.012,m(C.dark));}sph(p.x,p.y,p.z-.08,.06,.06,.08,glow(bulb(i),NIGHT?5:1.0));if(NIGHT&&i%3==1)Ls.push_back({w?V(t,.75f,z-.25f):V(.75f,t,z-.25f),.3,K("lamplight",hex(0xffb050))*2.6f});}
+TAG=0; if(getenv("ROOM_THINGS"));else if(STR)strings(W);else for(int w=0;w<2;w++)for(int i=0;i<15;i++){F t=(i+.5f)/15*9.6f+.2f,s=fr(t/2.4f),z=W-.42-.42*(4*s*(1-s));V p=w?V(t,.22,z):V(.22,t,z);{F t2=t+.64f,s2=fr(t2/2.4f),z2=W-.42-.42*(4*s2*(1-s2));V q=w?V(t2,.22,z2):V(.22,t2,z2);if(i<14)tube(p,q,.012,m(C.dark));}sph(p.x,p.y,p.z-.08,.06,.06,.08,glow(bulb(i),NIGHT?5:1.0));if(NIGHT&&i%3==1)Ls.push_back({w?V(t,.75f,z-.25f):V(.75f,t,z-.25f),.3,K("lamplight",hex(0xffb050))*2.6f});}
 }
 #include "court.h"
 int main(int ac,char**av){string mode=av[1];COURT=mode=="court"||mode=="tall"||mode=="crest";TALL=mode=="tall";GOU=COURT||mode=="gouache";int N=atoi(av[2]),SPP=atoi(av[3]);NIGHT=mode=="night";if(ac>5){readLook(av[5]);NIGHT=Kf("night",0)>0;}DUNE=mode=="dune";pal();if(LOOK){auto l=Kl("screen");for(size_t i=0;i<6&&i<l.size();i++)scr[i]=l[i];}if(mode=="crest")crest();else if(COURT)court();else scene();Ix.resize(P.size());for(size_t i=0;i<P.size();i++)Ix[i]=i;build(0,P.size());fprintf(stderr,"%zu prims\n",P.size());
@@ -219,6 +219,7 @@ int main(int ac,char**av){string mode=av[1];COURT=mode=="court"||mode=="tall"||m
      F mx=max(L.x,max(L.y,L.z));if(mx>6)L=L*(6/mx);sum=sum+L;}
    int i=y*N+x;F iv=al>0?1/al:0;col[i*3]=sum.x*iv;col[i*3+1]=sum.y*iv;col[i*3+2]=sum.z*iv;alp[i]=al/n;if(LOOK){alb[i*3]=sa.x*iv;alb[i*3+1]=sa.y*iv;alb[i*3+2]=sa.z*iv;}}});
  for(auto&t:th)t.join();
+ if(getenv("ROOM_THINGS")){FILE*f=fopen(av[4],"wb");fwrite(&NN,4,1,f);for(auto&g:gb)fputc(g.pi<0?0:P[g.pi].tag,f);fclose(f);return 0;}   // only which thing is where
  // ink: where object, facing or depth changes
  vector<float> ink(N*N);F base=N/1600.f*S;auto line=[&](int x,int y){V w0(x*.010f/base*1.0f,y*.010f/base,1);F wob=.75f+.65f*vn(w0*2.2f);F R0=1.55f*base*wob;int ri=ceilf(R0*1.6f);const GB&c=gb[(size_t)y*NN+x];F v=0;for(int j=-ri;j<=ri;j++)for(int i=-ri;i<=ri;i++){F d=sqrtf(i*i+j*j);if(d>R0*1.6f)continue;int X=x+i,Y=y+j;if(X<0||Y<0||X>=NN||Y>=NN)continue;const GB&g=gb[(size_t)Y*NN+X];F s=0,rr=R0;if((g.id==0)!=(c.id==0)){s=1;rr=R0*1.6f;}else if(g.id&&fabsf(g.z-c.z)>.45f){s=1;rr=R0*1.15f;}else if(g.id!=c.id)s=.78f,rr=R0*.8f;else if(g.id&&dot(g.n,c.n)<.55f)s=.6f,rr=R0*.62f;v=max(v,s*clampf(rr-d+.6f,0,1));}return v;};
  row=0;th.clear();for(int k=0;k<TN;k++)th.emplace_back([&]{for(int y;(y=row++)<N;)for(int x=0;x<N;x++){F s=0;for(int a=0;a<S*S;a++)s+=line(x*S+a%S,y*S+a/S);ink[y*N+x]=s/(S*S);}});for(auto&t:th)t.join();

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayer } from '../PlayerContext'
 import { Icon } from '../ui'
+import { passLook } from '../theme'
 import { hostOf, picUrl, type LinkCard } from './links'
 import './LinkTile.css'
 
@@ -15,7 +16,6 @@ export function LinkFace({ link, src }: { link: Pick<LinkCard, 'name' | 'url' | 
           : <span className="link-ground" style={src && link.tone ? { background: link.tone } : undefined}>{src ? <img src={src} alt="" decoding="async" /> : <b>{[...link.name.trim()][0]?.toLocaleUpperCase()}</b>}</span>}
       </span>
       <span className="hub-name">{link.name}</span>
-      <span className="hub-line">{hostOf(link.url)}</span>
     </>
   )
 }
@@ -25,5 +25,5 @@ export function LinkTile({ link, wears, onEdit }: { link: LinkCard; wears: strin
   const { t } = useTranslation(), { isPlaying } = usePlayer()
   const face = <LinkFace link={link} src={link.pic && picUrl(link.pic)} />, cls = `home-tile ${wears} link-tile`
   if (onEdit) return <button type="button" className={cls} aria-label={t('links.edit_one', { name: link.name })} onClick={onEdit}>{face}<span className="link-pen" aria-hidden="true"><Icon name="edit" /></span></button>
-  return <a className={cls} href={link.url} rel="noopener noreferrer" target={isPlaying ? '_blank' : undefined} title={link.name}>{face}</a>
+  return <a className={cls} href={link.url} rel="noopener noreferrer" target={isPlaying ? '_blank' : undefined} title={`${link.name} · ${hostOf(link.url)}`} onClick={e => { e.currentTarget.href = passLook(link.url) }}>{face}</a>
 }

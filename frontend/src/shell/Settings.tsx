@@ -20,7 +20,7 @@ export function ThemeCard({ look, onPick }: { look: Theme; onPick?: () => Promis
   const pick = () => { setBusy(true); (onPick ?? (() => setTheme(look)))().finally(() => setBusy(false)) }
   return (
     <button type="button" className="set-theme" data-look={look} aria-pressed={look === theme} aria-busy={busy || undefined} onClick={pick}>
-      <img src={`/looks/t/${look}.webp`} width={400} height={250} loading="lazy" decoding="async" alt="" /><span>{themeName(look)}</span>
+      <img src={`/looks/t/${look}.webp`} width={400} height={250} loading="lazy" fetchPriority="low" decoding="async" alt="" /><span>{themeName(look)}</span>
     </button>
   )
 }

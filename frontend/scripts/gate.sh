@@ -33,6 +33,9 @@ done
 # forms are a service of their own: the address must lead there (200, or 502/504 where this machine cannot reach it), never to the music backend or to a page
 case "$(code /api/v1/forms/health)" in 200|502|504|'') ;; *) echo "GATE: /api/v1/forms does not lead to the forms service"; exit 1 ;; esac
 docker exec "$W" sh -c "ps | grep -q '[9]0-feeds-warm'" || { echo "GATE: feeds-warm.sh does not run in the image"; exit 1; }
+# the other apps of the house read the look of the day in this list, and nothing else here (FE-A32)
+open_to() { docker exec "$W" wget -q -T 5 -S -O /dev/null "http://127.0.0.1$1" 2>&1 | grep -ci 'access-control-allow-origin: \*'; }
+[ "$(open_to /bao/index.json)" = 1 ] && [ "$(open_to /bao/base.json)" = 0 ] || { echo "GATE: /bao/index.json must be open to the other apps of the house, and only it"; exit 1; }
 papers() { docker exec "$W" wget -q -T 5 -O - http://127.0.0.1/bao/papers.json; }
 papers | grep -q '"by"' || { echo "GATE: /bao/papers.json is not the one of the image"; exit 1; }
 docker exec "$W" sh -c 'mkdir -p /usr/share/nginx/html/bao/live && echo morning > /usr/share/nginx/html/bao/live/papers.json'
@@ -42,6 +45,7 @@ docker exec "$W" sh -c 'mkdir -p /usr/share/nginx/html/bao/issues/img && cd /usr
 for f in bao/index.json bao/2099-01-01.json bao.md bao/img/x.webp; do
   [ "$(docker exec "$W" wget -q -T 5 -O - "http://127.0.0.1/$f")" = morning ] || { echo "GATE: /$f does not show the issue of the morning"; exit 1; }
 done
+[ "$(open_to /bao/index.json)" = 1 ] || { echo "GATE: the list of the morning is closed to the other apps of the house"; exit 1; }
 docker exec "$W" wget -q -T 5 -O - http://127.0.0.1/bao/base.json | grep -q '"reports"' || { echo "GATE: /bao/base.json is not the list of the image"; exit 1; }
 [ "$(code /bao/2098-01-01.json)" = 404 ] || { echo "GATE: an issue that does not exist answers"; exit 1; }
 docker rm -f "$W" > /dev/null

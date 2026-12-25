@@ -160,6 +160,19 @@ for (const f of code) {
   for (const m of s.matchAll(/['"`]\/looks\/(?!t\/)[^'"`]*\$\{/g)) fails.push(`FE-A31 ${f}:${lineAt(s, m.index)} ${m[0]}: a picture that changes with the look comes from a function in src/theme.ts (like houseOf) and is fetched in ready(), or it arrives after the background`)
 }
 
+// ── FE-A33 ── (a card without a thing in the room lights nothing)
+{
+  const doors = [...fs.readFileSync(path.join(ROOT, 'src/shell/rooms.ts'), 'utf8').matchAll(/\{ key: '(\w+)',\s+to: [^\n]*wears:/g)].map(m => m[1]), things = fs.readFileSync(path.join(ROOT, 'src/pages/hub/things.gen.ts'), 'utf8')
+  if (!doors.length) fails.push('FE-A33 src/shell/rooms.ts: no doors found, this check must be mended')
+  for (const d of doors) if (!things.includes(`\n  ${d}: {`)) fails.push(`FE-A33 src/shell/rooms.ts "${d}": no thing of the room stands for this card. Give it one in scripts/room-art/room.cpp (TAG) and things.mjs (KEYS), then run scripts/room-art/things.sh`)
+}
+
+// ── FE-A29 ── (a look that colours the drawings on the cards colours the picture of an added card too, or that card falls out of the look)
+{
+  const dir = path.join(ROOT, 'src'), sheets = [...fs.readdirSync(path.join(dir, 'styles')).filter(f => f.endsWith('.css')).map(f => path.join(dir, 'styles', f)), ...fs.readdirSync(path.join(ROOT, 'public/looks')).filter(f => f.endsWith('.css')).map(f => path.join(ROOT, 'public/looks', f))]
+  for (const f of sheets) { const s = fs.readFileSync(f, 'utf8'); for (const m of s.matchAll(/:is\(([^)]*\.door-ai[^)]*\.door-top[^)]*)\) \.hub-art/g)) if (!m[1].includes('.link-tile')) fails.push(`FE-A29 ${path.relative(ROOT, f)}:${s.slice(0, m.index).split('\n').length} the look colours the drawings but not the added cards: put .link-tile in this list (for a look of the gallery in scripts/gallery/build.mjs)`) }
+}
+
 // ── FE-A27 ── (the morning chooser reads this list: a look that is not in it is never the look of the day)
 {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/looks-list.mjs'), '--check'], { encoding: 'utf8' })

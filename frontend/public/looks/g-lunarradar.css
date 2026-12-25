@@ -44,5 +44,5 @@
 /* our own drawings printed in the two inks of the look */
 :root[data-theme="g-lunarradar"][data-theme] .hub-pic { filter: grayscale(1) brightness(0.8) contrast(1.2); }
 :root[data-theme="g-lunarradar"][data-theme] .door-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
-:root[data-theme="g-lunarradar"][data-theme] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #1d8f86, #07343a); mix-blend-mode: color; }
+:root[data-theme="g-lunarradar"][data-theme] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #1d8f86, #07343a); mix-blend-mode: color; }
 :root[data-theme="g-lunarradar"][data-theme] .np { --paper-bg: #0f1c20; --paper-ink: #f6fdfc; --np-ink-2: #b3babb; --np-line: rgba(246,253,252,0.32); --np-mark: #66e4d4; }

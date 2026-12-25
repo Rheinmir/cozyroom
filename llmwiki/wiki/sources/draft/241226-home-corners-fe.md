@@ -41,3 +41,9 @@ Khoá `modernism`, tổng cộng 119 giao diện. Nơi phải khai một giao di
 Bốn bức chung được thay bằng 120 bức riêng, vẽ bằng `frontend/scripts/room-art/rooms.sh` từ bảng `rooms.mjs`. Luật và phép kiểm: FE-A30.
 
 Đổi giao diện: nền, khung và căn nhà đổi trong cùng một khung hình (`ready()` và `put()` trong `frontend/src/theme.ts`). Luật và phép kiểm: FE-A31.
+
+## 25/12/2026: một giao diện cho mọi app trong nhà
+Cookie `home_look` trên tên miền chung nói đang mặc giao diện nào và theo số báo ngày nào; app nào trong nhà cũng đọc và ghi nó. Luật và phép kiểm: FE-A32.
+
+## 25/12/2026: rê chuột vào một góc
+Đồ vật của góc có viền, thẻ nở từ bảng tên ra chỗ trống bên cạnh; thẻ và đồ vật của nó sáng cùng lúc. Viền lấy từ mô hình căn nhà (`frontend/scripts/room-art/things.sh`). Luật và phép kiểm: FE-A33.
