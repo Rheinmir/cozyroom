@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useBgSounds } from '../BgSoundsContext'
+import { useDialogs } from '../DialogContext'
 import { usePlayer } from '../PlayerContext'
 import { issuesQuery } from '../paper/paper'
 import { ROUTES, isRoute } from '../routes'
-import { ALL_THEMES, followsDay, getTheme, hearsDay, startDay, stopDay, themeName, wearDay } from '../theme'
+import { ALL_THEMES, followsDay, getTheme, hearsDay, startDay, stopDay, wearDay } from '../theme'
 import { Button, useThemeName } from '../ui'
-import './DayLook.css'
 
 /** The look of the newest issue that has one. A look this version of the app does not know yet is left out. */
 function useDay(on = true) {
@@ -29,24 +29,12 @@ export function DayLookKeeper() {
   return null
 }
 
-/** What today is about, the look and the sound the paper chose for it, and the button that follows the paper from now on, or stops. */
-export function DayLookCard() {
-  const { t } = useTranslation()
-  const theme = useThemeName(), day = useDay(), { setDay } = useBgSounds()
-  const [failed, setFailed] = useState(false), [, seen] = useState(0)
+/** One button: follows the paper every day, or goes back to the own look. Nothing else is said here: the look itself shows it (FE-A27). */
+export function DayLookButton() {
+  const { t } = useTranslation(), { toast } = useDialogs()
+  const theme = useThemeName(), day = useDay(), { setDay } = useBgSounds(), [, seen] = useState(0)
   if (!day) return null
   const on = followsDay() && theme === day.key
-  const act = () => { (on ? stopDay() : startDay(day.key)).then(ok => { setFailed(!ok); setDay((ok && hearsDay() && day.sound) || null); seen(n => n + 1) }) }
-  return (
-    <section className="day-look" aria-label={t('settings.day')} data-day={day.key} data-on={on || undefined}>
-      <img src={`/looks/t/${day.key}.webp`} width={400} height={250} loading="lazy" decoding="async" alt="" />
-      <div className="day-look-say">
-        {day.topic && <h3 lang="vi">{day.topic}</h3>}
-        <p className="day-look-is">{t('settings.day')}: <b>{themeName(day.key)}</b>{day.sound && <><br />{t('settings.day_sound', { name: t(`settings.sound_${day.sound}`, { defaultValue: day.sound }) })}</>}</p>
-        <p lang="vi">{day.why}</p>
-      </div>
-      <Button variant={on ? 'ghost' : 'solid'} onClick={act}>{t(on ? 'settings.day_off' : 'settings.day_on')}</Button>
-      {failed && <p className="day-look-fail" role="alert">{t('settings.theme_fail')}</p>}
-    </section>
-  )
+  const act = () => { (on ? stopDay() : startDay(day.key)).then(ok => { if (!ok) toast(t('settings.theme_fail')); setDay((ok && hearsDay() && day.sound) || null); seen(n => n + 1) }) }
+  return <Button className="day-look" variant={on ? 'solid' : 'soft'} aria-pressed={on} onClick={act}>{t('settings.day_on')}</Button>
 }

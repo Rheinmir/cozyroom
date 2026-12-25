@@ -1254,12 +1254,14 @@ const CHECKS = {
       const feed = (p, key) => p.route('**/bao/index.json', r => r.fulfill({ json: [{ ...list[0], look: { ...look, key } }, ...list.slice(1)] }))
       const now = p => p.evaluate(() => document.documentElement.dataset.theme ?? 'tron'), open = async p => { await p.goto(BASE + '/'); await p.locator('.room-spot').first().waitFor(); await p.waitForTimeout(900) }
       return [...await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, theme: 'victoria', bug, wait: '.room-spot' }, async p => {
-        const bad = [], at = `${device.viewport.width} px: `, card = p.locator('.home-sheet .day-look'), say = async (want, when) => { const t = await now(p); if (t !== want) bad.push(`${when}: ${t}, wanted ${want}`) }
+        const bad = [], at = `${device.viewport.width} px: `, b = p.locator('.home-sheet .day-look'), say = async (want, when) => { const t = await now(p); if (t !== want) bad.push(`${when}: ${t}, wanted ${want}`) }
         // withPage puts the saved look back on every load: the later loads here must find what the app itself saved
         await feed(p, 'dune'); await open(p); await say('victoria', 'a look chosen before')
-        await p.locator('.home-custom:not(.home-mute)').click(); await card.waitFor(); await p.waitForTimeout(400)
-        const said = await card.textContent(); for (const w of [look.why, look.topic, 'Sóng biển']) if (!said.includes(w)) bad.push(`the card does not say "${w}"`)
-        const b = card.locator('.ui-btn'), box = await b.boundingBox(); if (box.height < 43.5) bad.push(`the button is ${box.height} px high`)
+        await p.locator('.home-custom:not(.home-mute)').click(); await b.waitFor(); await p.waitForTimeout(400)
+        // one line, with the button of the gallery beside it, and nothing told around it
+        const box = await b.boundingBox(), all = await p.locator('.home-sheet .set-all').boundingBox(); if (box.height < 43.5 || box.height > 60 || Math.abs(all.y - box.y) > 1) bad.push(`the paper takes ${Math.round(box.height)} px of the settings, or a line of its own`)
+        if (await p.locator('.home-sheet .set-more').evaluate(e => [...e.querySelectorAll('.ui-btn-label')].some(x => x.scrollWidth > x.clientWidth))) bad.push('a button of the looks is cut')
+        for (const w of [look.why, look.topic]) if ((await p.locator('.home-sheet').textContent()).includes(w)) bad.push(`the settings tell "${w}"`)
         await b.click(); await p.waitForTimeout(300); await say('dune', 'after following the paper')
         await b.click(); await p.waitForTimeout(300); await say('victoria', 'after going back to the own look')
         await b.click(); await p.waitForTimeout(300); await p.locator('.home-sheet .set-theme[data-look="gothic"]').click(); await p.waitForTimeout(300); await say('gothic', 'a look chosen by hand')

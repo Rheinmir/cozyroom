@@ -1953,3 +1953,9 @@
 - Dán link là tên và ảnh tự điền: dịch vụ đọc trang đó, chọn biểu tượng gần 200 px nhất, chỉ tới được địa chỉ công khai. Trình duyệt vẽ lại ảnh cho nhỏ và chọn màu nền theo viền của biểu tượng. Thêm, sửa, bỏ đều cần mật khẩu chủ nhà.
 - Khung mở chồng lên khung: Esc và phím Tab chỉ còn tác dụng ở khung trên cùng (`ui/Sheet.tsx`), trước đó Esc đóng cả hai.
 - Canh: FE-A29 (mới) đi hết một vòng thêm, sửa, bỏ ở ba cỡ màn hình và đo thẻ ở 40 giao diện; `forms/links_test.go`.
+
+## [2026-12-25] frontend | "Theo Nhật Báo" còn một nút một dòng
+
+- Chủ nhà: "chỗ chứa theme theo nhật báo chiếm nhiều quá, nút 1 dòng thôi, bỏ phần nội dung đi theo nguyên tắc less is more".
+- Trong Tùy chỉnh, nút nằm cùng hàng với "Tất cả 120"; bỏ ảnh, chủ đề, lời kể. Trên trang báo cũng chỉ còn nút.
+- Canh: FE-A27 đo chiều cao nút, chung hàng, chữ không bị cắt, bảng không chứa lời kể.
