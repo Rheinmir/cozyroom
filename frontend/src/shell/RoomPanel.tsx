@@ -5,7 +5,7 @@ import { usePlayer } from '../PlayerContext'
 import { linksQuery, picUrl } from '../links/links'
 import { THINGS } from '../pages/hub/things.gen'
 import { ROUTES } from '../routes'
-import { passLook, roomPic, type Theme } from '../theme'
+import { passLook, roomFace, roomPic, type Theme } from '../theme'
 import { Sheet } from '../ui'
 import { doorFor } from './recent'
 import { PLACES } from './rooms'
@@ -25,7 +25,7 @@ export default function RoomPanel({ anchor, look, onClose }: { anchor: HTMLEleme
   const pic = roomPic(look), here = doorFor(pathname)
   return (
     <Sheet open onClose={onClose} anchor={anchor} popWidth={400} label={t('rooms.choose')} className="room-panel">
-      <Link to={ROUTES.home} className="rp-home" onClick={onClose}><img src={pic} alt="" width={76} height={76} /><span>{t('shell.home')}</span></Link>
+      <Link to={ROUTES.home} className="rp-home" onClick={onClose}><img src={roomFace(look)} alt="" width={76} height={76} /><span>{t('shell.home')}</span></Link>
       <nav className="rp-grid" aria-label={t('rooms.choose')}>
         {PLACES.flatMap(p => p.doors).map(d => (
           <Link key={d.key} to={d.to} className="rp-item" data-door={d.key} aria-current={d === here ? 'page' : undefined} onClick={onClose}><Thing of={d.key} pic={pic} /><span>{t(d.label)}</span></Link>

@@ -72,9 +72,9 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         icons: [
-          { src: '/icon-hearth-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/icon-hearth-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icon-hearth-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icon-room-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icon-room-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icon-room-tile-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),

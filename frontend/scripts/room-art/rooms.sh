@@ -10,3 +10,4 @@ draw() { local k; k=$(basename "$1" .txt); "$tmp/room" look "$size" "$samples" "
   python3 -c "import sys; from PIL import Image; n=int(sys.argv[2]); Image.frombytes('RGBA',(n,n),open(sys.argv[1],'rb').read()).save(sys.argv[3],quality=78,method=6,alpha_quality=85)" "$tmp/$k.px" "$size" "$out/$k.webp"; rm -f "$tmp/$k.raw" "$tmp/$k.px"; echo "$k"; }
 export -f draw; export tmp size samples out ROOM_THREADS=${ROOM_THREADS:-8}
 find "$tmp/orders" -name '*.txt' | sort | xargs -P 2 -I{} bash -c 'draw {}'
+[ -n "${OUT:-}" ] || python3 "$here/icons.py" "$@"   # the same room, small

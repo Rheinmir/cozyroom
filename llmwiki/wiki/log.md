@@ -2024,3 +2024,10 @@
 - Chủ nhà nghĩ ra: đêm, biển, mưa, suối ở ngoài cửa sổ; củi cháy và nhiễu ti vi trên màn chiếu. `pages/hub/Moods.tsx`, FE-A39.
 - Viền kính và viền màn chiếu lấy từ bộ vẽ phòng (`room.cpp`, thẻ 25 và 26), nên cảnh nằm đúng sau thanh cửa, rèm và kính thiên văn ở cả 120 giao diện.
 - Khung chọn âm thanh chuyển từ giữa màn hình về cạnh nút trên thanh phát nhạc (`PlayerBar.tsx`).
+
+## 2026-12-26 — feat — Đồ vật tự cử động, biểu tượng là căn phòng, nút nổi bỏ nền
+
+- Chủ nhà: "làm dạng hoạt ảnh của vật thể", nhạc "mượt mà nhẹ nhàng du dương". `pages/hub/Acts.tsx` viết lại: sách rút khỏi kệ, truyện mở trang, mèo thở, tờ báo nhấc lên; phần cử động cắt từ ảnh phòng đang mặc. Loa kèn: bỏ vòng sóng, còn một dải nhạc mảnh và ba nốt trôi chậm.
+- FE-A35: bỏ logo lò lửa. Biểu tượng của thẻ trình duyệt và của nút nổi là ảnh phòng thu nhỏ, `public/looks/icon/`, do `scripts/room-art/icons.py` cắt. App đã cài dùng `icon-room-*.png`.
+- FE-A37: máy có chuột (cả màn hình dọc) thì nút nổi là căn phòng không nền; điện thoại vẫn tròn.
+- FE-S04 trượt ở bản trước vì bài kiểm chuyển nửa triệu số qua JSON cho mỗi ảnh, làm nghẽn các trang khác. Nay so ảnh ngay trong trang: 12 giây thay cho hơn 60.

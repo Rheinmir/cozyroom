@@ -433,20 +433,20 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Đo / ngưỡng:** "Thêm mới" và "Sửa thẻ" cách thẻ ≥ 14 px, cách nhau ≥ 24 px, hẹp hơn thẻ, cao ≥ 44 px (fail). Bấm bằng chuột rồi nhấn Shift: không có viền; nhấn Tab: có viền (fail). Tab, mũi tên, Home, End là phím đi lại (`main.tsx`, `data-mouse`).
 - **Kiểm:** [máy] FE-A34.
 
-### FE-A35 — Biểu tượng trên thẻ trình duyệt mặc cùng giao diện
-- **Vì sao:** Chủ nhà, 26/12/2026: "đổi favicon của cozyroom theo phong theme luôn".
-- **Đo / ngưỡng:** Cả 120 giao diện có biểu tượng riêng, đổi cùng lúc với giao diện; ở 32 px lò sưởi tách khỏi nền, ngọn lửa tách khỏi lòng lò, tương phản ≥ 2,5 (fail). `src/shell/favicon.ts` vẽ từ màu của giao diện, không thêm tệp ảnh. Biểu tượng app đã cài ra màn hình chính không đổi được: máy chỉ lấy lúc cài.
+### FE-A35 — Biểu tượng trên thẻ trình duyệt là căn phòng của giao diện đang mặc
+- **Vì sao:** Chủ nhà, 26/12/2026: "đổi favicon của cozyroom theo phong theme luôn", rồi "không dùng logo lò lửa này nữa … bốc cái phòng làm favicon luôn khỏi vẽ lại".
+- **Đo / ngưỡng:** Mỗi giao diện một ảnh `public/looks/icon/<tên>.webp`, 256 px, cắt từ ảnh phòng (`scripts/room-art/icons.py`, `rooms.sh` tự gọi), đổi cùng lúc với giao diện; căn phòng chạm hai mép, bốn góc trong suốt, không hai giao diện nào giống nhau (fail). Biểu tượng app đã cài lấy từ `icons.py --app`; máy chỉ lấy lúc cài nên không đổi theo giao diện.
 - **Kiểm:** [máy] FE-A35.
 
 ### FE-A36 — Đang dùng gì thì đồ vật đó trong phòng hoạt động
-- **Vì sao:** Chủ nhà, 26/12/2026: "mở nhạc thì cái loa phát nhạc ra … tương tự với phim … đang dùng gì thì có tương tác của đồ vật đó".
-- **Đo / ngưỡng:** Cả 12 chức năng có động tác riêng (`src/pages/hub/Acts.tsx`): chạy một lần khi chỉ vào, khi bấm, khi từ phòng đó về Trang chủ (fail). Chỉ loa kèn chạy tiếp, và chỉ khi có bài đang phát, theo từng nấc `steps()` như FE-P10; tạm dừng thì loa im (fail). Mới mở app thì cả phòng đứng yên (fail).
+- **Vì sao:** Chủ nhà, 26/12/2026: "mở nhạc thì cái loa phát nhạc ra … tương tự với phim … đang dùng gì thì có tương tác của đồ vật đó"; rồi "làm dạng hoạt ảnh của vật thể … book thì rút sách ra, comics thì quyển truyện mở trang, riêng phần phát nhạc … mượt mà nhẹ nhàng du dương".
+- **Đo / ngưỡng:** Cả 12 chức năng có động tác riêng (`src/pages/hub/Acts.tsx`), và chính món đồ cử động, không phải hình dán lên nó: phần cử động cắt từ ảnh phòng đang mặc khi cắt được: chạy một lần khi chỉ vào, khi bấm, khi từ phòng đó về Trang chủ (fail). Chỉ loa kèn chạy tiếp, và chỉ khi có bài đang phát, theo từng nấc `steps()` như FE-P10, 4 đến 30 nấc mỗi giây (fail), không vòng sóng, không giật theo nhịp; tạm dừng thì loa im (fail). Mới mở app thì cả phòng đứng yên (fail).
 - **Thêm một chức năng:** thêm một mục vào `ACTS`; thiếu thì không biên dịch được.
 - **Kiểm:** [máy] FE-A36.
 
 ### FE-A37 — Bong bóng: từ mọi phòng tới mọi thẻ trong hai lần bấm
-- **Vì sao:** Chủ nhà, 26/12/2026: "cần bong bóng quick navigate giữa các thẻ nữa đấy, icon của nó thì chính là hình của phòng thôi".
-- **Đo / ngưỡng:** Có ở mọi trang trừ Trang chủ và lúc đọc sách; mặt là căn phòng của giao diện đang mặc, đổi cùng giao diện (fail). Bấm thì mở Trang chủ, 12 thẻ và các thẻ tự thêm; hình mỗi thẻ là món đồ của nó cắt từ căn phòng; thẻ đang ở được viền; tên không bị cắt trên máy 375 px ở mọi giao diện (fail). Kéo được, thả ra thì nằm ở mép gần hơn và nhớ chỗ; kéo về gần chỗ cũ thì vào đúng chỗ cũ (fail). Ở chỗ của nó không che nút nào của trang khi cuộn hết trang (fail). Trên điện thoại nó thay nút Trang chủ, cạnh trình phát nhỏ.
+- **Vì sao:** Chủ nhà, 26/12/2026: "cần bong bóng quick navigate giữa các thẻ nữa đấy, icon của nó thì chính là hình của phòng thôi"; rồi "để dạng png được không chứ tui không thích bọc nền … trên điện thoại thì giữ tròn … màn dọc trên điện thoại và máy tính là khác nhau".
+- **Đo / ngưỡng:** Có ở mọi trang trừ Trang chủ và lúc đọc sách; mặt là căn phòng của giao diện đang mặc, đổi cùng giao diện (fail). Máy có chuột, kể cả màn hình dựng dọc: chỉ có căn phòng, không nền, không viền; điện thoại: nút tròn (fail). Phân biệt bằng chuột hay ngón tay, không bằng hình dạng màn hình. Bấm thì mở Trang chủ, 12 thẻ và các thẻ tự thêm; hình mỗi thẻ là món đồ của nó cắt từ căn phòng; thẻ đang ở được viền; tên không bị cắt trên máy 375 px ở mọi giao diện (fail). Kéo được, thả ra thì nằm ở mép gần hơn và nhớ chỗ; kéo về gần chỗ cũ thì vào đúng chỗ cũ (fail). Ở chỗ của nó không che nút nào của trang khi cuộn hết trang (fail). Trên điện thoại nó thay nút Trang chủ, cạnh trình phát nhỏ.
 - **Kiểm:** [máy] FE-A37.
 
 ### FE-A38 — Thẻ trình duyệt nói tên bài đang phát
@@ -686,7 +686,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A32 | một giao diện cho mọi app trong nhà | máy (ui-check, gate) | đạt |
 | FE-A33 | rê chuột: đồ vật sáng viền, thẻ trải ra | máy (static, ui-check) | đạt |
 | FE-A34 | nút phụ nhẹ hơn thẻ, bấm chuột không hiện viền | máy (ui-check) | đạt |
-| FE-A35 | biểu tượng trình duyệt theo giao diện | máy (ui-check) | đạt |
+| FE-A35 | biểu tượng trình duyệt là căn phòng | máy (ui-check) | đạt |
 | FE-A36 | đồ vật hoạt động khi được dùng | máy (ui-check) | đạt |
 | FE-A37 | bong bóng đi nhanh | máy (ui-check) | đạt |
 | FE-A38 | thẻ trình duyệt nói tên bài | máy (ui-check) | đạt |

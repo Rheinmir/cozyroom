@@ -2,7 +2,6 @@
 // The saved choice is applied before first paint by the inline script in index.html (keep both lists in sync).
 // 'g-…' are the looks of the gallery: one css file each in public/looks, made by scripts/gallery/build.mjs.
 import { GALLERY, type GalleryKey } from './gallery.gen'
-import { wearIcon } from './shell/favicon'
 export type Classic = 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'baroque' | 'indochine' | 'gouache' | 'microsoft' | 'macos' | 'gnome' | 'liquidglass' | 'goldengate' | 'miami' | 'retro' | 'chill' | 'minimalism' | 'skeuomorphism' | 'glassmorphism' | 'webbrutalism' | 'neobrutalism' | 'y2k' | 'frutigeraero' | 'flatdesign' | 'modernism' | 'claymorphism' | 'vernacularweb' | 'aqua' | 'windowsaero' | 'youtube' | 'atlas' | 'noir'
 export type Theme = Classic | GalleryKey
 /** The looks whose css is part of the app. The ones of the gallery (scripts/gallery) are asked for when they are chosen. */
@@ -32,8 +31,11 @@ function apply(t: Theme, save: boolean) {
 /** A look chosen by hand. It ends the look of the day. */
 export function setTheme(t: Theme): Promise<boolean> { keep(DAY, 'off'); return put(t, true).then(ok => { if (ok && getTheme() === t && !followsDay()) share(t); return ok }) }
 
-/** The picture of the room in a look: Trang chủ, and the face of the bubble (shell/RoomBubble). */
+/** The picture of the room in a look. */
 export const roomPic = (t: Theme) => `/looks/room/${t}.webp`
+/** The same picture, small and cut to its outline (scripts/room-art/icons.py): the icon in the browser tab (FE-A35), and the bubble. */
+export const roomFace = (t: Theme) => `/looks/icon/${t}.webp`
+export const wearIcon = () => document.querySelector('link[rel="icon"]')?.setAttribute('href', roomFace(wornLook()))
 const houses = new Map<Theme, HTMLImageElement>()
 /** The house on Trang chủ in a look (scripts/room-art/rooms.sh), as the very picture that was fetched: put into the page it is there at once, whatever the browser keeps. */
 export function houseOf(t: Theme): HTMLImageElement {
@@ -68,7 +70,7 @@ function hold(t: Theme, urls: string[]) {
 const bring = (url: string) => { const i = new Image(); i.fetchPriority = 'high'; i.src = url; return i.decode().catch(() => {}) }
 /** Fetches everything a look shows: its scene and frames, and its house where the house is on the screen. A picture that cannot be had does not hold the look back. */
 export function ready(t: Theme): Promise<unknown> {
-  const all = new Set<string>(), house = document.querySelector('.room-pic, .room-bubble') ? houseOf(t).decode().catch(() => {}) : null
+  const all = new Set<string>(), house = document.querySelector('.room-pic') ? houseOf(t).decode().catch(() => {}) : bring(roomFace(t))
   for (const s of document.styleSheets) try { pictures(t, s.cssRules, s.href ?? location.href, all) } catch { /* a sheet of another site */ }
   const here = [...all].map(bring)
   hold(t, [...all])

@@ -282,6 +282,13 @@ const pixels = (p, buf) => p.evaluate(async b64 => {
   const g = c.getContext('2d'); g.drawImage(im, 0, 0); return Array.from(g.getImageData(0, 0, c.width, c.height).data)
 }, buf.toString('base64'))
 
+// The share of pixels that differ between two screenshots, counted in the page: through JSON half a million numbers held up every other page, and a menu was "gone" after 15 s
+const differ = (p, one, two) => p.evaluate(async two => {
+  const [a, b] = await Promise.all(two.map(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data }))
+  let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 12) n++
+  return n / (a.length / 4)
+}, [one.toString('base64'), two.toString('base64')])
+
 // Only the listed pixels of a screenshot (a full-screen array through JSON takes seconds per page)
 const pixelsAt = (p, buf, pts) => p.evaluate(async ([b64, pts]) => {
   const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode()
@@ -565,14 +572,10 @@ const CHECKS = {
       await p.addStyleTag({ content: FREEZE }); await p.waitForTimeout(100)
       const box = await menu.boundingBox(), clip = { x: box.x + 16, y: box.y + 16, width: box.width - 32, height: Math.min(box.height - 32, device.viewport.height - box.y - 32) }
       // generous timeout: 8 pages render in software at once during the gate
-      const shot = async () => pixels(p, await p.screenshot({ clip, timeout: 45_000 }))
-      const a = await shot()
+      const shot = () => p.screenshot({ clip, timeout: 45_000 }), a = await shot()
       // Paint everything behind the menu in one loud colour: an opaque menu looks the same
       await p.addStyleTag({ content: '[data-track-row] *{visibility:hidden!important}[data-track-row],.mu-page,.app-main{background:#f0f!important}' })
-      const b = await shot()
-      let n = 0
-      for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 12) n++
-      const pct = 100 * n / (a.length / 4)
+      const pct = 100 * await differ(p, a, await shot())
       await p.context().close(); return pct > 1 ? [`${theme} ${device === PHONE ? 'phone' : 'desktop'}: the page shows through ${pct.toFixed(0)}% of the menu`] : []
     })).flat(),
   },
@@ -1489,23 +1492,24 @@ const CHECKS = {
     }))))).flat(),
   },
   // 26/12/2026, "đổi favicon của cozyroom theo phong theme luôn"
-  'FE-A35 the icon in the tab wears the look: every look has one of its own that can be made out, and it changes with the look': {
+  'FE-A35 the icon in the tab is the room of the look that is worn, with nothing around it, and it changes with the look': {
     bug: { js: "{ const set = Element.prototype.setAttribute; Element.prototype.setAttribute = function (k, v) { if (!(this.matches('link[rel=icon]') && k === 'href')) set.call(this, k, v) } }" },
     run: async bug => (await Promise.all([[...LOOKS], GALLERY.slice(0, 40), GALLERY.slice(40)].map(looks => withPage('/', { device: DESKTOP, theme: looks[0], bug, wait: '.room-spot' }, async p => {
-      const bad = [], seen = new Map(), icon = () => p.evaluate(() => document.querySelector('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'))
+      const bad = [], seen = new Map(), icon = () => p.evaluate(() => document.querySelector('link[rel="icon"]').getAttribute('href'))
       for (const look of looks) {
         // as another app of the house puts it on: the cookie, then this page comes to the front again
         await p.evaluate(t => { document.cookie = `home_look=${t}; path=/`; dispatchEvent(new Event('focus')) }, look)
         await p.waitForFunction(t => (document.documentElement.dataset.theme ?? 'tron') === t, look, { timeout: 9000 }).catch(() => bad.push(`${look}: not put on`))
-        const href = await icon(); if (!href.startsWith('data:image/svg+xml,')) { bad.push(`${look}: the icon is ${href.slice(0, 40)}`); continue }
-        if (seen.has(href)) bad.push(`${look} has the icon of ${seen.get(href)}`); seen.set(href, look)
-        // at the size of a tab: the shelf of the hearth stands out from the ground around it, the fire from the hole behind it
+        const href = await icon(); if (!href.endsWith(`/looks/icon/${look}.webp`)) { bad.push(`${look}: the icon is ${href.slice(0, 40)}`); continue }
+        // the room itself, with nothing around it: it reaches both sides, and the corners are clear
         const told = await p.evaluate(async src => {
-          const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 32, 32)
-          const l = (a, b) => { const [r, g, u] = [...x.getImageData(a, b, 1, 1).data].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * u }, k = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
-          return [k(l(16, 5), l(2, 16)), k(l(16, 24), l(12, 18))]
-        }, href).catch(() => [0, 0])
-        if (told[0] < 2.5 || told[1] < 2.5) bad.push(`${look}: the hearth can hardly be made out (${told.map(n => n.toFixed(1)).join(', ')})`)
+          const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'), n = c.width = c.height = 64, x = c.getContext('2d'); x.drawImage(i, 0, 0, n, n)
+          const d = x.getImageData(0, 0, n, n).data, a = (u, v) => d[(v * n + u) * 4 + 3]; let l = n, r = 0; for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) if (a(u, v) > 60) { l = Math.min(l, u); r = Math.max(r, u) }
+          return { wide: (r - l + 1) / n, corner: Math.max(a(0, 0), a(n - 1, 0), a(0, n - 1), a(n - 1, n - 1)), mid: a(n / 2, n / 2), print: String(d.filter((_, k) => k % 37 === 0)) }
+        }, href).catch(() => null)
+        if (!told) { bad.push(`${look}: its icon cannot be had`); continue }
+        if (told.wide < .93 || told.corner > 20 || told.mid < 250) bad.push(`${look}: not the room by itself (${told.wide.toFixed(2)} wide, corner ${told.corner}, middle ${told.mid})`)
+        if (seen.has(told.print)) bad.push(`${look} has the icon of ${seen.get(told.print)}`); seen.set(told.print, look)
       }
       return bad
     })))).flat(),
@@ -1529,6 +1533,9 @@ const CHECKS = {
         await pp.click(); await home(); await p.locator('.room-spot').first().waitFor(); if (!await seen(p, 'music')) bad.push('a song plays, the gramophone is silent')
         await p.waitForTimeout(3200); const n = await p.evaluate(() => document.querySelector('.acts').getAnimations({ subtree: true }).filter(a => a.playState === 'running').map(a => a.effect.getTiming().easing + (a.effect.getKeyframes()[0].easing ?? '')).filter(e => !e.includes('steps')).length)
         if (n) bad.push(`${n} movements go on without steps while a song plays`)
+        // soft: small steps, but not so many that the page is painted all the time
+        const pace = await p.evaluate(() => document.querySelector('.acts').getAnimations({ subtree: true }).filter(a => a.playState === 'running').map(a => { const k = a.effect.getKeyframes(); return [a.animationName, k.slice(0, -1).reduce((s, f) => s + +(/steps\((\d+)/.exec(f.easing)?.[1] ?? 0), 0) / (a.effect.getTiming().duration / 1000)] }).filter(([, r]) => r < 4 || r > 30))
+        if (pace.length) bad.push(`steps a second, 4 to 30 allowed: ${pace.map(([k, r]) => `${k} ${r.toFixed(0)}`)}`)
         await pp.click(); await p.waitForTimeout(400); if (await act(p, 'music').count()) bad.push('the song was paused, the gramophone goes on')
         return bad.map(b => at + b)
       })))).flat()
@@ -1547,9 +1554,11 @@ const CHECKS = {
       const go = (p, to) => p.evaluate(to => { history.pushState({ key: 'x' }, '', to); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }, to)
       const links = p => p.route('**/forms/links', r => r.fulfill({ json: [{ id: 'x', place: 'desk', name: 'AGs', url: 'https://a.example.com/', pic: '', fit: 'icon', tone: '#dbd4e9' }] }))
       const small = { ...PHONE, viewport: { width: 375, height: 667 } }
-      const walk = [PHONE, DESKTOP].map(device => withPage('/notes', { device, theme: 'dune', bug, wait: 'main' }, async p => {
+      const walk = [PHONE, DESKTOP, { viewport: { width: 1080, height: 1920 } }].map(device => withPage('/notes', { device, theme: 'dune', bug, wait: 'main' }, async p => {
         const bad = [], at = `${device.viewport.width} px: `, ball = p.locator('.room-bubble'); await links(p)
         if (!await ball.isVisible()) return [at + 'no bubble']
+        const round = await ball.evaluate(e => { const c = getComputedStyle(e); return c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.boxShadow !== 'none' && c.borderRadius === '50%' })
+        if (round !== !!device.isMobile) bad.push(device.isMobile ? 'on a phone it is not a round button' : 'on a computer something is around the room')
         for (const k of DOORS) {
           await ball.click({ timeout: 5000 }); const item = p.locator(`.rp-item[data-door="${k}"]`); await item.waitFor()
           if (k === 'music') {

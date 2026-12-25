@@ -1,6 +1,6 @@
-import { Suspense, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { roomPic, wornLook } from '../theme'
+import { houseOf, roomFace, wornLook } from '../theme'
 import { lazyPage } from '../staleChunk'
 import './RoomBubble.css'
 
@@ -24,7 +24,7 @@ const watch = (fn: () => void) => { const o = new MutationObserver(fn); o.observ
 const useLook = () => useSyncExternalStore(watch, wornLook)
 
 /**
- * From any room to any card in two presses (FE-A37). Its face is the room of Trang chủ in the look that is worn.
+ * From any room to any card in two presses (FE-A37). Its face is the room of Trang chủ in the look that is worn: by itself where there is a mouse, in a round button on a phone.
  * It can be dragged out of the way; let go, it goes to the nearer side and stays there. Let go near its own place, it is back in it.
  */
 export function RoomBubble({ spot, setSpot, own }: { spot: Spot; setSpot: (s: Spot) => void; own: 'l' | 'r' }) {
@@ -32,6 +32,8 @@ export function RoomBubble({ spot, setSpot, own }: { spot: Spot; setSpot: (s: Sp
   const [open, setOpen] = useState(false)
   const at = useRef<HTMLButtonElement>(null), hold = useRef<{ x: number; y: number; far: boolean } | null>(null), dragged = useRef(false)
   const from = useRef<DOMRect | null>(null)
+  // the large picture, for the panel and for Trang chủ: at hand before it is asked for, after all that this page needs
+  useEffect(() => { const w = setTimeout(() => houseOf(look), 2500); return () => clearTimeout(w) }, [look])
 
   // let go: it glides from the finger to its side
   useLayoutEffect(() => {
@@ -72,7 +74,7 @@ export function RoomBubble({ spot, setSpot, own }: { spot: Spot; setSpot: (s: Sp
         onPointerMove={move} onPointerUp={drop} onPointerCancel={drop}
         onClick={() => { if (dragged.current) dragged.current = false; else setOpen(true) }}
       >
-        <img src={roomPic(look)} alt="" width={64} height={64} decoding="async" draggable={false} fetchPriority="low" />
+        <img src={roomFace(look)} alt="" width={64} height={64} decoding="async" draggable={false} />
       </button>
       {open && <Suspense fallback={null}><RoomPanel anchor={at.current} look={look} onClose={() => setOpen(false)} /></Suspense>}
     </>
