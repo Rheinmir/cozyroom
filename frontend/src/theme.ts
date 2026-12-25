@@ -30,18 +30,64 @@ function apply(t: Theme, save: boolean) {
 /** A look chosen by hand. It ends the look of the day. */
 export function setTheme(t: Theme): Promise<boolean> { keep(DAY, 'off'); return put(t, true) }
 
-/** Resolves to false when the css of a gallery look could not be fetched: the look in use then stays. */
-function put(t: Theme, save: boolean): Promise<boolean> {
-  wanted = t
-  if (!isGallery(t) || document.querySelector(`link[data-look="${t}"]`)) { apply(t, save); return Promise.resolve(true) }
+const houses = new Map<Theme, HTMLImageElement>()
+/** The house on Trang chủ in a look (scripts/room-art/rooms.sh), as the very picture that was fetched: put into the page it is there at once, whatever the browser keeps. */
+export function houseOf(t: Theme): HTMLImageElement {
+  let i = houses.get(t)
+  if (!i) {
+    i = new Image(1280, 1280); i.alt = ''; i.fetchPriority = 'high'; i.src = `/looks/room/${t}.webp`
+    i.onerror = () => houses.delete(t)   // asked for again next time
+    houses.set(t, i); if (houses.size > 8) houses.delete(houses.keys().next().value!)
+  }
+  return i
+}
+export const wornLook = () => (document.documentElement.dataset.theme ?? 'tron') as Theme
+
+// The pictures the css of a look names, for this screen.
+function pictures(t: Theme, rules: CSSRuleList, base: string, found: Set<string>) {
+  for (const r of rules) {
+    if (r instanceof CSSMediaRule) { if (matchMedia(r.media.mediaText).matches) pictures(t, r.cssRules, base, found) }
+    else if (r instanceof CSSStyleRule && r.selectorText.includes(`[data-theme="${t}"]`)) for (const [, u] of r.cssText.matchAll(/url\("?([^")]+)/g)) if (!/^(data:|#)/.test(u)) found.add(new URL(u, base).href)
+  }
+}
+// Held by an element that wears them as backgrounds, so they are at hand when the css of the look asks for them.
+const shelf = new Map<Theme, HTMLElement>()
+function hold(t: Theme, urls: string[]) {
+  shelf.get(t)?.remove(); shelf.delete(t)
+  if (!urls.length) return
+  const e = document.createElement('i')
+  e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none'; e.style.backgroundImage = urls.map(u => `url("${u}")`).join()
+  document.body.append(e); shelf.set(t, e)
+  if (shelf.size > 8) { const [old, was] = shelf.entries().next().value!; was.remove(); shelf.delete(old) }
+}
+const bring = (url: string) => { const i = new Image(); i.src = url; return i.decode().catch(() => {}) }
+/** Fetches everything a look shows: its scene and frames, and its house where the house is on the screen. A picture that cannot be had does not hold the look back. */
+export function ready(t: Theme): Promise<unknown> {
+  const all = new Set<string>(), house = document.querySelector('.room-pic') ? houseOf(t).decode().catch(() => {}) : null
+  for (const s of document.styleSheets) try { pictures(t, s.cssRules, s.href ?? location.href, all) } catch { /* a sheet of another site */ }
+  hold(t, [...all])
+  return Promise.all([house, ...[...all].map(bring)])
+}
+
+function sheet(t: Theme): Promise<boolean> {
+  if (!isGallery(t) || document.querySelector(`link[data-look="${t}"]`)) return Promise.resolve(true)
   return new Promise(done => {
     const l = document.createElement('link')
     l.rel = 'stylesheet'; l.href = `/looks/${t}.css`
-    // a second choice made while this one was on its way wins
-    l.onload = () => { if (wanted === t) { l.setAttribute('data-look', t); apply(t, save) } else l.remove(); done(true) }
+    l.onload = () => { if (wanted === t) l.setAttribute('data-look', t); else l.remove(); done(true) }
     l.onerror = () => { l.remove(); done(false) }
     document.head.append(l)
   })
+}
+
+/** The only way to put a look on (FE-A31): first all of it is fetched, then the whole screen changes in one frame. Four seconds at most, so a slow line cannot refuse a look.
+ *  Resolves to false when the css of a gallery look could not be fetched: the look in use then stays. */
+async function put(t: Theme, save: boolean): Promise<boolean> {
+  wanted = t
+  if (!await sheet(t)) return false
+  await Promise.race([ready(t), new Promise(r => setTimeout(r, 4000))])
+  if (wanted === t) apply(t, save)   // a second choice made while this one was on its way wins
+  return true
 }
 
 /** A form wears its own look while it is on the screen. The look the person chose for the app is not touched: takeBack() puts it on again. */

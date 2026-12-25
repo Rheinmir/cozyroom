@@ -148,6 +148,7 @@ const server = http.createServer((q, s) => {
   if (u.pathname === '/bao/papers.json') return send(200, 'application/json', JSON.stringify(DIGESTS))
   let f = path.join(DIST, decodeURIComponent(u.pathname))
   if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, 'index.html')
+  if (/^\/looks\/.*\.webp$/.test(u.pathname)) s.setHeader('cache-control', 'public, max-age=86400')   // as nginx.conf does
   if (u.pathname.startsWith('/assets/') && !f.endsWith('index.html')) s.setHeader('cache-control', 'public, max-age=31536000, immutable')   // as nginx.conf does
   send(200, TYPES[path.extname(f)] ?? 'application/octet-stream', fs.readFileSync(f))
 })
@@ -1192,6 +1193,7 @@ const CHECKS = {
       const q = await p.locator('.home-sheet').boundingBox(), v = p.viewportSize()
       if (q.y < 0 || q.x < 0 || q.x + q.width > v.width || q.y + q.height > v.height) bad.push(`the sheet runs off the screen (${JSON.stringify(q)})`)
       await sw.first().locator('button').nth(1).click()
+      await p.waitForFunction(() => document.documentElement.dataset.theme === 'gothic', null, { timeout: 3000 }).catch(() => {})
       const theme = await p.evaluate(() => document.documentElement.dataset.theme)
       if (theme !== 'gothic') bad.push(`chose Gothic, but the theme is ${theme}`)
       // six looks here, all of them in a window of their own; the last one can be chosen there and is then among the six
@@ -1203,7 +1205,7 @@ const CHECKS = {
       else {
         const wide = await all.evaluateAll(l => l.filter(e => { const s = e.querySelector('span'), g = document.createRange(); g.selectNodeContents(s); return g.getBoundingClientRect().width > e.getBoundingClientRect().width + 1 }).map(e => e.dataset.look))
         if (wide.length) bad.push(`names wider than their card: ${wide}`)
-        await all.last().click(); await p.waitForTimeout(300)
+        await all.last().click(); await p.waitForFunction(k => document.documentElement.dataset.theme === k, names.at(-1), { timeout: 3000 }).catch(() => {})
         const last = await p.evaluate(() => document.documentElement.dataset.theme)
         if (last !== names.at(-1)) bad.push(`chose ${names.at(-1)} in the full window, but the theme is ${last}`)
       }
@@ -1401,6 +1403,27 @@ const CHECKS = {
         return bad
       }, [...LOOKS, ...GALLERY])),
     ])).flat(),
+  },
+  // 25/12/2026: "khi tui đổi theme nhà không chuyển style cùng lúc với bg"
+  'FE-A31 a look changes in one go: on a slow line, in the first frame of the new look its background, its frames and its house are all there': {
+    bug: { js: "HTMLImageElement.prototype.decode = () => Promise.resolve()" },   // the look no longer waits for its pictures
+    run: async bug => (await Promise.all([PHONE, DESKTOP].flatMap(device => [['tron', 'gothic'], ['tron', 'miami'], ['victoria', 'gouache'], ['gothic', 'g-fuji']].map(([from, to]) => withPage('/', { device, theme: from, bug, wait: '.room-spot' }, async p => {
+      await p.evaluate(() => window.PICTURE()); await p.route(/\.(webp|svg)(\?|$)/, async r => { await new Promise(ok => setTimeout(ok, 350 + 500 * Math.random())); await r.continue().catch(() => {}) })
+      await p.locator('.home-custom:not(.home-mute)').click(); await p.locator('.set-all').click(); await p.locator(`.theme-sheet [data-look="${to}"]`).first().waitFor({ state: 'attached' })
+      return p.evaluate(([to, at]) => new Promise(done => {
+        const html = document.documentElement, end = performance.now() + 9000, asked = performance.now(), card = document.querySelector(`.theme-sheet [data-look="${to}"]`); let marked = false
+        // everything the screen is made of: css pictures of what is in sight, and the house
+        const shown = () => { const l = new Set(); for (const e of document.querySelectorAll('html, body, body *')) { if (e.closest('.theme-sheet') || !e.checkVisibility()) continue; const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; for (const s of ['', '::before', '::after']) { const c = getComputedStyle(e, s || null); if (s && c.content === 'none') continue; for (const v of [c.backgroundImage, c.borderImageSource, c.maskImage]) for (const [, u] of v.matchAll(/url\("?([^")]+)/g)) if (!/^(data:|#)/.test(u)) l.add(u) } } return [...l] }
+        const look = () => {
+          marked ||= card.getAttribute('aria-busy') === 'true' || card.getAttribute('aria-pressed') === 'true'
+          if (html.dataset.theme !== to) return performance.now() > end ? done([`${at} ${to}: was never put on`]) : requestAnimationFrame(look)
+          const now = performance.now(), img = document.querySelector('.room-pic img'), late = []; if (!img.currentSrc.endsWith(`/${to}.webp`) || !img.complete || !img.naturalWidth) late.push('the house')
+          // a picture that is asked for only now, or once more, was not there in that frame
+          setTimeout(() => { for (const u of shown()) { const l = performance.getEntriesByName(new URL(u, location.href).href); if (!l.some(e => e.responseEnd > 0 && e.responseEnd <= now) || l.some(e => e.startTime >= now - 1)) late.push(u.split('/').pop()) } done([...(late.length ? [`${at} ${to}: the look is on, still missing: ${late.slice(0, 4).join(', ')}`] : []), ...(marked ? [] : [`${at} ${to}: the tapped card was not marked while the look was on its way (${Math.round(now - asked)} ms)`])]) }, 1100)
+        }
+        card.click(); requestAnimationFrame(look)
+      }), [to, devName(device)])
+    }))))).flat(),
   },
   // 24/12/2026: in Windows Aero the round "Chat" stood in a square of its own cut-off light
   'FE-S07 the light around a button is not cut off by the row or column it stands in, in every look': {

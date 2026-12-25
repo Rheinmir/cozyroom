@@ -405,7 +405,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A30 — Căn nhà ở Trang chủ theo giao diện đang mặc
 - **Vì sao:** Chủ nhà, 25/12/2026: "sao có mỗi theme gouache là nhà nhìn theo theme luôn thế, mấy cái khác thì chả thấy khác gì". Trước đó chỉ có bốn bức (ngày, đêm, sa mạc, Gouache) chia cho 120 giao diện.
-- **Đo / ngưỡng:** Giao diện nào cũng có một bức riêng ở `public/looks/room/<key>.webp`, không hai bức nào giống nhau; đổi giao diện là đổi nhà ngay. Đồ đạc và đường viền đứng yên một chỗ ở mọi bức vì bảng tên góc nằm theo đó; khác nhau ở tường, sàn, vải, đèn, giờ trong ngày, cảnh ngoài cửa sổ và nét vẽ. Chỉ tải bức đang mặc (fail). Thêm giao diện: một dòng trong `scripts/room-art/rooms.mjs`, chạy `scripts/room-art/rooms.sh <key>`.
+- **Đo / ngưỡng:** Giao diện nào cũng có một bức riêng ở `public/looks/room/<key>.webp`, không hai bức nào giống nhau; đổi giao diện là đổi nhà ngay. Đồ đạc và đường viền đứng yên một chỗ ở mọi bức vì bảng tên góc nằm theo đó; khác nhau ở tường, sàn, vải, đèn, giờ trong ngày, cảnh ngoài cửa sổ và nét vẽ. Chỉ tải bức đang mặc, và sáu bức của danh sách ngắn khi mở "Tùy chỉnh" (fail). Thêm giao diện: một dòng trong `scripts/room-art/rooms.mjs`, chạy `scripts/room-art/rooms.sh <key>`.
+- **Kiểm:** [máy] `fe-static.mjs`, `fe-ui-check.mjs`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A31 — Đổi giao diện là đổi cả màn hình một lần
+- **Vì sao:** Chủ nhà, 25/12/2026: "khi tui đổi theme nhà không chuyển style cùng lúc với bg". Nền đổi ngay, căn nhà đến sau 0,1 đến 0,6 giây. Lớp lỗi: một lần đổi trạng thái mà các phần trên màn hình tự đi lấy ảnh riêng, nên hiện lệch nhau.
+- **Đo / ngưỡng:** Trên đường truyền chậm giả, ở khung hình đầu của giao diện mới thì căn nhà và mọi ảnh nền, khung đều đã có (fail). Thẻ vừa chọn được đánh dấu ngay trong lúc đợi (fail). Đợi tối đa 4 giây. Chỉ `put()` trong `src/theme.ts` được đặt `data-theme` (fail); ảnh thay theo giao diện lấy qua một hàm ở đó (như `houseOf`) và nằm trong `ready()`, không ghép đường dẫn `/looks/…` ở nơi khác (fail).
 - **Kiểm:** [máy] `fe-static.mjs`, `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -631,6 +637,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A28 | mở app không tự phát nhạc | máy (ui-check) | đạt |
 | FE-A29 | thẻ chủ nhà tự thêm | máy (ui-check, go test) | đạt |
 | FE-A30 | nhà theo giao diện | máy (static, ui-check) | đạt |
+| FE-A31 | đổi giao diện một lần | máy (static, ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

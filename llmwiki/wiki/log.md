@@ -1967,3 +1967,10 @@
 - Đồ đạc đứng yên một chỗ nên bảng tên góc và vùng bấm (`SPOTS`) không đổi.
 - Ảnh ở `public/looks/room/`, khoảng 110 KB mỗi bức, chỉ tải bức đang mặc; máy không còn tải sẵn bức ngày và đêm.
 - Canh: FE-A30 (mới) xem cả 120 bức: tải được, cùng đường viền, không trùng nhau; đổi giao diện là đổi nhà.
+
+## 2026-12-25 — fix + deploy — Đổi giao diện: nền và căn nhà đổi cùng lúc
+
+- Chủ nhà: "khi tui đổi theme nhà không chuyển style cùng lúc với bg". Đo trên bản đang chạy: nhà đến sau nền 111 đến 583 ms.
+- `src/theme.ts`: `ready()` lấy đủ ảnh của giao diện rồi `put()` mới đổi, một khung hình. Căn nhà đưa vào trang bằng chính phần tử ảnh đã tải (`houseOf`), ảnh nền được giữ bằng một phần tử mặc sẵn chúng. Mở "Tùy chỉnh" là sáu giao diện của danh sách ngắn được lấy trước.
+- `nginx.conf`: ảnh `.webp` trong `/looks/` giữ một ngày.
+- Canh: FE-A31 (mới), luật tĩnh và phép kiểm; cả hai trượt trên bản f281cf4, đạt trên bản mới.

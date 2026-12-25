@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import type { Place } from '../../shell/rooms'
+import { houseOf, wornLook } from '../../theme'
 
 /** Where a corner stands in the picture and where its sign hangs, as shares of the (square) picture. A phone shows .08 to .92 of its width: a box stays inside that. The pictures share one layout. */
 export const SPOTS: Record<Place['key'], { box: [x: number, y: number, w: number, h: number]; sign: [x: number, y: number] }> = {
@@ -9,8 +10,10 @@ export const SPOTS: Record<Place['key'], { box: [x: number, y: number, w: number
   cabinet: { box: [.69, .35, .225, .34],  sign: [.80, .655] },
 }
 
-// drawn by scripts/room-art/rooms.sh; only the one that is worn is fetched
-const read = () => `/looks/room/${document.documentElement.dataset.theme ?? 'tron'}.webp`
 const watch = (fn: () => void) => { const o = new MutationObserver(fn); o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); return () => o.disconnect() }
-/** The room in the look that is worn: its walls, floor, lamps, hour and what is outside the window (FE-A30). */
-export const useRoomPicture = () => useSyncExternalStore(watch, read)
+/** Puts the house of the look that is worn into the page: its walls, floor, lamps, hour and what is outside the window (FE-A30), in the same frame as the look (FE-A31). */
+export function useHouse() {
+  const look = useSyncExternalStore(watch, wornLook), at = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => { at.current?.replaceChildren(houseOf(look)) }, [look])
+  return at
+}

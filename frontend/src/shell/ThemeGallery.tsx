@@ -7,7 +7,7 @@ import { find, LOOKS, SHELVES, type Look, type Shelf } from './themeShelves'
 import './ThemeGallery.css'
 
 /** One shelf: a row that slides sideways. With a mouse, two arrows do what a finger does on a phone. */
-function ShelfRow({ shelf, looks, pick }: { shelf: Shelf; looks: Look[]; pick: (l: Look) => void }) {
+function ShelfRow({ shelf, looks, pick }: { shelf: Shelf; looks: Look[]; pick: (l: Look) => Promise<unknown> }) {
   const { t } = useTranslation()
   const row = useRef<HTMLDivElement>(null)
   const name = t(`settings.shelf_${shelf}`)
@@ -38,7 +38,7 @@ export default function ThemeGallery({ choose = setTheme }: { choose?: (t: Theme
   const byShelf = useMemo(() => SHELVES.map(s => ({ s, looks: LOOKS.filter(l => l.shelf === s) })), [])
   const hits = useMemo(() => q.trim() ? find(q, s => t(`settings.shelf_${s}`)) : null, [q, t])
   const now = LOOKS.find(l => l.key === theme)
-  const pick = (l: Look) => { choose(l.key).then(ok => setFailed(!ok)) }
+  const pick = (l: Look) => choose(l.key).then(ok => setFailed(!ok))
   const jump = (s: Shelf) => {
     const el = box.current?.querySelector<HTMLElement>(`[data-shelf="${s}"]`), sheet = box.current?.closest<HTMLElement>('[data-sheet]'), bar = box.current?.querySelector<HTMLElement>('.tg-bar')
     if (el && sheet && bar) sheet.scrollTo({ top: sheet.scrollTop + el.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 6, behavior: 'smooth' })

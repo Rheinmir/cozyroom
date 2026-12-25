@@ -24,7 +24,7 @@ import paperPic from './hub/paper.svg'
 import githubPic from './hub/github.svg'
 import arxivPic from './hub/arxiv.svg'
 import topPic from './hub/top.svg'
-import { SPOTS, useRoomPicture } from './hub/room'
+import { SPOTS, useHouse } from './hub/room'
 import './HomePage.css'
 
 const ThemeGallery = lazyPage(() => import('../shell/ThemeGallery'))
@@ -135,7 +135,7 @@ export default function HomePage() {
   const bg = useBgSounds()
   const doors = useDoors()
   const install = useInstallState()
-  const picture = useRoomPicture()
+  const house = useHouse()
   const [sheet, setSheet] = useState<'' | 'settings' | 'themes'>('')
   const [recent] = useState(recentDoors)
   const [params, setParams] = useSearchParams()
@@ -175,7 +175,7 @@ export default function HomePage() {
       </header>
       <nav className="room" aria-label={t('rooms.choose')}>
         <div className="room-pic" ref={room}>
-          <img src={picture} alt="" width={1600} height={1600} decoding="async" fetchPriority="high" />
+          <div ref={house} />
           {PLACES.map(p => {
             const { box: [x, y, w, h], sign } = SPOTS[p.key], names = p.doors.map(d => t(d.label))
             return (

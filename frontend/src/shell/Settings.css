@@ -30,7 +30,7 @@
 .set-theme img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; margin-bottom: 6px; border-radius: var(--r-m); background: var(--c-skel); box-shadow: 0 0 0 1px var(--c-line); object-fit: cover; }
 .set-theme span { display: block; line-height: 1.25; }
 .set-theme[aria-pressed="true"] { color: var(--c-ink); font-weight: var(--fw-heavy); }
-.set-theme[aria-pressed="true"] img { box-shadow: 0 0 0 2px var(--c-surface-1), 0 0 0 4px var(--c-accent); }
+.set-theme:is([aria-pressed="true"], [aria-busy="true"]) img { box-shadow: 0 0 0 2px var(--c-surface-1), 0 0 0 4px var(--c-accent); }
 .set-more { display: flex; gap: 8px; margin-top: 12px; }
 .set-more .ui-btn { flex: 1 1 auto; min-width: 0; padding-inline: 10px; }
 @media (hover: hover) { .set-theme:hover { color: var(--c-ink); } }

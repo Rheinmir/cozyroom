@@ -1,9 +1,9 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchLastfmStatus, type LastfmStatus } from '../api'
 import { API } from '../endpoints'
-import { ALL_THEMES, setTheme, themeName, THEMES, type Theme } from '../theme'
+import { ALL_THEMES, ready, setTheme, themeName, THEMES, type Theme } from '../theme'
 import { setLanguage, type Lang } from '../i18n/i18n'
 import { useBgSounds } from '../BgSoundsContext'
 import { Button, Chip, Icon, Segmented, useThemeName } from '../ui'
@@ -13,11 +13,13 @@ import './Settings.css'
 
 // Settings as small pieces: Trang chủ shows them all in the sheet behind "Tùy chỉnh".
 
-/** One look: a photograph of Trang chủ in it, and its name. */
-export function ThemeCard({ look, onPick }: { look: Theme; onPick?: () => void }) {
+/** One look: a photograph of Trang chủ in it, and its name. It is marked at once; the screen changes when the whole look is there (FE-A31). */
+export function ThemeCard({ look, onPick }: { look: Theme; onPick?: () => Promise<unknown> }) {
   const theme = useThemeName()
+  const [busy, setBusy] = useState(false)
+  const pick = () => { setBusy(true); (onPick ?? (() => setTheme(look)))().finally(() => setBusy(false)) }
   return (
-    <button type="button" className="set-theme" data-look={look} aria-pressed={look === theme} onClick={onPick ?? (() => { setTheme(look) })}>
+    <button type="button" className="set-theme" data-look={look} aria-pressed={look === theme} aria-busy={busy || undefined} onClick={pick}>
       <img src={`/looks/t/${look}.webp`} width={400} height={250} loading="lazy" decoding="async" alt="" /><span>{themeName(look)}</span>
     </button>
   )
@@ -29,6 +31,7 @@ export function ThemeSwitch({ onAll }: { onAll: () => void }) {
   const theme = useThemeName()
   // fixed while the sheet is open, so nothing moves under the pointer after a choice
   const [list] = useState(() => { const six = THEMES.slice(0, 6); return six.includes(theme) ? six : [...six.slice(0, 5), theme] })
+  useEffect(() => { list.forEach(ready) }, [list])   // these six change without a wait
   return (
     <>
       <div role="group" aria-label={t('settings.theme')} className="set-themes">{list.map(n => <ThemeCard key={n} look={n} />)}</div>

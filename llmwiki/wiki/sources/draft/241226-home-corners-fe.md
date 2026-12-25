@@ -39,3 +39,5 @@ Khoá `modernism`, tổng cộng 119 giao diện. Nơi phải khai một giao di
 
 ## 25/12/2026: mỗi giao diện một căn nhà
 Bốn bức chung được thay bằng 120 bức riêng, vẽ bằng `frontend/scripts/room-art/rooms.sh` từ bảng `rooms.mjs`. Luật và phép kiểm: FE-A30.
+
+Đổi giao diện: nền, khung và căn nhà đổi trong cùng một khung hình (`ready()` và `put()` trong `frontend/src/theme.ts`). Luật và phép kiểm: FE-A31.

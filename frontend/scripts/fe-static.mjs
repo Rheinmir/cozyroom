@@ -152,6 +152,14 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
   if (!/Permission is hereby granted/.test(has('public/looks/LICENSE-fragma-ui.txt') ? read(at('public/looks/LICENSE-fragma-ui.txt')) : '')) bad('public/looks/LICENSE-fragma-ui.txt must stay beside the scenes (MIT)')
 }
 
+// ── FE-A31 ── (theme.ts fetches all of a look, then changes the screen once; a second place that puts a look on or picks a picture by look would change half of it)
+for (const f of code) {
+  if (/(^|\/)src\/theme\.ts$/.test(f)) continue
+  const s = texts.get(f)
+  for (const m of s.matchAll(/(set|remove)Attribute\(\s*['"`]data-theme|dataset\.theme\s*=(?!=)|delete [\w.]*dataset\.theme/g)) fails.push(`FE-A31 ${f}:${lineAt(s, m.index)} ${m[0]}: only src/theme.ts puts a look on, once all its pictures are there. Call setTheme(), wearLook() or takeBack()`)
+  for (const m of s.matchAll(/['"`]\/looks\/(?!t\/)[^'"`]*\$\{/g)) fails.push(`FE-A31 ${f}:${lineAt(s, m.index)} ${m[0]}: a picture that changes with the look comes from a function in src/theme.ts (like houseOf) and is fetched in ready(), or it arrives after the background`)
+}
+
 // ── FE-A27 ── (the morning chooser reads this list: a look that is not in it is never the look of the day)
 {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/looks-list.mjs'), '--check'], { encoding: 'utf8' })
