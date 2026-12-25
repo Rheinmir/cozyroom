@@ -1,0 +1,15 @@
+/* Thêm mới: the sheet that adds a card to a corner of Trang chủ (LinkEditor.tsx). The card is shown as it will hang. */
+.link-sheet { padding: 6px 16px 16px; }
+.link-sheet .ui-sheet-head { padding: 4px 0 8px; margin-bottom: 6px; border-bottom: 0; }
+.link-sheet h2 { flex: 1; min-width: 0; font-size: var(--fs-lead); font-weight: var(--fw-heavy); line-height: var(--lh-title); overflow-wrap: anywhere; }
+.link-form { display: grid; gap: 14px; }
+.link-field { display: grid; gap: 6px; }
+.link-field span { font-size: var(--fs-small); font-weight: var(--fw-semibold); }
+.link-look { --name: 15px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+.link-look .home-tile { height: 150px; pointer-events: none; }
+.link-pick { display: grid; gap: 8px; }
+.link-pick .ui-btn { min-width: 0; padding-inline: 8px; }
+.link-pick p { min-height: 2.8em; font-size: 13px; line-height: 1.4; color: var(--c-ink-2); }
+.link-act { display: flex; justify-content: flex-end; gap: 8px; }
+.link-act .link-drop { margin-right: auto; color: var(--c-danger); }
+@media (min-width: 900px) { .link-sheet { padding: 14px 24px 22px; width: 480px; } }

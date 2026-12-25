@@ -396,6 +396,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
+### FE-A29 — Chủ nhà tự thêm thẻ vào một góc
+- **Vì sao:** Chủ nhà, 25/12/2026: "nó là 1 thẻ ấn vào là redirect về thôi … trong panel này thêm nút thêm mới, thì add được tên + link + ảnh hoặc tự lấy favicon làm ảnh đại diện". Thẻ nằm ở dịch vụ biểu mẫu (`forms/links.go`), không nằm trong code, nên máy nào trong nhà cũng thấy và repo công khai không lộ đường dẫn. Khách mở trang cũng thấy thẻ, vì vậy chỉ nhận địa chỉ web không kèm tên hay mật khẩu.
+- **Đo / ngưỡng:** Chưa có mật khẩu chủ nhà thì hỏi mật khẩu trước, không hiện khung nhập. Gõ `vidu.com` cũng nhận; `javascript:` hay chữ thường thì báo ngay, không gửi đi. Tên và ảnh lấy từ chính trang đó, tên đã gõ thì giữ; trang không cho ảnh thì thẻ mang chữ cái đầu và nói rõ. Sửa tên không gửi lại ảnh. Esc chỉ đóng khung trên cùng. Dịch vụ tắt thì các thẻ của app vẫn còn. Đang phát nhạc thì thẻ mở sang tab mới để bài không dừng (fail). Ba kiểu thẻ (biểu tượng, ảnh, chữ cái) nguyên vẹn ở mọi giao diện, tên dài kết thúc bằng dấu ba chấm (fail).
+- **An toàn:** Dịch vụ chỉ đi lấy ảnh ở địa chỉ công khai, kiểm lại lúc nối máy nên chuyển hướng vào trong nhà cũng bị chặn; chỉ chủ nhà sai được nó đi lấy. Ảnh được vẽ lại thành PNG hoặc JPEG nhỏ trước khi lưu, không lưu SVG.
+- **Kiểm:** [máy] `fe-ui-check.mjs`, `forms/links_test.go`.
+- **Baseline:** 0 lỗi. Đạt.
+
 ## 4b. Biểu mẫu (B)
 
 ### FE-B01 — Ba kiểu soạn là ba cách nhìn cùng một biểu mẫu
@@ -616,6 +623,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A25 | 80 giao diện bộ sưu tập | máy (ui-check, check.ts) | đạt |
 | FE-A27 | giao diện, tiếng nền trong ngày | máy (static, ui-check) | đạt |
 | FE-A28 | mở app không tự phát nhạc | máy (ui-check) | đạt |
+| FE-A29 | thẻ chủ nhà tự thêm | máy (ui-check, go test) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

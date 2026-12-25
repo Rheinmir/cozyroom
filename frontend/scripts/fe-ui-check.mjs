@@ -1294,6 +1294,66 @@ const CHECKS = {
       return bad
     })))).flat(),
   },
+  'FE-A29 a card of one\'s own in a corner: only the owner adds it, its name and picture come from the page, it can be changed and removed, and it hangs well in every look': {
+    bug: { js: "{ const has = Element.prototype.hasAttribute; Element.prototype.hasAttribute = function (n) { return n !== 'inert' && has.call(this, n) } }" },   // Esc reaches the sheet below too
+    run: async bug => {
+      const PIC = COVERS.light.toString('base64'), link = (id, name, more = {}) => ({ id, place: 'desk', name, url: `https://${id}.example.com/a`, ...more })
+      // the service, in the page's own words: a list that remembers, and what was asked of it
+      const serve = async (p, list, { down = false } = {}) => {
+        const asked = []
+        await p.route(/\/api\/v1\/(forms\/links|owner\/check)/, async r => {
+          const q = r.request(), at = new URL(q.url()).pathname.replace(/^\/api\/v1(\/forms\/links)?/, ''), method = q.method(), say = (status, x) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(x) })
+          if (at === '/owner/check') return r.fulfill({ status: 401 })
+          if (down) return say(502, {})
+          if (at.startsWith('/pics/')) return r.fulfill({ contentType: 'image/png', body: COVERS[at.slice(6)] ?? COVERS.light })
+          if (method === 'GET') return say(200, list)
+          if (q.headers()['x-owner-password'] !== 'x') return say(401, { error: 'owner' })
+          const body = q.postDataJSON(); asked.push([method, at, body])
+          if (at === '/look') return body.url.includes('nothing') ? say(502, { error: 'page' }) : say(200, { name: 'Trang mẫu', kind: 'image/png', data: PIC })
+          if (method === 'DELETE') { list = list.filter(x => '/' + x.id !== at); return r.fulfill({ status: 204 }) }
+          const { image, ...rest } = body, old = list.find(x => '/' + x.id === at), kept = { ...old, ...rest, id: old?.id ?? 'new', pic: image === undefined ? old?.pic : image ? 'light' : undefined }
+          list = old ? list.map(x => x === old ? kept : x) : [...list, kept]; say(200, kept)
+        })
+        await p.goto(BASE + '/?goc=desk'); await p.locator('.place-more').waitFor()
+        return asked
+      }
+      const small = { ...PHONE, viewport: { width: 375, height: 667 } }, upright = { viewport: { width: 1080, height: 1830 } }
+      const flow = await Promise.all([small, DESKTOP, upright].map(device => withPage('/', { device, bug: STILL(bug), wait: '.room-spot' }, async p => {
+        const bad = [], at = `${device.viewport.width} px: `, no = (ok, what) => { if (!ok) bad.push(at + what) }, sheet = p.locator('.link-sheet'), add = p.locator('.place-more .ui-btn').first(), cards = p.locator('.place-doors > .link-tile'), gone = l => l.waitFor({ state: 'detached', timeout: 5000 }).then(() => true, () => false)
+        const fits = async what => bad.push(...(await p.evaluate(() => { SETTLE(); const s = document.querySelector('.link-sheet') ?? document.querySelector('.corner-sheet'), q = s.getBoundingClientRect(); return [...(s.scrollWidth > s.clientWidth + 1 ? ['it is wider than its sheet'] : []), ...[...s.querySelectorAll('button, input:not([hidden])')].flatMap(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5 ? [`"${e.textContent}" is ${Math.round(r.width)}x${Math.round(r.height)}`] : r.left < q.left || r.right > q.right || e.scrollWidth > e.clientWidth + 1 && e.tagName === 'BUTTON' ? [`"${e.textContent}" is cut`] : [] })] })).map(x => `${at}${what}: ${x}`))
+        const asked = await serve(p, []), wrote = () => asked.filter(a => a[1] !== '/look')
+        await add.click(); await p.locator('.mu-pw').waitFor(); no(!await sheet.count(), 'a stranger is shown the form'); await p.keyboard.press('Escape'); no(await gone(p.locator('.mu-pw')), 'the password sheet does not close'); no(await p.locator('.corner-sheet').count(), 'Esc in the password sheet closed the corner too')
+        if (bad.length) return bad
+        await p.evaluate(() => sessionStorage.setItem('cozyroom_owner_password', 'x')); await fits('the corner')
+        // what is no web address is refused here, and never asked for
+        const address = p.locator('.link-sheet [type=url]'), name = p.locator('.link-field input').nth(1), send = p.locator('.link-act [type=submit]')
+        await add.click(); await sheet.waitFor(); await fits('the form')
+        for (const x of ['javascript:alert(1)', 'không phải link', 'https://a:b@c.com']) { await address.fill(x); await name.fill('x'); await send.click(); no(await p.locator('#link-wrong').count() === 1, `"${x}" is taken for an address`) }
+        await p.waitForTimeout(900); no(!asked.length, `asked the service for what is no address: ${JSON.stringify(asked[0])}`)
+        // the page gives its name and picture; a name already typed stays
+        await name.fill(''); await address.fill('site.example.com/x'); await p.waitForFunction(() => document.querySelector('.link-look img')?.naturalWidth, null, { timeout: 8000 }).catch(() => no(false, 'the picture of the page does not come'))
+        no(await name.inputValue() === 'Trang mẫu', `the name is "${await name.inputValue()}"`); await fits('the filled form')
+        await send.click(); no(await gone(sheet), 'the form stays after saving')
+        const [, , sent] = wrote()[0] ?? [, , {}]; no(sent.url === 'https://site.example.com/x' && sent.place === 'desk' && sent.image?.length > 100 && /^#[0-9a-f]{6}$/.test(sent.tone), `sent ${JSON.stringify({ ...sent, image: sent.image?.length })}`)
+        no(await cards.count() === 1 && await cards.first().getAttribute('href') === 'https://site.example.com/x', 'the new card is not there, or leads elsewhere')
+        bad.push(...(await p.evaluate(() => CARDS())).map(x => at + x))
+        // change it: the words only, so the picture is not sent again; then a page that gives nothing; then remove it
+        await p.locator('.place-more .ui-btn').nth(1).click(); await cards.first().click(); await sheet.waitFor(); await name.fill('Tên khác'); await send.click(); no(await gone(sheet), 'the form stays after a change')
+        const [how, , two] = wrote()[1] ?? [, , {}]; no(how === 'PUT' && two.name === 'Tên khác' && !('image' in two), `the change sent ${how} ${JSON.stringify(two).slice(0, 90)}`)
+        await cards.first().click(); await sheet.waitFor(); await address.fill('nothing.example.com'); await p.locator('.link-pick .ui-btn').nth(1).click(); await p.locator('.link-look b').waitFor({ timeout: 5000 }).catch(() => no(false, 'no letter where the page gives no picture')); no((await p.locator('.link-pick p').textContent()).length > 10, 'nothing says that the page gave no picture')
+        await p.locator('.link-drop').click(); await p.locator('.dlg-danger').click(); no(await gone(sheet) && !await cards.count() && wrote().at(-1)[0] === 'DELETE', 'the card is not removed')
+        return bad
+      })))
+      const down = await withPage('/', { device: PHONE, wait: '.room-spot' }, async p => { await serve(p, [], { down: true }); await p.waitForTimeout(500); const n = await p.locator('.place-doors > .home-tile').count(); return n >= 3 ? [] : [`the service is down: ${n} cards are left in the corner`] })
+      // three kinds of card in every look; a long name ends in …, it does not run out of its card
+      const looks = await inTurn([small, DESKTOP].flatMap(device => LOOKS.map(theme => ({ device, theme }))), ({ device, theme }) => withPage('/', { device, theme, bug: STILL(bug), wait: '.room-spot' }, async p => {
+        await serve(p, [link('a', 'AGs', { pic: 'light', fit: 'icon', tone: '#dbd4e9' }), link('b', 'Ảnh', { pic: 'red', fit: 'cover' }), link('c', 'Chữ')]); await p.locator('.link-tile').first().waitFor(); await p.evaluate(() => document.fonts.ready)
+        const bad = await p.evaluate(() => { const out = CARDS(), e = document.querySelector('.link-tile .hub-name'); e.textContent = 'Một cái tên dài gần bốn mươi chữ đó nha'; const n = e.getBoundingClientRect(), c = e.parentElement.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(e); if (n.left < c.left || n.right > c.right || getComputedStyle(e).overflowX !== 'hidden' || r.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 2) out.push('a long name runs out of its card'); if (getComputedStyle(document.querySelector('.corner-sheet')).overflowX !== 'hidden') out.push('the corner scrolls sideways'); return out })
+        return bad.map(x => `${device.viewport.width} px ${theme}: ${x}`)
+      }))
+      return [...flow.flat(), ...down, ...looks.flat()]
+    },
+  },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {
     bug: { css: ':root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name{letter-spacing:1.6em!important}' },
     run: async bug => {

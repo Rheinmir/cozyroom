@@ -60,6 +60,9 @@ function SheetOpen({ onClose, label, header, cancelLabel, anchor, side, children
   useEffect(() => {
     const opener = (anchor ?? document.activeElement) as HTMLElement | null
     setAppInert(true)
+    // a sheet opened from a sheet: the lower one waits, covered (Sheet.css)
+    const lower = [...document.querySelectorAll('[data-sheet]:not([inert])')].filter(e => e !== panel.current)
+    for (const e of lower) e.setAttribute('inert', '')
     // next frame: a popover is placed (visible) by then
     const raf = requestAnimationFrame(() => {
       const first = panel.current?.querySelector<HTMLElement>('[autofocus], [role^="menuitem"], ' + FOCUSABLE)
@@ -67,12 +70,13 @@ function SheetOpen({ onClose, label, header, cancelLabel, anchor, side, children
       const chosen = first?.closest('[role="group"]')?.querySelector<HTMLElement>('[aria-pressed="true"]')
       ;(chosen ?? first)?.focus({ preventScroll: true })
     })
-    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close.current() } }
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape' && !panel.current?.hasAttribute('inert')) { e.preventDefault(); e.stopImmediatePropagation(); close.current() } }
     document.addEventListener('keydown', onKey, true)
     return () => {
       cancelAnimationFrame(raf)
       document.removeEventListener('keydown', onKey, true)
       setAppInert(false)
+      for (const e of lower) e.removeAttribute('inert')
       if (opener && opener.isConnected) opener.focus({ preventScroll: true })
     }
   }, []) // once per open: the opener is the element focused when the sheet appeared

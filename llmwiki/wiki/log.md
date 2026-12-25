@@ -1946,3 +1946,10 @@
 - "Dựa trên bài báo chọn theme trong ngày luôn": mỗi sáng sau khi tờ báo ra, `frontend/scripts/day-look.py` nói chủ đề đáng chú ý nhất của ngày, chọn giao diện và tiếng nền hợp với nó, ghi lý do vào số báo. Hôm nay: Noel, Winter Cabin, tiếng lò sưởi. Ai chưa từng chọn giao diện thì tự được mặc; ai đã chọn thì bấm "Theo Nhật Báo mỗi ngày" trong Tùy chỉnh hoặc cuối trang Điểm tin.
 - Tiếng nền trong ngày tự bật từ lần chạm đầu, nhường khi nghe nhạc hay xem phim, có nút tắt trên Trang chủ. Mở app không tự phát nhạc nữa: bỏ việc phát tiếp bài cũ và mẹo "chạm chỗ trống thì phát" trong `PlayerContext.tsx`.
 - Canh: FE-A27, FE-A28 (mới), FE-A17 nhận cả tranh nền dạng ảnh. Bài tự kiểm bắt được chính bài đo FE-A27 viết sai lúc đầu (bỏ qua nửa kết quả), đã sửa.
+
+## 2026-12-25 — implement + deploy — Chủ nhà tự thêm thẻ vào góc phòng
+- Chủ nhà muốn một thẻ trong Desk bấm vào là tới một trang khác của nhà, kèm nút thêm mới: "add được tên + link + ảnh hoặc tự lấy favicon làm ảnh đại diện".
+- Thẻ lưu ở dịch vụ biểu mẫu (`forms/links.go`, thư mục `data/links`), có trong bản chép mỗi ngày, không đụng database. Mọi máy trong nhà cùng thấy. Đường dẫn thật là dữ liệu, không nằm trong repo công khai.
+- Dán link là tên và ảnh tự điền: dịch vụ đọc trang đó, chọn biểu tượng gần 200 px nhất, chỉ tới được địa chỉ công khai. Trình duyệt vẽ lại ảnh cho nhỏ và chọn màu nền theo viền của biểu tượng. Thêm, sửa, bỏ đều cần mật khẩu chủ nhà.
+- Khung mở chồng lên khung: Esc và phím Tab chỉ còn tác dụng ở khung trên cùng (`ui/Sheet.tsx`), trước đó Esc đóng cả hai.
+- Canh: FE-A29 (mới) đi hết một vòng thêm, sửa, bỏ ở ba cỡ màn hình và đo thẻ ở 40 giao diện; `forms/links_test.go`.

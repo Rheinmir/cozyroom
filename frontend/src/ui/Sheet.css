@@ -8,6 +8,7 @@
   box-shadow: var(--sh-2); font-size: var(--fs-body); line-height: var(--lh-body);
   animation: ui-sheet-in var(--dur-slow) var(--ease-spring) both;
 }
+.ui-sheet[inert] { z-index: var(--z-scrim); }   /* the scrim of the sheet opened from it comes later in the page, so it lies over it */
 .ui-sheet-head { display: flex; align-items: center; gap: 13px; padding: 8px 8px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--c-line); min-width: 0; }
 .ui-sheet-cancel {
   display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: 6px;

@@ -27,7 +27,8 @@ export function reloadForNewDeploy(): boolean {
 }
 
 /** React.lazy for a route page, with the one-reload recovery above. */
-export function lazyPage<T extends ComponentType<object>>(load: () => Promise<{ default: T }>) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- as React.lazy has it
+export function lazyPage<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
   const failed = (err: unknown) => {
     // keep the fallback on screen while the page reloads instead of flashing the error message
     if (reloadForNewDeploy()) return new Promise<{ default: T }>(() => {})

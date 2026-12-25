@@ -32,3 +32,7 @@ Từ 25/12/2026 trang chủ là bức tranh một căn phòng; bốn khung thàn
 
 ## Giao diện Modernism
 Khoá `modernism`, tổng cộng 119 giao diện. Nơi phải khai một giao diện mới: [[231226-theme-worlds-fe]].
+
+### Thêm ngày 25/12/2026: thẻ của chủ nhà
+- Dưới các thẻ của mỗi góc có nút "Thêm mới"; góc nào đã có thẻ tự thêm thì có thêm nút "Sửa thẻ".
+- `frontend/src/links/`: `links.ts` (dữ liệu), `LinkTile.tsx` (thẻ), `LinkEditor.tsx` (khung nhập), `picture.ts` (làm nhỏ ảnh, chọn màu nền). Dịch vụ: `forms/links.go`. Luật FE-A29.

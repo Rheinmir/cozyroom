@@ -12,15 +12,15 @@ export class FormsError extends Error {
   }
 }
 
-async function ask(path: string, init: RequestInit = {}, pw?: string): Promise<Response> {
+export async function ask(path: string, init: RequestInit = {}, pw?: string): Promise<Response> {
   let r: Response
   try { r = await fetch(BASE + path, { ...init, headers: { ...(pw ? { 'X-Owner-Password': pw } : {}), ...(typeof init.body === 'string' ? { 'Content-Type': 'application/json' } : {}) } }) } catch { throw new FormsError(0, 'off') }
   if (r.ok) return r
   const body = await r.json().catch(() => ({})) as Record<string, unknown>
   throw new FormsError(r.status, typeof body.error === 'string' ? body.error : 'off', body)   // no word of its own: the service is down, nginx answered
 }
-const json = <T>(r: Response) => r.json() as Promise<T>
-const send = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) })
+export const json = <T>(r: Response) => r.json() as Promise<T>
+export const send = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) })
 
 // ── the owner ──
 export type FormRow = Form & { answers: number }

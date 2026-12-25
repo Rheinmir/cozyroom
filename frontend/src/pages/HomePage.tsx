@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { LIBRARY_STALE_TIME, fetchEbooks, fetchPlayStats, fetchStats, fetchVideos } from '../api'
 import { MEDIA } from '../endpoints'
 import { useBgSounds } from '../BgSoundsContext'
-import { Cover, Icon, IconButton, Sheet, SkeletonRows, type IconName } from '../ui'
+import { Button, Cover, Icon, IconButton, Sheet, SkeletonRows, type IconName } from '../ui'
+import { linksQuery, platesFor, type LinkCard } from '../links/links'
+import { LinkTile } from '../links/LinkTile'
 import { LivePhoto } from '../paper/LivePhoto'
 import { dayOf, issuesQuery } from '../paper/paper'
 import { PLACES, type Door, type DoorKey } from '../shell/rooms'
@@ -26,6 +28,7 @@ import { SPOTS, useRoomPicture } from './hub/room'
 import './HomePage.css'
 
 const ThemeGallery = lazyPage(() => import('../shell/ThemeGallery'))
+const LinkEditor = lazyPage(() => import('../links/LinkEditor'))
 const FIVE_MIN = 5 * 60_000
 /** Shown until the covers arrive, or when there are none to show. */
 const SPINES = Array.from({ length: 11 }, (_, i) => <i key={i} />)
@@ -140,10 +143,13 @@ export default function HomePage() {
   const navigate = useNavigate()
   const at = PLACES.findIndex(p => p.key === params.get('goc')), corner = PLACES[at]
   const room = useCloser(at)
+  const { data: links = [] } = useQuery(linksQuery)
+  const [changing, setChanging] = useState(false), [edit, setEdit] = useState<{ link?: LinkCard; wears: string } | null>(null)
+  const added = links.filter(l => l.place === corner?.key), plates = platesFor(corner?.doors.map(d => d.wears) ?? [], added.length + 1)
   const btn = useRef<HTMLButtonElement>(null)
   const h = new Date().getHours()
   const greeting = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
-  const leave = () => { if ((state as { here?: boolean } | null)?.here) navigate(-1); else setParams({}, { replace: true }) }
+  const leave = () => { setChanging(false); if ((state as { here?: boolean } | null)?.here) navigate(-1); else setParams({}, { replace: true }) }
 
   const door = (d: Door) => {
     const line = doors[d.key].line ?? (d.line && t(d.line))
@@ -195,8 +201,15 @@ export default function HomePage() {
         open={!!corner} onClose={leave} label={corner ? t(corner.label) : ''} side className="corner-sheet"
         header={corner && <><h2 className="place-name">{t(corner.label)}</h2><p className="place-hint">{t(corner.hint)}</p><IconButton icon="close" label={t('ui.close')} onClick={leave} /></>}
       >
-        {corner && <div className="hub"><section className={`place place-${corner.key}`}><div className="place-doors" data-n={corner.doors.length}>{corner.doors.map(door)}</div></section></div>}
+        {corner && <div className="hub"><section className={`place place-${corner.key}`}><div className="place-doors" data-n={corner.doors.length + added.length}>{corner.doors.map(door)}{added.map((l, i) => <LinkTile key={l.id} link={l} wears={plates[i]} onEdit={changing ? () => setEdit({ link: l, wears: plates[i] }) : undefined} />)}</div></section></div>}
+        {corner && (
+          <div className="place-more">
+            <Button icon="plus" onClick={() => setEdit({ wears: plates[added.length] })}>{t('links.new')}</Button>
+            {added.length > 0 && <Button icon={changing ? 'check' : 'edit'} aria-pressed={changing} onClick={() => setChanging(!changing)}>{t(changing ? 'links.done' : 'links.change')}</Button>}
+          </div>
+        )}
       </Sheet>
+      {edit && corner && <Suspense fallback={null}><LinkEditor place={corner.key} placeName={t(corner.label)} {...edit} onClose={() => setEdit(null)} /></Suspense>}
       <Sheet open={sheet === 'settings'} onClose={() => setSheet('')} label={t('shell.appearance')} cancelLabel={t('ui.close')} anchor={btn.current} className="home-sheet">
         <SettingRow icon="sun" title={t('settings.theme')}><ThemeSwitch onAll={() => setSheet('themes')} /></SettingRow>
         <SettingRow icon="language" title={t('settings.language')}><LanguageSwitch /></SettingRow>

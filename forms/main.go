@@ -22,6 +22,7 @@ type server struct {
 	owner                     *lock
 	print                     *printer
 	read, send, upload, paper *limiter
+	look                      *http.Client
 }
 
 func newServer(s *Store, password string, p *printer) *server {
@@ -31,6 +32,7 @@ func newServer(s *Store, password string, p *printer) *server {
 		send:   newLimiter(30, 1000, 10*time.Minute), // a family or an office can share one address
 		upload: newLimiter(40, 200, 10*time.Minute),
 		paper:  newLimiter(6, 30, time.Minute),
+		look:   newLooker(outside),
 	}
 }
 
@@ -256,6 +258,8 @@ func (s *server) routes() http.Handler {
 		}
 		w.WriteHeader(204)
 	})
+
+	s.linkRoutes(mine, visitor)
 
 	// taking finds an open form by its link, or answers for it.
 	taking := func(w http.ResponseWriter, r *http.Request) *Form {
