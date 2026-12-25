@@ -130,6 +130,7 @@ export const BOOK: Record<string, number[]> = {
   'microsoft': [590, 244],
   'minimalism': [592, 242],
   'modernism': [592, 242],
+  'navyline': [551, 266],
   'neobrutalism': [590, 244],
   'neomorphism': [590, 244],
   'noir': [551, 266],

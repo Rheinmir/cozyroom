@@ -391,7 +391,7 @@ const GALLERY = [...fs.readFileSync(path.join(HERE, '../src/gallery.gen.ts'), 'u
 const LOOKS = fs.readFileSync(path.join(HERE, '../src/theme.ts'), 'utf8').match(/THEMES: Theme\[\] = \[([^\]]+)\]/)[1].match(/[\w-]+/g)
 const DESKS = ['microsoft', 'macos', 'gnome', 'liquidglass', 'chill']   // three desktops, Liquid Glass and Chill: a background of their own and no carved frame
 const STYLES = ['skeuomorphism', 'glassmorphism', 'webbrutalism', 'neobrutalism', 'y2k', 'frutigeraero', 'flatdesign', 'modernism', 'claymorphism', 'vernacularweb', 'aqua', 'windowsaero', 'youtube', 'atlas']   // styles of screen design: known by what a door is made of
-const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', 'minimalism', 'zen', ...DESKS, ...STYLES].includes(t))   // the ones with a frame and a backdrop
+const PLACES = LOOKS.filter(t => !['neomorphism', 'noir', 'minimalism', 'navyline', 'zen', ...DESKS, ...STYLES].includes(t))   // the ones with a frame and a backdrop
 
 const CHECKS = {
   'FE-A07 a field draws one outline': {
@@ -1048,17 +1048,17 @@ const CHECKS = {
   },
   // 23/12/2026: the network was down for the one minute the server reads GitHub, so the day had no list, and "Làm mới" showed yesterday again
   // 23/12/2026: dark, light and warm were three paints of one look ("nhạt nhoà"); each theme is now a place of its own
-  'FE-A17 the themes that are a place (all but Neomorphism, Noir, Minimalism, Zen, Chill, Liquid Glass, the three desktops and the styles of movements.css) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
+  'FE-A17 the themes that are a place (all but Neomorphism, Noir, Minimalism, Navy Line, Zen, Chill, Liquid Glass, the three desktops and the styles of movements.css) differ in type, frame and backdrop, not only in colour; an old saved choice moves over': {
     bug: { css: ':root .home-tile::after{border-image:none!important}' },
     run: async bug => {
       const seen = {}, bad = [], desks = [], doors = {}
-      await Promise.all([...PLACES.map(t => [t]), ...[...DESKS, ...STYLES].map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['zen', 'zen'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/?goc=nook', { device: DESKTOP, theme: saved, bug, wait: '.room-spot' }, async p => {
+      await Promise.all([...PLACES.map(t => [t]), ...[...DESKS, ...STYLES].map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['navyline', 'navyline'], ['zen', 'zen'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/?goc=nook', { device: DESKTOP, theme: saved, bug, wait: '.room-spot' }, async p => {
         const got = await p.evaluate(async () => {
           await document.fonts.ready
           const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.(?:svg|webp)/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
           return { theme: document.documentElement.dataset.theme ?? 'tron', type: `${name} ${cs('.hub-music .hub-name').textTransform} ${cs('.hub-music .hub-name').fontVariantCaps}`, loaded: document.fonts.check(`700 20px ${name}`), soft: cs('.home-tile', 'x').boxShadow, plate: cs('.home-tile', 'x').backgroundColor, door: ['backgroundImage', 'backgroundColor', 'borderTopStyle', 'borderTopColor', 'borderRadius', 'boxShadow'].map(k => cs('.hub-music', 'x')[k]).join(' '), dot: cs('.home-top h1', '::after').backgroundColor, frame: url(cs('.home-tile', '::after').borderImageSource), backdrop: url(cs('.app-shell', '::before').backgroundImage), clicks: cs('.home-tile', '::after').pointerEvents }
         })
-        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (STYLES.includes(want)) { if (got.frame !== 'none') bad.push(`${want}: a carved frame of another theme shows`); doors[want] = got.door } else if (DESKS.includes(want)) { if (got.frame !== 'none' || got.backdrop === 'none') bad.push(`${want}: it has its own background and no carved frame`); else desks.push(got.backdrop) } else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'minimalism') { if (got.frame !== 'none' || got.backdrop !== 'none' || got.soft !== 'none' || got.plate !== 'rgba(0, 0, 0, 0)' || !/^rgb\(/.test(got.dot)) bad.push('Minimalism: a door has a box, a frame or a shadow, or the red dot is gone') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
+        if (want) { if (got.theme !== want) bad.push(`saved "${saved}" opens ${got.theme}, expected ${want}`); else if (STYLES.includes(want)) { if (got.frame !== 'none') bad.push(`${want}: a carved frame of another theme shows`); doors[want] = got.door } else if (DESKS.includes(want)) { if (got.frame !== 'none' || got.backdrop === 'none') bad.push(`${want}: it has its own background and no carved frame`); else desks.push(got.backdrop) } else if (want === 'neomorphism') { if (got.frame !== 'none' || !/rgb\(255, 255, 255\) -\d/.test(got.soft)) bad.push('Neomorphism: a door has a frame, or no light and dark side') } else if (want === 'navyline') { if (got.frame !== 'none' || got.backdrop !== 'none') bad.push('Navy Line: a door has a carved frame, or a picture lies behind the page') } else if (want === 'minimalism') { if (got.frame !== 'none' || got.backdrop !== 'none' || got.soft !== 'none' || got.plate !== 'rgba(0, 0, 0, 0)' || !/^rgb\(/.test(got.dot)) bad.push('Minimalism: a door has a box, a frame or a shadow, or the red dot is gone') } else if (want === 'noir' && (got.frame !== 'none' || got.backdrop !== 'none')) bad.push('Noir is the plain dark look, but it wears a carved frame or a backdrop'); return }
         seen[saved] = got
         if (got.frame === 'none' || got.backdrop === 'none') bad.push(`${saved}: no ${got.frame === 'none' ? 'frame' : 'backdrop'}`)
         if (!got.loaded) bad.push(`${saved}: ${got.type} did not load`)
@@ -1666,6 +1666,58 @@ const CHECKS = {
         await s.locator('.set-chips button').first().click(); await p.waitForTimeout(200); if (await p.locator('.moods').count()) bad.push('the sound is off, the view stays')
       })
       return bad
+    },
+  },
+  // Navy Line: thin letters, square corners, one line of teal that comes with the mouse. The look is only these few things, so each is held here.
+  'FE-A40 Navy Line: no letter heavier than 500, titles in thin capitals, square corners, no stripe on one edge, a navy bar; the mouse brings a teal frame up and to the right and the card stands still; every word readable, every button as large as a thumb': {
+    bug: { css: '.home-tile:hover{transform:translateY(-3px)!important}' },
+    run: async bug => {
+      const TEAL = 'rgb(95, 209, 193)', theme = 'navyline'
+      const pages = ['/', '/?goc=nook', '/?goc=window', '/?goc=desk', '/?goc=cabinet', '/music', '/music/tracks', '/music/albums', '/music/artists', '/music/search?q=bai', '/music/playlists', '/music/albums/al1', '/explore/news', '/explore/trending', '/explore/arxiv', '/video', '/read/books', '/read/comics', '/notes', '/notes/forms', '/f/navyline', '/ai', '/ai/stats', '/system/tools', '/system/debug']
+      const look = () => {   // the whole page as it stands
+        const out = new Set, name = e => `.${String(e.className?.baseVal ?? e.className).split(' ').filter(Boolean).slice(0, 2).join('.') || e.tagName.toLowerCase()}`
+        const rgb = v => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = v; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255] }
+        const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
+        // round because the thing itself is round: a record, the bubble with the house in it, the mark of "choose one", a status dot
+        const ROUND = '.room-bubble, .room-bubble *, .np-vinyl, .ui-cover-grooves, .e-mark:not(.sq), .f-opt i, .p-opt i:not(.sq), .p-grid i:not(.sq), [class*="dot"], .as-dots i'
+        for (const e of document.querySelectorAll('body *')) {
+          if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('svg')?.contains(e) && e.tagName !== 'text') continue
+          const s = getComputedStyle(e), q = e.getBoundingClientRect(); if (q.width < 2 || q.height < 2) continue
+          if (!e.matches(ROUND)) for (const [at, x] of [['', s], ['::before', getComputedStyle(e, '::before')], ['::after', getComputedStyle(e, '::after')]]) if ((!at || x.content !== 'none') && ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].some(k => parseFloat(x[`border${k}Radius`]) > 0)) out.add(`${name(e)}${at} has a round corner (${x.borderRadius})`)
+          const w = ['Left', 'Right', 'Top', 'Bottom'].map(k => s[`border${k}Style`] === 'none' ? 0 : parseFloat(s[`border${k}Width`]))
+          if (w[0] >= 2 && w[1] < 2 || /inset/.test(s.boxShadow) && s.boxShadow.split(/,(?![^(]*\))/).some(x => /inset/.test(x) && Math.abs(parseFloat(x.match(/-?[\d.]+px/)?.[0])) >= 2)) out.add(`${name(e)} has a stripe on one edge`)
+          const own = e.matches('input, textarea, select') || [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (!own) continue
+          if (+s.fontWeight > 500) out.add(`${name(e)} "${(e.value ?? e.textContent).trim().slice(0, 18)}" is ${s.fontWeight} heavy`)
+          if (parseFloat(s.fontSize) < 12) out.add(`${name(e)} is written at ${s.fontSize}`)
+          // on a plain ground only: words on a cover or a photo are read by FE-A01 and FE-A16
+          let ground = null; for (let a = e; a; a = a.parentElement) { const x = getComputedStyle(a), c = rgb(x.backgroundColor); if (x.backgroundImage !== 'none' || a.matches('.npo, .ui-cover--fb, .ui-tone')) break; if (c[3] > .99) { ground = c; break } if (c[3] > .02) break }
+          if (!ground || e.closest(':disabled, [aria-disabled="true"], .ui-cover')) continue
+          const f = rgb(e.tagName === 'text' ? s.fill : s.color), [x, y] = [lum(f.slice(0, 3).map((v, i) => v * f[3] + ground[i] * (1 - f[3]))), lum(ground.slice(0, 3))], k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05)
+          if (k < 4.5) out.add(`${name(e)} "${(e.value ?? e.textContent).trim().slice(0, 18)}" is ${k.toFixed(2)}:1`)
+        }
+        for (const e of document.querySelectorAll('.home-top h1, .ui-ph-title, .room-name, .place-name, .hub:not(.x) .home-tile:not(.hub-paper) .hub-name')) if (e.checkVisibility()) {
+          const s = getComputedStyle(e); if (s.fontWeight !== '400' || s.textTransform !== 'uppercase' || !/^"?Be Vietnam Pro/.test(s.fontFamily)) out.add(`the title ${name(e)} is ${s.fontFamily.split(',')[0]} ${s.fontWeight} ${s.textTransform}`)
+        }
+        for (const w of [400, 500]) if (!document.fonts.check(`${w} 16px "Be Vietnam Pro"`, 'Ệa') || ![...document.fonts].some(f => /Be Vietnam/.test(f.family) && f.status === 'loaded')) out.add(`its letters at ${w} did not load`)
+        if (innerWidth < 900) for (const e of document.querySelectorAll('.room-tab, .app-tab, .ui-chip, .ui-btn, .ui-icon-btn, .home-tile, .room-spot, .recent a, .mini-open, .ui-seg-btn, .home-top button')) { const q = e.getBoundingClientRect(); if (e.checkVisibility() && q.width && (q.height < 43.5 || q.width < 43.5)) out.add(`${name(e)} is ${Math.round(q.width)}x${Math.round(q.height)} for a thumb`) }
+        const bar = document.querySelector('.room-bar'); if (bar?.checkVisibility() && getComputedStyle(bar).backgroundColor !== 'rgb(8, 35, 82)') out.add(`the bar on top is ${getComputedStyle(bar).backgroundColor}`)
+        return [...out]
+      }
+      const still = pages.flatMap(route => [PHONE, DESKTOP].map(device => [route, device])).map(([route, device]) => withPage(route, { theme, device, bug, player: true, wait: 'h1, h2, .room-spot, .v-page .f-list' }, async p => (await p.evaluate(async f => { await document.fonts.ready; return (0, eval)(`(${f})`)() }, look.toString())).map(x => `${route} ${devName(device)}: ${x}`)))
+      const playing = [PHONE, DESKTOP].map(device => withPage('/music/tracks', { theme, device, bug: STILL(bug), player: true, wait: OPENER[devName(device)] }, async p => { await openNpo(p, device); return (await p.evaluate(`(${look})()`)).map(x => `playing, ${devName(device)}: ${x}`) }))
+      // the mouse: the same box before and after, and a line of teal that goes right and up
+      const over = async (p, what, box, mark = box) => {
+        const see = () => p.evaluate(([a, b]) => { const q = document.querySelector(a).getBoundingClientRect(); return { at: [q.x, q.y, q.width, q.height].map(v => Math.round(v * 10) / 10).join(' '), line: getComputedStyle(document.querySelector(b)).boxShadow } }, [box, mark])
+        const was = await see(); await p.locator(box).first().hover(); await p.waitForTimeout(500); const now = await see()
+        const teal = l => l.split(/,(?![^(]*\))/).some(x => { const v = (x.replace(/\w+\([^)]*\)/, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat); return x.includes(TEAL) && !/inset/.test(x) && v[0] > 0 && v[1] < 0 && !v[2] })
+        return [...was.at !== now.at ? [`${what} moves under the mouse: ${was.at} became ${now.at}`] : [], ...teal(was.line) ? [`${what} has its teal frame before the mouse comes`] : [], ...teal(now.line) ? [] : [`${what}: no teal frame up and to the right under the mouse (${now.line})`]]
+      }
+      const mouse = [
+        withPage('/?goc=nook', { theme, device: DESKTOP, bug, wait: '.corner-sheet .home-tile' }, async p => { await p.waitForTimeout(400); return over(p, 'a card', '.corner-sheet .home-tile') }),
+        withPage('/music/albums', { theme, device: DESKTOP, bug, wait: '.mu-alb' }, p => over(p, 'an album', '.mu-alb .ui-cover')),
+        withPage('/', { theme, device: DESKTOP, bug, wait: '.room-spot' }, async p => { await p.locator('[data-place="nook"]').hover({ position: { x: 20, y: 20 } }); await p.locator('.petal').first().waitFor(); await p.waitForTimeout(900); return over(p, 'a card around the mouse', '.petal .home-tile') }),
+      ]
+      return (await Promise.all([...still, ...playing, ...mouse])).flat()
     },
   },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {

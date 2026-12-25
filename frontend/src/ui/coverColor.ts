@@ -10,7 +10,7 @@
 
 import { GALLERY, type GalleryKey } from '../gallery.gen.ts'
 
-export type ThemeName = GalleryKey | 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'baroque' | 'indochine' | 'gouache' | 'microsoft' | 'macos' | 'gnome' | 'liquidglass' | 'goldengate' | 'miami' | 'retro' | 'chill' | 'minimalism' | 'zen' | 'skeuomorphism' | 'glassmorphism' | 'webbrutalism' | 'neobrutalism' | 'y2k' | 'frutigeraero' | 'flatdesign' | 'modernism' | 'claymorphism' | 'vernacularweb' | 'aqua' | 'windowsaero' | 'youtube' | 'atlas' | 'noir'
+export type ThemeName = GalleryKey | 'tron' | 'gothic' | 'victoria' | 'cyberpunk' | 'dune' | 'neomorphism' | 'wuxia' | 'gta5' | 'mediterranean' | 'european' | 'asian' | 'american' | 'african' | 'baroque' | 'indochine' | 'gouache' | 'microsoft' | 'macos' | 'gnome' | 'liquidglass' | 'goldengate' | 'miami' | 'retro' | 'chill' | 'minimalism' | 'navyline' | 'zen' | 'skeuomorphism' | 'glassmorphism' | 'webbrutalism' | 'neobrutalism' | 'y2k' | 'frutigeraero' | 'flatdesign' | 'modernism' | 'claymorphism' | 'vernacularweb' | 'aqua' | 'windowsaero' | 'youtube' | 'atlas' | 'noir'
 export type Hex = string
 
 export type CoverTone = {
@@ -53,6 +53,7 @@ export const THEMES: Record<ThemeName, {
   chill: { mode: 'dark', bg: '#262b41', surface2: '#414866', ink: '#fbf2e6', ink2: '#d8d2dc', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   minimalism: { mode: 'light', bg: '#ffffff', surface2: '#f0f0ee', ink: '#111111', ink2: '#474747', toneInk: '#111111', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
   zen: { mode: 'light', bg: '#e4e2d8', surface2: '#dcd9cc', ink: '#26241f', ink2: '#474338', toneInk: '#17191d', toward: '#f1efe6', accentToward: '#26241f', limits: { page: 0.57, npo: 0.5 } },
+  navyline: { mode: 'light', bg: '#f8f9fa', surface2: '#f4f5f8', ink: '#16315e', ink2: '#434447', toneInk: '#0f2346', toward: '#ffffff', accentToward: '#082352', limits: { page: 0.76, npo: 0.74 } },
   modernism: { mode: 'light', bg: '#f4f4f1', surface2: '#e4e4df', ink: '#111111', ink2: '#434343', toneInk: '#111111', toward: '#ffffff', accentToward: '#000000', limits: { page: 0.6, npo: 0.5 } },
   skeuomorphism: { mode: 'dark', bg: '#2d2b29', surface2: '#484440', ink: '#fbf4e8', ink2: '#dfd5c4', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },
   glassmorphism: { mode: 'dark', bg: '#1b1238', surface2: '#3b2d6c', ink: '#ffffff', ink2: '#ddd6f3', toneInk: '#ffffff', toward: '#000000', accentToward: '#ffffff', limits: { page: 0.05, npo: 0.064 } },

@@ -2044,6 +2044,14 @@
 - Nền: `scripts/gallery/styles-art.py` rồi `styles-shot.mjs`. Thẻ: 17 kiểu trong `doors.mjs`. Phòng: 12 mẫu tường và 2 mẫu sàn mới ở cuối danh sách trong `room-art/look.h`; phòng cũ không đổi.
 - FE-A36: sách không bay ra nữa mà một quyển có thật trên tủ nghiêng 30 độ rồi giữ nguyên; quyển đỏ trên ghế đôn mở ra tại chỗ. Mỗi phòng xếp sách một kiểu nên máy vẽ chỉ chỗ (`room-art/books.sh` → `hub/shelf.gen.ts`).
 - Tên trên thẻ ở điện thoại dính sát ảnh (hở 0 đến 2 px) ở mọi giao diện kiểu trưng bày: `HomePage.css` thêm 4 px. Thẻ không có dòng phụ trên máy tính thì bỏ khoảng trống của dòng đó.
+## 2026-12-26 — feat — Giao diện Navy Line 
+
+- Chủ nhà chọn một giao diện thanh lịch: nền trắng, thanh navy, chữ mảnh, góc vuông, khung teal mảnh hiện lệch lên phải khi rê chuột. Là giao diện viết tay thứ 41, cộng 98 bộ của phòng trưng bày là 139.
+- `src/styles/navy-line.css`, màu ở `tokens.css`; phông Be Vietnam Pro 400 và 500 (SIL OFL 1.1, giấy phép ở `src/fonts/BeVietnamPro-OFL.txt`). Phòng vẽ bằng `scripts/room-art` (mục `navyline`).
+- Màu bìa đĩa chỉ ở trên bìa: "Nghe tiếp" và đầu trang album là giấy trắng như trình phát.
+- Canh: FE-A40 (mới), trượt 2.540 chỗ khi chưa có CSS.
+- Còn lại: AGs giữ danh sách giao diện riêng, phải thêm `navyline` thì mới mặc chung được.
+
 
 ## 2026-12-26 — fix — Ảnh xem trước của giao diện mới bị gán nhầm tên
 

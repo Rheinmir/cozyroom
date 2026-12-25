@@ -322,7 +322,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Baseline:** 0 lỗi. Đạt.
 
 ### FE-A17 — Mỗi giao diện là một thế giới riêng, không chỉ đổi màu
-- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Mỗi giao diện (trừ Neomorphism, Noir, Minimalism, Chill, Liquid Glass, ba màn hình máy tính và nhóm phong cách trong `movements.css`) phải nhận ra ngay từ một ảnh chụp.
+- **Vì sao:** Ba giao diện cũ (Tối, Sáng, Ấm) chỉ khác màu nên chủ nhà thấy nhạt nhòa. Mỗi giao diện (trừ Neomorphism, Noir, Minimalism, Navy Line, Chill, Liquid Glass, ba màn hình máy tính và nhóm phong cách trong `movements.css`) phải nhận ra ngay từ một ảnh chụp.
 - **Đo / ngưỡng:** Kiểu chữ tên phòng, hình khung và cảnh nền khác nhau từng đôi một; lựa chọn đã lưu từ trước tự chuyển (dark thành Noir, light và warm thành Victoria) (fail). Hoa văn tự vẽ bằng `scripts/worlds-art.py`, riêng Gouache vẽ cọ bằng `scripts/room-art`; kiểu chữ nằm trong `src/fonts`, không gọi ra ngoài. Microsoft, macOS, GNOME là ba màn hình máy tính: hình nền riêng, không khung chạm, không dùng logo hay hình nền của hãng. Liquid Glass cũng có hình nền riêng và không khung chạm: tấm kính trong có viền sáng; chỉ Trang chủ làm mờ thật, vì nền ở đó đứng yên; các mặt khác đủ đặc để đọc. Nhóm phong cách (Skeuomorphism, Glassmorphism, Web Brutalism, Neobrutalism, Y2K, Frutiger Aero, Flat Design, Claymorphism, Vernacular Web, Aqua, Windows Aero, YouTube, Atlas) không khung chạm: nhận ra nhau bằng chất liệu của cánh cửa, không hai giao diện nào chung một chất liệu; không dùng logo hay hình của hãng. Chill có cảnh nền riêng, không khung chạm. Minimalism không khung, không thẻ, không bóng, không cảnh nền: ảnh, tên, khoảng trống và một chấm đỏ. Neomorphism không khung, không cảnh nền: cửa nổi bằng một bóng sáng và một bóng tối, thứ đang chọn thì lún xuống và mang màu nhấn (không bao giờ chỉ dựa vào bóng). Bộ sưu tập (tên bắt đầu bằng `g-`) không khung chạm: mỗi cái có một cảnh nền riêng và một kiểu cửa hợp với cảnh, xem FE-A24, FE-A25. Noir là bản Tối ban đầu, chủ nhà muốn giữ: không khung chạm, không cảnh nền, màu nhấn theo bìa đang phát.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
@@ -459,6 +459,12 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Đo / ngưỡng:** Âm thanh nào đang nghe thì cảnh của nó hiện, tắt thì mất ngay (fail). Đêm, biển, mưa, suối nằm sau khung kính, không đè rèm hay kính thiên văn; lửa và ba loại rì rào nằm trên màn chiếu; tám cảnh khác nhau (fail). Hạt nhiễu trông như tiếng của nó: đều là hạt vừa trắng đen, thanh là hạt mịn, sáng, nhanh, trầm là mảng lớn, tối, chậm. Mọi chuyển động theo nấc `steps()` như FE-P10 (fail). Khung chọn âm thanh trên máy tính nằm cạnh nút của nó, không che cửa sổ hay màn chiếu, không làm tối phòng (fail).
 - **Thêm một âm thanh:** thêm một mục vào `OUTSIDE` hoặc `SCREEN` (`src/pages/hub/Moods.tsx`); chưa có thì phòng đứng yên như cũ. Viền kính và viền màn lấy từ `room.cpp` qua `things.sh`.
 - **Kiểm:** [máy] FE-A39.
+### FE-A40 — Navy Line: chữ mảnh, góc vuông, một nét teal theo chuột
+- **Vì sao:** Chủ nhà, 26/12/2026, chọn một giao diện thanh lịch, nét mảnh, khác hẳn kiểu chữ đậm. Nó chỉ có vài thứ làm nên dáng, thêm một nét đậm hay một góc tròn là hết còn là nó.
+- **Đo / ngưỡng:** Chữ không nặng quá 500; tên trang và tên góc in hoa nét 400 bằng Be Vietnam Pro; mọi góc vuông (trừ thứ vốn tròn: đĩa nhạc, bong bóng, ô "chọn một", chấm trạng thái); không vạch đậm ở một cạnh; thanh trên `#082352`; chữ ≥ 12 px, tương phản ≥ 4,5 trên nền trơn; nút trên điện thoại ≥ 44 px (fail). Rê chuột: khung teal 1 px lệch lên trên và sang phải, thẻ không nhúc nhích (fail). Teal không dùng cho chữ trên nền sáng: chỉ 1,85:1.
+- **Sửa ở đâu:** `src/styles/navy-line.css`, màu ở `tokens.css`. Phông ở `src/fonts/BeVietnamPro-*`, giấy phép SIL OFL 1.1 nằm cạnh.
+- **Kiểm:** [máy] FE-A40, 25 trang trên điện thoại và máy tính.
+- **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)
 
@@ -691,6 +697,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A37 | bong bóng đi nhanh | máy (ui-check) | đạt |
 | FE-A38 | thẻ trình duyệt nói tên bài | máy (ui-check) | đạt |
 | FE-A39 | âm thanh nền nhìn thấy trong phòng | máy (ui-check) | đạt |
+| FE-A40 | Navy Line: chữ mảnh, góc vuông, khung teal theo chuột | máy (ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

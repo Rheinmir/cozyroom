@@ -18,6 +18,7 @@ import './styles/glass-gate.css'
 import './styles/miami-retro.css'
 import './styles/chill-minimal.css'
 import './styles/movements.css'
+import './styles/navy-line.css'
 import './i18n/i18n'
 
 const queryClient = new QueryClient()

@@ -1,6 +1,6 @@
 /* ==================================================================
    Design tokens. Structure A1 "Bìa" (prototypes/redesign-2212), looks: prototypes/theme-worlds-2312/1-khung-cham.html.
-   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Mediterranean · European · Asian · American · African · Liquid Glass · Golden Gate · Miami · Retro · Chill · Minimalism · Skeuomorphism · Glassmorphism · Web Brutalism · Neobrutalism · Y2K · Frutiger Aero · Flat Design · Claymorphism · Vernacular Web · Aqua · Windows Aero · YouTube · Atlas · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|gta5|mediterranean|european|asian|american|african|liquidglass|goldengate|miami|retro|chill|minimalism|skeuomorphism|glassmorphism|webbrutalism|neobrutalism|y2k|frutigeraero|flatdesign|claymorphism|vernacularweb|aqua|windowsaero|youtube|atlas|noir"]). Frames, backdrops and
+   Themes: Tron (default, :root) · Gothic · Victoria · Cyberpunk · Dune · Neomorphism · Wuxia · GTA 5 · Mediterranean · European · Asian · American · African · Liquid Glass · Golden Gate · Miami · Retro · Chill · Minimalism · Navy Line · Skeuomorphism · Glassmorphism · Web Brutalism · Neobrutalism · Y2K · Frutiger Aero · Flat Design · Claymorphism · Vernacular Web · Aqua · Windows Aero · YouTube · Atlas · Noir (:root[data-theme="gothic|victoria|cyberpunk|dune|neomorphism|wuxia|gta5|mediterranean|european|asian|american|african|liquidglass|goldengate|miami|retro|chill|minimalism|skeuomorphism|glassmorphism|webbrutalism|neobrutalism|y2k|frutigeraero|flatdesign|claymorphism|vernacularweb|aqua|windowsaero|youtube|atlas|noir"]). Frames, backdrops and
    moving parts: worlds.css. theme.ts and the inline script in index.html set data-theme; keep the names in sync.
 
    Naming (every new component uses ONLY these; never a literal colour):
@@ -873,6 +873,40 @@
   --amb-wash: linear-gradient(rgba(228, 226, 216, .2), rgba(228, 226, 216, .4));
   --cc-sh: rgba(74, 68, 50, .32);
   --hub-screen: #8fa083; --hub-screen-2: #c9d6d2; --hub-shelf: #5d4b39;
+  color-scheme: light;
+}
+
+/* Navy Line: white paper, navy ink, lines one pixel thin, square corners. Teal is a line the mouse brings, never a word. */
+:root[data-theme="navyline"] {
+  --font-sans: "Be Vietnam Pro", var(--font-system); --font-title: var(--font-sans); --title-scale: 1; --title-track: -.01em;
+  --fw-semibold: 500; --fw-bold: 500; --fw-heavy: 500;
+  --dur-base: 200ms; --dur-slow: 200ms; --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --r-xs: 0px; --r-s: 0px; --r-m: 0px; --r-l: 0px; --r-xl: 0px; --r-pill: 0px;
+  --c-bg: #f8f9fa;
+  --c-surface-1: #ffffff;
+  --c-surface-2: #f4f5f8;
+  --c-surface-3: #e2e4ea;
+  --c-ink: #16315e;
+  --c-ink-2: #434447;
+  --c-ink-3: #5c5d61;
+  --c-line: #e6e9ee;
+  --c-line-2: #c4cad6;
+  --c-line-3: #8a94a8;
+  --c-accent: #16315e;
+  --c-on-accent: #ffffff;
+  --c-danger: #8c5356;
+  --c-on-danger: #ffffff;
+  --c-scrim: rgba(8, 35, 82, .5);
+  --c-glass: rgba(255, 255, 255, .97);
+  --c-tile-ring: rgba(22, 49, 94, .16);
+  --c-gloss: rgba(255, 255, 255, 0);
+  --c-skel: #e9ebf0;
+  --c-skel-2: #f4f5f8;
+  --sh-1: 0 0 0 1px #c4cad6;
+  --sh-2: 0 24px 80px -20px rgba(8, 35, 82, .38);
+  --amb-wash: linear-gradient(rgba(248, 249, 250, .3), rgba(248, 249, 250, .5));
+  --cc-sh: rgba(8, 35, 82, .2);
+  --hub-screen: #dfe5ee; --hub-screen-2: #c4cad6; --hub-shelf: #16315e;
   color-scheme: light;
 }
 :root[data-theme="skeuomorphism"] {
