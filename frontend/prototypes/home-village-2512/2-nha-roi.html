@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>2. Bốn nhà rời</title><link rel="stylesheet" href="kit.css">
+<style>
+/* four buildings side by side; the pressed one unfolds its cards in the row under it */
+.row { flex: 1; display: grid; align-content: center; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lot { display: grid; justify-items: center; align-content: start; min-height: 44px; border-radius: 22px; padding: 6px 6px 12px; -webkit-tap-highlight-color: transparent; } .lot .crop { width: 100%; margin-bottom: -14px; } .lot .plate { position: relative; }
+.lot[aria-expanded="true"] { background: color-mix(in srgb, var(--c-surface-1) 78%, transparent); }
+.fold { grid-column: 1 / -1; padding: 12px; border-radius: 20px; background: var(--c-surface-1); } .fold[hidden] { display: none; }
+.lot:nth-of-type(-n + 2) { order: 1; } .fold.up { order: 2; } .lot:nth-of-type(n + 3) { order: 3; } .fold:not(.up) { order: 4; }
+@media (max-width: 899px) { .plate { padding: 5px 9px 6px; } .plate small { font-size: 11.5px; letter-spacing: -.01em; } }
+@media (min-width: 900px) { .row { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1500px; width: 100%; margin: 0 auto; } .lot { max-width: 420px; } .row > .lot { order: 1; } .row > .fold { order: 2; } .fold .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cards[data-n="3"] .home-tile:first-child { grid-column: auto; } .cards[data-n="1"] .home-tile { max-width: 340px; } }
+</style></head><body><script src="kit.js"></script><script>
+start(`<main>${top_()}<div class="row">${PLACES.map(p => `<button type="button" class="lot" data-claim="${p.key}" aria-expanded="false">${crop(p, 1.2)}${plate(p)}</button>`).join('')}${PLACES.map((p, i) => `<section class="fold ${i < 2 ? 'up' : ''}" aria-label="${p.name}" hidden>${cards(p)}</section>`).join('')}</div></main>`)
+const lots = [...document.querySelectorAll('.lot')], folds = [...document.querySelectorAll('.fold')]
+const open = i => lots.forEach((b, k) => { const on = k === i && b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); folds[k].hidden = !on })
+lots.forEach((b, i) => { b.onclick = () => open(i) }); addEventListener('keydown', e => { if (e.key === 'Escape') open(-1) })
+</script></body></html>

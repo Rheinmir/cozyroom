@@ -203,7 +203,8 @@
   "hub": {
     "greeting_morning": "Good morning",
     "greeting_afternoon": "Good afternoon",
-    "greeting_evening": "Good evening"
+    "greeting_evening": "Good evening",
+    "recent": "Just opened"
   },
   "player": {
     "hint": "Select a track to start playing",
@@ -337,7 +338,6 @@
     "route_loading": "Opening the page…"
   },
   "places": {
-    "more": "See all",
     "nook": "Nook",
     "nook_hint": "Listen, watch, read",
     "window": "Window",

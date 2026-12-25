@@ -1,13 +1,14 @@
-import { Suspense, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LIBRARY_STALE_TIME, fetchEbooks, fetchPlayStats, fetchStats, fetchVideos } from '../api'
 import { MEDIA } from '../endpoints'
-import { Cover, Icon, Sheet, SkeletonRows, type IconName } from '../ui'
+import { Cover, Icon, IconButton, Sheet, SkeletonRows, type IconName } from '../ui'
 import { LivePhoto } from '../paper/LivePhoto'
 import { dayOf, issuesQuery } from '../paper/paper'
-import { PLACES, inFrame, type Door, type DoorKey, type Place } from '../shell/rooms'
+import { PLACES, type Door, type DoorKey } from '../shell/rooms'
+import { recentDoors } from '../shell/recent'
 import { lazyPage } from '../staleChunk'
 import { ThemeSwitch, LanguageSwitch, LastfmSettings, BgSoundsList, InstallHint } from '../shell/Settings'
 import { useInstallState } from '../shell/installPrompt'
@@ -20,6 +21,7 @@ import paperPic from './hub/paper.svg'
 import githubPic from './hub/github.svg'
 import arxivPic from './hub/arxiv.svg'
 import topPic from './hub/top.svg'
+import { SPOTS, useRoomPicture } from './hub/room'
 import './HomePage.css'
 
 const ThemeGallery = lazyPage(() => import('../shell/ThemeGallery'))
@@ -96,20 +98,50 @@ function SettingRow({ icon, title, hint, children }: { icon: IconName; title: st
   )
 }
 
+/** Brings corner `at` to the middle of what its sheet leaves free: beside it on a wide screen, above it elsewhere. */
+function useCloser(at: number) {
+  const pic = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = pic.current
+    if (!el) return
+    const move = () => {
+      const sheet = document.querySelector<HTMLElement>('.corner-sheet')
+      if (at < 0 || !sheet) { el.style.transform = ''; return }
+      const [x, y, w, h] = SPOTS[PLACES[at].key].box, size = el.offsetWidth, home = el.offsetParent!.getBoundingClientRect()
+      const beside = innerWidth >= 900 && innerWidth > innerHeight
+      const wide = beside ? innerWidth - sheet.offsetWidth - 56 : innerWidth, high = beside ? innerHeight : innerHeight - sheet.offsetHeight
+      const s = Math.min(wide * .9 / (w * size), high * .86 / (h * size), 2.2)
+      el.style.transform = `translate(${wide / 2 - home.left - el.offsetLeft - (x + w / 2) * size * s}px, ${high / 2 - home.top - el.offsetTop - (y + h / 2) * size * s}px) scale(${s})`
+    }
+    move()
+    addEventListener('resize', move)
+    return () => removeEventListener('resize', move)
+  }, [at])
+  return pic
+}
+
 /**
- * "/" Trang chủ (PWA start page): where a room is chosen. The doors stand still and open right away; their
- * numbers and pictures arrive after, and a request that fails only leaves the plain line of text.
+ * "/" Trang chủ (PWA start page): a picture of the room, where a corner is chosen, then one of its cards. The signs work right away;
+ * numbers and covers arrive after, and a request that fails only leaves the plain line of text.
+ * The open corner is in the URL (?goc=nook): Back closes it, and coming back from a room finds it open.
  * What is playing is in the player bar / mini player below, so it is not repeated here.
  */
 export default function HomePage() {
   const { t } = useTranslation()
   const doors = useDoors()
   const install = useInstallState()
+  const picture = useRoomPicture()
   const [sheet, setSheet] = useState<'' | 'settings' | 'themes'>('')
-  const [corner, setCorner] = useState<Place>()
+  const [recent] = useState(recentDoors)
+  const [params, setParams] = useSearchParams()
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const at = PLACES.findIndex(p => p.key === params.get('goc')), corner = PLACES[at]
+  const room = useCloser(at)
   const btn = useRef<HTMLButtonElement>(null)
   const h = new Date().getHours()
   const greeting = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
+  const leave = () => { if ((state as { here?: boolean } | null)?.here) navigate(-1); else setParams({}, { replace: true }) }
 
   const door = (d: Door) => {
     const line = doors[d.key].line ?? (d.line && t(d.line))
@@ -124,35 +156,43 @@ export default function HomePage() {
   }
 
   return (
-    <div className="home">
+    <div className="home" data-corner={corner?.key}>
       <header className="home-top">
         <h1>{t(`hub.greeting_${greeting}`)}</h1>
         <button type="button" ref={btn} className="home-custom" aria-label={t('shell.appearance')} aria-haspopup="dialog" aria-expanded={sheet !== ''} onClick={() => setSheet('settings')}>
           <Icon name="settings" /><span>{t('shell.appearance')}</span>
         </button>
       </header>
-      <nav className="hub" aria-label={t('rooms.choose')}>
-        {PLACES.map(p => {
-          const { shown, more } = inFrame(p.doors, p.holds)
-          return (
-          <section key={p.key} className={`place place-${p.key}`} aria-labelledby={`place-${p.key}`}>
-            <header className="place-label">
-              <h2 className="place-name" id={`place-${p.key}`}>{t(p.label)}</h2>
-              <p className="place-hint">{t(p.hint)}</p>
-            </header>
-            <div className="place-doors" data-n={shown.length + (more ? 1 : 0)}>
-              {shown.map(door)}
-              {more > 0 && (
-                <button type="button" className="home-tile door-more" onClick={() => setCorner(p)}>
-                  <span className="hub-art" aria-hidden="true">+{more}</span>
-                  <span className="hub-name">{t('places.more')}</span>
-                </button>
-              )}
-            </div>
-          </section>
-          )
-        })}
+      <nav className="room" aria-label={t('rooms.choose')}>
+        <div className="room-pic" ref={room}>
+          <img src={picture} alt="" width={1600} height={1600} decoding="async" fetchPriority="high" />
+          {PLACES.map(p => {
+            const { box: [x, y, w, h], sign } = SPOTS[p.key], names = p.doors.map(d => t(d.label))
+            return (
+              <button
+                key={p.key} type="button" className="room-spot" data-place={p.key} aria-haspopup="dialog" aria-expanded={p === corner}
+                style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
+                onClick={() => setParams({ goc: p.key }, { state: { here: true } })}
+              >
+                <span className="room-sign" style={{ left: `${(sign[0] - x) / w * 100}%`, top: `${(sign[1] - y) / h * 100}%` }}>
+                  <b className="place-name">{t(p.label)}</b>
+                  <small className="place-has">{names.length > 4 ? `${names.slice(0, 4).join(', ')}…` : names.join(', ')}</small>
+                </span>
+              </button>
+            )
+          })}
+        </div>
       </nav>
+      <nav className="recent" aria-labelledby="recent">
+        <h2 id="recent">{t('hub.recent')}</h2>
+        {recent.map(d => <Link key={d.key} to={d.to} data-recent={d.key}><span className={`recent-art door-${d.key}`} aria-hidden="true">{d.key === 'news' ? <Pic src={paperPic} /> : doors[d.key].art}</span>{t(d.label)}</Link>)}
+      </nav>
+      <Sheet
+        open={!!corner} onClose={leave} label={corner ? t(corner.label) : ''} side className="corner-sheet"
+        header={corner && <><h2 className="place-name">{t(corner.label)}</h2><p className="place-hint">{t(corner.hint)}</p><IconButton icon="close" label={t('ui.close')} onClick={leave} /></>}
+      >
+        {corner && <div className="hub"><section className={`place place-${corner.key}`}><div className="place-doors" data-n={corner.doors.length}>{corner.doors.map(door)}</div></section></div>}
+      </Sheet>
       <Sheet open={sheet === 'settings'} onClose={() => setSheet('')} label={t('shell.appearance')} cancelLabel={t('ui.close')} anchor={btn.current} className="home-sheet">
         <SettingRow icon="sun" title={t('settings.theme')}><ThemeSwitch onAll={() => setSheet('themes')} /></SettingRow>
         <SettingRow icon="language" title={t('settings.language')}><LanguageSwitch /></SettingRow>
@@ -160,7 +200,6 @@ export default function HomePage() {
         <SettingRow icon="sound" title={t('settings.bg')} hint={t('settings.bg_hint')}><BgSoundsList /></SettingRow>
         {install !== 'none' && <SettingRow icon="install" title={t('settings.install')}><InstallHint /></SettingRow>}
       </Sheet>
-      <Sheet open={!!corner} onClose={() => setCorner(undefined)} label={corner ? t(corner.label) : ''} header={<h2>{corner && t(corner.label)}</h2>} cancelLabel={t('ui.close')}><div className="corner-all">{corner?.doors.map(door)}</div></Sheet>
       <Sheet open={sheet === 'themes'} onClose={() => setSheet('')} label={t('settings.theme')} header={<h2>{t('settings.theme')}</h2>} cancelLabel={t('ui.close')} className="theme-sheet"><Suspense fallback={<SkeletonRows count={6} />}><ThemeGallery /></Suspense></Sheet>
     </div>
   )

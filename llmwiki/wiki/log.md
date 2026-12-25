@@ -1932,3 +1932,10 @@
 - Giờ khung bao (Nook, Window, Desk, Cabinet) chỉ là lớp mỏng có tên; mỗi mục là một thẻ mang viền của giao diện, ở cả 119 giao diện. Cabinet xếp thẻ chồng lên nhau khi có thêm chức năng.
 - Canh: bài đo trang chủ, FE-A15, FE-A21, FE-A25, FE-A26 viết lại theo thẻ. Chụp lại 119 ảnh trong phòng trưng bày.
 - Ghi chú: [[241226-home-corners-fe]].
+
+## 2026-12-25 — implement + deploy — Trang chủ là một căn phòng
+- Chủ nhà: "biến nook thành từng công trình thật, ấn vào mới show bộ thẻ để xem nội dung có gì", rồi chốt "dựng góc phòng".
+- Trang chủ là bức tranh một căn phòng cắt mở, bốn góc Nook, Window, Desk, Cabinet có bảng tên. Bấm một góc: tranh phóng lại gần, thẻ của góc đó hiện bên phải (điện thoại và màn dựng dọc: phía dưới). Hàng "Vừa mở" giữ ba chỗ hay vào.
+- Tranh vẽ bằng chương trình của nhà (`frontend/scripts/room-art/make.sh`), ba bản cùng một bố cục: ban ngày cho giao diện sáng, ban đêm có đèn cho giao diện tối, bản sa mạc cho Dune. Công cụ vẽ ngoài hết lượt nhiều ngày nên bỏ.
+- Canh: bài đo trang chủ, FE-A15, FE-A21, FE-A25, FE-A26 viết lại theo căn phòng; các bài mở nhiều trang chạy tám trang một lượt (FE-A21 từ 82 giây còn 12). Trình duyệt của bài đo giữ bộ nhớ hình trong /dev/shm thay vì ghi ra đĩa: cả bộ từ 13 phút còn 8. Ảnh phòng trưng bày chụp nền và thẻ, không chụp căn phòng vì giao diện nào cũng giống nhau.
+- Ghi chú: [[241226-home-corners-fe]].

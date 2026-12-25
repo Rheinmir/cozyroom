@@ -32,11 +32,6 @@
 :root[data-theme="g-vinyl"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(255,241,233,0.08) 46%, rgba(255,241,233,0)), url(/looks/echo-hero.webp) 95% 0 / cover no-repeat, #ff603a; }
 @media (min-width: 900px) { :root[data-theme="g-vinyl"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(255,241,233,0.08) 46%, rgba(255,241,233,0)), linear-gradient(rgba(255,96,58,0), #ff603a) 0 calc(26.50vw + 1px) / 100% 14vw no-repeat, url(/looks/echo-hero.webp) 50% -15.75vw / 100% auto no-repeat, #ff603a; } }
 :root[data-theme="g-vinyl"][data-theme] .home-custom { background: #eee1d9; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-vinyl"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-vinyl"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-vinyl"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-vinyl"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: slab */
 :root[data-theme="g-vinyl"][data-theme] { --fine: inset 0 0 0 2px var(--c-ink); --frame-in: 0px; --paper-top: 12px; }
 :root[data-theme="g-vinyl"][data-theme] .home-tile { padding: 0 12px 10px; border: 3px solid var(--c-ink); box-shadow: 6px 6px 0 #161616; }

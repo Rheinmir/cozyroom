@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>3. Ghé từng nhà</title><link rel="stylesheet" href="kit.css">
+<style>
+/* one building at a time, its cards always out; the street below leads to the others */
+.visit { flex: 1; display: none; gap: 10px; align-content: center; } .visit.on { display: grid; }
+.visit > .crop { width: min(78vw, 38dvh); justify-self: center; } .visit > .plate { position: relative; justify-self: center; margin-top: -26px; }
+.street { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.street button { display: grid; justify-items: center; min-height: 84px; padding: 4px 2px 7px; border-radius: 14px; background: var(--c-surface-1); font: 600 13px/1.2 var(--font-title); color: var(--c-ink); } .street .crop { width: 56px; } .street [aria-current="true"] { background: var(--c-accent); color: var(--c-on-accent); }
+@media (min-width: 900px) { .visit { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); align-items: center; column-gap: 48px; max-width: 1260px; width: 100%; margin: 0 auto; } .visit > .crop { width: min(100%, 62dvh, 600px); grid-row: 1 / span 2; } .visit > .plate { justify-self: start; align-self: end; margin: 0; } .visit > .cards { align-self: start; } .street { width: min(620px, 100%); margin: 14px auto 0; } }
+</style></head><body><script src="kit.js"></script><script>
+start(`<main>${top_()}${PLACES.map((p, i) => `<section class="visit ${i ? '' : 'on'}" data-claim="${p.key}">${crop(p, 1.16)}<h2 class="plate"><b>${p.name}</b><small>${p.has}</small></h2>${cards(p)}</section>`).join('')}<nav class="street" aria-label="Các nhà">${PLACES.map((p, i) => `<button type="button" aria-current="${!i}">${crop(p, 1.1)}${p.name}</button>`).join('')}</nav></main>`)
+const go = i => { document.querySelectorAll('.visit').forEach((s, k) => s.classList.toggle('on', k === i)); document.querySelectorAll('.street button').forEach((b, k) => b.setAttribute('aria-current', k === i)) }
+document.querySelectorAll('.street button').forEach((b, i) => { b.onclick = () => go(i) })
+</script></body></html>

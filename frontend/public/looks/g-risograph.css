@@ -32,11 +32,6 @@
 :root[data-theme="g-risograph"][data-theme] .app-shell[data-home]::before { background: radial-gradient(circle, rgba(50, 56, 160, .5) 2px, transparent 2.6px) 0 0 / 13px 13px, radial-gradient(circle 34vmax at 88% 12%, #ff5d9e 99.6%, transparent), radial-gradient(circle 30vmax at 4% 104%, #ffb3cf 99.6%, transparent), #ffd4e4; }
 @media (min-width: 900px) { :root[data-theme="g-risograph"][data-theme] .app-shell[data-home]::before { background: radial-gradient(circle, rgba(50, 56, 160, .5) 2px, transparent 2.6px) 0 0 / 13px 13px, radial-gradient(circle 34vmax at 88% 12%, #ff5d9e 99.6%, transparent), radial-gradient(circle 30vmax at 4% 104%, #ffb3cf 99.6%, transparent), #ffd4e4; } }
 :root[data-theme="g-risograph"][data-theme] .home-custom { background: #ffd8e7; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-risograph"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-risograph"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-risograph"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-risograph"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: riso */
 :root[data-theme="g-risograph"][data-theme] { --frame-in: 0px; --paper-top: 14px; }
 :root[data-theme="g-risograph"][data-theme] .home-tile { background: radial-gradient(circle, rgba(50,56,160,0.16) 1.1px, transparent 1.5px) 0 0 / 7px 7px, var(--plate); box-shadow: 0 0 0 2px var(--c-accent), 7px 6px 0 1px #ff5d9e; }

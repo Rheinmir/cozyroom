@@ -32,11 +32,6 @@
 :root[data-theme="g-nova"][data-theme] .app-shell[data-home]::before { background: url(/looks/nova-header.webp) 50% 0 / cover no-repeat, #100d1b; }
 @media (min-width: 900px) { :root[data-theme="g-nova"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(16,13,27,0), #100d1b) 0 calc(18.63vw + 1px) / 100% 14vw no-repeat, url(/looks/nova-header.webp) 50% -23.63vw / 100% auto no-repeat, #100d1b; } }
 :root[data-theme="g-nova"][data-theme] .home-custom { background: #271f37; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-nova"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-nova"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-nova"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-nova"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: panel */
 :root[data-theme="g-nova"][data-theme] .home-tile { box-shadow: 0 0 0 1px var(--c-line-2), 0 16px 26px -16px rgba(0, 0, 0, .55); }
 :root[data-theme="g-nova"][data-theme] .np { --paper-bg: #1a1427; --paper-ink: #fcfaff; --np-ink-2: #b9b7be; --np-line: rgba(252,250,255,0.32); --np-mark: #cba8ff; }

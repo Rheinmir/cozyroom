@@ -53,39 +53,35 @@ export const ROOMS: Room[] = [
 ]
 
 /**
- * Trang chủ is one cozy room with four corners. A corner is only a thin wrapper around its doors; every door is a card of its own, in the frame of the look.
- * A new function is one more door in the corner it belongs to; Trang chủ does not grow (FE-A26).
- * `holds`: how many cards the wrapper has room for on the smallest phone; from there on the last one says "+N" and opens them all.
+ * Trang chủ is a picture of one cozy room with four corners. Pressing a corner brings the picture closer and opens its cards.
+ * A new function is one more card in the corner it belongs to; Trang chủ does not grow (FE-A26).
  * `wears`: the class of the look's plate the card takes (every look colours those by name); no two cards of a corner wear the same.
  */
 export type DoorKey = Exclude<RoomKey, 'paper'> | 'news' | 'github' | 'arxiv' | 'top' | 'forms'
 export type Door = { key: DoorKey; to: string; label: string; wears: string; line?: string }
-export type Place = { key: 'nook' | 'window' | 'desk' | 'cabinet'; label: string; hint: string; holds: number; doors: Door[] }
+export type Place = { key: 'nook' | 'window' | 'desk' | 'cabinet'; label: string; hint: string; doors: Door[] }
 export const PLACES: Place[] = [
-  { key: 'nook', label: 'places.nook', hint: 'places.nook_hint', holds: 7, doors: [
+  { key: 'nook', label: 'places.nook', hint: 'places.nook_hint', doors: [
     { key: 'music',  to: ROUTES.music,  label: 'rooms.music', wears: 'hub-music' },
     { key: 'films',  to: ROUTES.videos, label: 'shell.films', wears: 'hub-films' },
     { key: 'books',  to: ROUTES.ebooks, label: 'shell.books', wears: 'hub-books' },
     { key: 'comics', to: ROUTES.comics, label: 'rooms.comics_plate', wears: 'hub-comics', line: 'rooms.comics_line' },
   ] },
-  { key: 'window', label: 'places.window', hint: 'places.window_hint', holds: 7, doors: [
+  { key: 'window', label: 'places.window', hint: 'places.window_hint', doors: [
     { key: 'news',   to: ROUTES.news,     label: 'rooms.paper', wears: 'hub-paper' },
     { key: 'github', to: ROUTES.trending, label: 'rooms.paper_github', wears: 'hub-films' },
     { key: 'arxiv',  to: ROUTES.arxiv,    label: 'rooms.paper_arxiv', wears: 'hub-books' },
     { key: 'top',    to: ROUTES.top,      label: 'rooms.paper_top', wears: 'hub-comics' },
   ] },
-  { key: 'desk', label: 'places.desk', hint: 'places.desk_hint', holds: 3, doors: [
+  { key: 'desk', label: 'places.desk', hint: 'places.desk_hint', doors: [
     { key: 'notes', to: ROUTES.notes, label: 'shell.notes', wears: 'hub-notes' },
     { key: 'forms', to: ROUTES.forms, label: 'rooms.forms_plate', wears: 'hub-books' },
     { key: 'ai',    to: ROUTES.ai,    label: 'rooms.ai_plate', wears: 'hub-ai' },
   ] },
-  { key: 'cabinet', label: 'places.cabinet', hint: 'places.cabinet_hint', holds: 2, doors: [
+  { key: 'cabinet', label: 'places.cabinet', hint: 'places.cabinet_hint', doors: [
     { key: 'system', to: ROUTES.tools, label: 'rooms.system', wears: 'hub-system' },
   ] },
 ]
-
-/** The doors a corner shows, and how many more wait behind its "+N". */
-export const inFrame = (doors: Door[], holds: number) => doors.length <= holds ? { shown: doors, more: 0 } : { shown: doors.slice(0, holds - 1), more: doors.length - holds + 1 }
 
 /** True where the page's own title already says the room's name. */
 export const saysItself = (room: Room, pathname: string) => !!room.titled && pathname.replace(/\/$/, '') === room.base

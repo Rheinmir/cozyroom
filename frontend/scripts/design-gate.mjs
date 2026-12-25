@@ -89,7 +89,8 @@ await browser.close()
 for (const f of files) if (out[f].laptop.text !== out[files[0]].laptop.text) fails.push(`${f}: shows other content than ${files[0]}; compare layouts on the same data`)
 for (let i = 0; i < files.length; i++) for (let j = i + 1; j < files.length; j++) {
   const a = out[files[i]].laptop.layout, b = out[files[j]].laptop.layout
-  const same = a.filter((r, k) => b[k] && r.every((v, n) => Math.abs(v - b[k][n]) <= 24)).length / Math.max(a.length, b.length)
+  const seen = a.map((r, k) => [r, b[k]]).filter(([r, s]) => r[2] || s?.[2])   // boxes hidden in both say nothing about the layout
+  const same = seen.filter(([r, s]) => s && r.every((v, n) => Math.abs(v - s[n]) <= 24)).length / Math.max(seen.length, 1)
   if (same > .7) fails.push(`${files[i]} and ${files[j]}: ${Math.round(same * 100)}% of the boxes sit in the same place. That is one layout in two paints, not two designs`)
 }
 const pad = (s, n) => String(s).padEnd(n)

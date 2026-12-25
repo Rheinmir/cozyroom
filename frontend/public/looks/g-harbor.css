@@ -32,11 +32,6 @@
 :root[data-theme="g-harbor"][data-theme] .app-shell[data-home]::before { background: url(/looks/harbor-sheet.webp) 80% 0 / cover no-repeat, #12535f; }
 @media (min-width: 900px) { :root[data-theme="g-harbor"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(18,83,95,0), #12535f) 0 calc(35.50vw + 1px) / 100% 14vw no-repeat, url(/looks/harbor-sheet.webp) 50% -6.75vw / 100% auto no-repeat, #12535f; } }
 :root[data-theme="g-harbor"][data-theme] .home-custom { background: #fde5d9; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-harbor"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-harbor"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-harbor"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-harbor"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: panel */
 :root[data-theme="g-harbor"][data-theme] .home-tile { box-shadow: 0 0 0 1px var(--c-line-2), 0 16px 26px -16px rgba(0, 0, 0, .55); }
 :root[data-theme="g-harbor"][data-theme] .np { --paper-bg: #fffbf7; --paper-ink: #271f1d; --np-ink-2: #4a413e; --np-line: rgba(39,31,29,0.32); --np-mark: #0f5a65; }

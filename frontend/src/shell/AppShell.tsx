@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlayer } from '../PlayerContext'
@@ -10,6 +10,7 @@ import NowPlaying from '../nowplaying/NowPlaying'
 import { NpQueue } from '../nowplaying/NpQueue'
 import { RoomBar, RoomTabs } from './RoomBar'
 import { roomFor } from './rooms'
+import { noteVisit } from './recent'
 import { TabBar } from './TabBar'
 import { MiniPlayer } from './MiniPlayer'
 import { PlayerBar } from './PlayerBar'
@@ -36,6 +37,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const { track, npoOpen, queueOpen, setQueueOpen, playbackError, setPlaybackError } = usePlayer()
   const bg = useBgSounds()
   const { pathname } = useLocation()
+  useEffect(() => { noteVisit(pathname) }, [pathname])
   const onSearch = isRoute(pathname, ROUTES.search)
   const searchRef = useRef<SearchFieldHandle>(null)
   const desktop = useDesktop()

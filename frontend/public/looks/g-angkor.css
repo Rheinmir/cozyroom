@@ -32,11 +32,6 @@
 :root[data-theme="g-angkor"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(42,22,48,0.52) 46%, rgba(42,22,48,0)), url(/looks/angkor-lotus.webp) 50% 0 / cover no-repeat, #341a25; }
 @media (min-width: 900px) { :root[data-theme="g-angkor"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(42,22,48,0.52) 46%, rgba(42,22,48,0)), linear-gradient(rgba(52,26,37,0), #341a25) 0 calc(27.06vw + 1px) / 100% 14vw no-repeat, url(/looks/angkor-lotus.webp) 50% -15.19vw / 100% auto no-repeat, #341a25; } }
 :root[data-theme="g-angkor"][data-theme] .home-custom { background: #492d41; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-angkor"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-angkor"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-angkor"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-angkor"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: stone */
 :root[data-theme="g-angkor"][data-theme] .home-tile { background: linear-gradient(170deg, rgba(255, 255, 255, .1), transparent 30%, rgba(0, 0, 0, .22)), var(--plate); box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .17), inset -3px -3px 0 rgba(0, 0, 0, .36), 0 14px 20px -10px rgba(0, 0, 0, .8); }
 :root[data-theme="g-angkor"][data-theme] { --frame-in: 12px; }

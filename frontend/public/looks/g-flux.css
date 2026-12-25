@@ -32,11 +32,6 @@
 :root[data-theme="g-flux"][data-theme] .app-shell[data-home]::before { background: url(/looks/flux-garden.webp) 50% 0 / cover no-repeat, #050e17; }
 @media (min-width: 900px) { :root[data-theme="g-flux"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(5,14,23,0), #050e17) 0 calc(31.00vw + 1px) / 100% 14vw no-repeat, url(/looks/flux-garden.webp) 50% -11.25vw / 100% auto no-repeat, #050e17; } }
 :root[data-theme="g-flux"][data-theme] .home-custom { background: #1e273b; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-flux"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-flux"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-flux"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-flux"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: neon */
 :root[data-theme="g-flux"][data-theme] { --tube: var(--c-accent); --fine: inset 0 0 0 1.5px var(--tube); }
 :root[data-theme="g-flux"][data-theme] .home-tile { box-shadow: inset 0 0 0 2px var(--tube), inset 0 0 16px -4px var(--tube), 0 0 22px -6px var(--tube); }

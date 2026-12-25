@@ -148,35 +148,78 @@ const server = http.createServer((q, s) => {
   if (u.pathname === '/bao/papers.json') return send(200, 'application/json', JSON.stringify(DIGESTS))
   let f = path.join(DIST, decodeURIComponent(u.pathname))
   if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, 'index.html')
+  if (u.pathname.startsWith('/assets/') && !f.endsWith('index.html')) s.setHeader('cache-control', 'public, max-age=31536000, immutable')   // as nginx.conf does
   send(200, TYPES[path.extname(f)] ?? 'application/octet-stream', fs.readFileSync(f))
 })
 await new Promise(r => server.listen(0, '127.0.0.1', r))
 const BASE = `http://127.0.0.1:${server.address().port}`
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'], handleSIGTERM: false, handleSIGINT: false })   // the moving photos (FE-A16) need WebGL.catch(e => die(e.message))
+// Playwright tells the browser to keep its drawing memory in /tmp, a disk here: 266 MB/s of writes, and two runs side by side waited on the disk (FE-A25: 23 s alone, 170 s with its self-test). With room in /dev/shm it stays in memory.
+const SHM = (() => { try { const f = fs.statfsSync('/dev/shm'); return f.bavail * f.bsize > 2 ** 31 ? { ignoreDefaultArgs: ['--disable-dev-shm-usage'] } : {} } catch { return {} } })()
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'], ...SHM, handleSIGTERM: false, handleSIGINT: false })   // the moving photos (FE-A16) need WebGL.catch(e => die(e.message))
 
 // ── Page helpers ──
-/** In the page: what makes a card of Trang chủ look wrong, on any screen. A name in a title bar stands above its picture. */
-const CARDS = () => { window.CARDS = () => {
-  const bad = [], box = e => e.getBoundingClientRect(), words = e => { const r = document.createRange(); r.selectNodeContents(e); return box(r) }, places = [...document.querySelectorAll('.place')], cards = [...document.querySelectorAll('.place .home-tile')]
-  if (places.length !== 4 || cards.length < 12) bad.push(`${places.length} corners with ${cards.length} cards, expected 4 with 12`)
-  const top = box(places[0]).top, tall = innerHeight > innerWidth && innerWidth >= 900; if (tall && top > innerWidth * .26) bad.push(`${Math.round(top)} px empty above the first corner`)
-  for (const p of places) for (const e of p.querySelectorAll('.place-name, .place-hint')) { const w = words(e); if (w.width && w.right > box(p).right - 2) bad.push(`"${e.textContent}" runs out of its corner`) }
-  for (const d of cards) {
-    const c = box(d), q = box(d.closest('.place')), art = d.querySelector('.hub-art'), a = box(art), name = d.querySelector('.hub-name'), n = words(name), line = d.querySelector('.hub-line'), l = line && words(line), at = `"${d.dataset.door ?? name.textContent}"`, below = n.top > c.top + c.height / 2
-    if (c.bottom > q.bottom + 1 || c.right > q.right + 1 || c.left < q.left - 1 || c.top < q.top - 1) bad.push(`${at} is outside its corner`)
-    if (c.width < 44 || c.height < 44) bad.push(`${at} is too small, ${Math.round(c.width)}x${Math.round(c.height)}`)
-    if (tall && c.height > c.width * 1.6) bad.push(`${at} is a strip, ${Math.round(c.width)}x${Math.round(c.height)}`)
-    if (n.left < c.left - .5 || n.right > c.right - 1 || n.height > parseFloat(getComputedStyle(name).fontSize) * 2) bad.push(`the name of ${at} is cut or on two lines`)
-    if (l?.width && (l.left < c.left - .5 || l.right > c.right - 1)) bad.push(`the line of ${at} is cut`)
-    if (d.matches('.hub-paper')) continue
-    if (below && n.top < a.bottom - 3) bad.push(`the name of ${at} lies on its picture`)
-    const low = Math.max(below ? n.bottom : 0, l?.width ? l.bottom : 0) || a.bottom
-    if (low > c.bottom + 1) bad.push(`the words of ${at} end below its card`)
-    if (c.bottom - low > 28) bad.push(`${at}: ${Math.round(c.bottom - low)} px empty at the bottom`)
-    if (a.height < 30 || a.height < a.width * (innerWidth < 900 ? .15 : .24)) bad.push(`the picture of ${at} is squashed, ${Math.round(a.width)}x${Math.round(a.height)}`)
+/** In the page, for Trang chủ: ROOM() = what is wrong with the picture and its signs, CARDS() = with the open corner, CORNERS(fn) = fn() with each corner open in turn. */
+const CARDS = () => {
+  const box = e => e.getBoundingClientRect(), words = e => { const r = document.createRange(); r.selectNodeContents(e); return box(r) }, all = s => [...document.querySelectorAll(s)]
+  const until = async f => { for (const end = Date.now() + 20000; Date.now() < end;) { if (f()) return true; await new Promise(r => setTimeout(r, 8)) } return f() }   // no frames here: a busy machine can hold one back for seconds
+  window.SETTLE = () => { for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish() }
+  window.PICTURE = async () => { for (const end = Date.now() + 8000; Date.now() < end && !document.querySelector('.room-pic img').naturalWidth;) await new Promise(r => setTimeout(r, 30)) }
+  window.ROOM = () => {
+    SETTLE()
+    const bad = [], pic = document.querySelector('.room-pic img'), q = box(pic), signs = all('.room-sign'), wide = Math.min(innerWidth, innerHeight), end = Math.min(innerHeight, ...all('.pbar, .mini').map(e => box(e).top).filter(Boolean))
+    if (!pic.naturalWidth) bad.push('the picture of the room did not load')
+    if (q.width < wide * .62) bad.push(`the room is small, ${Math.round(q.width)} px on a screen of ${wide}`)
+    if (signs.length !== 4) bad.push(`${signs.length} signs, expected 4`)
+    signs.forEach((e, i) => {
+      const r = box(e), spot = box(e.parentElement), name = e.querySelector('.place-name'), n = words(name), at = `the sign "${name.textContent}"`
+      if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > end) bad.push(`${at} runs off the screen`)
+      if (n.left < r.left || n.right > r.right || n.height > parseFloat(getComputedStyle(name).fontSize) * 2) bad.push(`${at} is cut or on two lines`)
+      if (spot.width < 44 || spot.height < 44) bad.push(`${at}: its corner is ${Math.round(spot.width)}x${Math.round(spot.height)}`)
+      const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < spot.left || x > spot.right || y < spot.top - 8 || y > spot.bottom + 8) bad.push(`${at} hangs away from its corner`)
+      for (const f of signs.slice(i + 1)) { const z = box(f); if (r.left < z.right && z.left < r.right && r.top < z.bottom && z.top < r.bottom) bad.push(`${at} covers another`) }
+      const hit = document.elementFromPoint(x, y); if (!e.parentElement.contains(hit)) bad.push(`${at} cannot be pressed, ${hit?.className} lies over it`)
+    })
+    const last = all('.recent a'); if (last.length !== 3) bad.push(`${last.length} doors under "Vừa mở", expected 3`)
+    for (const e of last) { const r = box(e), n = words(e); if (n.right > r.right - 1 || r.height < 44) bad.push(`"${e.textContent}" under "Vừa mở" is cut or too low`); if (r.bottom > end + 1) bad.push(`"${e.textContent}" under "Vừa mở" ends at ${Math.round(r.bottom)}, the screen at ${Math.round(end)}`) }
+    return bad
   }
-  return bad
-} }
+  window.CARDS = () => {
+    SETTLE()
+    const bad = [], sheet = document.querySelector('.corner-sheet'); if (!sheet) return ['no corner is open']
+    const q = box(sheet), corner = new URLSearchParams(location.search).get('goc'), spot = box(document.querySelector(`[data-place="${corner}"]`))
+    if (q.top < 0 || q.bottom > innerHeight + 1 || q.left < 0 || q.right > innerWidth + 1) bad.push(`${corner}: the cards run off the screen`)
+    // the corner itself stays in sight: its middle lies in what the cards leave free
+    const x = spot.left + spot.width / 2, y = spot.top + spot.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight || (x > q.left && x < q.right && y > q.top && y < q.bottom)) bad.push(`${corner}: the corner is not in sight beside its cards`)
+    for (const d of sheet.querySelectorAll('.home-tile')) {
+      const c = box(d), art = d.querySelector('.hub-art'), a = box(art), name = d.querySelector('.hub-name'), n = words(name), line = d.querySelector('.hub-line'), l = line && words(line), at = `"${d.dataset.door ?? name.textContent}"`, below = n.top > c.top + c.height / 2
+      if (c.right > q.right + 1 || c.left < q.left - 1 || c.top < q.top - 1) bad.push(`${at} is outside its corner`)
+      if (c.width < 100 || c.height < 88) bad.push(`${at} is too small, ${Math.round(c.width)}x${Math.round(c.height)}`)
+      if (n.left < c.left - .5 || n.right > c.right - 1 || n.height > parseFloat(getComputedStyle(name).fontSize) * 2) bad.push(`the name of ${at} is cut or on two lines`)
+      if (l?.width && (l.left < c.left - .5 || l.right > c.right - 1)) bad.push(`the line of ${at} is cut`)
+      if (d.matches('.hub-paper')) continue
+      if (below && n.top < a.bottom - 3) bad.push(`the name of ${at} lies on its picture`)
+      const low = Math.max(below ? n.bottom : 0, l?.width ? l.bottom : 0) || a.bottom
+      if (low > c.bottom + 1) bad.push(`the words of ${at} end below its card`)
+      if (c.bottom - low > 28) bad.push(`${at}: ${Math.round(c.bottom - low)} px empty at the bottom`)
+      if (a.height < 40 || a.height < a.width * .24) bad.push(`the picture of ${at} is squashed, ${Math.round(a.width)}x${Math.round(a.height)}`)
+    }
+    return bad
+  }
+  window.CORNERS = async fn => {
+    const out = []
+    for (const b of all('[data-place]')) {
+      b.click(); if (!await until(() => document.querySelector('.corner-sheet'))) { out.push(`${b.dataset.place}: pressing it opens nothing`); continue }
+      await new Promise(r => requestAnimationFrame(r)); out.push(...await fn(b.dataset.place))
+      document.querySelector('.corner-sheet .ui-icon-btn').click(); if (!await until(() => !document.querySelector('.corner-sheet'))) { out.push(`${b.dataset.place}: it does not close`); break }
+    }
+    return out
+  }
+}
+/** fn over a list, eight at a time: forty pages at once are slower than forty in turn, and run into the time limits. */
+const inTurn = async (list, fn, n = 8) => { const out = [], left = [...list.entries()]; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = left.shift());) out[x[0]] = await fn(x[1]) })); return out }
+/** Which corner a page lies behind; opens it and presses the card. */
+const cornerOf = href => /^\/explore/.test(href) ? 'window' : /^\/(notes|ai)/.test(href) ? 'desk' : /^\/system/.test(href) ? 'cabinet' : 'nook'
+const enter = async (p, href) => { await p.locator(`[data-place="${cornerOf(href)}"]`).click(); await p.locator(`.home-tile[href="${href}"]`).click() }
 const PHONE = { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true }, DESKTOP = { viewport: { width: 1440, height: 900 } }
 // At most 8 pages at a time, so a slow machine does not change the result
 let free = 8
@@ -307,13 +350,13 @@ const firstOf = { '/music': '[data-album-tile]', '/music/albums': '[data-album-t
 // FE-M04 after a deploy: this tab runs the OLD build, so every /assets/ file it has not fetched yet is gone (404).
 // `persistent` = the chunk is missing in the new build too. Counts real page loads (reloads) after the first.
 const STALE_ROUTE = '/read/books'   // a lazy route (AppRoutes.tsx)
-const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.home-tile' }, async p => {
+const staleChunk = (bug, persistent) => withPage('/', { bug, wait: '.room-spot' }, async p => {
   const bad = []
   const have = new Set(await p.evaluate(() => performance.getEntriesByType('resource').map(e => new URL(e.name).pathname).filter(u => u.startsWith('/assets/'))))
   let gone = true, loads = 0
   p.on('domcontentloaded', () => { loads++; if (!persistent) gone = false })   // the new index.html: its chunks exist
   await p.context().route(u => u.pathname.startsWith('/assets/'), r => gone && !have.has(new URL(r.request().url()).pathname) ? r.fulfill({ status: 404, contentType: 'text/plain', body: '' }) : r.continue())
-  await p.locator(`.app-main a[href="${STALE_ROUTE}"]`).first().click()
+  await enter(p, STALE_ROUTE)
   const want = persistent ? '.route-failed' : '[data-shelf-grid]'
   const shown = await p.waitForFunction(([r, w]) => location.pathname === r && document.querySelector(w), [STALE_ROUTE, want], { timeout: 10_000 }).then(() => true, () => false)
   await p.waitForTimeout(2500)   // a reload loop would show up here
@@ -525,7 +568,7 @@ const CHECKS = {
     bug: { js: "window.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopImmediatePropagation() }, true)" },
     run: async bug => (await Promise.all([['tron', PHONE], ['gothic', PHONE], ['victoria', DESKTOP]].map(async ([theme, device]) => {
       const bad = [], at = `${theme} ${devName(device)}`
-      const p = await open('/', { theme, device, bug, wait: '.home-tile' })
+      const p = await open('/', { theme, device, bug, wait: '.room-spot' })
       const writes = []
       p.on('request', r => { if (r.method() !== 'GET') writes.push(`${r.method()} ${new URL(r.url()).pathname}`) })
       // a kanban session (the Notes page keeps it in sessionStorage), then "⋯ → Xoá ghi chú" on the first note
@@ -716,21 +759,21 @@ const CHECKS = {
       const src = fs.readFileSync(path.join(HERE, '../src/routes.ts'), 'utf8')
       const pages = [...src.slice(src.indexOf('export const ROUTES'), src.indexOf('} as const')).matchAll(/^\s*(\w+):\s*'([^']+)'/gm)].map(m => m[2]).filter(r => !r.includes(':') && r !== '/')
       const bad = pages.length < 15 ? [`only ${pages.length} routes read from routes.ts`] : []
-      await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {
+      await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.room-spot' }, async p => {
         const name = devName(device), seen = new Set(), path0 = () => new URL(p.url()).pathname
         const menu = () => p.locator('.room-tabs a[href], .app-tabs a[href], .room-bar a[href]').evaluateAll(l => l.map(a => a.getAttribute('href')))
         const goHome = async from => {
           const b = p.locator(device === DESKTOP ? '.room-home' : '.app-home-btn, .app-tab[data-tab="home"]')
-          if (await b.count() !== 1) { bad.push(`${name} ${from}: ${await b.count()} Trang chủ buttons, expected 1`); await p.goto(BASE + '/'); await p.locator('.home-tile').first().waitFor(); return }
+          if (await b.count() !== 1) { bad.push(`${name} ${from}: ${await b.count()} Trang chủ buttons, expected 1`); await p.goto(BASE + '/'); await p.locator('.room-spot').first().waitFor(); return }
           const q = await b.boundingBox(), v = p.viewportSize()
           const placed = q && q.width >= 44 && q.height >= 44 && q.x < 60 && (device === DESKTOP ? q.y < 30 : q.y + q.height > v.height - 12)
           if (!placed) bad.push(`${name} ${from}: the Trang chủ button is not in its place (${JSON.stringify(q)})`)
-          await b.click(); await p.locator('.home-tile').first().waitFor()
+          await b.click(); await p.locator('.room-spot').first().waitFor()
           if (path0() !== '/') bad.push(`${name} ${from}: Trang chủ opened ${path0()}`)
         }
-        const doors = await p.locator('a.home-tile').evaluateAll(l => l.map(a => a.getAttribute('href')))
+        const doors = []; await p.exposeFunction('note', h => { doors.push(...h) }); bad.push(...(await p.evaluate(() => CORNERS(async () => { await note([...document.querySelectorAll('.corner-sheet a.home-tile')].map(a => a.getAttribute('href'))); return [] }))).map(x => `${name}: ${x}`)); await p.waitForTimeout(200)
         for (const door of doors) {
-          await p.locator(`.home-tile[href="${door}"]`).click(); await p.waitForTimeout(300)
+          await enter(p, door); await p.waitForTimeout(300)
           if (seen.has(door)) { if (path0() !== door) bad.push(`${name}: the door ${door} opened ${path0()}`); await goHome(door); continue }   // a second door of the same room
           const own = [...new Set([door, ...await menu()])].filter(h => h !== '/'), root = '/' + door.split('/')[1]
           const other = own.filter(h => !h.startsWith(root)); if (other.length) bad.push(`${name} ${door}: the room's menu leads to another room (${other.join(', ')})`)
@@ -748,7 +791,7 @@ const CHECKS = {
         }
         for (const r of pages) if (!seen.has(r) && !(device === DESKTOP && r === '/music/search')) bad.push(`${name}: ${r} cannot be reached from Trang chủ`)
         // the one search field of the music room drives /music/search?q= on both layouts
-        await p.locator('.home-tile[href="/music"]').click()
+        await enter(p, '/music')
         if (device === PHONE) await p.locator('.app-tab[data-tab="search"]').click()
         const field = p.locator(device === PHONE ? '.app-dock input[type=search]' : '.room-bar input[type=search]')
         await field.fill('bai'); await field.press('Enter'); await p.waitForTimeout(300)
@@ -758,30 +801,44 @@ const CHECKS = {
       return bad
     },
   },
-  'home: four thin corners, every door a card in the frame of the look, all on one screen with a song loaded (laptop, iPhone); names and lines whole, off the pictures and readable in every theme; they still open when the server gives no data': {
+  'home: one picture of the room with four signs, all on one screen with a song loaded (laptop, iPhone); pressing a corner brings it closer and opens its cards, whole and readable in every theme; Back and the way back from a room find it as it was; it works when the server gives no data': {
     bug: { css: '.home-tile{--hub-text:2px!important}.hub-line{color:#b99!important}' },
     run: async bug => (await Promise.all([
-      ...[{ viewport: { width: 1366, height: 768 } }, PHONE, { ...PHONE, viewport: { width: 375, height: 812 } }].flatMap(device => LOOKS.map(theme => withPage('/', { device, theme, bug, player: true, wait: '.home-tile' }, p => p.evaluate(() => {
-        for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish()
-        const at = `${innerWidth}px ${document.documentElement.dataset.theme ?? 'tron'}: `, bad = CARDS().map(x => at + x), end = Math.min(...[...document.querySelectorAll('.pbar, .mini')].map(e => e.getBoundingClientRect().top).filter(Boolean), innerHeight)
+      inTurn([{ viewport: { width: 1366, height: 768 } }, PHONE, { ...PHONE, viewport: { width: 375, height: 667 } }].flatMap(device => LOOKS.map(theme => ({ device, theme }))), ({ device, theme }) => withPage('/', { device, theme, bug: STILL(bug), player: true, wait: '.room-spot' }, async p => {
+        await p.waitForFunction(() => document.querySelector('.room-pic img').naturalWidth && document.querySelector('.recent .hub-cover, .recent img'), null, { timeout: 8000 }).catch(() => {})
+        return p.evaluate(async () => {
+        const at = `${innerWidth}px ${document.documentElement.dataset.theme ?? 'tron'}: `, bad = ROOM()
         const lum = s => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, [r, g, b] = s.match(/[\d.]+/g).map(Number); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }, ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
-        // the 375 px phone is here for cut words only: it is short, a small scroll there is fine
-        if (innerWidth !== 375) for (const p of document.querySelectorAll('.place')) { const q = p.getBoundingClientRect(); if (q.bottom > end || q.top < 0) bad.push(`${at}"${p.querySelector('h2').textContent}" ends at ${Math.round(q.bottom)}, the screen at ${Math.round(end)}`) }
-        for (const d of document.querySelectorAll('.home-tile')) {
+        for (const e of document.querySelectorAll('.room-sign > *, .recent h2, .recent a')) { const c = ratio(lum(getComputedStyle(e).color), lum(getComputedStyle(e.closest('.room-sign') ?? e).backgroundColor)); if (c < 4.5) bad.push(`"${e.textContent}" ${c.toFixed(2)}:1`) }
+        bad.push(...await CORNERS(() => {
+          const bad = CARDS()
+          for (const d of document.querySelectorAll('.corner-sheet .home-tile')) {
           const probe = d.appendChild(Object.assign(document.createElement('i'), { style: 'display:none;background-color:var(--plate)' })), own = getComputedStyle(d).backgroundColor, clear = c => /^rgba.*, 0\)$/.test(c)
-          // a door with cut corners has no colour of its own, its plate is painted as an image: read the plate; a look without boxes shows the page;
+          // a door with cut corners has no colour of its own, its plate is painted as an image: read the plate; a look without boxes shows the sheet;
           // a title bar or a status strip in another colour is named by --name-plate and --line-plate
-          let plate = clear(own) ? getComputedStyle(probe).backgroundColor : own; if (clear(plate)) { probe.style.backgroundColor = 'var(--c-bg)'; plate = getComputedStyle(probe).backgroundColor }
+          let plate = clear(own) ? getComputedStyle(probe).backgroundColor : own; if (clear(plate)) plate = getComputedStyle(d.closest('.corner-sheet')).backgroundColor
           const strip = v => { probe.style.backgroundColor = `var(${v}, transparent)`; const c = getComputedStyle(probe).backgroundColor; return lum(clear(c) ? plate : c) }, name = strip('--name-plate'), line = strip('--line-plate'); probe.remove()
-          for (const e of d.querySelectorAll('.hub-name, .hub-line')) { const c = ratio(lum(getComputedStyle(e).color), e.matches('.hub-name') ? name : line); if (c < 4.5) bad.push(`${at}"${e.textContent}" ${c.toFixed(2)}:1`) }
-        }
-        return bad
-      })))),
-      withPage('/', { device: PHONE, wait: '.home-tile', bug: { ...bug, js: "const f = window.fetch; window.fetch = (u, o) => /\\/(stats|videos|ebooks|trending)/.test(String(u?.url ?? u)) ? Promise.reject(new TypeError('offline')) : f(u, o)" } }, async p => {
-        const empty = await p.locator('.home-tile').evaluateAll(l => l.filter(d => [...d.querySelectorAll('.hub-name, .hub-line')].some(e => !e.textContent.trim())).map(d => d.className))
-        await p.locator('.home-tile[href="/read/books"]').click(); await p.waitForTimeout(300)
+          for (const e of d.querySelectorAll('.hub-name, .hub-line')) { const c = ratio(lum(getComputedStyle(e).color), e.matches('.hub-name') ? name : line); if (c < 4.5) bad.push(`"${e.textContent}" ${c.toFixed(2)}:1`) }
+          }
+          return bad
+        }))
+        return bad.map(x => at + x)
+      }) })).then(l => l.flat()),
+      withPage('/', { device: PHONE, wait: '.room-spot', bug: { ...bug, js: "const f = window.fetch; window.fetch = (u, o) => /\\/(stats|videos|ebooks|trending)/.test(String(u?.url ?? u)) ? Promise.reject(new TypeError('offline')) : f(u, o)" } }, async p => {
+        const empty = await p.evaluate(() => CORNERS(() => [...document.querySelectorAll('.corner-sheet .home-tile')].filter(d => [...d.querySelectorAll('.hub-name, .hub-line')].some(e => !e.textContent.trim())).map(d => d.className)))
+        await enter(p, '/read/books'); await p.waitForTimeout(300)
         return [...(empty.length ? [`no data: ${empty.join(', ')} without text`] : []), ...(new URL(p.url()).pathname === '/read/books' ? [] : ['no data: the Sách door does not open'])]
       }),
+      ...[PHONE, DESKTOP].map(device => withPage('/', { device, wait: '.room-spot', bug }, async p => {
+        const bad = [], at = devName(device), open = () => p.locator('.corner-sheet').count(), zoom = () => p.locator('.room-pic').evaluate(e => e.style.transform)
+        await p.locator('[data-place="desk"]').click(); await p.waitForTimeout(700); if (!await open() || !await zoom()) bad.push(`${at}: pressing Desk does not open it`)
+        await p.goBack(); await p.waitForTimeout(300); if (await open() || await zoom() || new URL(p.url()).pathname !== '/') bad.push(`${at}: Back does not close the corner`)
+        await enter(p, '/notes'); await p.waitForTimeout(300); await p.goBack(); await p.waitForTimeout(400); if (!await open()) bad.push(`${at}: coming back from Ghi chú, Desk is closed`)
+        await p.keyboard.press('Escape'); await p.waitForTimeout(400); if (await open()) bad.push(`${at}: Esc does not close the corner`)
+        const first = await p.locator('.recent a').first().getAttribute('data-recent'); await p.reload(); await p.locator('.recent a').first().waitFor()
+        if (await p.locator('.recent a').first().getAttribute('data-recent') !== 'notes') bad.push(`${at}: Ghi chú was opened last, "Vừa mở" begins with ${first}`)
+        return bad
+      })),
     ])).flat(),
   },
   'shelves: Phim, Sách, Truyện tranh are windowed (3,000 comics ≤ 3,000 nodes), every phone control is ≥ 44 px, the comics reader closes with Esc and gives focus back': {
@@ -827,26 +884,31 @@ const CHECKS = {
       }))))).flat()
     },
   },
-  // 24/12/2026: "bung hết ra như này mai mốt thêm chức năng làm gì": a new function goes into a frame, Trang chủ keeps its four
-  'FE-A26 Trang chủ does not grow: filled to what each corner holds, the four corners keep their height, every card stays inside, a finger wide, with its name': {
-    bug: { css: '.place{min-height:auto!important}.place-doors{grid-auto-rows:140px!important}' },
-    run: async bug => {
-      const holds = [...fs.readFileSync(path.join(HERE, '../src/shell/rooms.ts'), 'utf8').matchAll(/holds: (\d+), doors/g)].map(m => +m[1])
-      return (await Promise.all([{ ...PHONE, viewport: { width: 375, height: 812 } }, PHONE, DESKTOP, { viewport: { width: 1366, height: 768 } }, { viewport: { width: 1080, height: 1830 } }].flatMap(device => ['tron', 'gothic', 'macos', 'aqua', 'modernism', 'noir'].map(theme => withPage('/', { device, theme, bug, wait: '.home-tile' }, p => p.evaluate(holds => {
-        const at = `${innerWidth} px ${document.documentElement.dataset.theme ?? 'tron'}`, places = [...document.querySelectorAll('.place')], box = e => e.getBoundingClientRect(), size = () => places.map(e => Math.round(box(e).height)).join(' ')   // the Cabinet may take some width of the Desk, the page may not get longer
-        const before = size(), bad = places.length === 4 && holds.length === 4 ? [] : [`${at}: ${places.length} corners`]
-        places.forEach((e, i) => { const all = e.querySelector('.place-doors'); while (all.children.length < holds[i]) all.append(all.lastElementChild.cloneNode(true)); all.dataset.n = holds[i] })
-        for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish()   // a window that is still opening is smaller than it will be
-        if (size() !== before) bad.push(`${at}: the corners changed from ${before} to ${size()}`)
-        for (const e of places) for (const d of e.querySelectorAll('.home-tile')) { const q = box(d), z = box(e), r = document.createRange(); r.selectNodeContents(d.querySelector('.hub-name')); const b = box(r); if (q.bottom > z.bottom + 1 || q.right > z.right + 1 || q.width < 44 || q.height < 44 || b.right > q.right + 2) bad.push(`${at}: a card of ${e.className.match(/place-(\w+)/)[1]} does not fit (${Math.round(q.width)}x${Math.round(q.height)})`) }
-        return [...new Set(bad)]
-      }, holds)))))).flat()
-    },
+  // 24/12/2026: "bung hết ra như này mai mốt thêm chức năng làm gì": a new function is one more card in a corner, Trang chủ keeps its four
+  'FE-A26 Trang chủ does not grow: with nine cards in every corner the page stays one screen, the cards keep their size and the last one can be reached': {
+    bug: { css: '.corner-sheet{overflow:hidden!important}' },
+    run: async bug => (await inTurn([{ ...PHONE, viewport: { width: 375, height: 667 } }, PHONE, DESKTOP, { viewport: { width: 1366, height: 768 } }, { viewport: { width: 1080, height: 1830 } }].flatMap(device => ['tron', 'gothic', 'macos', 'aqua', 'modernism', 'noir'].map(theme => ({ device, theme }))), ({ device, theme }) => withPage('/', { device, theme, bug, wait: '.room-spot' }, p => p.evaluate(async () => {
+      const at = `${innerWidth} px ${document.documentElement.dataset.theme ?? 'tron'}: `, box = e => e.getBoundingClientRect(), main = document.querySelector('.app-main'), bad = []
+      SETTLE(); if (main.scrollHeight > main.clientHeight + 1) bad.push(`the page is ${main.scrollHeight - main.clientHeight} px longer than the screen`)
+      bad.push(...await CORNERS(corner => {
+        SETTLE(); const sheet = document.querySelector('.corner-sheet'), all = sheet.querySelector('.place-doors'), first = all.firstElementChild, out = []
+        while (all.children.length < 9) all.append(all.lastElementChild.cloneNode(true)); all.dataset.n = 9; SETTLE()
+        const last = all.lastElementChild; last.scrollIntoView({ block: 'nearest' }); sheet.scrollTop = sheet.scrollTop   // a clipped sheet can be moved by script, not by a finger
+        const s = box(sheet), c = box(last), n = box(last.querySelector('.hub-name'))
+        if (s.top < 0 || s.bottom > innerHeight + 1) out.push(`${corner}: nine cards run off the screen`)
+        if (sheet.scrollHeight > sheet.clientHeight + 1 && !/auto|scroll/.test(getComputedStyle(sheet).overflowY) || c.bottom > s.bottom + 1) out.push(`${corner}: the last card cannot be reached`)
+        for (const d of [box(first), c]) if (d.width < 100 || d.height < 88) out.push(`${corner}: a card of ${Math.round(d.width)}x${Math.round(d.height)}`)
+        if (n.right > c.right + 2) out.push(`${corner}: a name is cut`)
+        while (all.children.length > 4) all.lastElementChild.remove()
+        return out
+      }))
+      return [...new Set(bad)].map(x => at + x)
+    })))).flat(),
   },
   // 23/12/2026: half of the doors were a flat colour with two words, next to doors with pictures ("trông xấu quá")
   'FE-A15 every door on Trang chủ is a picture: loaded, and at least a quarter of the door': {
     bug: { css: '.door-ai .hub-pic{display:none!important}' },
-    run: async bug => (await Promise.all([PHONE, DESKTOP, { viewport: { width: 1920, height: 1080 } }].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {
+    run: async bug => (await Promise.all([PHONE, DESKTOP, { viewport: { width: 1920, height: 1080 } }].flatMap(device => ['nook', 'window', 'desk', 'cabinet'].map(goc => withPage(`/?goc=${goc}`, { device, bug, wait: '.room-spot' }, async p => {
       // on a busy machine the pictures arrive after the doors: measure when they are there, or after 8 s as it stands
       await p.waitForFunction(() => [...document.querySelectorAll('.home-tile')].every(d => [...d.querySelectorAll('img')].some(i => i.naturalWidth)), null, { timeout: 8000 }).catch(() => {})
       return p.evaluate(() => [...document.querySelectorAll('.home-tile')].flatMap(d => {
@@ -858,7 +920,7 @@ const CHECKS = {
       const part = area / (q.width * q.height)
       return part < .25 ? [`${innerWidth}px: the "${d.dataset.door}" door is ${Math.round(part * 100)} % picture`] : []
     }))
-    })))).flat(),
+    }))))).flat(),
   },
   // 23/12/2026: the door said "Nhật Báo", behind it was only the GitHub list
   // 24/12/2026: every morning brings an issue with news only
@@ -974,7 +1036,7 @@ const CHECKS = {
     bug: { css: ':root .home-tile::after{border-image:none!important}' },
     run: async bug => {
       const seen = {}, bad = [], desks = [], doors = {}
-      await Promise.all([...PLACES.map(t => [t]), ...[...DESKS, ...STYLES].map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/', { device: DESKTOP, theme: saved, bug, wait: '.home-tile' }, async p => {
+      await Promise.all([...PLACES.map(t => [t]), ...[...DESKS, ...STYLES].map(t => [t, t]), ['neomorphism', 'neomorphism'], ['minimalism', 'minimalism'], ['noir', 'noir'], ['dark', 'noir'], ['light', 'victoria'], ['warm', 'victoria']].map(([saved, want]) => withPage('/?goc=nook', { device: DESKTOP, theme: saved, bug, wait: '.room-spot' }, async p => {
         const got = await p.evaluate(async () => {
           await document.fonts.ready
           const cs = (s, x) => getComputedStyle(document.querySelector(s), x), url = v => v.match(/([\w-]+?)(-[\w-]{8})?\.svg/)?.[1] ?? (v.includes('data:image/svg') ? `inlined-${v.length}` : 'none'), name = cs('.hub-music .hub-name').fontFamily.split(',')[0]
@@ -1055,13 +1117,12 @@ const CHECKS = {
       return [...(Math.abs(dx) > 2 || Math.abs(dy) > 2 ? [`${at}: the dialog is ${dx} px right and ${dy} px below the middle`] : []), ...(cut ? [`${at}: the dialog is cut off`] : [])]
     }))))).flat(),
   },
-  'FE-A21 an upright monitor is not a narrow laptop: no empty band on top, no card a strip, no picture squashed, names whole and off the pictures, Now Playing keeps room for the lyrics': {
-    bug: { css: '@media(min-width:900px){.hub{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:1fr!important}.place{grid-area:auto!important}}' },
-    run: async bug => (await Promise.all([...LOOKS.map(t => [t, 1080, 1830]), ['tron', 1200, 1920], ['noir', 1440, 2560]].map(([theme, width, height]) => withPage('/', { device: { viewport: { width, height } }, theme, bug, wait: '.home-tile' }, async p => (await p.evaluate(at => {
-      for (const x of document.getAnimations()) if (Number.isFinite(x.effect?.getComputedTiming().endTime)) x.finish()
-      const bad = CARDS(); for (const e of document.querySelectorAll('.place')) if (e.getBoundingClientRect().bottom > innerHeight + 1) bad.push(`"${e.querySelector('h2').textContent}" ends below the screen`)
-      return bad.map(x => `${at}: ${x}`)
-    }, `${theme} ${width}x${height}`)))))).flat().concat(await withPage('/music/tracks', { device: { viewport: { width: 1080, height: 1830 } }, player: true, bug }, async p => {
+  'FE-A21 an upright monitor is not a narrow laptop: the room fills its width, the cards open under the corner and leave it in sight, names whole and off the pictures, Now Playing keeps room for the lyrics': {
+    bug: { css: '@media(min-width:900px){.room-pic{--w:480px!important}}' },
+    run: async bug => (await inTurn([...LOOKS.map(t => [t, 1080, 1830]), ['tron', 1200, 1920], ['noir', 1440, 2560]], ([theme, width, height]) => withPage('/', { device: { viewport: { width, height } }, theme, bug: STILL(bug), wait: '.room-spot' }, async p => {
+      await p.waitForFunction(() => document.querySelector('.room-pic img').naturalWidth, null, { timeout: 8000 }).catch(() => {})
+      return p.evaluate(async at => [...ROOM(), ...await CORNERS(CARDS)].map(x => `${at}: ${x}`), `${theme} ${width}x${height}`)
+    }))).flat().concat(await withPage('/music/tracks', { device: { viewport: { width: 1080, height: 1830 } }, player: true, bug }, async p => {
       await p.locator('.pbar-open').click(); await p.waitForSelector('.npo-panel')
       const w = await p.locator('.npo-panel').evaluate(e => Math.round(e.getBoundingClientRect().width))
       return w < 480 ? [`Now Playing 1080x1830: the lyrics have ${w} px`] : []
@@ -1113,7 +1174,7 @@ const CHECKS = {
   },
   'FE-A13 theme and language stay behind "Tùy chỉnh" on Trang chủ; one click shows both, and they work': {
     bug: { css: '.home-sheet{display:none!important}' },
-    run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {
+    run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.room-spot' }, async p => {
       const bad = [], sw = p.locator('.home-sheet :is(.set-themes, .ui-seg)'), btn = p.locator('.home-custom')
       if (await p.locator('.ui-seg, .set-themes').count()) bad.push('the switches show before anyone asked for them')
       await btn.click(); await p.waitForTimeout(500)
@@ -1148,7 +1209,7 @@ const CHECKS = {
   },
   'FE-A24 the showroom: every look once on a shelf, found without accents, chosen with one tap and still there after a reload; a look that cannot be fetched changes nothing': {
     bug: { js: 'String.prototype.normalize = function () { return String(this) }' },   // accents left in: "phu si" finds nothing
-    run: async bug => (await Promise.all([PHONE, DESKTOP, { viewport: { width: 1080, height: 1830 } }].map(device => withPage('/', { device, bug, wait: '.home-tile' }, async p => {
+    run: async bug => (await Promise.all([PHONE, DESKTOP, { viewport: { width: 1080, height: 1830 } }].map(device => withPage('/', { device, bug, wait: '.room-spot' }, async p => {
       const bad = [], at = `${device.viewport.width} px: `, cards = p.locator('.theme-sheet .set-theme'), box = p.locator('.tg-find input')
       const now = () => p.evaluate(() => [document.documentElement.dataset.theme ?? 'tron', getComputedStyle(document.documentElement).getPropertyValue('--c-bg').trim()].join(' '))
       await p.locator('.home-custom').click(); await p.locator('.set-all').click(); await p.locator('.tg-row').first().waitFor(); await p.waitForTimeout(500)
@@ -1173,16 +1234,16 @@ const CHECKS = {
       const photo = await cards.first().locator('img').evaluate(i => i.complete && i.naturalWidth).catch(() => 0); if (!photo) bad.push('the photograph on a card does not load')
       await p.evaluate(() => localStorage.setItem('cozyroom-theme', document.documentElement.dataset.theme ?? 'tron'))
       return bad.map(b => at + b)
-    })))).concat(await withPage('/', { theme: 'g-fuji', bug, wait: '.home-tile' }, async p => {
+    })))).concat(await withPage('/', { theme: 'g-fuji', bug, wait: '.room-spot' }, async p => {
       const [t, bg] = await p.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.documentElement).getPropertyValue('--c-bg').trim()])
       return t === 'g-fuji' && fs.readFileSync(path.join(DIST, 'looks/g-fuji.css'), 'utf8').includes(`--c-bg: ${bg};`) ? [] : [`a saved gallery look opens as ${t} on ${bg}`]
     })).flat(),
   },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {
-    bug: { css: '.hub-name{letter-spacing:.3em!important}' },
+    bug: { css: ':root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name{letter-spacing:1.6em!important}' },
     run: async bug => {
-      const sizes = [{ ...PHONE, viewport: { width: 375, height: 812 } }, { viewport: { width: 1366, height: 768 } }, { viewport: { width: 1080, height: 1830 } }], half = GALLERY.length / 2
-      return (await Promise.all(sizes.flatMap(device => [GALLERY.slice(0, half), GALLERY.slice(half)].map(looks => withPage('/', { device, theme: looks[0], bug, wait: '.home-tile' }, p => p.evaluate(async looks => {
+      const sizes = [{ ...PHONE, viewport: { width: 375, height: 812 } }, { viewport: { width: 1366, height: 768 } }, { viewport: { width: 1080, height: 1830 } }], part = Math.ceil(GALLERY.length / 4)
+      return (await inTurn(sizes.flatMap(device => [0, 1, 2, 3].map(i => ({ device, looks: GALLERY.slice(i * part, (i + 1) * part) }))), ({ device, looks }) => withPage('/', { device, theme: looks[0], bug: STILL(bug), wait: '.room-spot' }, p => p.evaluate(async looks => {
         const out = [], root = document.documentElement
         for (const t of looks) {
           document.querySelectorAll('link[href*="/looks/"]').forEach(l => l.remove())
@@ -1192,13 +1253,11 @@ const CHECKS = {
           root.dataset.theme = t; await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
           const css = [...l.sheet.cssRules].map(r => r.cssText).join(' '), scene = css.match(/url\("?([^")]+\.webp)/)?.[1]
           if (scene && !await new Promise(r => { const i = new Image(); i.onload = () => r(1); i.onerror = () => r(0); i.src = scene })) out.push(at + `${scene} does not load`)
-          for (const e of document.querySelectorAll('.place-name, .home-top h1')) if (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.6) out.push(at + `"${e.textContent}" is cut or on two lines`)
-          const low = [...document.querySelectorAll('.place')].filter(e => { const q = e.getBoundingClientRect(); return !q.width || q.bottom > innerHeight + 1 || q.right > innerWidth + 1 || q.left < -1 }).length
-          if (low) out.push(at + `${low} corners run off the screen`)
-          out.push(...CARDS().map(x => at + x))
+          for (const e of document.querySelectorAll('.home-top h1')) if (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.6) out.push(at + `"${e.textContent}" is cut or on two lines`)
+          await PICTURE(); out.push(...[...ROOM(), ...await CORNERS(CARDS)].map(x => at + x))   // a day look after a night look: another picture
         }
         return out
-      }, looks)))))).flat()
+      }, looks)), 6)).flat()
     },
   },
   // 24/12/2026: in Windows Aero the round "Chat" stood in a square of its own cut-off light
@@ -1232,7 +1291,7 @@ const CHECKS = {
     bug: { js: "Object.defineProperty(HTMLElement.prototype, 'lang', { configurable: true, get() { return this.getAttribute('lang') ?? '' }, set() {} })" },
     run: async bug => {
       const bad = []
-      const p = await open('/', { bug, wait: '.home-tile' })
+      const p = await open('/', { bug, wait: '.room-spot' })
       const lang = () => p.evaluate(() => document.documentElement.lang)
       if (await lang() !== 'vi') bad.push(`Vietnamese UI, but <html lang="${await lang()}">`)
       await p.locator('.home-custom').click()
@@ -1243,7 +1302,7 @@ const CHECKS = {
       }
       await p.context().close()
       // a saved English choice is applied at load
-      const q = await open('/', { bug, wait: '.home-tile', store: { 'app-language': 'en' } })
+      const q = await open('/', { bug, wait: '.room-spot', store: { 'app-language': 'en' } })
       const l = await q.evaluate(() => document.documentElement.lang)
       if (l !== 'en') bad.push(`English saved, but the page loads with <html lang="${l}">`)
       await q.context().close(); return bad
@@ -1252,7 +1311,7 @@ const CHECKS = {
   // 24/12/2026: on an iPhone six themes with wide capitals ended the title in "Xu hướng trên…", and the stars of GTA 5 lay under the button
   'FE-M02 every theme on the narrowest iPhone (375 px): no title of a page is cut, nothing runs off the side, nothing lies under "Tùy chỉnh"': {
     bug: { css: '.ui-ph-title{display:block!important;white-space:nowrap!important;overflow:hidden!important}' },
-    run: async bug => (await Promise.all(LOOKS.flatMap(theme => ['/', '/explore/trending'].map(route => withPage(route, { device: { ...PHONE, viewport: { width: 375, height: 667 } }, theme, bug, wait: route === '/' ? '.home-tile' : '.ui-ph-title' }, p => p.evaluate(at => {
+    run: async bug => (await Promise.all(LOOKS.flatMap(theme => ['/', '/explore/trending'].map(route => withPage(route, { device: { ...PHONE, viewport: { width: 375, height: 667 } }, theme, bug, wait: route === '/' ? '.room-spot' : '.ui-ph-title' }, p => p.evaluate(at => {
       const bad = [], h = document.querySelector('.ui-ph-title, .home-top h1'), m = document.querySelector('.app-main'), b = document.querySelector('.home-custom')
       if (getComputedStyle(h).overflowX !== 'visible' && (h.scrollWidth > h.clientWidth + 1 || h.scrollHeight > h.clientHeight + 6)) bad.push(`${at}: the title "${h.textContent}" is cut`)
       if (Math.max(document.documentElement.scrollWidth - innerWidth, /hidden|clip/.test(getComputedStyle(m).overflowX) ? 0 : m.scrollWidth - m.clientWidth) > 1) bad.push(`${at}: the page runs off the side`)
@@ -1289,8 +1348,8 @@ const CHECKS = {
         const at = async (p, where) => { await p.evaluate(() => document.querySelector('.app-main')?.scrollTo({ top: 0, behavior: 'instant' })); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `m03-${width}-${where.replace(/\W+/g, '_')}.png`) }); for (const x of (await p.evaluate(under, sit)).slice(0, 4)) bad.push(`${width}x${height} ${where}: ${x}`) }
         return [
           ...['/', '/music', '/music/tracks', '/music/albums/al1', '/music/search?q=bai', '/video', '/read/books', '/read/comics', '/notes', '/ai', '/explore/news', '/explore/trending', '/explore/arxiv', '/system/tools', '/notes/forms', '/notes/forms/f0'].map(route => withPage(route, { device, player: true, bug: { css }, wait: '.app-main' }, p => at(p, route))),
-          withPage('/', { device, player: true, bug: STILL({ css }), wait: '.home-tile' }, async p => { await p.locator('.home-custom').click(); await p.waitForTimeout(500); await at(p, 'Tùy chỉnh') }),
-          withPage('/', { device, player: true, bug: STILL({ css }), wait: '.home-tile' }, async p => { await p.locator('.mini-open, .pbar-open').filter({ visible: true }).first().click(); await p.locator('.npo').waitFor(); await p.waitForTimeout(800); await at(p, 'Đang phát') }),
+          withPage('/', { device, player: true, bug: STILL({ css }), wait: '.room-spot' }, async p => { await p.locator('.home-custom').click(); await p.waitForTimeout(500); await at(p, 'Tùy chỉnh') }),
+          withPage('/', { device, player: true, bug: STILL({ css }), wait: '.room-spot' }, async p => { await p.locator('.mini-open, .pbar-open').filter({ visible: true }).first().click(); await p.locator('.npo').waitFor(); await p.waitForTimeout(800); await at(p, 'Đang phát') }),
         ]
       }))
       return bad
@@ -1364,7 +1423,7 @@ const CHECKS = {
     bug: { css: 'html,body{height:auto!important}' },
     run: async bug => {
       const bad = [], css = `:root{--safe-t:59px!important;--safe-b:34px!important}${bug.css ?? ''}`
-      await Promise.all([[true, 852], [undefined, 793]].map(([app, want]) => withPage('/', { device: { ...PHONE, viewport: { width: 393, height: 852 } }, player: true, wait: '.home-tile', bug: { css, js: app ? "Object.defineProperty(Navigator.prototype, 'standalone', { value: true })" : '' } }, async p => {
+      await Promise.all([[true, 852], [undefined, 793]].map(([app, want]) => withPage('/', { device: { ...PHONE, viewport: { width: 393, height: 852 } }, player: true, wait: '.room-spot', bug: { css, js: app ? "Object.defineProperty(Navigator.prototype, 'standalone', { value: true })" : '' } }, async p => {
         const got = await p.evaluate(() => {
           const short = rules => { for (const r of rules) { if (r.cssRules?.length) short(r.cssRules); if (r.style?.cssText.includes('100dvh')) r.style.cssText = r.style.cssText.replaceAll('100dvh', '793px') } }
           for (const s of document.styleSheets) try { short(s.cssRules) } catch { /* another site's sheet */ }

@@ -32,11 +32,6 @@
 :root[data-theme="g-lostsignal"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(20,14,48,0.6) 46%, rgba(20,14,48,0)), url(/looks/lost-signal.webp) 100% 0 / cover no-repeat, #362465; }
 @media (min-width: 900px) { :root[data-theme="g-lostsignal"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(20,14,48,0.6) 46%, rgba(20,14,48,0)), linear-gradient(rgba(54,36,101,0), #362465) 0 calc(42.25vw + 1px) / 100% 14vw no-repeat, url(/looks/lost-signal.webp) 50% 0.00vw / 100% auto no-repeat, #362465; } }
 :root[data-theme="g-lostsignal"][data-theme] .home-custom { background: #34264b; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-lostsignal"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-lostsignal"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-lostsignal"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-lostsignal"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: console */
 :root[data-theme="g-lostsignal"][data-theme] .home-tile { align-items: flex-start; text-align: left; box-shadow: inset 0 0 0 1px var(--c-line-2); }
 :root[data-theme="g-lostsignal"][data-theme] { --fine: inset 0 0 0 1px var(--c-line-3); }

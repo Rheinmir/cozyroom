@@ -93,7 +93,5 @@
 :root[data-theme="gnome"] :is(.door-github, .door-arxiv, .door-top, .door-forms) .hub-crest { background-image: url(./worlds/o-icons2.svg); }
 :root[data-theme="gnome"] .door-github { --at: 0%; } :root[data-theme="gnome"] .door-arxiv { --at: 14.286%; } :root[data-theme="gnome"] .door-top { --at: 28.571%; } :root[data-theme="gnome"] .door-forms { --at: 42.857%; }
 @media (max-width: 899px) {
-  :root[data-theme="macos"] .place-nook .home-tile:not(.hub-music) { --hub-status: 0px; }
-  :root[data-theme="macos"] :is(.door-arxiv, .door-top, [data-n="5"] .door-github, [data-n="7"] .door-github, .place-desk .home-tile, .place-cabinet .home-tile)::before { background: var(--bar); }
-  :root[data-theme="macos"] .place :is(.door-arxiv, .door-top, .door-notes, .door-forms, .door-ai, .door-system, [data-n="5"] .door-github, [data-n="7"] .door-github).home-tile.home-tile .hub-name { padding: 0 2px; text-align: center; }
+  :root[data-theme="macos"] .place-nook .home-tile { --hub-status: 0px; }
 }

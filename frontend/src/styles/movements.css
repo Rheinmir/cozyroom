@@ -251,7 +251,7 @@
 :root[data-theme="youtube"] .home-tile:not(.hub-paper) .hub-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; }
 :root[data-theme="youtube"] .home-tile:not(.hub-paper) .hub-art { background: #212121; }
 :root[data-theme="youtube"] .hub-crest { display: block; left: 0; top: auto; bottom: calc(var(--hub-text) - var(--av) - 12px); width: var(--av); aspect-ratio: 1; transform: none; border-radius: 50%; background: url(./worlds/o-icons.svg) var(--at) 50% / 920% 115% no-repeat; }
-:root[data-theme="youtube"] .hub-music { --at: 0%; --hub-text: calc(var(--name-xl, 30px) * 1.15 + 36px); --av: clamp(38px, 3.6vw, 62px); }
+:root[data-theme="youtube"] .hub-music { --at: 0%; }
 :root[data-theme="youtube"] .hub-films { --at: 28.571%; } :root[data-theme="youtube"] .hub-books { --at: 42.857%; } :root[data-theme="youtube"] .hub-comics { --at: 57.143%; } :root[data-theme="youtube"] .hub-notes { --at: 71.429%; } :root[data-theme="youtube"] .hub-ai { --at: 85.714%; } :root[data-theme="youtube"] .hub-system { --at: 100%; }
 :root[data-theme="youtube"] .hub-line, :root[data-theme="youtube"] .hub-music .hub-line { font-weight: 400; }
 :root[data-theme="youtube"] .home-tile.hub-paper { --paper-bg: #212121; --paper-top: 14px; padding-left: 16px; padding-right: 16px; padding-bottom: 12px; background: var(--c-surface-1); }
@@ -264,9 +264,8 @@
 @keyframes yt-load { 0% { transform: scaleX(0); opacity: 1; } 80% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
 @media (max-width: 899px) {
   :root[data-theme="youtube"] .home-tile { --av: 30px; --hub-text: 24px; padding-left: 38px; }
-  :root[data-theme="youtube"] .hub-music { --av: 44px; --hub-text: 74px; padding-left: 56px; }
-  :root[data-theme="youtube"] .home-tile:not(.hub-music, .hub-paper) { padding-left: 2px; }
-  :root[data-theme="youtube"] .home-tile:not(.hub-music, .hub-paper) .hub-crest { display: none; }
+  :root[data-theme="youtube"] .home-tile:not(.hub-paper) { padding-left: 2px; }
+  :root[data-theme="youtube"] .home-tile:not(.hub-paper) .hub-crest { display: none; }
   :root[data-theme="youtube"] .home-tile.hub-paper { padding: 0 12px 10px; }
 }
 @media (hover: hover) { :root[data-theme="youtube"] .home-tile:hover .hub-art::after { transform: none; transition: transform 1.6s linear; } }
@@ -291,11 +290,8 @@
 :root[data-theme="modernism"] { --frame-in: 10px; --mo-red: #cf2618; --mo-blue: #1b3f9c; --mo-yellow: #f7ca18; --bar-edge: linear-gradient(90deg, var(--mo-red) 0 22%, #111 22% 22.4%, #fff 22.4% 61%, #111 61% 61.4%, var(--mo-yellow) 61.4% 74%, #111 74% 74.4%, var(--mo-blue) 74.4%); --bar-edge-h: 7px; }
 :root[data-theme="modernism"] :is(.app-shell, .app-shell[data-home])::before { background: var(--c-bg); }
 :root[data-theme="modernism"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { font-weight: 800; letter-spacing: -.035em; }
-:root[data-theme="modernism"] .hub { --bar: 9px; gap: var(--bar); padding: var(--bar); margin-bottom: 14px; background: #111; }
-:root[data-theme="modernism"] .place { gap: var(--bar); padding: 0; border-radius: 0; background: #111; box-shadow: none; }
+:root[data-theme="modernism"] .hub { --bar: 9px; padding: var(--bar); background: #111; }
 :root[data-theme="modernism"] .place-doors { gap: var(--bar); }
-:root[data-theme="modernism"] .place-label { padding: 4px 12px 5px; background: #fff; }
-:root[data-theme="modernism"] .place-window .place-label { background: var(--mo-yellow); --c-ink-2: #2b2b2b; }
 :root[data-theme="modernism"] .home-tile { --plate: #fff; align-items: flex-start; border-radius: 0; background: var(--plate); text-align: left; }
 :root[data-theme="modernism"] .home-tile:is(.hub-music, .hub-comics, .hub-system) { --c-ink: #fff; --c-ink-2: #fff; --c-hover: #fff; color: #fff; }
 :root[data-theme="modernism"] .hub-music { --plate: var(--mo-red); } :root[data-theme="modernism"] .hub-comics { --plate: var(--mo-blue); } :root[data-theme="modernism"] .hub-system { --plate: #111; }
@@ -314,13 +310,12 @@
 :root[data-theme="modernism"] .hub-art { animation: mo-plane .62s cubic-bezier(.2, .8, .2, 1) both; }
 :root[data-theme="modernism"] :is(.door-films, .door-ai, .door-github) .hub-art { animation-delay: .09s; } :root[data-theme="modernism"] :is(.door-books, .door-comics, .door-system, .door-arxiv, .door-top) .hub-art { animation-delay: .18s; }
 @keyframes mo-plane { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@media (min-width: 900px) { :root[data-theme="modernism"] .hub { --bar: 12px; margin-bottom: 0; } }
+@media (min-width: 900px) { :root[data-theme="modernism"] .hub { --bar: 12px; } }
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="modernism"] .hub { --bar: 16px; } }
 @media (hover: hover) { :root[data-theme="modernism"] .home-tile:hover { transform: none; } :root[data-theme="modernism"] .home-tile:hover .hub-name { text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .16em; } }
 @media (max-width: 899px) {
   :root[data-theme="modernism"] { --frame-in: 5px; }
-  :root[data-theme="modernism"] .hub { --bar: 6px; margin-bottom: 8px; }
-  :root[data-theme="modernism"] .place-label { padding: 1px 7px 2px; }
+  :root[data-theme="modernism"] .hub { --bar: 6px; }
   :root[data-theme="modernism"] .home-tile { --paper-top: 3px; }
   :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) { padding: 8px 6px 6px 7px; --hub-text: 42px; }
   :root[data-theme="modernism"] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: min(15px, 3.9vw); white-space: nowrap; }
@@ -334,9 +329,7 @@
 :root[data-theme="youtube"] :is(.door-github, .door-arxiv, .door-top, .door-forms) .hub-crest { background-image: url(./worlds/o-icons2.svg); }
 :root[data-theme="youtube"] .door-github { --at: 0%; } :root[data-theme="youtube"] .door-arxiv { --at: 14.286%; } :root[data-theme="youtube"] .door-top { --at: 28.571%; } :root[data-theme="youtube"] .door-forms { --at: 42.857%; }
 @media (max-width: 899px) {
-  :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .place-nook .home-tile:not(.hub-music) { --st: 8px; }
+  :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .place-nook .home-tile { --st: 8px; }
   :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) { --st: 7px; }
   :root[data-theme="windowsaero"] .home-tile:not(.hub-music, .hub-paper) .hub-art { bottom: 6px; }
-  :root[data-theme="aqua"] :is(.door-arxiv, .door-top, [data-n="5"] .door-github, [data-n="7"] .door-github, .place-desk .home-tile, .place-cabinet .home-tile)::before { background: linear-gradient(#f7f9fc, #c9d1de); }
-  :root[data-theme="aqua"] .place :is(.door-arxiv, .door-top, .door-notes, .door-forms, .door-ai, .door-system, [data-n="5"] .door-github, [data-n="7"] .door-github).home-tile.home-tile .hub-name { padding: 0 2px; text-align: center; }
 }

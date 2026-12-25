@@ -32,11 +32,6 @@
 :root[data-theme="g-santorini"][data-theme] .app-shell[data-home]::before { background: url(/looks/santorini-steps.webp) 70% 0 / cover no-repeat, #112a44; }
 @media (min-width: 900px) { :root[data-theme="g-santorini"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(17,42,68,0), #112a44) 0 calc(32.69vw + 1px) / 100% 14vw no-repeat, url(/looks/santorini-steps.webp) 50% -9.56vw / 100% auto no-repeat, #112a44; } }
 :root[data-theme="g-santorini"][data-theme] .home-custom { background: #f1f0e6; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-santorini"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-santorini"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-santorini"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-santorini"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: panel */
 :root[data-theme="g-santorini"][data-theme] .home-tile { box-shadow: 0 0 0 1px var(--c-line-2), 0 16px 26px -16px rgba(0, 0, 0, .55); }
 :root[data-theme="g-santorini"][data-theme] .np { --paper-bg: #fbfdfe; --paper-ink: #23211a; --np-ink-2: #43423d; --np-line: rgba(35,33,26,0.32); --np-mark: #1a5596; }

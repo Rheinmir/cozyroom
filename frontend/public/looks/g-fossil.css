@@ -32,11 +32,6 @@
 :root[data-theme="g-fossil"][data-theme] .app-shell[data-home]::before { background: url(/looks/fossil-file.webp) 72% 0 / cover no-repeat, #e9debe; }
 @media (min-width: 900px) { :root[data-theme="g-fossil"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(233,222,190,0), #e9debe) 0 calc(31.00vw + 1px) / 100% 14vw no-repeat, url(/looks/fossil-file.webp) 50% -11.25vw / 100% auto no-repeat, #e9debe; } }
 :root[data-theme="g-fossil"][data-theme] .home-custom { background: #e9e2cc; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-fossil"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-fossil"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-fossil"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-fossil"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: paper */
 :root[data-theme="g-fossil"][data-theme] .home-tile { background: linear-gradient(150deg, rgba(255, 255, 255, .7), transparent 50%), var(--plate); box-shadow: 0 0 0 1px var(--c-line), 5px 6px 0 -2px #e9e8e0, 5px 6px 0 -1px var(--c-line-2), 0 18px 24px -14px rgba(0, 0, 0, .5); }
 :root[data-theme="g-fossil"][data-theme] .home-tile::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -9px; inset-inline-end: auto; bottom: auto; width: 74px; height: 19px; margin-left: -37px; border: 0; border-image: none; background: rgba(111,106,78,0.5); transform: rotate(-2.5deg); pointer-events: none; }

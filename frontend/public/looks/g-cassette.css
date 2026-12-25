@@ -32,11 +32,6 @@
 :root[data-theme="g-cassette"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(37,35,31,0.44) 46%, rgba(37,35,31,0)), url(/looks/raked-sound.webp) 50% 0 / cover no-repeat, #242322; }
 @media (min-width: 900px) { :root[data-theme="g-cassette"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(37,35,31,0.44) 46%, rgba(37,35,31,0)), linear-gradient(rgba(36,35,34,0), #242322) 0 calc(27.63vw + 1px) / 100% 14vw no-repeat, url(/looks/raked-sound.webp) 50% -14.63vw / 100% auto no-repeat, #242322; } }
 :root[data-theme="g-cassette"][data-theme] .home-custom { background: #3a3834; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-cassette"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-cassette"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-cassette"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-cassette"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: metal */
 :root[data-theme="g-cassette"][data-theme] .home-tile { background: linear-gradient(165deg, rgba(255, 255, 255, .16), transparent 34%, rgba(0, 0, 0, .2)), repeating-linear-gradient(90deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px), var(--plate); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1.5px 0 1px rgba(255, 255, 255, .26), 0 14px 22px -12px rgba(0, 0, 0, .8); }
 :root[data-theme="g-cassette"][data-theme] { --frame-in: 15px; --paper-top: 8px; }

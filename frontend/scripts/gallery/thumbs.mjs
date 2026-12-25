@@ -53,8 +53,10 @@ await Promise.all(Array.from({ length: 6 }, async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await ctx.newPage(), dark = await ctx.newPage()
   await p.goto(BASE + '/stats.json')
   for (let k; (k = left.shift());) {
-    await p.evaluate(k => localStorage.setItem('cozyroom-theme', k), k); await p.goto(BASE + '/')
-    await p.waitForFunction(() => document.querySelectorAll('.hub-cover img').length > 7 && [...document.images].every(i => i.complete)); await p.evaluate(paint); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(900)
+    await p.evaluate(k => localStorage.setItem('cozyroom-theme', k), k); await p.goto(BASE + '/?goc=nook')
+    await p.waitForFunction(() => document.querySelectorAll('.hub-cover img').length > 7 && [...document.images].every(i => i.complete)); await p.evaluate(paint)
+    // the room is the same in every look: the photo shows what differs, the backdrop and the cards
+    await p.addStyleTag({ content: '.room,.home-top,.recent{visibility:hidden}.app-shell[data-home]::after{display:none!important}.corner-sheet{right:50%!important;width:600px!important;transform:translate(50%,-50%) scale(1.38)!important;animation:none!important}.corner-sheet .ui-icon-btn{visibility:hidden}' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(900)
     const png = (await p.screenshot()).toString('base64')
     const url = await dark.evaluate(async b => {   // half, then the rest: one step of 3.2 would leave jagged edges
       const im = new Image(); im.src = 'data:image/png;base64,' + b; await im.decode()

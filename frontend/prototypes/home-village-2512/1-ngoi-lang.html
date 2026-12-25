@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>1. Ngôi làng</title><link rel="stylesheet" href="kit.css">
+<style>
+/* one picture; a building is pressed, the picture comes closer to it and its cards open beside it (laptop) or under it (phone) */
+.stage { position: relative; margin: 0 -16px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.view { position: relative; flex: 1; min-height: 340px; overflow-x: clip; }
+.village { position: absolute; left: 50%; top: 46%; width: var(--w); height: var(--w); --w: min(112vw, 62dvh); translate: -50% -50%; transition: transform .5s var(--ease-out); transform-origin: 0 0; }
+.village > img { display: block; width: 100%; height: 100%; }
+.house { position: absolute; border-radius: 28px; -webkit-tap-highlight-color: transparent; }
+.house .plate { position: absolute; translate: -50% -50%; transition: transform .18s var(--ease-out); }
+.house:active .plate { transform: scale(.95); }
+.plot { position: absolute; left: 54.5%; top: 81%; translate: -50% -50%; padding: 4px 10px; border-radius: 8px; background: var(--c-surface-1); color: var(--c-ink-2); font-size: 12px; white-space: nowrap; }
+.top h1 { transition: opacity .2s; } .open .house .plate, .open .plot, .open .top h1 { opacity: 0; } .house .plate, .plot { transition: opacity .2s, transform .18s; }
+.recent { flex: none; margin: 0 16px; position: relative; z-index: 1; transition: opacity .2s; }
+.recent h2 { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 7px; background: var(--c-surface-1); font-size: 13px; font-weight: 600; }
+.recent div { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.recent a { display: flex; align-items: center; gap: 7px; min-height: 52px; padding: 5px 4px 5px 5px; border-radius: 12px; background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line-2); font-size: 13px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.recent a > span { position: relative; flex: none; width: 30px; height: 44px; border-radius: 8px; overflow: hidden; } .recent .hub-covers { grid-template-columns: 1fr 1fr; }
+.panel { position: fixed; z-index: 5; inset: auto 0 0; padding: 10px 16px 20px; border-radius: 22px 22px 0 0; background: var(--c-surface-1); box-shadow: 0 -12px 40px rgba(0, 0, 0, .4); animation: rise .36s var(--ease-out); }
+.panel[hidden] { display: none; }
+.panel header { display: flex; align-items: center; gap: 10px; min-height: 52px; } .panel h2 { font-family: var(--font-title); font-size: 21px; font-weight: 700; } .panel p { flex: 1; font-size: 14px; color: var(--c-ink-2); }
+@keyframes rise { from { transform: translateY(60px); opacity: 0; } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  main { height: 100dvh; } .village { --w: min(calc(100dvh - 76px), 60vw); top: 48%; }
+  .recent { position: absolute; left: 0; bottom: 0; width: 178px; } .recent div { grid-template-columns: 1fr; } .open .recent { opacity: 0; pointer-events: none; }
+  .panel { inset: 50% 40px auto auto; width: min(480px, 38vw); padding: 14px 20px 22px; border-radius: 24px; translate: 0 -50%; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .6), inset 0 0 0 1px var(--c-line-2); }
+}
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { .village { --w: min(94vw, 66dvh); } .plate b { font-size: 24px; } .plate small, .plot { font-size: 16px; } .panel { padding: 18px 32px 32px; } .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 260px; } .cards[data-n="3"] .home-tile:first-child { grid-column: auto; } }
+@media (hover: hover) { .house:hover .plate { transform: translateY(-4px); } }
+</style></head><body><script src="kit.js"></script><script>
+start(`<main>${top_()}<div class="stage"><div class="view"><div class="village"><img data-pic src="img/day.webp" alt="${PIC}">
+${PLACES.map(p => { const [x, y, w, h] = p.box; return `<button type="button" class="house" data-claim="${p.key}" aria-haspopup="dialog" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%"><span class="plate" style="left:${(p.sign[0] - x) / w * 100}%;top:${(p.sign[1] - y) / h * 100}%"><b>${p.name}</b><small>${p.has}</small></span></button>` }).join('')}
+<span class="plot">Đất trống, chờ chức năng mới</span></div></div>
+<nav class="recent" aria-label="Vừa mở"><h2>Vừa mở</h2><div>${[[0, 0], [1, 0], [2, 0]].map(([a, b]) => { const d = PLACES[a].doors[b]; return `<a href="${d[2]}"><span>${art(d[0])}</span>${d[1]}</a>` }).join('')}</div></nav></div>
+${PLACES.map(p => `<section class="panel" role="dialog" aria-label="${p.name}" hidden><header><h2>${p.name}</h2><p>${p.hint}</p><button type="button" class="x" aria-label="Đóng">×</button></header>${cards(p)}</section>`).join('')}</main>`)
+const main = document.querySelector('main'), view = document.querySelector('.view'), v = document.querySelector('.village'), houses = [...document.querySelectorAll('.house')], panels = [...document.querySelectorAll('.panel')]
+let now = -1
+function open(i) {
+  if (now >= 0) panels[now].hidden = true
+  const was = now; now = i; main.classList.toggle('open', i >= 0)
+  if (i < 0) { v.style.transform = ''; houses[was]?.focus({ preventScroll: true }); return }
+  panels[i].hidden = false; panels[i].querySelector('.x').focus({ preventScroll: true })
+  // bring the building to the middle of what the cards leave free
+  const f = view.getBoundingClientRect(), q = panels[i].getBoundingClientRect(), W = v.offsetWidth, [x, y, w, h] = PLACES[i].box, side = q.left > innerWidth * .4
+  const free = side ? [0, 76, q.left, innerHeight] : [0, 116, innerWidth, innerHeight - panels[i].offsetHeight], s = Math.min((free[2] - free[0]) * .92 / (w * W), (free[3] - free[1]) * .94 / (h * W), 2.1)
+  const l = f.left + v.offsetLeft - W / 2, t = f.top + v.offsetTop - W / 2
+  v.style.transform = `translate(${(free[0] + free[2]) / 2 - l - (x + w / 2) * W * s}px, ${(free[1] + free[3]) / 2 - t - (y + h / 2) * W * s}px) scale(${s})`
+}
+houses.forEach((b, i) => { b.onclick = () => open(i) }); panels.forEach(p => { p.querySelector('.x').onclick = () => open(-1) })
+addEventListener('keydown', e => { if (e.key === 'Escape' && now >= 0) open(-1) }); view.addEventListener('click', e => { if (now >= 0 && !e.target.closest('.house')) open(-1) })
+</script></body></html>

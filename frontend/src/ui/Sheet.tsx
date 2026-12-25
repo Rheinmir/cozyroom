@@ -24,6 +24,8 @@ export type SheetProps = {
   cancelLabel?: string
   /** Desktop (≥ 900 px): show as a popover next to this element instead of a centred panel. */
   anchor?: HTMLElement | null
+  /** For a sheet about something on the page that must stay in sight: no dark layer, and on a wide window it stands at the right. */
+  side?: boolean
   children: ReactNode
   className?: string
 }
@@ -33,12 +35,12 @@ export type SheetProps = {
  * Closed = unmounted, nothing left in the DOM (FE-S02). Esc and the scrim close it, and focus goes
  * back to the element that opened it (FE-S03). Hook for checks: [data-sheet] on the panel.
  */
-export function Sheet({ open, onClose, label, header, cancelLabel, anchor, children, className }: SheetProps) {
+export function Sheet({ open, ...rest }: SheetProps) {
   if (!open) return null
-  return <SheetOpen onClose={onClose} label={label} header={header} cancelLabel={cancelLabel} anchor={anchor} className={className}>{children}</SheetOpen>
+  return <SheetOpen {...rest} />
 }
 
-function SheetOpen({ onClose, label, header, cancelLabel, anchor, children, className }: Omit<SheetProps, 'open'>) {
+function SheetOpen({ onClose, label, header, cancelLabel, anchor, side, children, className }: Omit<SheetProps, 'open'>) {
   const panel = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
@@ -77,10 +79,10 @@ function SheetOpen({ onClose, label, header, cancelLabel, anchor, children, clas
 
   return createPortal(
     <>
-      <div className={pop ? 'ui-scrim ui-scrim--clear' : 'ui-scrim'} onClick={onClose} aria-hidden="true" />
+      <div className={pop || side ? 'ui-scrim ui-scrim--clear' : 'ui-scrim'} onClick={onClose} aria-hidden="true" />
       <div
         ref={panel} role="dialog" aria-modal="true" aria-label={label} data-sheet=""
-        className={['ui-sheet', pop && 'ui-sheet--pop', className].filter(Boolean).join(' ')} style={pop ? pos : undefined}
+        className={['ui-sheet', pop && 'ui-sheet--pop', side && 'ui-sheet--side', className].filter(Boolean).join(' ')} style={pop ? pos : undefined}
       >
         {header && <div className="ui-sheet-head">{header}</div>}
         {children}

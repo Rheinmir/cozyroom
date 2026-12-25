@@ -32,11 +32,6 @@
 :root[data-theme="g-streetmap"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(247,244,234,0.28) 46%, rgba(247,244,234,0)), url(/looks/wrong-turn.webp) 90% 0 / cover no-repeat, #ebe8d8; }
 @media (min-width: 900px) { :root[data-theme="g-streetmap"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(247,244,234,0.28) 46%, rgba(247,244,234,0)), linear-gradient(rgba(235,232,216,0), #ebe8d8) 0 calc(42.25vw + 1px) / 100% 14vw no-repeat, url(/looks/wrong-turn.webp) 50% 0.00vw / 100% auto no-repeat, #ebe8d8; } }
 :root[data-theme="g-streetmap"][data-theme] .home-custom { background: #e5ebdd; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-streetmap"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-streetmap"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-streetmap"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-streetmap"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: paper */
 :root[data-theme="g-streetmap"][data-theme] .home-tile { background: linear-gradient(150deg, rgba(255, 255, 255, .7), transparent 50%), var(--plate); box-shadow: 0 0 0 1px var(--c-line), 5px 6px 0 -2px #eae9e7, 5px 6px 0 -1px var(--c-line-2), 0 18px 24px -14px rgba(0, 0, 0, .5); }
 :root[data-theme="g-streetmap"][data-theme] .home-tile::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -9px; inset-inline-end: auto; bottom: auto; width: 74px; height: 19px; margin-left: -37px; border: 0; border-image: none; background: rgba(111,174,131,0.5); transform: rotate(-2.5deg); pointer-events: none; }

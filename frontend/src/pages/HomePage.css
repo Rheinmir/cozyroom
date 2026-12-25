@@ -1,52 +1,58 @@
-/* Trang chủ: one cozy room with four corners, one screen. A corner (.place) is a thin wrapper with a name; inside it every door
-   (.home-tile) is a card of its own in the frame of the look, so a new function is one more card and the page keeps its four corners. */
+/* Trang chủ: a picture of one cozy room, one screen. A corner is pressed, the picture comes closer (HomePage.tsx, useCloser) and the
+   cards of that corner open beside it or under it. A new function is one more card: the page itself does not grow. */
 
-.home { display: flex; flex-direction: column; min-height: 100%; padding: 0 16px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--c-ink); }
-.home-top { flex: none; display: flex; align-items: center; gap: var(--sp-4); min-height: 68px; }
+.home { overflow: clip; display: flex; flex-direction: column; min-height: 100%; padding: 0 16px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--c-ink); }
+.home-top { flex: none; display: flex; align-items: center; gap: var(--sp-4); min-height: 68px; z-index: 1; }
 .home-top h1 { flex: 1; min-width: 0; font-size: var(--fs-h2); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: var(--ls-tight); }
 .home-custom { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: var(--tap); height: var(--tap); border-radius: var(--r-pill); background: var(--c-surface-2); font-weight: var(--fw-semibold); }
 .home-custom .ui-icon { width: 21px; height: 21px; }
 .home-custom span { display: none; }
+/* the backdrop of the look steps back: the room is the picture here */
+.app-shell[data-home]::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(70% 60% at 50% 52%, color-mix(in srgb, var(--c-bg) 86%, transparent), color-mix(in srgb, var(--c-bg) 52%, transparent)); }
 
-.hub { flex: 1; display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.12fr); grid-template-rows: minmax(276px, 1.42fr) minmax(230px, 1.2fr) minmax(128px, .66fr); }
+/* the room */
+.room { flex: 1; position: relative; min-height: 330px; margin: 0 -16px; }
+.room-pic { position: absolute; --w: clamp(330px, 118vw, (100dvh - var(--dock-h) - 172px) * 1.08); width: var(--w); height: var(--w); left: calc(50% - var(--w) / 2); top: calc(50% - var(--w) / 2); transform-origin: 0 0; transition: transform .5s var(--ease-out); }
+.room-pic img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.room-spot { position: absolute; border-radius: var(--r-xl); -webkit-tap-highlight-color: transparent; }
+.room-spot:focus-visible { outline: 3px solid var(--c-ink); outline-offset: -3px; }
+.room-sign { position: absolute; width: max-content; display: grid; justify-items: center; translate: -50% -50%; padding: 5px 12px 6px; border-radius: 9px; background: var(--c-surface-1); color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-line-2), 0 5px 14px -5px rgba(0, 0, 0, .55); white-space: nowrap; transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-base); }
+.place-name { font-size: 15px; font-weight: var(--fw-heavy); line-height: 1.3; }
+.place-has { max-width: 38vw; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 1.3; letter-spacing: -.01em; color: var(--c-ink-2); }   /* two signs side by side on the narrowest phone */
+.room-spot:active .room-sign { transform: scale(.95); }
+.home[data-corner] :is(.room-sign, .home-top, .recent) { opacity: 0; }
+.home-top, .recent { transition: opacity var(--dur-base); }
 
-/* a corner: quiet, so the cards inside keep the eye */
-.place { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 4px 7px 7px; border-radius: calc(var(--r-m) + 4px); background: color-mix(in srgb, var(--c-bg) 84%, transparent); box-shadow: inset 0 0 0 1px var(--c-line-2); }
-.place-label { flex: none; display: flex; align-items: baseline; gap: 9px; min-width: 0; padding: 0 4px 4px; white-space: nowrap; }
-.place-name { font-size: 16px; font-weight: var(--fw-heavy); line-height: 1.3; }
-.place-hint { font-size: var(--fs-caption); line-height: 1.3; color: var(--c-ink-2); }
-.place-nook, .place-window { grid-column: 1 / -1; }
-.place-desk { grid-column: span 3; }
-.place-cabinet .place-hint { display: none; }
+/* opened last: one tap away */
+.recent { flex: none; position: relative; display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 4px; }
+.recent h2 { grid-column: 1 / -1; justify-self: start; padding: 3px 10px; border-radius: 7px; background: var(--c-surface-1); font-size: 13px; font-weight: var(--fw-semibold); }
+.recent a { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 52px; padding: 5px 4px 5px 5px; border-radius: var(--r-m); background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line-2); font-size: 13px; font-weight: var(--fw-semibold); letter-spacing: -.02em; white-space: nowrap; }
+.recent-art { position: relative; flex: none; width: 30px; height: 42px; border-radius: 7px; overflow: hidden; }
+.recent-art .hub-covers { grid-template-columns: minmax(0, 1fr); } .recent-art .hub-covers .hub-cover:nth-child(n + 2) { display: none; }
+.recent-art .hub-shelf { padding: 4px 3px 0; gap: 2px; border-bottom-width: 2px; } .recent-art .hub-shelf > :nth-child(n + 4) { display: none; } .recent-art .hub-shelf .hub-book:nth-child(n + 2) { display: none; }
 
-/* its cards. Nook: one wide, the others in a row under it. Window: the paper stands on the left, the lists beside it */
-.place-doors { flex: 1; min-height: 0; display: grid; gap: 7px; grid-auto-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
-.place-nook .place-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.3fr); }
-.place-nook .home-tile:first-child { grid-column: 1 / -1; }
-.place-window .place-doors { grid-template-columns: minmax(0, 1.75fr) repeat(2, minmax(0, 1fr)); }
-.place-window .home-tile:first-child { grid-row: span 2; }
-.place-window [data-n="4"] .home-tile:nth-child(2), .place-window [data-n="6"] .home-tile:nth-child(2) { grid-column: span 2; }
-.place-window .place-doors:is([data-n="6"], [data-n="7"]) { grid-template-columns: minmax(0, 1.75fr) repeat(3, minmax(0, 1fr)); }
-.place-desk .place-doors { grid-auto-flow: column; }   /* the Cabinet is narrow: its cards stand one above the other */
+/* the cards of the open corner */
+.corner-sheet { padding: 6px 14px 16px; }
+.corner-sheet .ui-sheet-head { gap: 10px; padding: 4px 0 6px; margin-bottom: 8px; border-bottom: 0; }
+.corner-sheet .place-name { font-size: 21px; }
+.place-hint { flex: 1; min-width: 0; font-size: 14px; color: var(--c-ink-2); }
+.corner-sheet .hub { --name: 15px; }
+.place-doors { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 136px; }
+.place-doors > :nth-child(odd):last-child { grid-column: 1 / -1; }   /* no empty place at the end */
 
 /* a card. --hub-text: the height its words take; the picture has the rest */
 .home-tile {
-  --hub-text: 26px; position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0;
-  overflow: hidden; padding: 0 4px 3px; border-radius: var(--r-m); box-shadow: inset 0 0 0 1px var(--c-tile-ring); -webkit-tap-highlight-color: transparent;
+  --hub-text: calc(var(--name) * 1.3 + 9px); position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0;
+  overflow: hidden; padding: 0 8px 5px; border-radius: var(--r-m); box-shadow: inset 0 0 0 1px var(--c-tile-ring); -webkit-tap-highlight-color: transparent;
 }
 .home-tile:active { transform: scale(.98); }
 .home-tile:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; z-index: 2; }
 .hub-crest { display: none; }   /* the carved themes show it (worlds.css) */
 .hub-art { position: absolute; inset: 0 0 var(--hub-text); z-index: -1; overflow: hidden; pointer-events: none; }
-.hub-name { font-size: 12.5px; font-weight: var(--fw-bold); line-height: 1.3; letter-spacing: -.01em; white-space: nowrap; }
+.hub-name { font-size: var(--name); font-weight: var(--fw-bold); line-height: 1.3; letter-spacing: -.01em; white-space: nowrap; }
 .hub-line { font-size: 12px; line-height: 1.4; white-space: nowrap; }
-.home-tile.hub-music { --hub-text: 48px; }
-.home-tile.hub-music .hub-name { font-size: 18px; line-height: 1.2; }
-
-/* "+3": the corner is full */
-.door-more { font: inherit; }
-.door-more .hub-art { display: grid; place-items: center; background: var(--c-surface-2); color: var(--c-ink); font-family: var(--font-title); font-size: 22px; font-weight: var(--fw-bold); }
-.corner-all { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); grid-auto-rows: 128px; gap: 14px; padding: 4px 12px 14px; }
+/* the cards of a corner are all one size, so are their names, whatever the look says elsewhere */
+:root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name { font-size: var(--name); letter-spacing: var(--title-track, -.01em); }
 
 /* what a door shows */
 .door-github .hub-pic { object-position: 50% 24%; }   /* the star over the curve stays in the picture */
@@ -57,7 +63,7 @@
 .hub-covers .hub-cover { width: 100% !important; height: 100% !important; min-height: 0; border-radius: 0; }
 .hub-covers .hub-cover:nth-child(n + 5) { display: none; }
 .hub-covers .hub-cover img { scale: 1.1; }   /* square art inside a wide video thumbnail: its bars stay outside */
-/* Nhật Báo: a front page: its name on top, the lead story of the day, its photo, the day */
+/* Nhật Báo: a front page: its name on top, its photo, the lead story where there is room */
 .home-tile.hub-paper { --paper-bg: var(--plate, var(--c-surface-1)); --paper-ink: var(--c-ink); padding: 0 calc(var(--frame-in) + 8px) calc(var(--frame-in) + 6px); padding-top: calc(var(--frame-in) + var(--paper-top, 7px)) !important; }
 .hub-paper .hub-name { order: -2; width: 100%; padding-bottom: 3px; border-bottom: 3px double currentColor; font: 900 17px/1.25 "Playfair Display", var(--font-serif); letter-spacing: -.02em; }
 .hub-paper .hub-art { position: static; order: -1; flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 6px; margin: 5px 0 3px; }
@@ -81,7 +87,7 @@
 .hub-shelf i:nth-child(10) { flex-grow: .8; height: 88%; background: #d9b48a; }
 .hub-shelf i:nth-child(11) { height: 76%; background: #24566a; }
 
-.hub-shelf .hub-book { flex: 1 1 0; width: auto !important; max-width: 64px; height: auto !important; aspect-ratio: .68; border-radius: 3px 5px 5px 3px; box-shadow: inset 3px 0 0 rgba(255, 255, 255, .2), 3px 0 8px -2px rgba(0, 0, 0, .5); }
+.hub-shelf .hub-book { flex: 1 1 0; width: auto !important; max-width: 110px; height: auto !important; aspect-ratio: .68; border-radius: 3px 5px 5px 3px; box-shadow: inset 3px 0 0 rgba(255, 255, 255, .2), 3px 0 8px -2px rgba(0, 0, 0, .5); }
 .hub-shelf .hub-book:nth-child(even) { aspect-ratio: .74; }
 .hub-shelf .hub-book:nth-child(n + 3) { display: none; }   /* whole books only: two, large enough to know them; three where the door is wide */
 
@@ -89,6 +95,7 @@
   .home-custom:hover { background: var(--c-surface-3); }
   .home-tile { transition: transform var(--dur-base) var(--ease-out); }
   .home-tile:hover { transform: translateY(-3px); }
+  .room-spot:hover .room-sign { transform: translateY(-4px); }
 }
 
 /* ── Tùy chỉnh ── */
@@ -102,60 +109,40 @@
 .home-set-body { min-width: 0; }
 
 @media (min-width: 900px) {
-  .home { height: 100%; min-height: 600px; padding: 0 var(--gutter) 24px; }
+  .home { height: 100%; min-height: 560px; padding: 0 var(--gutter) 20px; }
   .home-top { min-height: 84px; }
   .home-top h1 { font-size: var(--fs-h1); }
   .home-custom { padding: 0 18px 0 14px; }
   .home-custom span { display: inline; }
-
-  /* left the Nook, right the Window above the Desk and the Cabinet */
-  .hub { --name: clamp(15px, 1.15vw, 24px); --name-xl: clamp(26px, 2.5vw, 48px); min-height: 0; gap: 14px; grid-template-columns: minmax(0, 5.6fr) repeat(4, minmax(0, 1.62fr)); grid-template-rows: minmax(0, 1.62fr) minmax(0, 1fr); }
-  .place { padding: 8px 12px 12px; border-radius: calc(var(--r-l) + 4px); }
-  .place-label { gap: 12px; padding: 0 4px 7px; }
-  .place-name { font-size: clamp(18px, 1.5vw, 30px); }
-  .place-hint { font-size: clamp(13px, .9vw, 17px); }
-  .place-nook { grid-area: 1 / 1 / span 2 / auto; }
-  .place-window { grid-column: 2 / -1; }
-  .place-doors { gap: 12px; }
-  .place-nook .place-doors { grid-template-rows: minmax(0, 1.55fr); }
-  .place-window .place-doors { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.2fr); }
-  .home-tile { --hub-text: calc(var(--name) * 1.3 + 12px); padding: 0 8px 5px; border-radius: var(--r-l); }
-  .hub-name { font-size: var(--name); }
+  .room { position: absolute; inset: 40px 0 8px; margin: 0; container-type: size; }
+  .room-pic { --w: min(112cqh, 64cqw); }
+  .room-sign { padding: 7px 16px 8px; border-radius: 11px; }
+  .room-sign .place-name { font-size: clamp(18px, 1.5vw, 28px); }
+  .place-has { font-size: clamp(13.5px, 1vw, 18px); }
+  .recent { width: clamp(176px, 13vw, 240px); margin-top: auto; grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .recent a { padding-right: 12px; font-size: 14px; }
+  .corner-sheet { padding: 12px 20px 22px; }
+  .corner-sheet .place-name { font-size: 26px; }
+  .corner-sheet .hub { --name: clamp(16px, 1.25vw, 22px); }
+  .place-doors { gap: 14px; grid-auto-rows: clamp(168px, 25vh, 270px); }
+  .corner-sheet .hub-shelf .hub-book:nth-child(3) { display: block; }
   .hub-line { font-size: clamp(13px, .86vw, 17px); }
-  .place-nook .home-tile { --hub-text: calc(var(--name) * 1.3 + clamp(13px, .86vw, 17px) * 1.4 + 12px); }
-  .home-tile.hub-music { --hub-text: calc(var(--name-xl) * 1.2 + clamp(13px, .86vw, 17px) * 1.4 + 15px); }
-  .home-tile.hub-music .hub-name { font-size: var(--name-xl); }
-  .hub-covers:is([data-n="6"], [data-n="7"], [data-n="8"]) { grid-template-rows: repeat(2, minmax(0, 1fr)); }
-  .hub-covers:is([data-n="6"], [data-n="7"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hub-covers:is([data-n="6"], [data-n="7"]) .hub-cover:nth-child(-n + 6), .hub-covers[data-n="8"] .hub-cover { display: block; }
-  .home-tile.hub-paper .hub-name { padding-bottom: 5px; font-size: clamp(20px, 1.9vw, 36px); }
-  .hub-paper .hub-art { margin: 8px 0 5px; }
-  .hub-lead { font-size: clamp(16px, 1.3vw, 25px); }
-  .hub-shelf { padding: 12px 10px 0; gap: 3.5%; }
-  .hub-shelf .hub-book { max-width: none; aspect-ratio: .62; }
-  .hub-shelf .hub-book:nth-child(even) { aspect-ratio: .67; }
+  .home-tile { --hub-text: calc(var(--name) * 1.3 + clamp(13px, .86vw, 17px) * 1.4 + 12px); }
 }
-@media (max-width: 899px) { :is(.place-nook .home-tile:not(.hub-music), .place-window .home-tile:not(.hub-paper), .place-desk, .place-cabinet) .hub-line { display: none; } }   /* a small card on a phone has room for its name */
-/* narrow cards on a phone: one size of name in every look, or long names touch the frame */
-@media (max-width: 899px) {
-  .place-cabinet { padding-left: 5px; padding-right: 5px; } .place-cabinet .place-name { font-size: 14px; letter-spacing: 0; }
-  :root .place .home-tile.home-tile.home-tile:not(.hub-music, .hub-paper) { padding-left: max(5px, var(--frame-in) + 3px); padding-right: max(5px, var(--frame-in) + 3px); }
-  :root .place .home-tile.home-tile.home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 12.5px; letter-spacing: -.02em; }
-  :root :is(.place-desk, .place-cabinet) .home-tile.home-tile.home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 12px; letter-spacing: -.035em; }
-}
-/* a large screen standing upright (a turned monitor, a tablet held tall): the corners stand one above the other, as on a phone.
-   Heights follow the pictures: covers near square, drawings near their own 8:5 */
+@media (max-width: 899px) { .place-doors :is(.hub-line, .hub-lead) { display: none; } }   /* a small card has room for its name */
+/* a large screen standing upright (a turned monitor, a tablet held tall): as on a phone, everything larger */
 @media (min-width: 900px) and (max-aspect-ratio: 1/1) {
-  .hub { --name: clamp(17px, 1.9vw, 28px); --name-xl: clamp(28px, 3.2vw, 46px); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.45fr) minmax(0, 1.08fr) minmax(212px, .56fr); }
-  .place-nook, .place-window { grid-area: auto / 1 / auto / -1; } .place-desk { grid-column: span 3; }
-  .place-name { font-size: clamp(22px, 2.4vw, 36px); }
-  .place-hint { font-size: clamp(15px, 1.6vw, 22px); }
-  .place-nook .place-doors { grid-template-rows: minmax(0, 1.9fr); }
-  .place-window .place-doors { grid-template-columns: minmax(0, 1.9fr) repeat(2, minmax(0, 1fr)); }
-  .home-tile.hub-paper .hub-name { font-size: clamp(26px, 3vw, 44px); }
-  .hub-lead { font-size: clamp(20px, 2.2vw, 32px); }
-  .hub-shelf .hub-book { max-width: 30%; }
-  .hub-shelf .hub-book:nth-child(3) { display: block; }
+  .room { inset: 60px 0 110px; }
+  .room-pic { --w: min(98cqw, 100cqh); }
+  .room-sign { padding: 10px 22px 12px; } .room-sign .place-name { font-size: clamp(24px, 2.6vw, 38px); } .place-has { font-size: clamp(16px, 1.7vw, 24px); }
+  .recent { width: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); } .recent a { min-height: 64px; font-size: 18px; } .recent-art { width: 44px; height: 54px; }
+  .corner-sheet { padding: 18px 28px 28px; }
+  .corner-sheet .place-name { font-size: 32px; } .corner-sheet .place-hint { font-size: 20px; }
+  .corner-sheet .hub { --name: clamp(18px, 1.9vw, 28px); }
+  .place-doors { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; grid-auto-rows: 270px; }
+  .place-doors > :nth-child(odd):last-child { grid-column: auto; }
+  .place-doors > :only-child { height: clamp(340px, 28vw, 460px); }
+  .place-doors:has(> :nth-child(6)) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-/* a short phone: every corner gives up a little, so the last one stays above the player */
-@media (max-width: 899px) and (max-height: 830px) { .hub { grid-template-rows: minmax(252px, 1.42fr) minmax(208px, 1.2fr) minmax(116px, .66fr); } }
+/* a short phone keeps the whole room above the player */
+@media (max-width: 899px) and (max-height: 720px) { .place-doors { grid-auto-rows: 116px; } .place-doors > :nth-child(odd):last-child { height: 134px; } }

@@ -32,11 +32,6 @@
 :root[data-theme="g-saturn"][data-theme] .app-shell[data-home]::before { background: url(/looks/ring-world.webp) 50% 0 / cover no-repeat, #080d17; }
 @media (min-width: 900px) { :root[data-theme="g-saturn"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(8,13,23,0), #080d17) 0 calc(28.19vw + 1px) / 100% 14vw no-repeat, url(/looks/ring-world.webp) 50% -14.06vw / 100% auto no-repeat, #080d17; } }
 :root[data-theme="g-saturn"][data-theme] .home-custom { background: #2c2e2e; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-saturn"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-saturn"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-saturn"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-saturn"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: deco */
 :root[data-theme="g-saturn"][data-theme] { --gilt: #e5bd8b; --fine: inset 0 0 0 1px var(--gilt), inset 0 0 0 4px var(--c-surface-1), inset 0 0 0 5px var(--gilt); --frame-in: 12px; --paper-top: 8px; }
 @media (max-width: 899px) { :root[data-theme="g-saturn"][data-theme] { --frame-in: 9px; } }

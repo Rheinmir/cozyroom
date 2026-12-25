@@ -32,11 +32,6 @@
 :root[data-theme="g-lunarradar"][data-theme] .app-shell[data-home]::before { background: url(/looks/lunar-grid.webp) 90% 0 / cover no-repeat, #060f18; }
 @media (min-width: 900px) { :root[data-theme="g-lunarradar"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(6,15,24,0), #060f18) 0 calc(25.38vw + 1px) / 100% 14vw no-repeat, url(/looks/lunar-grid.webp) 50% -16.88vw / 100% auto no-repeat, #060f18; } }
 :root[data-theme="g-lunarradar"][data-theme] .home-custom { background: #192a2d; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-lunarradar"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-lunarradar"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-lunarradar"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-lunarradar"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 :root[data-theme="g-lunarradar"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-transform: uppercase; }
 :root[data-theme="g-lunarradar"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
 @media (max-width: 899px) { :root[data-theme="g-lunarradar"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(12px, 3vw); } }

@@ -32,11 +32,6 @@
 :root[data-theme="g-cave"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(30,16,9,0.16) 46%, rgba(30,16,9,0)), url(/looks/cave-echo.webp) 20% 0 / cover no-repeat, #73341b; }
 @media (min-width: 900px) { :root[data-theme="g-cave"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(30,16,9,0.16) 46%, rgba(30,16,9,0)), linear-gradient(rgba(115,52,27,0), #73341b) 0 calc(36.63vw + 1px) / 100% 14vw no-repeat, url(/looks/cave-echo.webp) 50% -5.63vw / 100% auto no-repeat, #73341b; } }
 :root[data-theme="g-cave"][data-theme] .home-custom { background: #37261c; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-cave"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-cave"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-cave"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-cave"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: stone */
 :root[data-theme="g-cave"][data-theme] .home-tile { background: linear-gradient(170deg, rgba(255, 255, 255, .1), transparent 30%, rgba(0, 0, 0, .22)), var(--plate); box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .17), inset -3px -3px 0 rgba(0, 0, 0, .36), 0 14px 20px -10px rgba(0, 0, 0, .8); }
 :root[data-theme="g-cave"][data-theme] { --frame-in: 12px; }

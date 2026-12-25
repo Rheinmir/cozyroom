@@ -311,7 +311,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A15 — Mỗi cửa ở Trang chủ là một bức hình
 - **Vì sao:** Bản đầu có ô đầy hình, có ô chỉ là mảng màu với hai chữ, đứng cạnh nhau trông như chưa làm xong. Hình cũng giúp nhận ra phòng nhanh hơn đọc chữ.
-- **Đo / ngưỡng:** Hình tải được chiếm ≥ 25% diện tích cửa, đủ mọi cửa, ở điện thoại, laptop và 1.920 px (fail). Dữ liệu thật trước (bìa đĩa, bìa sách, cảnh phim, ảnh trang nhất). Không có thì dùng hình tự vẽ (`scripts/hub-art.py`). Bìa sách bị đánh dấu nhạy cảm hoặc không rõ tác giả thì không đưa ra Trang chủ.
+- **Đo / ngưỡng:** Hình tải được chiếm ≥ 25% diện tích cửa, đủ mọi cửa của cả bốn góc, ở điện thoại, laptop và 1.920 px (fail). Dữ liệu thật trước (bìa đĩa, bìa sách, cảnh phim, ảnh trang nhất). Không có thì dùng hình tự vẽ (`scripts/hub-art.py`). Bìa sách bị đánh dấu nhạy cảm hoặc không rõ tác giả thì không đưa ra Trang chủ.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -341,13 +341,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A20 — Hộp thoại luôn nằm giữa cửa sổ
 - **Vì sao:** Hộp hỏi mật khẩu của phòng Sách từng nằm sát đáy màn hình rộng 2498 px, xa chỗ đang nhìn. Hai trang tự ghi đè vị trí riêng nên sửa một chỗ vẫn sót.
-- **Đo / ngưỡng:** Từ 900 px trở lên, tâm hộp thoại lệch tâm cửa sổ tối đa 2 px và không bị cắt, trên màn rộng, laptop và màn dựng dọc (fail). Chỉ `ui/Sheet.css` được đặt vị trí. Hai ngoại lệ có chủ ý: menu bám vào nút của nó, và bảng chỉnh chữ khi đọc sách (nằm dưới để còn thấy trang sách đổi theo).
+- **Đo / ngưỡng:** Từ 900 px trở lên, tâm hộp thoại lệch tâm cửa sổ tối đa 2 px và không bị cắt, trên màn rộng, laptop và màn dựng dọc (fail). Chỉ `ui/Sheet.css` được đặt vị trí. Ba ngoại lệ có chủ ý: menu bám vào nút của nó, bảng chỉnh chữ khi đọc sách (nằm dưới để còn thấy trang sách đổi theo), và bảng thẻ của một góc phòng (`side`: nằm bên phải, trên màn dựng dọc nằm dưới, để còn thấy góc vừa bấm).
 - **Kiểm:** [máy] `fe-static.mjs` chặn từ lúc đóng gói; `fe-ui-check.mjs` đo thật.
 - **Baseline:** 0 lỗi. Đạt.
 
 ### FE-A21 — Màn hình dựng dọc có bố cục riêng
 - **Vì sao:** Trên màn 1080x1830, các cửa ở Trang chủ bị kéo thành dải cao và hẹp, lời bài hát chỉ còn một cột nhỏ. 24/12/2026, chủ nhà: "ở màn dọc trông cái này hơi khó chịu": cảnh nền chừa 31% màn hình trống nên hình bị ép dẹt, tên khung mỗi nơi một cỡ, chỗ dính chỗ hở.
-- **Đo / ngưỡng:** Trang chủ ở 1080x1830, 1200x1920, 1440x2560: đủ bốn khung trong một màn hình, không thẻ nào cao quá 1,6 lần bề ngang, không chữ nào bị cắt; khung đầu bắt đầu trong 26% bề ngang tính từ mép trên (cảnh nền không chừa khoảng trống), không hình nào thấp hơn 0,24 lần bề ngang của nó, tên thẻ không đè lên hình, dưới chữ không hở quá 28 px; đo ở mọi giao diện, cả bộ sưu tập; màn hình đang phát chừa ít nhất 480 px cho lời (fail). Trong CSS: `(min-width: 900px) and (max-aspect-ratio: 1/1)`.
+- **Đo / ngưỡng:** Trang chủ ở 1080x1830, 1200x1920, 1440x2560: bức tranh căn phòng rộng ít nhất 62% bề ngang và nằm gọn trong một màn hình; bấm một góc thì thẻ mở ở dưới, góc đó vẫn còn thấy phía trên; không hình nào thấp hơn 0,24 lần bề ngang của nó, tên thẻ không bị cắt, không đè lên hình, dưới chữ không hở quá 28 px; đo ở mọi giao diện, cả bộ sưu tập; màn hình đang phát chừa ít nhất 480 px cho lời (fail). Trong CSS: `(min-width: 900px) and (max-aspect-ratio: 1/1)`.
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -372,16 +372,16 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A25 — Giao diện nào trong bộ sưu tập cũng dùng được thật
 - **Vì sao:** Giao diện sinh từ công thức nên một công thức sai làm hỏng cả chục cái cùng lúc, mà không ai mở hết tám mươi cái để xem.
-- **Đo / ngưỡng:** Với từng cái: cảnh nền tải được, tên phòng không bị cắt hay xuống dòng, đủ bốn khung trong một màn hình ở 375x812, 1366x768 và 1080x1830; chữ đạt tương phản trên mọi nền kể cả màu lấy từ bìa đĩa (fail).
+- **Đo / ngưỡng:** Với từng cái: cảnh nền tải được, tên phòng không bị cắt hay xuống dòng, đủ bốn bảng tên trong một màn hình, thẻ của cả bốn góc mở ra nguyên vẹn, ở 375x812, 1366x768 và 1080x1830; chữ đạt tương phản trên mọi nền kể cả màu lấy từ bìa đĩa (fail).
 - **Kiểm:** [máy] `fe-ui-check.mjs`, `coverColor.check.ts`.
 - **Baseline:** 0 lỗi. Đạt.
 
 ---
 
-### FE-A26 — Trang chủ là một căn phòng bốn góc, thêm chức năng không làm nó phình ra
-- **Vì sao:** Chủ nhà, 24/12/2026: "cứ bung hết ra như này mai mốt thêm chức năng làm gì". Mỗi chức năng một ô lớn thì ô thứ chín không còn chỗ. Bốn khung bao cố định: Nook (nghe, xem, đọc), Window (tin bên ngoài), Desk (viết, hỏi), Cabinet (máy móc). Chức năng mới là một cửa nữa trong khung hợp với nó (`PLACES` ở `src/shell/rooms.ts`). Khung bao chỉ là một lớp mỏng có tên; bên trong, mỗi cửa vẫn là một thẻ riêng mang viền của giao diện. Chủ nhà, 25/12/2026: "thẻ từng mục cũ vẫn đẹp hơn nên phần nook bọc ngoài cùng đừng làm mấy khung bên trong".
-- **Đo / ngưỡng:** Chất đầy số cửa mỗi khung nhận (`holds`): bốn khung giữ nguyên chiều cao, cửa nào cũng là một thẻ nằm trong khung, ≥ 44 px, thấy đủ tên (fail). Quá `holds` thì cửa cuối ghi "+N" và mở bảng đủ các cửa.
-- **Kiểm:** [máy] `fe-ui-check.mjs`, 6 giao diện x 5 cỡ màn hình.
+### FE-A26 — Trang chủ là bức tranh một căn phòng, bấm một góc mới bày thẻ
+- **Vì sao:** Chủ nhà, 24/12/2026: "cứ bung hết ra như này mai mốt thêm chức năng làm gì"; 25/12/2026: "biến nook thành từng công trình thật, ấn vào mới show bộ thẻ để xem nội dung có gì", rồi chốt "dựng góc phòng". Bốn góc cố định: Nook (nghe, xem, đọc), Window (tin bên ngoài), Desk (viết, hỏi), Cabinet (máy móc). Chức năng mới là một thẻ nữa trong góc hợp với nó (`PLACES` ở `src/shell/rooms.ts`), trang chủ không đổi. Mỗi thẻ mang viền của giao diện, bảng bọc ngoài chỉ có tên góc ("phần nook bọc ngoài cùng đừng làm mấy khung bên trong"). Hàng "Vừa mở" để chỗ hay vào vẫn chỉ cách một lần bấm.
+- **Đo / ngưỡng:** Bốn bảng tên nằm đúng góc của mình, không bị cắt, không đè nhau, bấm được, vùng bấm ≥ 44 px, chữ ≥ 4,5:1; cả trang trong một màn hình kể cả khi đang phát nhạc. Bấm một góc: tranh phóng lại gần, thẻ hiện ra, góc đó còn thấy bên cạnh. Quay lại và Esc đóng góc; đi vào một phòng rồi quay lại thì góc vẫn mở. Chất chín thẻ vào một góc: trang chủ không dài thêm, bảng cuộn tới được thẻ cuối, thẻ không nhỏ hơn 100x88 px (fail). Vị trí bảng tên và vùng bấm: `SPOTS` ở `src/pages/hub/room.ts`, tính theo tranh.
+- **Kiểm:** [máy] `fe-ui-check.mjs`, mọi giao diện; phần chín thẻ: 6 giao diện x 5 cỡ màn hình.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)

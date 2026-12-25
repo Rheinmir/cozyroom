@@ -119,12 +119,7 @@ S .app-shell::before { background: linear-gradient(${p.a('bg', +tint.toFixed(2))
 S .app-shell[data-home]::before { background: ${glow(400, 96)}${homePhone}; }
 @media (min-width: 900px) { S .app-shell[data-home]::before { background: ${glow(780, 170)}${homeDesk}; } }
 S .home-custom { background: ${p.s2}; }
-${pano || drawn ? `@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  S .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  S .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { S .home-top { flex: none; height: max(84px, 21vw); } S .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
-` : ''}${plaque ? `S .home-top h1 { flex: 0 1 auto; margin-right: auto; padding: 4px 16px 6px; background: ${p.bg}; box-shadow: 0 0 0 2px var(--c-ink); }
+${plaque ? `S .home-top h1 { flex: 0 1 auto; margin-right: auto; padding: 4px 16px 6px; background: ${p.bg}; box-shadow: 0 0 0 2px var(--c-ink); }
 ` : ''}${s.caps ? `S :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-transform: uppercase; }
 S .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
 @media (max-width: 899px) { S .home-tile.hub-paper .hub-name { font-size: min(12px, 3vw); } }

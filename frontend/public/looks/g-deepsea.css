@@ -32,11 +32,6 @@
 :root[data-theme="g-deepsea"][data-theme] .app-shell[data-home]::before { background: radial-gradient(400px 96px at 0 34px, rgba(4,36,57,0.56) 46%, rgba(4,36,57,0)), url(/looks/sunken-link.webp) 50% 0 / cover no-repeat, #032648; }
 @media (min-width: 900px) { :root[data-theme="g-deepsea"][data-theme] .app-shell[data-home]::before { background: radial-gradient(780px 170px at 0 46px, rgba(4,36,57,0.56) 46%, rgba(4,36,57,0)), linear-gradient(rgba(3,38,72,0), #032648) 0 calc(42.25vw + 1px) / 100% 14vw no-repeat, url(/looks/sunken-link.webp) 50% 0.00vw / 100% auto no-repeat, #032648; } }
 :root[data-theme="g-deepsea"][data-theme] .home-custom { background: #173c50; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-deepsea"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-deepsea"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-deepsea"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-deepsea"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 /* the doors: bubble */
 :root[data-theme="g-deepsea"][data-theme] .home-tile { background: linear-gradient(rgba(255, 255, 255, 0.16), transparent 42%), var(--plate); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 2px 1px rgba(255, 255, 255, 0.4), inset 0 -10px 16px -10px rgba(26,134,166,0.55), 0 18px 28px -16px rgba(0, 0, 0, .6); }
 :root[data-theme="g-deepsea"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: 11px 11px calc(9px + var(--hub-text)); border-radius: max(4px, var(--door-r) - 10px); }

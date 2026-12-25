@@ -203,7 +203,8 @@
   "hub": {
     "greeting_morning": "Chào buổi sáng",
     "greeting_afternoon": "Chào buổi chiều",
-    "greeting_evening": "Chào buổi tối"
+    "greeting_evening": "Chào buổi tối",
+    "recent": "Vừa mở"
   },
   "player": {
     "hint": "Chọn bài hát để bắt đầu phát",
@@ -337,7 +338,6 @@
     "route_loading": "Đang mở trang…"
   },
   "places": {
-    "more": "Xem hết",
     "nook": "Nook",
     "nook_hint": "Góc thư giãn",
     "window": "Window",

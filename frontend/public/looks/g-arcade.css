@@ -32,11 +32,6 @@
 :root[data-theme="g-arcade"][data-theme] .app-shell[data-home]::before { background: url(/looks/pixel-dive.webp) 50% 0 / cover no-repeat, #1a1239; }
 @media (min-width: 900px) { :root[data-theme="g-arcade"][data-theme] .app-shell[data-home]::before { background: linear-gradient(rgba(26,18,57,0), #1a1239) 0 calc(3.44vw + 1px) / 100% 14vw no-repeat, url(/looks/pixel-dive.webp) 50% -38.81vw / 100% auto no-repeat, #1a1239; } }
 :root[data-theme="g-arcade"][data-theme] .home-custom { background: #3c254b; }
-@media (min-width: 900px) {   /* a band of the scene stays free above the doors, as high as the window allows */
-  :root[data-theme="g-arcade"][data-theme] .home-top { flex: 0 1 25vh; min-height: 84px; align-items: flex-start; padding-top: 20px; }
-  :root[data-theme="g-arcade"][data-theme] .hub { flex: 1 1 560px; min-height: 560px; }
-}
-@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-arcade"][data-theme] .home-top { flex: none; height: max(84px, 21vw); } :root[data-theme="g-arcade"][data-theme] .hub { flex-basis: 850px; min-height: 850px; } }   /* below 21vw the scene has faded out */
 :root[data-theme="g-arcade"][data-theme] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .hub-name, .place-name) { text-transform: uppercase; }
 :root[data-theme="g-arcade"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(16px, 1.36vw, 26px); }
 @media (max-width: 899px) { :root[data-theme="g-arcade"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(12px, 3vw); } }
