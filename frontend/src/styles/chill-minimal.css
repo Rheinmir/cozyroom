@@ -46,7 +46,7 @@
 @keyframes mm-dot { from { transform: translateY(-3em); opacity: 0; } }
 :root[data-theme="minimalism"] .room-tab[aria-current="page"] { background: radial-gradient(circle, var(--dot) 2.6px, transparent 3.2px) 50% 100% / 100% 9px no-repeat; color: var(--c-ink); font-weight: 700; box-shadow: none; }
 :root[data-theme="minimalism"] :is(.ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
-:root[data-theme="minimalism"] :is(.pbar, .mini, .app-home-btn) { box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="minimalism"] :is(.pbar, .mini) { box-shadow: var(--sh-2), var(--fine); }
 @media (min-width: 900px) { :root[data-theme="minimalism"] .place-doors { gap: 14px 18px; } }
 
 @media (max-width: 899px) {

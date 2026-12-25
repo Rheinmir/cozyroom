@@ -27,9 +27,8 @@
 /* what floats: the greeting, the room bar, the player */
 :root[data-theme="liquidglass"] .home-top h1 { flex: 0 1 auto; margin-right: auto; padding: 9px 20px; }
 :root[data-theme="liquidglass"] :is(.home-top h1, .home-custom) { border-radius: 999px; background: linear-gradient(165deg, rgba(255, 255, 255, .22), transparent 55%), rgba(14, 18, 54, .7); box-shadow: var(--rim), 0 10px 22px -10px rgba(3, 5, 24, .8); }
-:root[data-theme="liquidglass"] :is(.pbar, .mini, .app-home-btn, .app-tabs) { background: linear-gradient(170deg, rgba(255, 255, 255, .14), transparent 60%), var(--c-surface-1); box-shadow: var(--rim), 0 14px 28px -12px rgba(3, 5, 24, .85); }
+:root[data-theme="liquidglass"] :is(.pbar, .mini, .app-tabs) { background: linear-gradient(170deg, rgba(255, 255, 255, .14), transparent 60%), var(--c-surface-1); box-shadow: var(--rim), 0 14px 28px -12px rgba(3, 5, 24, .85); }
 :root[data-theme="liquidglass"] :is(.pbar, .room-bar)::after { content: none; }
-:root[data-theme="liquidglass"] .app-home-btn { color: var(--c-ink); }
 :root[data-theme="liquidglass"] .mini { border-radius: 26px; }
 /* controls are drops: capsules with the same rim */
 :root[data-theme="liquidglass"] :is(.ui-chip:not(.ui-chip--round), .ui-seg, .ui-seg-btn, .ui-tone .ui-seg, .ui-tone .ui-seg-btn, .pbar-x, .mu-hero-chip, .mu-scrub, .mu-scrub button) { border-radius: 999px; }

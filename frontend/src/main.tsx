@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
 import { meetHouse } from './theme'
+import { wearIcon } from './shell/favicon'
 // A1 "Bìa" design tokens + base; every component imports its own CSS next to it
 import './styles/tokens.css'
 import './styles/base.css'
@@ -36,6 +37,7 @@ addEventListener('pointerdown', () => root.setAttribute('data-mouse', ''), true)
 addEventListener('keydown', e => { if (/^(Tab|Arrow|Home|End)/.test(e.key)) root.removeAttribute('data-mouse') }, true)
 
 meetHouse()   // what another app of the house put on since the last visit (FE-A32)
+wearIcon()
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

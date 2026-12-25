@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +24,7 @@ import paperPic from './hub/paper.svg'
 import githubPic from './hub/github.svg'
 import arxivPic from './hub/arxiv.svg'
 import topPic from './hub/top.svg'
+import { Acts } from './hub/Acts'
 import { Bloom, Outlines, thingsOf } from './hub/Bloom'
 import { SPOTS, useHouse } from './hub/room'
 import { useCorner } from './hub/useCorner'
@@ -141,7 +142,7 @@ export default function HomePage() {
   const [sheet, setSheet] = useState<'' | 'settings' | 'themes'>('')
   const [recent] = useState(recentDoors)
   const [params, setParams] = useSearchParams()
-  const { state } = useLocation()
+  const { state, key: visit } = useLocation()
   const navigate = useNavigate()
   const at = PLACES.findIndex(p => p.key === params.get('goc')), corner = PLACES[at]
   const room = useCloser(at)
@@ -150,6 +151,9 @@ export default function HomePage() {
   const mouse = useCorner(!!corner || sheet !== ''), shown = corner ?? PLACES.find(p => p.key === mouse.on)
   const added = links.filter(l => l.place === shown?.key), plates = platesFor(shown?.doors.map(d => d.wears) ?? [], added.length + 1)
   const things = shown ? thingsOf(shown) : []
+  // the thing at work for a moment: the one that was pressed, and on coming back from a room the thing of that room ('default': the app has only just been opened)
+  const [just, setJust] = useState<string | null>(() => visit === 'default' ? null : recent[0]?.key ?? null)
+  useEffect(() => { if (just) { const end = setTimeout(() => setJust(null), 2600); return () => clearTimeout(end) } }, [just])
   const btn = useRef<HTMLButtonElement>(null)
   const h = new Date().getHours()
   const greeting = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'
@@ -184,13 +188,14 @@ export default function HomePage() {
         <div className="room-pic" ref={room} {...mouse.pic}>
           <div ref={house} />
           <Outlines place={shown} lit={mouse.lit} />
+          <Acts lit={mouse.lit} just={just} />
           {PLACES.map(p => {
             const { box: [x, y, w, h], sign } = SPOTS[p.key], names = p.doors.map(d => t(d.label))
             return (
               <button
                 key={p.key} type="button" className="room-spot" data-place={p.key} data-on={p.key === mouse.on || undefined} aria-haspopup="dialog" aria-expanded={p === corner}
                 style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
-                onClick={e => setParams({ goc: e.detail && mouse.hit(e)?.place || p.key }, { state: { here: true } })}
+                onClick={e => { const at = e.detail ? mouse.hit(e) : null; setJust(at?.thing ?? null); setParams({ goc: at?.place || p.key }, { state: { here: true } }) }}
               >
                 <span className="room-sign" style={{ left: `${(sign[0] - x) / w * 100}%`, top: `${(sign[1] - y) / h * 100}%` }}>
                   <b className="place-name">{t(p.label)}</b>

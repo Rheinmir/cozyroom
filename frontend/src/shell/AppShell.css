@@ -8,7 +8,7 @@
   background: var(--c-bg); color: var(--c-ink);
 }
 .app-shell[data-dock="tabs"] { --dock-tabs: var(--tab-h); }
-.app-shell[data-mini], .app-shell[data-dock="home"] { --dock-mini: calc(var(--mini-h) + 8px); }
+.app-shell[data-mini], .app-shell[data-dock="bubble"] { --dock-mini: calc(var(--mini-h) + 8px); }
 .app-shell[data-search] { --dock-sf: 64px; }
 
 .app-main {
@@ -22,17 +22,11 @@ body::after { content: ""; position: fixed; z-index: calc(var(--z-toast) + 1); t
 /* the dock floats over the content: only its own parts take clicks (FE-S01) */
 .app-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-dock); display: flex; flex-direction: column; pointer-events: none; }
 .app-dock > *, .app-dock-row > * { pointer-events: auto; }
-/* one row: Trang chủ (outside the music room) + mini player. Without the tab bar the row itself clears the iPhone home line. */
+/* the mini player, beside the bubble (RoomBubble.css) outside the music room. Without the tab bar the row itself clears the iPhone home line. */
 .app-dock-row { display: flex; align-items: flex-start; }
 .app-dock > .app-dock-row { pointer-events: none; }
 .app-dock-row > .mini { flex: 1; min-width: 0; }
 .app-shell:not([data-dock="tabs"]) .app-dock-row { padding-bottom: var(--safe-b); }
-.app-home-btn {
-  flex: none; display: grid; place-items: center; width: var(--mini-h); height: var(--mini-h); margin: 0 0 8px calc(8px + var(--safe-l));
-  border-radius: var(--r-l); background: var(--c-ink); color: var(--c-bg); box-shadow: var(--sh-2); -webkit-tap-highlight-color: transparent;
-}
-.app-home-btn .ui-icon { width: 26px; height: 26px; }
-.app-home-btn:active { transform: scale(.95); }
 .app-dock-search {
   padding: 8px calc(12px + var(--safe-r)) 6px calc(12px + var(--safe-l));
   background: var(--c-glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);

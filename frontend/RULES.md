@@ -305,7 +305,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A14 — Trang chủ là nơi chọn chức năng, không có menu dùng chung
 - **Vì sao:** Thanh bên chiếm 256 px ở mọi trang và lặp lại Trang chủ. Bỏ nó đi thì Trang chủ là lối duy nhất sang phòng khác, nên một trang bị quên ở đó là mất hẳn với cả nhà.
-- **Đo / ngưỡng:** Mọi trang trong `routes.ts` vào được từ Trang chủ rồi menu của phòng; menu của một phòng không dẫn sang phòng khác; nút Trang chủ ≥ 44 px nằm góc trên bên trái (máy tính) hoặc góc dưới bên trái (điện thoại); bốn khung với đủ các cửa vừa một màn hình ở 1.366×768 và iPhone khi đang có bài (fail).
+- **Đo / ngưỡng:** Mọi trang trong `routes.ts` vào được từ Trang chủ rồi menu của phòng; menu của một phòng không dẫn sang phòng khác; nút Trang chủ ≥ 44 px nằm góc trên bên trái (máy tính) hoặc góc dưới bên trái (điện thoại: trong thanh của phòng nhạc, ở phòng khác là dòng đầu của bong bóng, FE-A37); bốn khung với đủ các cửa vừa một màn hình ở 1.366×768 và iPhone khi đang có bài (fail).
 - **Kiểm:** [máy] `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -432,6 +432,27 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Chủ nhà, 25/12/2026: "sao 2 nút này kỳ thế". Hai nút to ngang thẻ, dán vào đáy thẻ, chìm trong bóng của thẻ. Một nút còn đeo viền đen: trình duyệt vẽ viền focus quanh nút vừa bấm chuột ngay khi có phím nào được nhấn, kể cả phím chụp màn hình.
 - **Đo / ngưỡng:** "Thêm mới" và "Sửa thẻ" cách thẻ ≥ 14 px, cách nhau ≥ 24 px, hẹp hơn thẻ, cao ≥ 44 px (fail). Bấm bằng chuột rồi nhấn Shift: không có viền; nhấn Tab: có viền (fail). Tab, mũi tên, Home, End là phím đi lại (`main.tsx`, `data-mouse`).
 - **Kiểm:** [máy] FE-A34.
+
+### FE-A35 — Biểu tượng trên thẻ trình duyệt mặc cùng giao diện
+- **Vì sao:** Chủ nhà, 26/12/2026: "đổi favicon của cozyroom theo phong theme luôn".
+- **Đo / ngưỡng:** Cả 120 giao diện có biểu tượng riêng, đổi cùng lúc với giao diện; ở 32 px lò sưởi tách khỏi nền, ngọn lửa tách khỏi lòng lò, tương phản ≥ 2,5 (fail). `src/shell/favicon.ts` vẽ từ màu của giao diện, không thêm tệp ảnh. Biểu tượng app đã cài ra màn hình chính không đổi được: máy chỉ lấy lúc cài.
+- **Kiểm:** [máy] FE-A35.
+
+### FE-A36 — Đang dùng gì thì đồ vật đó trong phòng hoạt động
+- **Vì sao:** Chủ nhà, 26/12/2026: "mở nhạc thì cái loa phát nhạc ra … tương tự với phim … đang dùng gì thì có tương tác của đồ vật đó".
+- **Đo / ngưỡng:** Cả 12 chức năng có động tác riêng (`src/pages/hub/Acts.tsx`): chạy một lần khi chỉ vào, khi bấm, khi từ phòng đó về Trang chủ (fail). Chỉ loa kèn chạy tiếp, và chỉ khi có bài đang phát, theo từng nấc `steps()` như FE-P10; tạm dừng thì loa im (fail). Mới mở app thì cả phòng đứng yên (fail).
+- **Thêm một chức năng:** thêm một mục vào `ACTS`; thiếu thì không biên dịch được.
+- **Kiểm:** [máy] FE-A36.
+
+### FE-A37 — Bong bóng: từ mọi phòng tới mọi thẻ trong hai lần bấm
+- **Vì sao:** Chủ nhà, 26/12/2026: "cần bong bóng quick navigate giữa các thẻ nữa đấy, icon của nó thì chính là hình của phòng thôi".
+- **Đo / ngưỡng:** Có ở mọi trang trừ Trang chủ và lúc đọc sách; mặt là căn phòng của giao diện đang mặc, đổi cùng giao diện (fail). Bấm thì mở Trang chủ, 12 thẻ và các thẻ tự thêm; hình mỗi thẻ là món đồ của nó cắt từ căn phòng; thẻ đang ở được viền; tên không bị cắt trên máy 375 px ở mọi giao diện (fail). Kéo được, thả ra thì nằm ở mép gần hơn và nhớ chỗ; kéo về gần chỗ cũ thì vào đúng chỗ cũ (fail). Ở chỗ của nó không che nút nào của trang khi cuộn hết trang (fail). Trên điện thoại nó thay nút Trang chủ, cạnh trình phát nhỏ.
+- **Kiểm:** [máy] FE-A37.
+
+### FE-A38 — Thẻ trình duyệt nói tên bài đang phát
+- **Vì sao:** Chủ nhà, 26/12/2026: "hiển thị tên bài đang phát ở đây thay vì chỉ là Cozyroom".
+- **Đo / ngưỡng:** Có bài đang phát thì tiêu đề là "Tên bài · Nghệ sĩ" ở mọi trang; dừng thì về Cozyroom (fail). Chuyển bài không nháy qua chữ Cozyroom.
+- **Kiểm:** [máy] FE-A38.
 
 ## 4b. Biểu mẫu (B)
 
@@ -659,6 +680,10 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A32 | một giao diện cho mọi app trong nhà | máy (ui-check, gate) | đạt |
 | FE-A33 | rê chuột: đồ vật sáng viền, thẻ trải ra | máy (static, ui-check) | đạt |
 | FE-A34 | nút phụ nhẹ hơn thẻ, bấm chuột không hiện viền | máy (ui-check) | đạt |
+| FE-A35 | biểu tượng trình duyệt theo giao diện | máy (ui-check) | đạt |
+| FE-A36 | đồ vật hoạt động khi được dùng | máy (ui-check) | đạt |
+| FE-A37 | bong bóng đi nhanh | máy (ui-check) | đạt |
+| FE-A38 | thẻ trình duyệt nói tên bài | máy (ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

@@ -64,7 +64,6 @@
 :root:not([data-theme="noir"]) .room-bar { position: relative; border-bottom: 0; padding-bottom: calc(var(--bar-edge-h) - 1px); }
 :root:not([data-theme="noir"]) .room-bar::after { bottom: 0; }
 :root:not([data-theme="noir"]) .mini { box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .6), var(--fine); }
-:root:not([data-theme="noir"]) .app-home-btn { box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .6); }
 /* Victoria: the bars are the dark wood of the cabinet */
 :root[data-theme="victoria"] :is(.room-bar, .app-dock, .home-top) {
   --c-bg: #3a1a11; --c-surface-1: #45200f; --c-surface-2: #5a2c19; --c-surface-3: #6d3a22; --c-ink: #f8ecd2; --c-ink-2: #e6cb9b; --c-ink-3: #d3b27c;

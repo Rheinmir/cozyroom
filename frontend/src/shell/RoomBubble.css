@@ -1,0 +1,50 @@
+/* The way from any room to any other (FE-A37). Its own place: phone, beside the mini player, where a thumb is; desktop, at the bottom right.
+   scroll-margin holds the top and the bottom it stays between, for the script that lets it go. */
+.room-bubble {
+  --size: 60px; --low: calc(var(--dock-h) + 12px); --high: calc(var(--safe-t) + 12px);
+  position: fixed; z-index: calc(var(--z-dock) + 1); width: var(--size); height: var(--size); padding: 0; border: 0; border-radius: 50%;
+  bottom: calc(var(--low) + (100dvh - var(--low) - var(--high) - var(--size)) * (1 - var(--y))); scroll-margin: var(--high) 0 var(--low);
+  background: var(--c-surface-1); box-shadow: 0 0 0 2px var(--c-surface-1), 0 0 0 4px var(--c-accent), 0 10px 22px -6px rgba(0, 0, 0, .55);
+  cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-fast) var(--ease-out);
+}
+.room-bubble[data-side="l"] { left: calc(12px + var(--safe-l)); }
+.room-bubble[data-side="r"] { right: calc(12px + var(--safe-r)); }
+.room-bubble img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; pointer-events: none; }
+.room-bubble:active { scale: .95; }
+.room-bubble[data-held] { scale: 1.08; cursor: grabbing; }
+@media (hover: hover) { .room-bubble:hover { scale: 1.08; } }
+
+/* phone, outside the music room: in the row of the mini player */
+.app-shell[data-dock="bubble"] .room-bubble[data-own] { --low: calc(var(--safe-b) + 11px); }
+.app-shell[data-dock="bubble"] .app-dock-row { padding-left: calc(68px + var(--safe-l)); }
+/* elsewhere it lies over the page: the last row can be brought above it */
+.app-shell[data-bubble="over"] .app-main { padding-bottom: calc(var(--dock-h) + 84px); }
+
+.app-shell.reader-active .room-bubble { display: none; }
+@media print { .room-bubble { display: none; } }
+
+@media (min-width: 900px) {
+  .room-bubble { --size: 64px; --low: calc(var(--bar-h) + 20px); --high: calc(var(--room-h) + 12px); }
+  .app-shell:not([data-bar]) .room-bubble { --low: calc(var(--safe-b) + 20px); }
+  .room-bubble[data-side="l"] { left: calc(20px + var(--safe-l)); }
+  .room-bubble[data-side="r"] { right: calc(20px + var(--safe-r)); }
+  .app-shell[data-bubble="over"] .app-main { padding-bottom: var(--safe-b); }
+}
+
+/* what it opens (ui/Sheet) */
+.room-panel { padding: 12px; }
+.rp-home, .rp-item { color: var(--c-ink); text-decoration: none; border-radius: var(--r-m); -webkit-tap-highlight-color: transparent; }
+.rp-home { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 4px 12px 4px 6px; font-size: var(--fs-lead); font-weight: var(--fw-heavy); }
+.rp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.rp-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; font-size: var(--fs-small); font-weight: var(--fw-semibold); line-height: var(--lh-snug); text-align: center; }
+.rp-item > span:last-child { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.rp-pic { width: 52px; height: 52px; }
+.rp-sign { display: grid; place-items: center; overflow: hidden; border-radius: var(--r-s); background: var(--c-surface-2); }
+.rp-sign img { width: 68%; height: 68%; object-fit: contain; }
+.rp-sign img[data-fit="cover"] { width: 100%; height: 100%; object-fit: cover; }
+.rp-sign b { font-size: 24px; font-weight: var(--fw-heavy); }
+.rp-item[aria-current], .rp-home:active, .rp-item:active { background: var(--c-surface-2); }
+.rp-item[aria-current] { box-shadow: inset 0 0 0 2px var(--c-accent); }
+@media (hover: hover) { .rp-home:hover, .rp-item:hover { background: var(--c-surface-2); } }
+@media (min-width: 900px) { .room-panel.ui-sheet--pop { padding: 12px; } }

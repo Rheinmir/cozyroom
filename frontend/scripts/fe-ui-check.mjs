@@ -775,12 +775,13 @@ const CHECKS = {
         const name = devName(device), seen = new Set(), path0 = () => new URL(p.url()).pathname
         const menu = () => p.locator('.room-tabs a[href], .app-tabs a[href], .room-bar a[href]').evaluateAll(l => l.map(a => a.getAttribute('href')))
         const goHome = async from => {
-          const b = p.locator(device === DESKTOP ? '.room-home' : '.app-home-btn, .app-tab[data-tab="home"]')
+          const b = p.locator(device === DESKTOP ? '.room-home' : (await p.locator('.app-tabs').count()) ? '.app-tab[data-tab="home"]' : '.room-bubble')
           if (await b.count() !== 1) { bad.push(`${name} ${from}: ${await b.count()} Trang chủ buttons, expected 1`); await p.goto(BASE + '/'); await p.locator('.room-spot').first().waitFor(); return }
           const q = await b.boundingBox(), v = p.viewportSize()
           const placed = q && q.width >= 44 && q.height >= 44 && q.x < 60 && (device === DESKTOP ? q.y < 30 : q.y + q.height > v.height - 12)
           if (!placed) bad.push(`${name} ${from}: the Trang chủ button is not in its place (${JSON.stringify(q)})`)
-          await b.click(); await p.locator('.room-spot').first().waitFor()
+          const bubble = await b.evaluate(e => e.matches('.room-bubble')); await b.click(); if (bubble) await p.locator('.rp-home').click()
+          await p.locator('.room-spot').first().waitFor()
           if (path0() !== '/') bad.push(`${name} ${from}: Trang chủ opened ${path0()}`)
         }
         const doors = []; await p.exposeFunction('note', h => { doors.push(...h) }); bad.push(...(await p.evaluate(() => CORNERS(async () => { await note([...document.querySelectorAll('.corner-sheet a.home-tile')].map(a => a.getAttribute('href'))); return [] }))).map(x => `${name}: ${x}`)); await p.waitForTimeout(200)
@@ -1487,6 +1488,135 @@ const CHECKS = {
       return bad.map(x => at + x)
     }))))).flat(),
   },
+  // 26/12/2026, "đổi favicon của cozyroom theo phong theme luôn"
+  'FE-A35 the icon in the tab wears the look: every look has one of its own that can be made out, and it changes with the look': {
+    bug: { js: "{ const set = Element.prototype.setAttribute; Element.prototype.setAttribute = function (k, v) { if (!(this.matches('link[rel=icon]') && k === 'href')) set.call(this, k, v) } }" },
+    run: async bug => (await Promise.all([[...LOOKS], GALLERY.slice(0, 40), GALLERY.slice(40)].map(looks => withPage('/', { device: DESKTOP, theme: looks[0], bug, wait: '.room-spot' }, async p => {
+      const bad = [], seen = new Map(), icon = () => p.evaluate(() => document.querySelector('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'))
+      for (const look of looks) {
+        // as another app of the house puts it on: the cookie, then this page comes to the front again
+        await p.evaluate(t => { document.cookie = `home_look=${t}; path=/`; dispatchEvent(new Event('focus')) }, look)
+        await p.waitForFunction(t => (document.documentElement.dataset.theme ?? 'tron') === t, look, { timeout: 9000 }).catch(() => bad.push(`${look}: not put on`))
+        const href = await icon(); if (!href.startsWith('data:image/svg+xml,')) { bad.push(`${look}: the icon is ${href.slice(0, 40)}`); continue }
+        if (seen.has(href)) bad.push(`${look} has the icon of ${seen.get(href)}`); seen.set(href, look)
+        // at the size of a tab: the shelf of the hearth stands out from the ground around it, the fire from the hole behind it
+        const told = await p.evaluate(async src => {
+          const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 32, 32)
+          const l = (a, b) => { const [r, g, u] = [...x.getImageData(a, b, 1, 1).data].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * u }, k = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+          return [k(l(16, 5), l(2, 16)), k(l(16, 24), l(12, 18))]
+        }, href).catch(() => [0, 0])
+        if (told[0] < 2.5 || told[1] < 2.5) bad.push(`${look}: the hearth can hardly be made out (${told.map(n => n.toFixed(1)).join(', ')})`)
+      }
+      return bad
+    })))).flat(),
+  },
+  // 26/12/2026, "mở nhạc thì cái loa phát nhạc ra … tương tự với phim … đang dùng gì thì có tương tác của đồ vật đó"
+  'FE-A36 the things of the room are at work when they are used: pointed at, pressed, on coming back from their room; the gramophone as long as a song plays; nothing goes on after that': {
+    bug: { css: '.acts [data-act]{display:none}' },
+    run: async bug => {
+      const act = (p, k) => p.locator(`.acts [data-act="${k}"]`), seen = (p, k, ms = 2500) => act(p, k).waitFor({ timeout: ms }).then(() => true, () => false)
+      const corners = await withPage('/', { device: DESKTOP, bug, wait: '.room-spot' }, async p => {
+        const bad = []; if (await p.locator('.acts [data-act]').count()) bad.push('a thing is at work though the app has only just been opened')
+        for (const place of ['nook', 'window', 'desk', 'cabinet']) {
+          const s = await p.locator(`[data-place="${place}"]`).boundingBox(); await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.locator(`.bloom .place-${place} .petal`).first().waitFor(); await p.waitForTimeout(700)
+          for (const c of await p.locator('.bloom .home-tile:not(.link-tile)').all()) { const k = await c.getAttribute('data-door'), b = await c.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 }); if (!await seen(p, k)) bad.push(`the mouse is on the card ${k}, its thing does nothing`) }
+          await p.mouse.move(1430, 890); await p.locator('.bloom').waitFor({ state: 'detached' }).catch(() => {})
+        }
+        return bad
+      })
+      const used = (await Promise.all([PHONE, DESKTOP].map(device => withPage('/music/tracks', { device, bug, player: true }, async p => {
+        const bad = [], at = `${device.viewport.width} px: `, home = () => p.evaluate(() => { history.pushState({ key: 'x' }, '', '/'); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }), pp = p.locator('.mini-pp, .pbar-pp').filter({ visible: true }).first()
+        await pp.click(); await home(); await p.locator('.room-spot').first().waitFor(); if (!await seen(p, 'music')) bad.push('a song plays, the gramophone is silent')
+        await p.waitForTimeout(3200); const n = await p.evaluate(() => document.querySelector('.acts').getAnimations({ subtree: true }).filter(a => a.playState === 'running').map(a => a.effect.getTiming().easing + (a.effect.getKeyframes()[0].easing ?? '')).filter(e => !e.includes('steps')).length)
+        if (n) bad.push(`${n} movements go on without steps while a song plays`)
+        await pp.click(); await p.waitForTimeout(400); if (await act(p, 'music').count()) bad.push('the song was paused, the gramophone goes on')
+        return bad.map(b => at + b)
+      })))).flat()
+      const films = await withPage('/video', { device: PHONE, bug, wait: 'main' }, async p => {
+        await p.evaluate(() => { history.pushState({ key: 'x' }, '', '/'); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }); await p.locator('.room-spot').first().waitFor()
+        const bad = await seen(p, 'films') ? [] : ['back from the films, the projector is dark']; await p.waitForTimeout(3200); if (await p.locator('.acts [data-act]').count()) bad.push('back from the films, the projector goes on for ever'); return bad
+      })
+      return [...corners, ...used, ...films]
+    },
+  },
+  // 26/12/2026, "cần bong bóng quick navigate giữa các thẻ nữa đấy, icon của nó thì chính là hình của phòng thôi"
+  'FE-A37 the bubble: on every page but Trang chủ, its face is the room in the look that is worn; two presses lead to any card; it can be dragged, stays where it was left and covers no button in its own place': {
+    bug: { css: '.room-bubble{visibility:hidden}.rp-item{pointer-events:none}' },
+    run: async bug => {
+      const DOORS = ['music', 'films', 'books', 'comics', 'news', 'github', 'arxiv', 'top', 'notes', 'forms', 'ai', 'system']
+      const go = (p, to) => p.evaluate(to => { history.pushState({ key: 'x' }, '', to); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }, to)
+      const links = p => p.route('**/forms/links', r => r.fulfill({ json: [{ id: 'x', place: 'desk', name: 'AGs', url: 'https://a.example.com/', pic: '', fit: 'icon', tone: '#dbd4e9' }] }))
+      const small = { ...PHONE, viewport: { width: 375, height: 667 } }
+      const walk = [PHONE, DESKTOP].map(device => withPage('/notes', { device, theme: 'dune', bug, wait: 'main' }, async p => {
+        const bad = [], at = `${device.viewport.width} px: `, ball = p.locator('.room-bubble'); await links(p)
+        if (!await ball.isVisible()) return [at + 'no bubble']
+        for (const k of DOORS) {
+          await ball.click({ timeout: 5000 }); const item = p.locator(`.rp-item[data-door="${k}"]`); await item.waitFor()
+          if (k === 'music') {
+            await p.waitForTimeout(500)
+            bad.push(...await p.evaluate(() => { const out = [], s = document.querySelector('.room-panel').getBoundingClientRect(), b = document.querySelector('.room-bubble').getBoundingClientRect()
+              if (s.top < 0 || s.bottom > innerHeight || s.left < 0 || s.right > innerWidth) out.push('the panel runs off the screen')
+              if (innerWidth >= 900 && s.bottom > b.top) out.push('the panel lies over its bubble')
+              for (const i of document.querySelectorAll('.rp-item')) { const r = i.getBoundingClientRect(), n = i.lastElementChild; if (r.height < 44 || r.width < 44) out.push(`${n.textContent}: too small for a finger`); if (n.scrollHeight > n.clientHeight + 3) out.push(`${n.textContent}: its name is cut`) }
+              if (document.querySelectorAll('.rp-item').length !== 13) out.push(`${document.querySelectorAll('.rp-item').length} cards, 13 expected`)
+              for (const i of document.querySelectorAll('.rp-item image')) if (!i.getAttribute('href').endsWith('/looks/room/dune.webp')) out.push('a card is not cut out of the room that is worn')
+              return out }))
+          }
+          await item.click({ timeout: 5000 }).catch(() => bad.push(`${k}: cannot be pressed`)); await p.locator('.room-panel').waitFor({ state: 'detached', timeout: 5000 }).catch(() => bad.push(`${k}: the panel stays open`))
+          await ball.click(); const now = await p.locator('.rp-item[aria-current]').evaluateAll(l => l.map(e => e.dataset.door)); if (now.join() !== k) bad.push(`pressed ${k}, arrived at ${now.join() || 'nothing'}`); await p.keyboard.press('Escape'); await p.locator('.room-panel').waitFor({ state: 'detached' })
+        }
+        if (!await ball.evaluate(e => e === document.activeElement)) bad.push('closed with Esc, the bubble has not got the focus back')
+        await p.evaluate(() => { document.cookie = 'home_look=wuxia; path=/'; dispatchEvent(new Event('focus')) }); await p.waitForFunction(() => document.documentElement.dataset.theme === 'wuxia')
+        await p.waitForTimeout(50); const face = await ball.locator('img').evaluate(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0]); if (!face[0].endsWith('/wuxia.webp') || !face[1]) bad.push(`the look changed, the face is ${face}`)
+        await go(p, '/'); await p.locator('.room-spot').first().waitFor(); if (await ball.count()) bad.push('a bubble on Trang chủ')
+        return bad.map(b => at + b)
+      }))
+      const drag = [small, DESKTOP].map(device => withPage('/video', { device, bug, wait: 'main' }, async p => {
+        const bad = [], at = `${device.viewport.width} px, dragged: `, ball = p.locator('.room-bubble'), W = device.viewport.width; if (!await ball.isVisible()) return [at + 'no bubble']
+        const box = async () => { const b = await ball.boundingBox(), n = await ball.evaluate(e => e.offsetWidth); return { x: b.x + (b.width - n) / 2, y: b.y + (b.height - n) / 2 } }   // it is a little larger under the mouse
+        const pull = async (x, y) => { const b = await ball.boundingBox(); await p.mouse.move(b.x + 30, b.y + 30); await p.mouse.down(); await p.mouse.move(x, y, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(450); return box() }
+        const own = await box(), left = own.x < W / 2, there = await pull(left ? W * .7 : W * .3, 300)
+        if (await p.locator('.room-panel').count()) bad.push('letting go opened the panel')
+        if (left ? there.x < W - 100 : there.x > 100) bad.push(`not at the nearer side (${JSON.stringify(there)})`); if (Math.abs(there.y - 270) > 12) bad.push(`let go at 270, it stands at ${there.y}`)
+        await p.reload(); await ball.waitFor(); const again = await box(); if (Math.abs(again.x - there.x) + Math.abs(again.y - there.y) > 4) bad.push('opened again, it has forgotten its place')
+        const out = await pull(W / 2 + 20, 2); if (out.y < 0 || out.y > 120) bad.push(`pulled over the top it stands at ${out.y}`)
+        const back = await pull(own.x + 34, own.y + 40); if (Math.abs(back.x - own.x) + Math.abs(back.y - own.y) > 4) bad.push(`put back, it stands at ${JSON.stringify(back)}, not ${JSON.stringify(own)}`)
+        return bad.map(b => at + b)
+      }))
+      // in its own place no button of the page or of the bars is under it, once the page is scrolled to its end
+      const clear = [PHONE, DESKTOP].flatMap(device => [false, true].map(player => withPage(player ? '/music/tracks' : '/notes', { device, player, bug, wait: 'main' }, async p => {
+        const bad = []; for (const to of ['/ai', '/notes', '/video', '/read/books', '/explore/news', '/notes/forms', '/system/tools', '/music']) {
+          await go(p, to); await p.waitForTimeout(700)
+          bad.push(...(await p.evaluate(() => { const m = document.querySelector('.app-main'); m.scrollTop = m.scrollHeight; const b = document.querySelector('.room-bubble').getBoundingClientRect()
+            return [...document.querySelectorAll('.app-main :is(a, button, input, textarea), .mini :is(a, button), .pbar :is(a, button), .app-tabs a')].filter(e => { const r = e.getBoundingClientRect(), x = Math.min(r.right, b.right) - Math.max(r.left, b.left), y = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top); return e.checkVisibility({ visibilityProperty: true }) && !e.closest('[inert], .mu-scrub') && r.width && x > 0 && y > 0 && x * y > .25 * r.width * r.height }).map(e => `lies over "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30)}"`) })).map(x => `${device.viewport.width} px ${to}${player ? ' with a song' : ''}: ${x}`))
+        }
+        return bad
+      })))
+      // in every look, on the narrowest phone, the names are whole words that fit
+      const all = [...LOOKS, ...GALLERY], names = [0, 1, 2].map(n => all.filter((_, i) => i % 3 === n)).map(looks => withPage('/notes', { device: { ...PHONE, viewport: { width: 375, height: 667 } }, theme: looks[0], bug, wait: 'main' }, async p => {
+        const bad = []; if (!await p.locator('.room-bubble').isVisible()) return ['375 px: no bubble']; await p.locator('.room-bubble').click(); await p.locator('.rp-item').first().waitFor()
+        for (const look of looks) {
+          await p.evaluate(t => { document.cookie = `home_look=${t}; path=/`; dispatchEvent(new Event('focus')) }, look); await p.waitForFunction(t => (document.documentElement.dataset.theme ?? 'tron') === t, look, { timeout: 9000 }).catch(() => bad.push(`${look}: not put on`))
+          bad.push(...(await p.evaluate(async () => { await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+            return [...document.querySelectorAll('.rp-item > span:last-child')].flatMap(n => { const r = document.createRange(), t = n.firstChild; let at = 0; const split = t.data.split(' ').some(w => { r.setStart(t, at); r.setEnd(t, at + w.length); at += w.length + 1; return r.getClientRects().length > 1 }); return n.scrollHeight > n.clientHeight + 3 || split ? [`"${t.data}" is cut or broken in a word`] : [] }) })).map(x => `375 px ${look}: ${x}`))
+        }
+        return bad
+      }))
+      return (await Promise.all([...walk, ...drag, ...clear, ...names])).flat()
+    },
+  },
+  // 26/12/2026, "hiện thị tên bài đang phát ở đây thay vì chỉ là Cozyroom"
+  'FE-A38 the tab says the song and its artist while it plays, on every page, and Cozyroom again when it stops': {
+    bug: { js: "Object.defineProperty(document, 'title', { get: () => 'Cozyroom', set() {} })" },
+    run: async bug => (await Promise.all([PHONE, DESKTOP].map(device => withPage('/music/tracks', { device, bug, player: true }, async p => {
+      const bad = [], at = `${device.viewport.width} px: `, says = (want, what) => p.waitForFunction(w => document.title === w, want, { timeout: 4000 }).catch(async () => bad.push(`${what}: the tab says "${await p.title()}", not "${want}"`)), pp = p.locator('.mini-pp, .pbar-pp').filter({ visible: true }).first()
+      const song = await p.evaluate(() => { const { track: t } = JSON.parse(localStorage.getItem('hs-player')); return [t.title, t.artist_name].filter(Boolean).join(' · ') })
+      if (await p.title() !== 'Cozyroom') bad.push(`nothing plays, the tab says "${await p.title()}"`)
+      await pp.click(); await says(song, 'a song plays')
+      await p.evaluate(() => { history.pushState({ key: 'x' }, '', '/notes'); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }); await p.waitForTimeout(400); await says(song, 'another room')
+      await pp.click(); await says('Cozyroom', 'paused'); return bad.map(b => at + b)
+    })))).flat(),
+  },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {
     bug: { css: ':root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name{letter-spacing:1.6em!important}' },
     run: async bug => {
@@ -1698,7 +1828,7 @@ const CHECKS = {
       }
       return [...new Set(bad)]
     }, [code.replace('_', '-'), device.viewport.width]))))), await withPage('/notes/forms/f0', { device: DESKTOP, theme: 'dune', wait: '.s-item' }, async p => {
-      const look = () => p.evaluate(() => document.documentElement.dataset.theme), a = await look(); await p.locator('.b-name button').first().click(); await p.locator('.fl-row').first().waitFor()
+      const look = () => p.evaluate(() => document.documentElement.dataset.theme), a = await look(); await p.locator('.b-name button').first().click(); await p.locator('.fl-row').first().waitFor(); await p.waitForFunction(() => document.documentElement.dataset.theme === 'dune', null, { timeout: 2000 }).catch(() => {})   // its picture of the room comes first (FE-A31)
       return [...(a === 'victoria' ? [] : [`the form is written in the look "${a}", not its own`]), ...(await look() === 'dune' ? [] : ['back on the list the app does not take its own look back'])]
     })].flat(),
   },

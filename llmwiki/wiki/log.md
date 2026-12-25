@@ -2010,3 +2010,11 @@
 - Chủ nhà: chuyển hover từ khu vực này sang khu vực khác bị một khoảng trễ. Đo trên bản đang chạy: 0,8 đến 1,3 giây. Góc mới chỉ mở khi chuột đứng yên 160 ms, mà mỗi cú nhích lại đếm từ đầu.
 - `useCorner.ts` nay xem hướng tay trong 0,1 giây cuối (`headsFor`): đi về phía thẻ thì giữ thẻ, đi hướng khác thì đổi góc sau 40 ms.
 - Canh: FE-A33 thêm điều này, trượt trên bản 6f7a1e6. FE-A27 đo hai nút trong cùng một lúc (trước đó trượt oan khi khung còn đang mở).
+
+## 2026-12-26 — feat + deploy — Biểu tượng theo giao diện, đồ vật hoạt động, bong bóng đi nhanh
+
+- Chủ nhà đặt cả ba trong một buổi. FE-A35: `shell/favicon.ts` vẽ biểu tượng từ màu của giao diện đang mặc.
+- FE-A36: `pages/hub/Acts.tsx`, 12 động tác cho 12 món đồ. Loa kèn phát nốt nhạc suốt lúc có bài đang phát; máy chiếu chiếu hình phim mới nhất lên màn.
+- FE-A37: `shell/RoomBubble.tsx` + `RoomPanel.tsx`. Mặt bong bóng là căn phòng; bấm ra Trang chủ, 12 thẻ và thẻ tự thêm, hình cắt từ căn phòng theo `things.gen.ts`. Thay nút Trang chủ trên điện thoại.
+- Gặp khi làm: Chrome kéo nhầm tấm ảnh nằm dưới bong bóng (chặn ở `mousedown`); kéo nhanh thì con trỏ rời bong bóng trước khi nó bám (giữ con trỏ ngay lúc nhấn). Khung nhỏ mở phía trên nút (`ui/Sheet`) nay nở lên trên khi nội dung tới muộn, không đè nút.
+- FE-A38: thẻ trình duyệt hiện "Tên bài · Nghệ sĩ" khi có bài đang phát (`AppShell.tsx`).

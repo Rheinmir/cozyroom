@@ -1,0 +1,34 @@
+/* The things of the room at work (hub/Acts.tsx, FE-A36). Cut out like stickers: the colour of the look with a line of its ground around it, so they stand out in every room. */
+.acts { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: var(--c-accent); stroke: var(--c-bg); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; paint-order: stroke; }
+.act-rise, .act-pop, .act-ring, .act-reel { transform-box: fill-box; transform-origin: center; }
+.act-line { fill: none; stroke: var(--c-bg); stroke-width: 3.5; }
+.act-n { fill: var(--c-bg); stroke: none; font: 800 23px/1 var(--font-sans); text-anchor: middle; }
+.act-dot { fill: var(--c-bg); stroke: none; animation: act-blink .5s calc(.3s + var(--i) * .16s) steps(2) 3 both; }
+.act-tail { fill: none; stroke: var(--c-accent); }
+
+.act-rise { opacity: 0; animation: act-rise 1.5s calc(var(--i) * .22s) cubic-bezier(.3, .6, .5, 1) both; }
+@keyframes act-rise { from { opacity: 0; transform: scale(.3); } 18% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.act-pop { opacity: 0; animation: act-pop 1.5s calc(var(--i) * .16s) var(--ease-out) both; }
+@keyframes act-pop { from { opacity: 0; transform: scale(.2); } 22%, 78% { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.85); } }
+.act-ring { fill: none; stroke: var(--c-accent); stroke-width: 5; opacity: 0; animation: act-ring 1.1s calc(var(--i) * .35s) var(--ease-out) both; }
+@keyframes act-ring { from { opacity: .9; transform: scale(.85); } to { opacity: 0; transform: scale(1.45); } }
+
+/* while a song plays: in steps, all in the same beat, so the picture is redrawn three times a second and not sixty (FE-P10) */
+[data-goes-on] .act-rise { animation: act-rise 3s calc(var(--i) * -1s) steps(3, end) infinite; }
+[data-goes-on] .act-ring { animation: act-ring 2s calc(var(--i) * -1s) steps(3, end) infinite; }
+
+/* the projector: its light finds the screen, and the newest film stands on it as long as it is pointed at */
+.act-beam { fill: #fff3c9; stroke: none; opacity: .3; animation: act-beam .9s steps(1) backwards; }
+@keyframes act-beam { from { opacity: 0; } 15% { opacity: .4; } 28% { opacity: .08; } 42% { opacity: .42; } 58% { opacity: .18; } 72% { opacity: .36; } }
+.act-screen { stroke: none; animation: act-beam-on .5s .35s backwards; }
+.act-screen rect { fill: #10131c; }
+@keyframes act-beam-on { from { opacity: 0; } }
+.act-reel { fill: none; stroke: var(--c-accent); stroke-width: 4; animation: act-reel 2.4s var(--ease-out); }
+@keyframes act-reel { to { transform: rotate(720deg); } }
+
+.act-write { fill: none; stroke: var(--c-accent); stroke-width: 4; stroke-dasharray: 1; animation: act-write 1.3s linear both; }
+@keyframes act-write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.act-pen { animation: act-pen 1.3s linear both; }
+@keyframes act-pen { from { transform: none; } 55% { transform: translate(40px, 8px); } 56% { transform: translate(8px, 14px); } to { transform: translate(34px, 18px); } }
+.act-led { stroke-width: 2; animation: act-blink .4s calc(var(--i) * .1s) steps(2) 4 both; }
+@keyframes act-blink { from { opacity: .15; } to { opacity: 1; } }

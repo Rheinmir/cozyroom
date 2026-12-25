@@ -15,7 +15,6 @@
 :root[data-theme="neomorphism"] .pbar { box-shadow: 0 -7px 16px -9px var(--lo); }
 :root[data-theme="neomorphism"] .app-tabs { border-top-color: transparent; box-shadow: 0 -7px 16px -9px var(--lo); }
 :root[data-theme="neomorphism"] .mini { box-shadow: var(--up-s); }
-:root[data-theme="neomorphism"] .app-home-btn { background: var(--c-bg); color: var(--c-accent); border-color: transparent; box-shadow: var(--up-s), 0 8px 20px rgba(52, 66, 96, .3); }
 :root[data-theme="neomorphism"] :is(.ui-sheet, .ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), inset 1px 1px 0 var(--hi); }
 :root[data-theme="neomorphism"] :is(.viz-card, .mcp-card, .tr-card, .rl-card, .rl-stat, .rl-gate, .nt-gate, .nt-admin, .ms-spot, .aist-tile, .as-card, .as-lb, .aist-log, .cm-form) { box-shadow: var(--up-s); border-radius: var(--r-l); }
 :root[data-theme="neomorphism"] .nt-col { box-shadow: var(--down); }

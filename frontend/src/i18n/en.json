@@ -372,6 +372,9 @@
     "not_saved": "Not saved, try again in a few minutes.",
     "full": "There are 60 cards already. Remove one first."
   },
+  "bubble": {
+    "open": "Go somewhere else in the house"
+  },
   "rooms": {
     "back_home": "Back to Home",
     "pages_of": "Pages in {{room}}",

@@ -372,6 +372,9 @@
     "not_saved": "Chưa lưu được, thử lại sau ít phút.",
     "full": "Đã đủ 60 thẻ, bỏ bớt một thẻ rồi thêm."
   },
+  "bubble": {
+    "open": "Đi nơi khác trong nhà"
+  },
   "rooms": {
     "back_home": "Về Trang chủ",
     "pages_of": "Các trang trong {{room}}",

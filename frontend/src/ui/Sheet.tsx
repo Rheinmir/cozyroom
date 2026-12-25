@@ -24,6 +24,8 @@ export type SheetProps = {
   cancelLabel?: string
   /** Desktop (≥ 900 px): show as a popover next to this element instead of a centred panel. */
   anchor?: HTMLElement | null
+  /** Width of that popover in px. */
+  popWidth?: number
   /** For a sheet about something on the page that must stay in sight: no dark layer, and on a wide window it stands at the right. */
   side?: boolean
   children: ReactNode
@@ -40,22 +42,24 @@ export function Sheet({ open, ...rest }: SheetProps) {
   return <SheetOpen {...rest} />
 }
 
-function SheetOpen({ onClose, label, header, cancelLabel, anchor, side, children, className }: Omit<SheetProps, 'open'>) {
+function SheetOpen({ onClose, label, header, cancelLabel, anchor, popWidth = 320, side, children, className }: Omit<SheetProps, 'open'>) {
   const panel = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
   const [pop] = useState(() => !!anchor && matchMedia('(min-width: 900px)').matches)
   // popover: first layout pass is hidden at 0,0 to measure, then placed before paint
-  const [pos, setPos] = useState<CSSProperties>({ visibility: 'hidden', left: 0, top: 0, width: 320 })
+  const [pos, setPos] = useState<CSSProperties>({ visibility: 'hidden', left: 0, top: 0, width: popWidth })
 
   useLayoutEffect(() => {
     if (!pop || !anchor) return
-    const a = anchor.getBoundingClientRect(), h = panel.current?.offsetHeight ?? 0, w = 320
+    const a = anchor.getBoundingClientRect(), h = panel.current?.offsetHeight ?? 0, w = popWidth
     const below = a.bottom + 6 + h <= innerHeight - 8
     const top = below ? a.bottom + 6 : Math.max(8, a.top - 6 - h)
-    // what arrives later (a list from the server) makes it scroll, not run off the screen
-    setPos({ left: Math.max(8, Math.min(innerWidth - w - 8, a.right - w)), width: w, top, maxHeight: innerHeight - top - 8 })
-  }, [pop, anchor])
+    const left = Math.max(8, Math.min(innerWidth - w - 8, a.right - w))
+    // what arrives later (a list from the server) makes it scroll, not run off the screen; above its button it grows upwards, not over the button
+    if (!below && a.top - 14 >= h) setPos({ left, width: w, top: 'auto', bottom: innerHeight - a.top + 6, maxHeight: a.top - 14 })
+    else setPos({ left, width: w, top, maxHeight: innerHeight - top - 8 })
+  }, [pop, anchor, popWidth])
 
   useEffect(() => {
     const opener = (anchor ?? document.activeElement) as HTMLElement | null
