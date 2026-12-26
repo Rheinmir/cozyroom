@@ -2,7 +2,7 @@
 #include "look.h"
 static bool NIGHT=false,DUNE=false,GOU=false,COURT=false,TALL=false;   // GOU: the palm court look (emerald velvet, gold wall, black lacquer), painted by gouache.cpp
 struct Pal{V wallL,wallR,wood,wood2,floor,floor2,stone,trim,brass,teal,red,mustard,cream,green,leaf,leaf2,metal,dark,robot,rug,rug2,cap;};
-static Pal C;
+static Pal C;static bool STUDIO=false;
 static void pal(){ if(GOU)C={hex(0xd2a052),hex(0xc99548),hex(0x2c2824),hex(0x1a1815),hex(0xc39a62),hex(0xa67a42),hex(0xe9dfc8),hex(0xf4ecd8),hex(0xc9962f),hex(0x0e6246),hex(0x9c2a26),hex(0xe3b866),hex(0xf5ead2),hex(0x0f4a36),hex(0x5f9a35),hex(0x35702b),hex(0xa9a69c),hex(0x15130f),hex(0xead9b4),hex(0x0c5a40),hex(0xf1e4c4),hex(0xd4a878)};
  else if(!DUNE)C={hex(0xf1dcb4),hex(0xeed3a6),hex(0x9a5f35),hex(0x6f4226),hex(0xd49d62),hex(0xb97f4a),hex(0xb9a88f),hex(0xfff3da),hex(0xcf9f58),hex(0x4a908a),hex(0xb9553f),hex(0xdcae5e),hex(0xf8ecd2),hex(0x3c6b55),hex(0x6fa253),hex(0x4f8a4a),hex(0x8d99a0),hex(0x3a2b24),hex(0x7fbcc0),hex(0xb9473a),hex(0xf3d9a4),hex(0xc9804f)};
  else C={hex(0xe9bf86),hex(0xe2b176),hex(0x8a5230),hex(0x5c3520),hex(0xddab6c),hex(0xc48e52),hex(0xc79a66),hex(0xf6dcae),hex(0xc98a34),hex(0x2f6f78),hex(0xa8442c),hex(0xd98f2f),hex(0xf3dbb0),hex(0x6b4a2c),hex(0x9a9a4e),hex(0x7f8442),hex(0x9a7a55),hex(0x35241a),hex(0xb98a52),hex(0x8f3a26),hex(0xe8be7a),hex(0xb87842)};
@@ -18,9 +18,9 @@ static V landscape(F u,F v,int k){ // u,v 0..1, v up
 static V tex(const Prim&a,V l,V w,V n){EM={};V c=a.m.c;V H=a.h;F wash=fbm(w*1.3f)*.6f+fbm(w*4.7f+V(9,2,5))*.4f;
  switch(a.m.tex){
  case T_FLOOR:if(FP>F_HERRING){c=floorPattern(C.floor,C.floor2,w);break;}if(GOU||FP==F_HERRING){F k=.9f,X=(w.x+w.y)*.7071f/k,Y=(w.x-w.y)*.7071f/k;if(COURT){X=w.x/k;Y=w.y/k;}F cx=floorf(X),sg=fmodf(fabsf(cx),2)<1?1:-1;F v=(Y+sg*(X-cx)*.8f)*2.4f;int b=floorf(v);F tone=hsh(b,cx,3);c=mix(C.floor,C.floor2,tone*.9f);if(fr(v)<.07f||fr(X)<.03f)c=c*.62f;break;}else{F bw=.62;int b=floorf(w.x/bw);F off=hsh(b,3,1)*3;int s=floorf((w.y+off)/3.1f);F tone=hsh(b,s,7);c=mix(C.floor,C.floor2,tone*.75f);F g=vn({w.x*14,w.y*1.3f+b*9,2});c=c*(.88f+.22f*g);F e=min(fr(w.x/bw),1-fr(w.x/bw))*bw,e2=min(fr((w.y+off)/3.1f),1-fr((w.y+off)/3.1f))*3.1f;if(min(e,e2)<.018)c=c*.42f;break;}
- case T_WALL:{if(WP&&w.z>1.3f)c=wallPattern(c,fabsf(n.x)>.5?w.y:w.x,w.z);F v=fbm(w*.8f+V(3,1,8));c=c*(.86f+.26f*v);if(fbm(w*2.6f+V(4,4,1))>.64)c=c*.94f;break;}
- case T_WAIN:{F q=fabsf(n.x)>.5?w.y:w.x;F f=fr(q/.42f);c=c*(.85f+.25f*vn({q*9,w.z*1.1f,4}));if(f<.045)c=c*.5f;break;}
- case T_GRAIN:{V s=H.x>H.y?(H.x>H.z?V(1,10,10):V(10,10,1)):(H.y>H.z?V(10,1,10):V(10,10,1));F g=vn(l*s*1.4f+w*.3f);c=c*(.80f+.34f*g);break;}
+ case T_WALL:if(STUDIO)break;{if(WP&&w.z>1.3f)c=wallPattern(c,fabsf(n.x)>.5?w.y:w.x,w.z);F v=fbm(w*.8f+V(3,1,8));c=c*(.86f+.26f*v);if(fbm(w*2.6f+V(4,4,1))>.64)c=c*.94f;break;}
+ case T_WAIN:if(STUDIO)break;{F q=fabsf(n.x)>.5?w.y:w.x;F f=fr(q/.42f);c=c*(.85f+.25f*vn({q*9,w.z*1.1f,4}));if(f<.045)c=c*.5f;break;}
+ case T_GRAIN:if(STUDIO){V s=H.x>H.y?(H.x>H.z?V(.6,60,60):V(60,60,.6)):(H.y>H.z?V(60,.6,60):V(60,60,.6));c=c*(.93f+.12f*vn(l*s));break;}{V s=H.x>H.y?(H.x>H.z?V(1,10,10):V(10,10,1)):(H.y>H.z?V(10,1,10):V(10,10,1));F g=vn(l*s*1.4f+w*.3f);c=c*(.80f+.34f*g);break;}
  case T_RUG:{F r=len({l.x,l.y,0})/H.x;F an=atan2f(l.y,l.x);c=C.rug;if(r>.93)c=C.rug2;else if(r>.86)c=C.dark*1.6f;else if(r>.66){c=C.rug2;F q=fr(an*14/(2*M_PI));F t=(r-.66f)/.2f;if(fabsf(q-.5f)<.42f*(1-fabsf(t*2-1)))c=C.teal;}else if(r>.62)c=C.dark*1.6f;else if(r<.44&&r>.40)c=C.rug2;else if(r<.40){F q=fabsf(cosf(an*4));c=r<.16+.22*q?C.mustard:C.rug*.8f;if(r<.13)c=C.cream;}c=c*(.82f+.3f*vn(w*22));break;}
  case T_RUG2:{F u=l.x/H.x,v=l.y/H.y;F m=max(fabsf(u),fabsf(v));c=C.teal;if(m>.84)c=C.cream;else if(m<.7){F d=fabsf(fr(u*2.0f)-.5f)+fabsf(fr(v*1.5f)-.5f);if(d<.28)c=C.mustard;}c=c*(.82f+.3f*vn(w*22));break;}
  case T_FILM:{c=landscape(fr(-l.y/(2*H.y)+.5f),l.z/(2*H.z)+.5f,1);break;}
@@ -37,10 +37,14 @@ static V tex(const Prim&a,V l,V w,V n){EM={};V c=a.m.c;V H=a.h;F wash=fbm(w*1.3f
  case T_GRASS:if(LOOK&&w.z<.21f){c=groundPattern(c,w);break;}c=c*(.7f+.55f*fbm(w*3.f));break;
  case T_ROOF:c=c*(fr((l.z+l.x*.3f)*9)<.2?.6f:1.f);break;
  }
- return c*(.86f+.27f*wash);}
+ return STUDIO?c:c*(.86f+.27f*wash);}
 static Mat wd(){return{C.wood,T_GRAIN};} static Mat wd2(){return{C.wood2,T_GRAIN};} static Mat brs(){return{C.brass};} static Mat m(V c,int t=0,F e=0){return{c,t,e};}
 static Mat glow(V c,F e){Mat q{c,0,e};q.nosh=true;return q;}
 static Rng R(77);
+// "studio 1" in the order: a product picture. Metal is brushed aluminium and mirrors softly, dark things are satin black, the main fabric is frosted glass, the rest is ceramic.
+enum{MATT,ALU,SATIN,FROST};
+static int finish(const Mat&q){if(!STUDIO||q.em>0)return MATT;auto is=[&](V c){return fabsf(q.c.x-c.x)+fabsf(q.c.y-c.y)+fabsf(q.c.z-c.z)<.004f;};if(q.tex&&q.tex!=T_GRAIN)return MATT;if(is(C.brass)||is(C.metal)||is(C.wood)||is(C.wood*1.15f)||is(C.wood*1.1f)||is(C.wood*.8f)||is(K("cab2",{9,9,9})))return ALU;if(is(C.teal)||is(K("glass",{9,9,9}))||is(K("globe",{9,9,9}))||is(K("sofa2",{9,9,9})))return FROST;return q.c.x+q.c.y+q.c.z<.12f?SATIN:MATT;}
+static V studioLight(V d){F u=atan2f(d.y,d.x);return V(1,1,1)*(.30f+1.05f*sst(.05f,.75f,d.z)+.55f*sst(.80f,.97f,cosf(u*2-1.2f))*sst(-.1f,.3f,d.z)-.16f*sst(.2f,-.4f,d.z));}   // what the metal sees where the room ends: soft boxes above and at two sides
 static V bookc(){static const uint32_t q[]={0xb5452f,0x2f7f7a,0xe0a63c,0x3c5b8a,0x7a4a7a,0x4f8650,0xefe0bd,0x8a3b30,0xd47a43,0x2d4a55,0xc99aa0,0x6b4a2f};static const uint32_t g[]={0x0b7350,0xf3e6c8,0x1b1916,0xc9962f,0x0f5b42,0xe8d3a6,0x9c2a26,0x2c2824,0xd8b071,0x14855c,0xf6eedb,0x6d4c2a};static const uint32_t d[]={0xa8442c,0x2f6f78,0xd9a13f,0x5a3a24,0x8a5a34,0xc77b3a,0xf0d8a8,0x6e2f1f,0xd08a4c,0x384a4a,0xb98f5a,0x7a5a30};static vector<V> own=Kl("books");int i=int(R()*12)%12;return own.empty()?hex((GOU?g:DUNE?d:q)[i]):own[i%own.size()];}
 struct Bk{V o;F w,h;int i;};static vector<Bk> BK;static int comicAt=-1;static int LEAN=-1;static F LEANA=0,OPEN=0;   // where each standing book is, for the one that leans out of the shelf (ROOM_BOOK)
 // the red comic as it opens: the cover comes over its back, then two leaves that bend as paper does. OPEN runs from 0 to 1
@@ -221,17 +225,25 @@ TAG=17; {box(1.25,.05,2.75,.95,.08,1.2,brs());box(1.25,.10,2.85,.75,.03,1.0,m({1
 TAG=0; if(getenv("ROOM_THINGS"));else if(STR)strings(W);else for(int w=0;w<2;w++)for(int i=0;i<15;i++){F t=(i+.5f)/15*9.6f+.2f,s=fr(t/2.4f),z=W-.42-.42*(4*s*(1-s));V p=w?V(t,.22,z):V(.22,t,z);{F t2=t+.64f,s2=fr(t2/2.4f),z2=W-.42-.42*(4*s2*(1-s2));V q=w?V(t2,.22,z2):V(.22,t2,z2);if(i<14)tube(p,q,.012,m(C.dark));}sph(p.x,p.y,p.z-.08,.06,.06,.08,glow(bulb(i),NIGHT?5:1.0));if(NIGHT&&i%3==1)Ls.push_back({w?V(t,.75f,z-.25f):V(.75f,t,z-.25f),.3,K("lamplight",hex(0xffb050))*2.6f});}
 }
 #include "court.h"
-int main(int ac,char**av){string mode=av[1];COURT=mode=="court"||mode=="tall"||mode=="crest";TALL=mode=="tall";GOU=COURT||mode=="gouache";int N=atoi(av[2]),SPP=atoi(av[3]);NIGHT=mode=="night";if(ac>5){readLook(av[5]);NIGHT=Kf("night",0)>0;}DUNE=mode=="dune";if(getenv("ROOM_POSE"))sscanf(getenv("ROOM_POSE"),"%d %f %f",&LEAN,&LEANA,&OPEN);pal();if(LOOK){auto l=Kl("screen");for(size_t i=0;i<6&&i<l.size();i++)scr[i]=l[i];}if(mode=="crest")crest();else if(COURT)court();else scene();Ix.resize(P.size());for(size_t i=0;i<P.size();i++)Ix[i]=i;build(0,P.size());fprintf(stderr,"%zu prims\n",P.size());
+#include "still.h"
+int main(int ac,char**av){string mode=av[1];COURT=mode=="court"||mode=="tall"||mode=="crest";TALL=mode=="tall";GOU=COURT||mode=="gouache";int N=atoi(av[2]),SPP=atoi(av[3]);NIGHT=mode=="night";if(ac>5){readLook(av[5]);NIGHT=Kf("night",0)>0;STUDIO=Kf("studio",0)>0;}DUNE=mode=="dune";if(getenv("ROOM_POSE"))sscanf(getenv("ROOM_POSE"),"%d %f %f",&LEAN,&LEANA,&OPEN);pal();if(LOOK){auto l=Kl("screen");for(size_t i=0;i<6&&i<l.size();i++)scr[i]=l[i];}if(getenv("ROOM_STILL"))still(getenv("ROOM_STILL"));else if(mode=="crest")crest();else if(COURT)court();else scene();Ix.resize(P.size());for(size_t i=0;i<P.size();i++)Ix[i]=i;build(0,P.size());fprintf(stderr,"%zu prims\n",P.size());
  const F el=(COURT?9:34)*M_PI/180,q2=COURT?0.f:.70711f,qy=COURT?1.f:.70711f;V rt=COURT?V(1,0,0):norm(V(1,-1,0)),up(-sinf(el)*q2,-sinf(el)*qy,cosf(el)),fw(-cosf(el)*q2,-cosf(el)*qy,-sinf(el));if(COURT)rt=V(-1,0,0);const F HF=COURT?6.f:7.62f;V ctr=COURT?V(0,0,5.2):V(5,5,1.9)+up*.55f;
+ F HFv=HF,FAR=40;
+ if(getenv("ROOM_STILL")){const F e=24*M_PI/180,z=26*M_PI/180;fw=V(-cosf(e)*sinf(z),-cosf(e)*cosf(z),-sinf(e));rt=V(-cosf(z),sinf(z),0);up=cross(fw,rt)*-1.f;ctr=V(0,0,STILLZ);HFv=STILLW*(getenv("ROOM_WIDE")?atof(getenv("ROOM_WIDE")):1);FAR=5;}   // one thing of Studio Mono, a little from above
  V sunD=norm(COURT?V(.45,.9,.8):V(.62,.80,1.05)),sunC=NIGHT?hex(0x7ea6ea)*.62f:DUNE?hex(0xffd9a0)*2.5f:GOU?hex(0xfff0d0)*2.1f:hex(0xffefd2)*2.25f;if(LOOK)sunC=K("sun",NIGHT?hex(0x7ea6ea):hex(0xffefd2))*Kf("sunk",NIGHT?.62f:2.25f);V sky=NIGHT?hex(0x4a72c4)*.42f:DUNE?hex(0xffdfb8)*.80f:hex(0xf4f1ee)*.92f;if(LOOK)sky=K("air",NIGHT?hex(0x4a72c4):hex(0xf4f1ee))*Kf("airk",NIGHT?.42f:.92f);
  vector<V> win;if(const char*w=getenv("ROOM_WIN")){F a,b,c,d;int n;while(sscanf(w,"%f %f %f %f%n",&a,&b,&c,&d,&n)==4){win.push_back(V(a,b,0)*(N/1000.f));win.push_back(V(c,d,0)*(N/1000.f));w+=n;}}   // only these parts of the picture
  auto off=[&](int x,int y){if(win.empty())return false;for(size_t i=0;i<win.size();i+=2)if(x>=win[i].x&&y>=win[i].y&&x<win[i+1].x&&y<win[i+1].y)return false;return true;};
  int S=2,NN=N*S;vector<float> col(N*N*3),alp(N*N),alb(LOOK?N*N*3:0);struct GB{int id;V n;F z;int pi=-1;};vector<GB> gb((size_t)NN*NN);
- auto ray=[&](F px,F py,V&o){F u=(px/N*2-1)*HF,v=(1-py/N*2)*HF;o=ctr+rt*u+up*v-fw*40;};
+ auto ray=[&](F px,F py,V&o){F u=(px/N*2-1)*HFv,v=(1-py/N*2)*HFv;o=ctr+rt*u+up*v-fw*FAR;};
  atomic<int> row{0};vector<thread> th;int TN=thread::hardware_concurrency();TN=getenv("ROOM_THREADS")?atoi(getenv("ROOM_THREADS")):max(1,TN-6);
  for(int k=0;k<TN;k++)th.emplace_back([&]{for(int y;(y=row++)<N;)for(int x=0;x<N;x++){if(off(x,y))continue;Rng r((uint64_t)y*N+x+1);for(int a=0;a<S*S;a++){V o;ray(x+(a%S+.5f)/S,y+(a/S+.5f)/S,o);Hit h;GB g{0,{},1e9};if(trace(o,fw,h,false))g={P[h.i].id,h.n,h.t,h.i};gb[((size_t)y*S+a/S)*NN+x*S+a%S]=g;}
-   V sum,sa;F al=0;int q=max(1,(int)sqrtf(SPP)),n=q*q;for(int s=0;s<n;s++){V o,d=fw;ray(x+(s%q+r())/q,y+(s/q+r())/q,o);V thr(1,1,1),L;for(int b=0;b<4;b++){Hit h;if(!trace(o,d,h,false)){if(b)L=L+thr*sky*(.75f+.45f*max(0.f,d.z));break;}if(!b)al+=1;const Prim&p=P[h.i];V w=o+d*h.t;V a=tex(p,h.l,w,h.n);if(!b)sa=sa+a;if(EM.x+EM.y+EM.z>0)L=L+thr*EM*(b?.5f:1.f);if(p.m.em>0){V e=a*p.m.em;if(b&&p.m.nosh)e=e*0;else if(b)e=e*1.2f;L=L+thr*e;if(p.m.em>=1&&p.m.tex!=T_SKY)break;if(p.m.tex==T_SKY)break;}
-      V po=w+h.n*2e-3f;{V sd=norm(sunD+V(r()-.5f,r()-.5f,r()-.5f)*.16f);F c=dot(h.n,sd);bool out=w.y<-.36f;if(out)c=.35f+.75f*max(c,0.f);if(c>0){Hit s2;if(out||!trace(po,sd,s2,true))L=L+thr*a*sunC*c;}}
+   V sum,sa;F al=0;int q=max(1,(int)sqrtf(SPP)),n=q*q;for(int s=0;s<n;s++){V o,d=fw;ray(x+(s%q+r())/q,y+(s/q+r())/q,o);V thr(1,1,1),L;bool mir=false;for(int b=0;b<(STUDIO?7:4);b++){Hit h;if(!trace(o,d,h,false)){if(b)L=L+thr*(mir?studioLight(d):sky*(.75f+.45f*max(0.f,d.z)));break;}if(!b)al+=1;const Prim&p=P[h.i];V w=o+d*h.t;V a=tex(p,h.l,w,h.n);if(!b)sa=sa+a;if(EM.x+EM.y+EM.z>0)L=L+thr*EM*(b?.5f:1.f);if(p.m.em>0){V e=a*p.m.em;if(b&&p.m.nosh)e=e*0;else if(b)e=e*1.2f;L=L+thr*e;if(p.m.em>=1&&p.m.tex!=T_SKY)break;if(p.m.tex==T_SKY)break;}
+      if(const int fin=finish(p.m)){   // studio: it mirrors, or lets light through
+       F co=max(0.f,-dot(h.n,d)),fz=powf(1-co,5);auto ball=[&]{F z=r()*2-1,q=r()*2*M_PI,e=sqrtf(1-z*z);return V(e*cosf(q),e*sinf(q),z);};auto bounce=[&](F rough){V g=d-h.n*(2*dot(d,h.n));g=norm(g+ball()*rough*cbrtf(r()));if(dot(g,h.n)<.01f)g=norm(g+h.n*(.02f-dot(g,h.n)));d=g;o=w+h.n*2e-3f;mir=true;};
+       if(fin==ALU){V sd=norm(sunD+ball()*.05f),hv=norm(sd-d);F sp=powf(max(0.f,dot(hv,h.n)),46)*max(0.f,dot(h.n,sd));if(sp>.01f){Hit s2;if(!trace(w+h.n*2e-3f,sd,s2,true))L=L+thr*a*sunC*(sp*1.3f);}thr=thr*a*(.92f+.08f*fz);bounce(.20f);continue;}
+       {const F f=(fin==SATIN?.045f:.07f)+.6f*fz,q=b?f:max(f,.4f);if(r()<q){thr=thr*(f/q);bounce(fin==SATIN?.26f:.10f);continue;}thr=thr*((1-f)/(1-q));}
+       if(fin==FROST&&r()<.55f){thr=thr*(a*.96f);{V sd=norm(sunD+ball()*.1f);Hit s2;if(dot(sd,h.n)<0&&!trace(w+sd*.9f,sd,s2,true))L=L+thr*sunC*(.30f*-dot(sd,h.n));}d=norm(d*.9f+ball()*.95f);if(dot(d,h.n)>0)d=d-h.n*(2*dot(d,h.n));o=w-h.n*2e-3f;mir=false;continue;}}
+      mir=false;V po=w+h.n*2e-3f;{V sd=norm(sunD+V(r()-.5f,r()-.5f,r()-.5f)*.16f);F c=dot(h.n,sd);bool out=w.y<-.36f;if(out)c=.35f+.75f*max(c,0.f);if(c>0){Hit s2;if(out||!trace(po,sd,s2,true))L=L+thr*a*sunC*c;}}
       if(!Ls.empty()){int nl=Ls.size(),k0=b?min((int)(r()*nl),nl-1):0,k1=b?k0+1:nl;for(int li=k0;li<k1;li++){const Lt&l=Ls[li];V tp=l.p+V(r()-.5f,r()-.5f,r()-.5f)*(l.r*1.6f);V dl=tp-po;F D2=dot(dl,dl),D=sqrtf(D2);dl=dl*(1/D);F c=dot(h.n,dl);if(c>0){Hit s2;s2.t=D-.02f;if(!trace(po,dl,s2,true)){V e=a*l.c*(c*(b?nl:1)/(D2+.35f)/3.1416f);if(LOOK&&b){F q=max(e.x,max(e.y,e.z));if(q>.8f)e=e*(.8f/q);}L=L+thr*e;}}}}
       thr=thr*a;F u1=r()*2-1,ph=r()*2*M_PI,sr=sqrtf(1-u1*u1);d=norm(h.n+V(sr*cosf(ph),sr*sinf(ph),u1)*.999f);o=po;if(b>1){F q2=max(thr.x,max(thr.y,thr.z));if(r()>q2)break;thr=thr*(1/q2);}}
      F mx=max(L.x,max(L.y,L.z));if(mx>6)L=L*(6/mx);sum=sum+L;}

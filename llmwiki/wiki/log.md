@@ -2090,3 +2090,9 @@
 
 - Chủ nhà: bỏ đường kẻ dưới thanh trên để cả màn hình là một nền liền, không bị cắt ở đâu. Nền trang nay trắng hẳn (`#ffffff`, trước là `#f8f9fa`), thanh trên, thanh phát nhạc và hàng thẻ dưới điện thoại dùng đúng nền đó, không kẻ, không bóng.
 - FE-A40 bắt cả hai lỗi: thanh khác màu nền, hoặc có nét ngăn. Sửa ở `frontend/src/styles/navy-line.css`, `tokens.css`, `ui/coverColor.ts`.
+
+## 2026-12-26 — feat — Giao diện Studio Mono
+
+- Chủ nhà thích một trang cá nhân chụp đồ vật kiểu ảnh sản phẩm đơn sắc và hỏi tên kiểu: studio đơn sắc, họ hàng của thiết kế công nghiệp tối giản. Làm thành một giao diện, kể cả kiểu ảnh; hình đều tự vẽ, không lấy gì của trang đó.
+- Máy vẽ phòng có thêm chất liệu (`studio 1` trong `room-art/room.cpp`): nhôm xước soi mờ, kính mờ cho ánh sáng đi qua, đen lì, sứ trắng. Phòng của 144 giao diện cũ vẽ lại vẫn như trước (đã so ba phòng, không lệch điểm nào).
+- Mỗi thẻ có một món đồ riêng chụp trên nền trắng: `room-art/still.h`, `stills.sh`, `public/looks/studio/<thẻ>.webp`. Kiểu thẻ mới `studio` trong `gallery/doors.mjs`, chữ nghiêng Newsreader ở dòng hai. Nay có 145 giao diện.

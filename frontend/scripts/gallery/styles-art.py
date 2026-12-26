@@ -337,7 +337,14 @@ def puff_row(a):
         out += bytes(int(max(0, min(255, z))) for z in col)
     return bytes(out)
 
-DRAWN = {g.__name__: g for g in (artnouveau, destijl, memphis, psychedelic, vaporwave, steampunk, grunge, papercut, glitch, antidesign, isometric, ukiyoe, brutalism, bauhaus, midcentury, onitsuka, peachrust, tealnavy, oatcharcoal, skyelectric)}
+def studiomono():
+    # a white studio wall and floor without a seam, the light of a tall window lying across it
+    pane = lambda x: path(f'M{x} -80L{x + 250} -80L{x - 330} 1180L{x - 640} 1180Z', '#ffffff')
+    return ('<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f6f7"/><stop offset=".55" stop-color="#f0f0f1"/><stop offset="1" stop-color="#e6e6e8"/></linearGradient>'
+            '<filter id="sb" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="16"/></filter></defs>' + rect(0, 0, W, H, 'url(#sg)')
+            + '<g filter="url(#sb)" opacity=".85">' + pane(620) + pane(905) + pane(1690) + '</g>')
+
+DRAWN = {g.__name__: g for g in (artnouveau, destijl, memphis, psychedelic, vaporwave, steampunk, grunge, papercut, glitch, antidesign, isometric, ukiyoe, brutalism, bauhaus, midcentury, onitsuka, studiomono, peachrust, tealnavy, oatcharcoal, skyelectric)}
 if __name__ == '__main__':
     out, only = sys.argv[1], sys.argv[2:]; Path(out).mkdir(parents=True, exist_ok=True)
     for k, g in DRAWN.items():

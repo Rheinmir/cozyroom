@@ -120,6 +120,7 @@ export const SPECS = [
   { k: 'bauhaus', n: 'Bauhaus', c: 'design', w: 'đức hình tròn vuông tam giác đỏ vàng xanh weimar geometry circle square triangle', s: 'style-bauhaus', m: 'light', bg: '#f4ecda', a: '#b3241a', b: '#1f4e9c', door: 'shapes', f: 'sys', r: 0, x: 0, lower: 1, pal: ['#cf2f22', '#1f4e9c', '#efb21e'] },
   { k: 'midcentury', n: 'Mid-century', c: 'design', w: 'mid-century modern thập niên 50 gỗ tếch eames ghế sao nổ atomic teak fifties starburst', s: 'style-midcentury', m: 'light', bg: '#f5ead4', a: '#963c10', b: '#2f6f66', door: 'teak', f: 'news', r: 14, x: 0 },
   // drawn by hand after the Japanese sports posters of the sixties; no mark of the maker
+  { k: 'studiomono', n: 'Studio Mono', c: 'design', w: 'studio đơn sắc trắng đen xám ảnh sản phẩm nhôm kính mờ gốm tối giản kiểu công nghiệp braun dieter rams product photography monochrome minimal industrial white black grey', s: 'style-studiomono', m: 'light', bg: '#fcfcfc', a: '#202020', b: '#9a9a9e', door: 'studio', f: 'sys', r: 16, x: .5 },
   { k: 'onitsuka', n: 'Onitsuka Tiger', c: 'design', w: 'hổ cọp vằn giày thể thao nhật bản vàng đen chạy bộ đường chạy mexico tiger stripes sneakers japan running track yellow', s: 'style-onitsuka', m: 'light', bg: '#f8c41c', a: '#b3201a', b: '#17130f', door: 'tiger', f: 'sys', r: 14, x: .02, plate: '#fff8e6', caps: 1 },
 
   // ── Chuyển màu ── four blends, each by how it should feel; the colours are the owner's pick (26/12/2026), --g runs from the strong end to the pale one

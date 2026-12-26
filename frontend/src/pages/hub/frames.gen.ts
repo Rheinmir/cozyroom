@@ -103,6 +103,7 @@ export const BOOK: Record<string, number[]> = {
   'g-stoneage': [590, 244],
   'g-streetmap': [551, 266],
   'g-stringlights': [584, 246],
+  'g-studiomono': [592, 242],
   'g-summit': [556, 263],
   'g-sydney': [584, 246],
   'g-tajmahal': [595, 239],

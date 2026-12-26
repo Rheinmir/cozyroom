@@ -3,6 +3,8 @@
 // (no mask or clip on the door itself), decorations never take a click.
 const T = 'S .home-tile', ART = 'S .home-tile:not(.hub-paper) .hub-art'
 const drop = 'filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .28));'
+/** The cards with a picture of their own in Studio Mono. */
+export const STILLS = 'music films books comics github arxiv top notes forms ai system'.split(' ')
 const DOORS = ['music', 'paper', 'films', 'books', 'comics', 'notes', 'ai', 'system']
 /** Something drawn over the door: a stitch, corners, screws. */
 const over = css => `${T}::after { content: ""; position: absolute; z-index: 1; border: 0; border-image: none; pointer-events: none; ${css} }`
@@ -331,6 +333,25 @@ ${T} { border: 9px solid transparent; background: linear-gradient(var(--plate), 
 @media (max-width: 899px) { ${T} { border-width: 7px; box-shadow: inset 0 0 0 1.5px #17130f, 0 0 0 1.5px #17130f, 3px 4px 0 1px rgba(23, 19, 15, .85); } }
 ${ART} { border-radius: 4px; }
 ${barEdge('var(--coat)', 6)}`,
+
+  // a product picture: one thing on seamless white ground, drawn by scripts/room-art/stills.sh; a second line in thin italics; no colour anywhere.
+  // One sheet: the bars are the page itself, nothing drawn between them
+  studio: p => `S { --frame-in: 0px; --paper-top: 14px; --fine: inset 0 0 0 1px rgba(20, 20, 24, .08); --bar-edge: none; --bar-edge-h: 0px; --c-line: #ededee; --c-line-2: #dfdfe1; --c-hover: #f3f3f4; }
+${T} { --d-in: 0px; background: #fff; box-shadow: 0 0 0 1px rgba(20, 20, 24, .07), 0 1px 2px rgba(20, 20, 24, .05), 0 22px 34px -22px rgba(20, 20, 24, .28); }
+${ART} { border-radius: calc(var(--door-r) - 1px) calc(var(--door-r) - 1px) 0 0; background: #e6e6e8 center 42% / cover no-repeat; }
+${STILLS.map(k => `S .home-tile.door-${k}:not(.hub-paper) .hub-art, S .recent-art.door-${k} { background-image: url(/looks/studio/${k}.webp); }`).join('\n')}
+S :is(${STILLS.map(k => `.door-${k}`).join(', ')}) .hub-art > *, S .recent-art:not(.door-news) > * { display: none; }
+S .recent-art { background-size: cover; background-position: center; }
+S :is(.link-tile .hub-art, .recent-art, .hub-photo, .hub-lead ~ .hub-pic) { filter: grayscale(1) contrast(1.04); }
+S :is(.hub-line, .place-has) { font-family: "Newsreader Sign", var(--font-serif); font-style: italic; font-size: 1.04em; letter-spacing: 0; }
+S .home-tile { transition: box-shadow var(--dur-base) var(--ease-out); }
+@media (hover: hover) { S .home-tile:hover { transform: none; box-shadow: 0 0 0 1px #202020, 0 1px 2px rgba(20, 20, 24, .05), 0 26px 38px -20px rgba(20, 20, 24, .36); } }
+S :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .place-name, .hub-name) { font-weight: 500; letter-spacing: -.03em; }
+S :is(.room-bar, .home-top, .app-tabs, .pbar) { background: var(--c-bg); box-shadow: none; border: 0; } S :is(.room-bar, .pbar)::after { content: none; }
+S .home-top { background: none; }
+S .home-custom, S .room-sign { background: #fff; box-shadow: 0 0 0 1px rgba(20, 20, 24, .08), 0 10px 20px -14px rgba(20, 20, 24, .4); }
+S .room-sign { border-radius: 14px; }
+S .app-shell[data-home]::after { opacity: 0; }`,
 
   // a printed blend: the strong colour comes down from the top and is gone where the words begin; a little grain, as on paper
   blend: p => `S { --g: ${p.g[0]}, ${p.g[1]} 26%, ${p.g[2]} 54%, ${p.g[3]}; --grain: url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0 0 0 -.36'/></filter><rect width='140' height='140' filter='url(#n)' opacity='.3'/></svg>")}"); --frame-in: 13px; --paper-top: 12px; }

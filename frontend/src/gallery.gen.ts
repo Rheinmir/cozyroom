@@ -100,6 +100,7 @@ export const GALLERY: GalleryLook[] = [
   ['g-brutalism', 'Brutalism', 'design', 'bê tông thô kiến trúc khối nặng xám concrete architecture raw slab', 'light', '#dedbd3', '#d6d3cb', '#222120', '#444240'],
   ['g-bauhaus', 'Bauhaus', 'design', 'đức hình tròn vuông tam giác đỏ vàng xanh weimar geometry circle square triangle', 'light', '#f4ecda', '#e4e0d5', '#1e2125', '#434444'],
   ['g-midcentury', 'Mid-century', 'design', 'mid-century modern thập niên 50 gỗ tếch eames ghế sao nổ atomic teak fifties starburst', 'light', '#f5ead4', '#e6e1cc', '#1e211f', '#43433e'],
+  ['g-studiomono', 'Studio Mono', 'design', 'studio đơn sắc trắng đen xám ảnh sản phẩm nhôm kính mờ gốm tối giản kiểu công nghiệp braun dieter rams product photography monochrome minimal industrial white black grey', 'light', '#fcfcfc', '#efeff0', '#212121', '#434343'],
   ['g-onitsuka', 'Onitsuka Tiger', 'design', 'hổ cọp vằn giày thể thao nhật bản vàng đen chạy bộ đường chạy mexico tiger stripes sneakers japan running track yellow', 'light', '#f8c41c', '#e7b71b', '#261e05', '#4a3a09'],
   ['g-peachrust', 'Peach Rust', 'blend', 'chuyển màu ấm áp đào san hô gỉ sắt cam đỏ kem warm gradient coral cream orange red', 'light', '#fff1e2', '#ffe2d3', '#281e1c', '#4b403c'],
   ['g-tealnavy', 'Teal Navy', 'blend', 'chuyển màu tin cậy ngọc lam xanh két xanh hải quân bạc hà trustworthy gradient turquoise mint blue', 'dark', '#062a4a', '#18405b', '#f7fefd', '#b6c5cd'],

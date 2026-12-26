@@ -1208,6 +1208,19 @@
 "#fbeed6"
 ]
 },
+"studiomono": {
+"ground": "#f0f0f1",
+"greet": [
+"#f4f4f5",
+"#fdfdfd",
+"#f5f5f6",
+"#fdfdfd"
+],
+"all": [
+"#e8e8e9",
+"#fdfdfd"
+]
+},
 "onitsuka": {
 "ground": "#f8c41c",
 "greet": [
