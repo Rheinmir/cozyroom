@@ -79,6 +79,11 @@ spec:
           securityContext:
             runAsUser: 70
             runAsGroup: 70
+            # On node s2 AppArmor denies signals between the processes of one container, and without them Postgres
+            # never starts following the primary (gosu hung for the same reason). Off for this container only,
+            # by the owner's decision of 27/12; remove when the profile on s2 is repaired.
+            appArmorProfile:
+              type: Unconfined
           env:
             - name: POSTGRES_DB
               value: cozyroom

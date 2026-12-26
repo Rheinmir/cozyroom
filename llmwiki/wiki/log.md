@@ -2129,7 +2129,8 @@
 - Lyrics: the three refusals of Google were a Vietnamese song asked for in Vietnamese; such a song is not sent out any more (`mostlyIn`).
 - Not in code: one of the eight Cloudflare tunnel connections crawls at about 125 KB/s (the slow song).
 
-## [2026-12-27] deploy | the fixes above are live, the spare database is not working yet
+## [2026-12-27] deploy | the fixes above are live
 - Live: backend `sha256:5ad3cd2d...` (tag `tracefix-2221afb`, before it `k8s-pre-tracefix`), `db-adapter` with the login check, tunnel pod recreated. 120 reads of songs through the tunnel: 1 below 220 KB/s (before: 17 of 127).
 - `db-adapter` now prefers the node of Postgres: from s2 a query took 175 ms, beside Postgres 0.3 ms.
-- Spare database: the copy is made and Postgres starts, but it never connects to the primary. Cause, also of the hung `gosu`: on s2 AppArmor denies signals between processes of one container (`apparmor="DENIED" operation="signal" profile="cri-containerd.apparmor.d" peer="cri-containerd.apparmor.d//&unconfined"`). Needs a decision of the owner: `appArmorProfile: Unconfined` for this container, or a repaired profile on s2.
+- Spare database: works since 27/12 01:11, follows the primary (56 bytes behind, 2940 tracks on both sides). Cause of the hung `gosu` and of a Postgres that never connected: on s2 AppArmor denies signals between processes of one container (`operation="signal" profile="cri-containerd.apparmor.d" peer="cri-containerd.apparmor.d//&unconfined"`). The owner chose `appArmorProfile: Unconfined` for this container only.
+- Still open: `postgres-monitor` promotes the spare when the primary does not answer, but `db-adapter` talks to the Service `postgres`, whose selector is only the primary. After a promotion the site does not move to the spare by itself.
