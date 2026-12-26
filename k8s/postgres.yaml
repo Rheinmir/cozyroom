@@ -49,7 +49,7 @@ spec:
         kubernetes.io/hostname: rhein-13700hxes-4070-64-4t
       containers:
         - name: postgres
-          image: postgres:16-alpine
+          image: 100.88.197.64:5000/cozyroom-postgres-pgvector:16-alpine  # as live: the data uses pgvector
           args:
             - postgres
             - -c

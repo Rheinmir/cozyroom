@@ -1,92 +1,106 @@
-# Postgres Monitor — chạy mỗi 2 phút, kiểm tra primary health
-# Nếu primary down: tự promote standby + gửi Telegram alert
-# Requires secret keys: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (optional — monitor vẫn chạy nếu thiếu)
-apiVersion: batch/v1
-kind: CronJob
+# Watches the primary database and moves the site to the spare when it is silent for 3 minutes.
+# The rules are in infra/postgres-failover/failover.sh, the way back in failback.sh beside it.
+# Works on the primary by hand: `kubectl -n cozyroom-k8s scale deploy/postgres-failover --replicas=0` first.
+# After a failover do not apply postgres.yaml before failback.sh: it would turn the site to the old data.
+# Telegram: TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in cozyroom-secret (optional).
+apiVersion: v1
+kind: ServiceAccount
 metadata:
-  name: postgres-monitor
+  name: postgres-failover
+  namespace: cozyroom-k8s
+---
+# only these three things, by name
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: postgres-failover
+  namespace: cozyroom-k8s
+rules:
+  - apiGroups: [""]
+    resources: [services]
+    resourceNames: [postgres]
+    verbs: [get, patch]
+  - apiGroups: [""]
+    resources: [pods]
+    resourceNames: [postgres-0]
+    verbs: [get]
+  - apiGroups: [apps]
+    resources: [statefulsets/scale]
+    resourceNames: [postgres]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: postgres-failover
+  namespace: cozyroom-k8s
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: postgres-failover
+subjects:
+  - kind: ServiceAccount
+    name: postgres-failover
+    namespace: cozyroom-k8s
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-failover
   namespace: cozyroom-k8s
 spec:
-  schedule: "*/2 * * * *"
-  concurrencyPolicy: Forbid
-  jobTemplate:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres-failover
+  template:
+    metadata:
+      labels:
+        app: postgres-failover
     spec:
-      activeDeadlineSeconds: 90
-      template:
-        spec:
-          nodeSelector:
-            kubernetes.io/hostname: rhein-13700hxes-4070-64-4t
-          restartPolicy: Never
-          containers:
-            - name: monitor
-              image: postgres:16-alpine
-              env:
-                - name: PGPASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: cozyroom-secret
-                      key: POSTGRES_PASSWORD
-                - name: TELEGRAM_BOT_TOKEN
-                  valueFrom:
-                    secretKeyRef:
-                      name: cozyroom-secret
-                      key: TELEGRAM_BOT_TOKEN
-                      optional: true
-                - name: TELEGRAM_CHAT_ID
-                  valueFrom:
-                    secretKeyRef:
-                      name: cozyroom-secret
-                      key: TELEGRAM_CHAT_ID
-                      optional: true
-              command:
-                - sh
-                - -c
-                - |
-                  alert() {
-                    echo "[postgres-monitor] $1"
-                    if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-                      wget -q -O/dev/null \
-                        "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-                        --post-data="chat_id=${TELEGRAM_CHAT_ID}&text=$(echo "$1" | sed 's/ /%20/g')" || true
-                    fi
-                  }
-
-                  # Check primary
-                  if pg_isready -h postgres -U cozyroom -t 5 -q; then
-                    echo "[postgres-monitor] Primary OK"
-                    exit 0
-                  fi
-
-                  alert "🚨 Cozyroom Postgres PRIMARY DOWN — attempting standby promote"
-
-                  # Check if standby is reachable
-                  if ! pg_isready -h postgres-standby -U cozyroom -t 5 -q; then
-                    alert "💀 Cozyroom BOTH Postgres nodes unreachable — service is DOWN"
-                    exit 1
-                  fi
-
-                  # Check if standby is already primary (already promoted)
-                  IS_STANDBY=$(psql -h postgres-standby -U cozyroom -d cozyroom \
-                    -tAc "SELECT pg_is_in_recovery();" 2>/dev/null || echo "error")
-
-                  if [ "$IS_STANDBY" = "f" ]; then
-                    alert "ℹ️ Standby already promoted to primary — no action needed"
-                    exit 0
-                  fi
-
-                  # Promote standby
-                  psql -h postgres-standby -U cozyroom -d cozyroom \
-                    -c "SELECT pg_promote();" 2>/dev/null
-
-                  if [ $? -eq 0 ]; then
-                    alert "✅ Standby promoted to Primary successfully — db-adapter will route there automatically"
-                  else
-                    alert "❌ pg_promote() failed — manual intervention required on rhein-k8s-s2"
-                  fi
-              resources:
-                requests:
-                  cpu: 5m
-                  memory: 16Mi
-                limits:
-                  cpu: 50m
-                  memory: 32Mi
+      serviceAccountName: postgres-failover
+      nodeSelector:
+        kubernetes.io/hostname: rhein-13700hxes-4070-64-4t
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: failover
+          image: 100.88.197.64:5000/cozyroom-postgres-failover:4
+          env:
+            - name: DOWN_AFTER
+              value: "180"
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cozyroom-secret
+                  key: POSTGRES_PASSWORD
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cozyroom-secret
+                  key: TELEGRAM_BOT_TOKEN
+                  optional: true
+            - name: TELEGRAM_CHAT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: cozyroom-secret
+                  key: TELEGRAM_CHAT_ID
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          # Not ready while the site runs on the spare, so that the page "Theo dấu" says it.
+          readinessProbe:
+            exec:
+              command: [sh, -c, "test -f /tmp/alive && test ! -f /tmp/on-spare"]
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: [sh, -c, "test -n \"$(find /tmp/alive -mmin -10)\""]
+            initialDelaySeconds: 60
+            periodSeconds: 60
+          resources:
+            requests: { cpu: 5m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi }

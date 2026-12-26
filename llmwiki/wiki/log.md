@@ -2133,4 +2133,12 @@
 - Live: backend `sha256:5ad3cd2d...` (tag `tracefix-2221afb`, before it `k8s-pre-tracefix`), `db-adapter` with the login check, tunnel pod recreated. 120 reads of songs through the tunnel: 1 below 220 KB/s (before: 17 of 127).
 - `db-adapter` now prefers the node of Postgres: from s2 a query took 175 ms, beside Postgres 0.3 ms.
 - Spare database: works since 27/12 01:11, follows the primary (56 bytes behind, 2940 tracks on both sides). Cause of the hung `gosu` and of a Postgres that never connected: on s2 AppArmor denies signals between processes of one container (`operation="signal" profile="cri-containerd.apparmor.d" peer="cri-containerd.apparmor.d//&unconfined"`). The owner chose `appArmorProfile: Unconfined` for this container only.
-- Still open: `postgres-monitor` promotes the spare when the primary does not answer, but `db-adapter` talks to the Service `postgres`, whose selector is only the primary. After a promotion the site does not move to the spare by itself.
+
+## [2026-12-27] feat + deploy | the site moves to the spare database by itself
+- `postgres-failover` (`infra/postgres-failover/`, `k8s/postgres-monitor.yaml`, image `cozyroom-postgres-failover:4`) replaces the cron job `postgres-monitor`, which promoted the spare after one silence of 5 s, left the primary free to write and never turned the site to the spare.
+- After 180 s of silence: primary scaled to 0, spare promoted, Service `postgres` turned to it. Not when the spare was out of step, the primary was stopped by hand, or the house just restarted. Way back by hand: `failback.sh`.
+- The spare no longer erases its data when nobody else serves, or when its data is newer than the primary's.
+- Tried on a separate copy (namespace, deleted afterwards), limit 30 s: writing again 5 to 10 s after the limit, 896 confirmed writes and none lost, way back 16 s without writing. Never tried on the live database.
+- Limits: the site itself, the music and the primary are on one machine; when that one is off, nothing takes over. From s2 the answers are slower (about 175 ms a query, slow line).
+- `cloudflared` stays at home beside the frontend; live has another tunnel and config than `k8s/cloudflared.yaml`, so only its affinity was patched live. Do not apply that file.
+- Open: some tunnel connections still crawl (45 to 140 KB/s, 12 of 23 reads at 02:14), also new ones, so it is not one bad pod.

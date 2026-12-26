@@ -38,7 +38,7 @@ spec:
       labels:
         app: cloudflared
     spec:
-      # Spread 2 replicas across healthy nodes only (rhein-e2144g has broken networking)
+      # Healthy nodes only (rhein-e2144g has broken networking)
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -48,14 +48,15 @@ spec:
                     operator: NotIn
                     values:
                       - rhein-e2144g-p630-16-256
-        podAntiAffinity:
+          # At home, beside the frontend: from s2 every song first goes there and then out through its slow line
+          # (130-500 KB/s, measured 27/12). s2 only takes over when the home node is not available.
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
-              podAffinityTerm:
-                labelSelector:
-                  matchLabels:
-                    app: cloudflared
-                topologyKey: kubernetes.io/hostname
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [rhein-13700hxes-4070-64-4t]
       containers:
         - name: proxy
           image: nginx:alpine

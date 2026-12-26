@@ -55,8 +55,28 @@ spec:
             - -c
             - |
               set -e  # a copy that failed must not start: on an empty folder the image makes a new, empty database
+              D=/var/lib/postgresql/data
               echo "Waiting for primary..."
+              up=
+              for i in $(seq 30); do
+                if pg_isready -h "$POSTGRES_SERVICE_HOST" -U cozyroom; then up=1; break; fi
+                sleep 2
+              done
+              # Nobody serves the database: this copy may be the only good one (after a failover it is the leader).
+              if [ -z "$up" ] && [ -f $D/PG_VERSION ] && [ -f $D/backup_manifest ]; then
+                echo "No primary. Starting with the data that is here."
+                exit 0
+              fi
               until pg_isready -h "$POSTGRES_SERVICE_HOST" -U cozyroom; do sleep 2; done
+              # A spare that led has a higher timeline than the old primary: do not erase it for older data.
+              if [ -f $D/PG_VERSION ]; then
+                here=$(pg_controldata $D | sed -n "s/^Latest checkpoint's TimeLineID: *//p")
+                there=$(PGPASSWORD=replpass psql "host=$POSTGRES_SERVICE_HOST user=replicator replication=true" -XAtc IDENTIFY_SYSTEM | cut -d'|' -f2)
+                if [ "${here:-0}" -gt "$there" ]; then
+                  echo "The data here is newer (timeline $here) than the primary's ($there). Not erased; a person has to choose."
+                  exit 1
+                fi
+              fi
               echo "Primary ready. Running pg_basebackup..."
               rm -rf /var/lib/postgresql/data/*
               PGPASSWORD=replpass pg_basebackup \
@@ -84,6 +104,8 @@ spec:
             # by the owner's decision of 27/12; remove when the profile on s2 is repaired.
             appArmorProfile:
               type: Unconfined
+          # the same rules as the primary: after a failover this one leads, and the primary is copied from it
+          args: [postgres, -c, wal_level=replica, -c, max_wal_senders=5, -c, wal_keep_size=256, -c, hot_standby=on, -c, hba_file=/etc/postgresql/pg_hba.conf]
           env:
             - name: POSTGRES_DB
               value: cozyroom
@@ -99,6 +121,8 @@ spec:
           volumeMounts:
             - name: pgdata-standby
               mountPath: /var/lib/postgresql/data
+            - name: pg-hba
+              mountPath: /etc/postgresql
           readinessProbe:
             exec:
               command: [pg_isready, -U, cozyroom]
@@ -108,6 +132,9 @@ spec:
         - name: pgdata-standby
           persistentVolumeClaim:
             claimName: pgdata-standby
+        - name: pg-hba
+          configMap:
+            name: postgres-hba
 ---
 apiVersion: v1
 kind: Service
