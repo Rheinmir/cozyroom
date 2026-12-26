@@ -31,13 +31,15 @@ function apply(t: Theme, save: boolean) {
 /** A look chosen by hand. It ends the look of the day. */
 export function setTheme(t: Theme): Promise<boolean> { keep(DAY, 'off'); return put(t, true).then(ok => { if (ok && getTheme() === t && !followsDay()) share(t); return ok }) }
 
-const file = (dir: 't' | 'room' | 'acts' | 'icon', t: string) => `/looks/${dir}/${t}.webp?v=${__LOOKS__[dir]}`
+const file = (dir: 't' | 'room' | 'acts' | 'moods' | 'icon', t: string) => `/looks/${dir}/${t}.webp?v=${__LOOKS__[dir]}`
 /** The photograph of a look, for the lists. */
 export const lookShot = (t: string) => file('t', t)
 /** The picture of the room in a look. */
 export const roomPic = (t: Theme) => file('room', t)
-/** The frames of what moves in that room. */
-export const roomActs = (t: Theme) => file('acts', t)
+/** The frames of one thing of that room at work. */
+export const roomActs = (t: Theme, name: string) => file('acts', `${t}/${name}`)
+/** What is seen in that room while a background sound is heard. */
+export const roomView = (t: Theme, sound: string) => file('moods', `${t}/${sound}`)
 /** The same picture, small and cut to its outline (scripts/room-art/icons.py): the icon in the browser tab (FE-A35), and the bubble. */
 export const roomFace = (t: Theme) => file('icon', t)
 export const wearIcon = () => document.querySelector('link[rel="icon"]')?.setAttribute('href', roomFace(wornLook()))
@@ -77,7 +79,8 @@ const bring = (url: string) => { const i = new Image(); i.fetchPriority = 'high'
 export function ready(t: Theme): Promise<unknown> {
   const all = new Set<string>(), house = document.querySelector('.room-pic') ? houseOf(t).decode().catch(() => {}) : bring(roomFace(t))
   for (const s of document.styleSheets) try { pictures(t, s.cssRules, s.href ?? location.href, all) } catch { /* a sheet of another site */ }
-  const here = [...all].map(bring)
+  const here = [...all].map(bring), sound = document.querySelector<SVGElement>('.moods')?.dataset.mood
+  if (sound) here.push(bring(roomView(t, sound)), bring(roomActs(t, 'films')))   // it is on the screen now and changes with the rest
   hold(t, [...all])
   return Promise.all([house, ...here])
 }

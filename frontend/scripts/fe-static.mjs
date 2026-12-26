@@ -154,7 +154,13 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
   for (const f of code) if (!/\.check\.ts$/.test(f)) for (const m of texts.get(f).matchAll(/[`'"]\/looks\/[^`'"\n]*[`'"]/g)) if (!m[0].includes('?v=')) bad(`${f}:${lineAt(texts.get(f), m.index)} ${m[0]}: an address without the print of the file, use lookShot, roomPic, roomActs or roomFace of theme.ts`)
   for (const k of [...old, ...keys]) if (!has(`public/looks/room/${k}.webp`)) fails.push(`FE-A30 ${k} has no room of its own: a line in scripts/room-art/rooms.mjs, then scripts/room-art/rooms.sh ${k}`)
   const frames = fs.readFileSync(path.join(ROOT, 'src/pages/hub/frames.gen.ts'), 'utf8')
-  for (const k of [...old, ...keys]) if (!has(`public/looks/acts/${k}.webp`) || !frames.includes(`'${k}': [`)) fails.push(`FE-A36 ${k}: its book and its comic have no frames: run scripts/room-art/acts.sh ${k}`)
+  const films = [...frames.matchAll(/^ {2}(\w+): \[/gm)].map(m => m[1])
+  for (const k of [...old, ...keys]) { const gone = [...films, 'tune'].filter(n => !has(`public/looks/acts/${k}/${n}.webp`)); if (gone.length || !frames.includes(`'${k}': [`)) fails.push(`FE-A36 ${k}: no frames of ${gone.join(', ') || 'its book'}: run scripts/room-art/acts.sh ${k}`) }
+  const views = [...read(at('src/pages/hub/moods.gen.ts')).matchAll(/^ {2}'([\w-]+)': \[/gm)].map(m => m[1])
+  for (const k of [...old, ...keys]) { const gone = views.filter(n => !has(`public/looks/moods/${k}/${n}.webp`)); if (gone.length) fails.push(`FE-A39 ${k}: no view of ${gone.join(', ')}: run scripts/room-art/moods.sh ${k}`) }
+  // 26/12/2026, "dùng asset khác lạc quẻ": the things of the room and what is seen in its window move as frames of the room itself, nothing is drawn over it by hand
+  for (const [f, rule] of [['src/pages/hub/Acts.tsx', 'FE-A36'], ['src/pages/hub/Moods.tsx', 'FE-A39']]) { const t = read(at(f)); for (const m of t.matchAll(/<(path|circle|rect|ellipse|line|polygon|polyline|text|use)\b/g)) fails.push(`${rule} ${f}:${lineAt(t, m.index)} <${m[1]}>: a shape drawn over the room. Draw it with the room in scripts/room-art/room.cpp, act("<name>") or mood("<sound>"), and add its frames to acts.py or moods.py`)
+    for (const m of read(at(f.replace('.tsx', '.css'))).matchAll(/\b(fill|stroke|background|color)\s*:/g)) fails.push(`${rule} ${f.replace('.tsx', '.css')}: ${m[1]}: the colours of what moves come from its frames`) }
   if (!/Permission is hereby granted/.test(has('public/looks/LICENSE-fragma-ui.txt') ? read(at('public/looks/LICENSE-fragma-ui.txt')) : '')) bad('public/looks/LICENSE-fragma-ui.txt must stay beside the scenes (MIT)')
 }
 

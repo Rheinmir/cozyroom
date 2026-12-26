@@ -1,10 +1,26 @@
 // Made by scripts/room-art/acts.sh. Do not edit.
-/** The frames of public/looks/acts/<look>.webp, in points of a room 1280 wide: how many, how wide and high one is, the top of its row in the sheet. GAP lies between two. */
-export const FRAMES = { books: [10, 48, 72, 0], comics: [20, 84, 76, 74] }
+/** The frames of public/looks/acts/<look>/<name>.webp, side by side: how many, where they lie in a room 1280 wide, how wide and high one is, ms a frame. GAP lies between two. */
+export const FRAMES = {
+  books: [10, 0, 0, 48, 72, 55],
+  comics: [20, 593, 654, 84, 76, 55],
+  films: [14, 244, 344, 256, 336, 110],
+  github: [14, 686, 204, 132, 304, 95],
+  github2: [14, 972, 350, 88, 160, 95],
+  arxiv: [12, 752, 436, 124, 282, 65],
+  news: [10, 764, 710, 108, 76, 75],
+  top: [12, 884, 646, 116, 118, 70],
+  notes: [20, 206, 652, 148, 142, 85],
+  forms: [14, 70, 484, 136, 150, 90],
+  ai: [16, 340, 756, 184, 124, 105],
+  system: [14, 980, 546, 150, 194, 90],
+  cat: [14, 1034, 482, 156, 98, 130],
+  music: [12, 292, 530, 146, 174, 95],
+} as const
 export const GAP = 2
-/** Where the frames lie in the room: the comic, and the book of each look. */
-export const COMIC = [593, 654]
-export const BOOK: Record<string, number[]> = {
+/** The two notes in tune.webp: where each begins, its width and height. */
+export const TUNE = [[0, 58, 78], [58, 92, 80]] as const
+/** The book that leans out is another one in every look. */
+export const BOOK: Record<string, readonly [number, number]> = {
   'african': [590, 241],
   'american': [551, 266],
   'aqua': [584, 246],

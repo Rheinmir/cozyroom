@@ -7,14 +7,20 @@ static void pal(){ if(GOU)C={hex(0xd2a052),hex(0xc99548),hex(0x2c2824),hex(0x1a1
  else if(!DUNE)C={hex(0xf1dcb4),hex(0xeed3a6),hex(0x9a5f35),hex(0x6f4226),hex(0xd49d62),hex(0xb97f4a),hex(0xb9a88f),hex(0xfff3da),hex(0xcf9f58),hex(0x4a908a),hex(0xb9553f),hex(0xdcae5e),hex(0xf8ecd2),hex(0x3c6b55),hex(0x6fa253),hex(0x4f8a4a),hex(0x8d99a0),hex(0x3a2b24),hex(0x7fbcc0),hex(0xb9473a),hex(0xf3d9a4),hex(0xc9804f)};
  else C={hex(0xe9bf86),hex(0xe2b176),hex(0x8a5230),hex(0x5c3520),hex(0xddab6c),hex(0xc48e52),hex(0xc79a66),hex(0xf6dcae),hex(0xc98a34),hex(0x2f6f78),hex(0xa8442c),hex(0xd98f2f),hex(0xf3dbb0),hex(0x6b4a2c),hex(0x9a9a4e),hex(0x7f8442),hex(0x9a7a55),hex(0x35241a),hex(0xb98a52),hex(0x8f3a26),hex(0xe8be7a),hex(0xb87842)};
  if(LOOK){V*f=(V*)&C;const char*n[]={"wallL","wallR","wood","wood2","floor","floor2","stone","trim","brass","teal","red","mustard","cream","green","leaf","leaf2","metal","dark","robot","rug","rug2","cap"};for(int i=0;i<22;i++)f[i]=K(n[i],f[i]);setLook(C.wallL,C.wallR);}}
-enum{T_NONE,T_FLOOR,T_WALL,T_GRAIN,T_RUG,T_FILM,T_NEWS,T_CLOCK,T_PIC1,T_PIC2,T_SKY,T_STONE,T_CAT,T_NOTE,T_GLASS,T_RUG2,T_DIAL,T_GRASS,T_ROOF,T_WAIN,T_WIN};
+// What a thing does when it is used (FE-A36): the thing itself moves, here, and acts.py keeps the frames. ROOM_ACT="ai=.4 arxiv=.4": how far each has come, 0 = as in the picture.
+static F act(const char*n){static const char*e=getenv("ROOM_ACT");if(!e)return 0;const size_t l=strlen(n);for(const char*p=e;(p=strstr(p,n));p+=l)if(p[l]=='='&&(p==e||p[-1]==' '))return atof(p+l+1);return 0;}
+static F swing(F t,F turns){return sinf(t*turns*2*M_PI)*sst(0,.18f,t)*sst(1,.55f,t);}   // to and fro, and still again at the end
+enum{T_NONE,T_FLOOR,T_WALL,T_GRAIN,T_RUG,T_FILM,T_NEWS,T_CLOCK,T_PIC1,T_PIC2,T_SKY,T_STONE,T_CAT,T_NOTE,T_GLASS,T_RUG2,T_DIAL,T_GRASS,T_ROOF,T_SCRIB,T_WAIN,T_WIN,T_NIGHT,T_DAWN,T_RAIN};
 static V scr[6];
+static F WROTE[2];static const F WX=.20f;static F penY(int k,F x){return (k?-.075f:.055f)+.020f*sinf(x*62)*(.6f+.4f*sinf(x*23+k));}   // the two lines the quill writes on the upper sheet
 static V landscape(F u,F v,int k){ // u,v 0..1, v up
+ if(k==1)if(static const F t=act("films");t>0){static const F q=t*t*(3-2*t);const F u0=u;u+=q*.9f;if(len({(u0-.7f+q*.42f)*1.5f,v-.72f+q*.10f,0})<.13f&&v>.45f+.10f*sinf(u*7+2)+.04f*sinf(u*17))return LOOK?scr[2]:hex(0xfff2c4);if(len({(u-.7f)*1.5f,v-.72f,0})<.14f)u=u0+q*.9f+.3f;}   // the film runs: the land goes by, the sun goes down
  if(LOOK){V c=mix(scr[0],scr[1],sst(.35f,1,v));F su=len({(u-.7f)*1.5f,v-.72f,0});if(su<.13f)c=scr[2];F h1=.45f+.10f*sinf(u*7+1+k)+.04f*sinf(u*17),h2=.32f+.08f*sinf(u*5+3*k+2),h3=.17f+.05f*sinf(u*9+k);if(v<h1)c=scr[3];if(v<h2)c=scr[4];if(v<h3)c=scr[5];return c;}
  V sky=mix(hex(0xf9d7a0),hex(k==1?0x6fb7c9:0x8ecbd8),sst(.35,1,v)); if(DUNE)sky=mix(hex(0xf7cf8c),hex(0xd98b57),sst(.4,1,v));
  F su=len({(u-.7f)*1.5f,v-.72f,0}); if(su<.11)sky=hex(0xfff2c4);
  F h1=.45+.10*sinf(u*7+1+k)+.04*sinf(u*17),h2=.32+.08*sinf(u*5+3*k+2),h3=.17+.05*sinf(u*9+k);
  if(v<h1)sky=DUNE?hex(0xd99b5a):hex(0x8fb7a0); if(v<h2)sky=DUNE?hex(0xc07b41):hex(0x6d9f6a); if(v<h3)sky=DUNE?hex(0x9d5a30):hex(0x47794f); return sky;}
+static V filmed(F u,F v);
 static V tex(const Prim&a,V l,V w,V n){EM={};V c=a.m.c;V H=a.h;F wash=fbm(w*1.3f)*.6f+fbm(w*4.7f+V(9,2,5))*.4f;
  switch(a.m.tex){
  case T_FLOOR:if(FP>F_HERRING){c=floorPattern(C.floor,C.floor2,w);break;}if(GOU||FP==F_HERRING){F k=.9f,X=(w.x+w.y)*.7071f/k,Y=(w.x-w.y)*.7071f/k;if(COURT){X=w.x/k;Y=w.y/k;}F cx=floorf(X),sg=fmodf(fabsf(cx),2)<1?1:-1;F v=(Y+sg*(X-cx)*.8f)*2.4f;int b=floorf(v);F tone=hsh(b,cx,3);c=mix(C.floor,C.floor2,tone*.9f);if(fr(v)<.07f||fr(X)<.03f)c=c*.62f;break;}else{F bw=.62;int b=floorf(w.x/bw);F off=hsh(b,3,1)*3;int s=floorf((w.y+off)/3.1f);F tone=hsh(b,s,7);c=mix(C.floor,C.floor2,tone*.75f);F g=vn({w.x*14,w.y*1.3f+b*9,2});c=c*(.88f+.22f*g);F e=min(fr(w.x/bw),1-fr(w.x/bw))*bw,e2=min(fr((w.y+off)/3.1f),1-fr((w.y+off)/3.1f))*3.1f;if(min(e,e2)<.018)c=c*.42f;break;}
@@ -23,9 +29,11 @@ static V tex(const Prim&a,V l,V w,V n){EM={};V c=a.m.c;V H=a.h;F wash=fbm(w*1.3f
  case T_GRAIN:if(STUDIO){V s=H.x>H.y?(H.x>H.z?V(.6,60,60):V(60,60,.6)):(H.y>H.z?V(60,.6,60):V(60,60,.6));c=c*(.93f+.12f*vn(l*s));break;}{V s=H.x>H.y?(H.x>H.z?V(1,10,10):V(10,10,1)):(H.y>H.z?V(10,1,10):V(10,10,1));F g=vn(l*s*1.4f+w*.3f);c=c*(.80f+.34f*g);break;}
  case T_RUG:{F r=len({l.x,l.y,0})/H.x;F an=atan2f(l.y,l.x);c=C.rug;if(r>.93)c=C.rug2;else if(r>.86)c=C.dark*1.6f;else if(r>.66){c=C.rug2;F q=fr(an*14/(2*M_PI));F t=(r-.66f)/.2f;if(fabsf(q-.5f)<.42f*(1-fabsf(t*2-1)))c=C.teal;}else if(r>.62)c=C.dark*1.6f;else if(r<.44&&r>.40)c=C.rug2;else if(r<.40){F q=fabsf(cosf(an*4));c=r<.16+.22*q?C.mustard:C.rug*.8f;if(r<.13)c=C.cream;}c=c*(.82f+.3f*vn(w*22));break;}
  case T_RUG2:{F u=l.x/H.x,v=l.y/H.y;F m=max(fabsf(u),fabsf(v));c=C.teal;if(m>.84)c=C.cream;else if(m<.7){F d=fabsf(fr(u*2.0f)-.5f)+fabsf(fr(v*1.5f)-.5f);if(d<.28)c=C.mustard;}c=c*(.82f+.3f*vn(w*22));break;}
- case T_FILM:{c=landscape(fr(-l.y/(2*H.y)+.5f),l.z/(2*H.z)+.5f,1);break;}
+ case T_FILM:{c=filmed(-l.y/(2*H.y)+.5f,l.z/(2*H.z)+.5f);break;}
+ case T_NIGHT:case T_DAWN:case T_RAIN:{const F v=(l.z+H.z)-2.2f,q=sst(.4f,3.4f,v);const V lo=LOOK?s0:hex(0xfdeccb),up=LOOK?s1:hex(0x7cc3dc);if(a.m.tex==T_NIGHT)c=mix(mix(hex(0x5068b4),lo,.12f),mix(hex(0x131f4a),up,.20f),q);else if(a.m.tex==T_DAWN)c=mix(mix(hex(0xfbe3bd),lo,.35f),mix(hex(0x86c5dd),up,.30f),q);else c=mix(mix(hex(0xc3ced6),lo,.22f),mix(hex(0x7f90a3),up,.18f),q);c=c*(.90f+.22f*fbm(w*1.1f));break;}
  case T_PIC1:case T_PIC2:{F u=fabsf(H.x)>H.y?l.x/(2*H.x)+.5f:-l.y/(2*H.y)+.5f;c=landscape(u,l.z/(2*H.z)+.5f,a.m.tex==T_PIC1?2:3);break;}
  case T_NEWS:{F u=(H.x>H.y?l.x/H.x:l.y/H.y),v=(H.z>.05f?l.z/H.z:l.y/H.y);if(H.z<=.05f)u=l.x/H.x;c=C.cream;if(fabsf(u)<.82){if(v>.62&&v<.8)c=C.dark*1.4f;else if(v<.5&&v>-.88){if(u<-.02&&v>-.2&&u>-.8)c=mix(C.teal,C.cream,.35);else if(fr(v*6)<.36&&fabsf(u)>.05)c=C.dark*2.4f;}}break;}
+ case T_SCRIB:{F v=l.y/H.y,u=l.x/H.x;if(fabsf(u)<.72&&fabsf(v)<.8&&fr(v*3.1f+.2f)<.24)c=mix(c,C.dark,.62);if(l.z>0)for(int k=0;k<2;k++){const F x=(l.x+WX)/(2*WX);if(x>0&&x<WROTE[k]&&fabsf(l.y-penY(k,l.x))<.0085f)c=C.dark*1.2f;}break;}
  case T_NOTE:{F v=H.z>.05f?l.z/H.z:l.y/H.y,u=H.x>H.y?l.x/H.x:l.y/H.y;if(H.z<=.05f)u=l.x/H.x;if(fabsf(u)<.72&&fabsf(v)<.8&&fr(v*3.1f+.2f)<.24)c=mix(c,C.dark,.62);break;}
  case T_CLOCK:{F r=len({l.x,l.y,0})/H.x,an=atan2f(l.x,l.y);c=C.cream;if(l.z>0){F q=fabsf(fr(an*12/(2*M_PI)+.5f)-.5f)*2*M_PI/12*r;if(r>.72&&r<.9&&q<.05)c=C.dark;auto hand=[&](F A,F L,F W){F ca=cosf(an-A)*r,sa=fabsf(sinf(an-A)*r);return ca>-.1&&ca<L&&sa<W;};if(hand(-.95,.5,.06)||hand(1.1,.72,.04)||r<.09)c=C.dark;}break;}
  case T_DIAL:{F r=len({l.x,l.y,0})/H.x,an=atan2f(l.x,l.y);c=C.cream;if(r>.6&&r<.85&&fabsf(an)<2)c=an>1?C.red:C.green;if(fabsf(sinf(an+.8f)*r)<.08&&cosf(an+.8f)>0&&r<.8)c=C.dark;break;}
@@ -97,7 +105,73 @@ static void strings(F W){for(int w=0;w<2;w++){auto at=[&](F t,F z,F d=.22f){retu
   if(STR==S_LANTERNS){V c=K("lantern",hex(0xe0402a));V q=at(t,zz(t)-.34f,.34f);tube(p,q,.012,m(C.dark));sph(q.x,q.y,q.z,.2,.2,.24,glow(c,NIGHT?2.4:.35));for(F z:{-.24f,.21f})cyl(q.x,q.y,q.z+z,.09,.045,brs());tube(q-V(0,0,.24),q-V(0,0,.46),.025,m(C.mustard));if(NIGHT&&i%2)Ls.push_back({at(t,zz(t)-.5f,.9f),.3,mix(c,hex(0xffb050),.45f)*4.5f});}
   else if(STR==S_FLAGS){V c=fl.empty()?bookc():fl[i%fl.size()];One o;for(int k=0;k<5;k++){F h=.055f,wd=.30f*(1-k/5.f);V q=at(t,zz(t)-h*(k+1),.23f);w?box(q.x,q.y,q.z,wd,.015,h,m(c)):box(q.x,q.y,q.z,.015,wd,h,m(c));}}
   else{V c=bl.empty()?bulb(i):bl[i%bl.size()];sph(p.x,p.y,p.z-.10,.065,.065,.075,glow(c,NIGHT?4:.7));if(NIGHT&&i%6==2)Ls.push_back({at(t,W-.8f,.75f),.3,mix(c,hex(0xffb050),.5f)*2.6f});}}}}
+static F BEAM=0;static V BEAMC;
+// What the background sound shows (acts.py, hub/Moods.tsx): ROOM_MOOD="ocean .25" is that sound at a quarter of its round, the last moment leads back into the first.
+// Weather and water are solid things on a stage outside the window; the fire and the three noises are pictures on the screen. P(u,v,d): where a thing stands that is seen at u,v of the window (0..4, 0..3.2) from the room, d behind it.
+static F mood(const char*n){static const char*e=getenv("ROOM_MOOD");if(!e)return -1;const char*p=strstr(e,n);return p&&(p==e||p[-1]==' ')&&p[strlen(n)]==' '?atof(p+strlen(n)):-1;}
+static F shown(F v){return v/Kf("ex",NIGHT?1.25f:DUNE?.62f:.66f);}   // a view is as bright in every look, however long the look is exposed
+static void moods(){
+ const F D=NIGHT?.62f:1;auto P_=[](F u,F v,F d){return V(2.05f+u-d,-.40f-d,1.14f+v-.95f*d);};
+ // the colour a thing has by nature, with some of the look's own in it
+ auto own=[&](uint32_t c,const char*k,V d,F t=.30f){return mix(hex(c),K(k,d),t);};
+ auto back=[&](Mat q){const V p=P_(2,1.6,2.6f);box(p.x,p.y,p.z-3,7,.02,6,q);};
+ auto ball=[&](F u,F v,F d,F a,F b,Mat q){const V p=P_(u,v,d);sph(p.x,p.y,p.z,a,.10f,b,q);};
+ struct Light{Light(){TAG=99;}~Light(){TAG=5;}};   // a light has no line around it
+ auto star=[&](F u,F v,F s,V c,F e){Light l;const V p=P_(u,v,2.5f);One o;for(int k=0;k<2;k++)sph(p.x,p.y,p.z,k?s*.22f:s,.01f,k?s:s*.22f,glow(c,e));};
+ if(const F t=mood("night");t>=0){
+  const F D=.62f;back(m({1,1,1},T_NIGHT,shown(NIGHT?.52f:.36f)));const V mo=K("disc",hex(0xfff0c0));{One o;ball(2.55,2.45,2.4f,.40f,.44f,glow(mix(hex(0xfff0c0),mo,.35f),NIGHT?1.5f:1.15f));}for(V q:{V(2.44f,2.56f,.10f),V(2.70f,2.34f,.07f),V(2.62f,2.66f,.05f)})ball(q.x,q.y,2.28f,q.z,q.z*1.1f,glow(mix(hex(0xe2cf98),mo,.3f),NIGHT?1.35f:1.05f));
+  const F S[][2]={{.35,2.75},{.95,2.25},{1.45,2.9},{1.75,2.05},{.55,1.85},{3.45,2.05},{1.2,1.75},{3.6,2.85},{2.2,1.75},{.15,2.2},{3.1,1.75}};for(int i=0;i<11;i++){const F e=.5f+.5f*cosf(2*M_PI*(t+i*.37f));star(S[i][0],S[i][1],.05f+.055f*e,hex(0xfff6d8),1.f+.6f*e);}
+  const V h=own(0x223a63,"hill1",hill1);ball(.7f,.75f,2.1f,1.5f,.62f,m(h*D));ball(3.1f,.82f,2.2f,1.6f,.66f,m(h*(D*.86f)));ball(1.9f,.15f,1.5f,2.6f,.62f,m(own(0x18294a,"hill2",hill2)*D));
+  for(int i=0;i<9;i++){const F u=.1f+i*.48f+.12f*sinf(i*2.6f),s=.62f+.22f*sinf(i*4.1f+1);One o;const V p=P_(u,.30f+.10f*sinf(i*1.9f),1.1f);cyl(p.x,p.y,p.z-.1f,.04f,.3f,m(own(0x2a2230,"trunk",C.wood2)*D));for(int k=0;k<3;k++)cyl(p.x,p.y,p.z+(.12f+k*.26f)*s,(.34f-.08f*k)*s,.42f*s,m(own(0x1f4a4c,"tree2",hex(0x1f4a4c),.45f)*(D*(1.1f+.12f*k))),.02f);}
+  for(int i=0;i<7;i++){const F a=2*M_PI*(t+i*.31f),e=max(0.f,sinf(a+i));Light l;ball(.35f+i*.52f+.10f*cosf(a),.55f+.25f*sinf(i*2.2f)+.09f*sinf(a),.7f,.022f+.022f*e,.024f+.024f*e,glow(hex(0xe8ff86),.9f+1.6f*e));}
+ }
+ if(const F t=mood("ocean");t>=0){
+  back(m({1,1,1},T_DAWN,shown(NIGHT?.60f:.88f)));{One o;ball(2.75f,1.78f,2.4f,.42f,.46f,glow(K("disc",hex(0xffdf96)),NIGHT?1.3f:1.5f));}
+  auto cloud=[&](F u,F v,F s){One o;const F q[][3]={{0,0,.24f},{.26f,.07f,.29f},{.55f,.02f,.24f},{.80f,-.02f,.16f},{-.22f,-.03f,.15f}};for(auto&k:q)ball(u+k[0]*s,v+k[1]*s,2.2f,k[2]*s*1.15f,k[2]*s*.72f,m(mix(hex(0xffffff),s0,.12f)*D));};cloud(.35f,2.45f,1.05f);cloud(2.5f,2.75f,.8f);
+  const V sea=own(0x2f8fb4,"hill1",hill1),deep=own(0x1c5f86,"hill2",hill2);const int R_=6;
+  for(int r=R_-1;r>=0;r--){const F k=r/(F)(R_-1),v=.16f+k*1.22f,d=.5f+k*1.5f,w=.54f-.20f*k,sh=(r&1?-1:1)*t*w+r*.31f*w,up=.045f*(1-.5f*k)*sinf(2*M_PI*(t+r*.29f));const V c=mix(deep,sea,k)*(D*(r&1?1.f:1.12f));
+   if(r==3){const F bob=2*M_PI*t;const V p=P_(1.05f+.05f*sinf(bob),v+.30f+.035f*sinf(bob+1),d+.12f);Grp g(tr(p.x,p.y,p.z)*ry(5*sinf(bob+2)));{One o;rbox(0,0,0,.62f,.12f,.17f,.06f,m(own(0x8a4530,"red",C.red,.4f)*D));box(0,0,.12f,.72f,.13f,.045f,m(C.cream*D));}tube({0,0,.1f},{0,0,.98f},.018f,m(C.wood2));{One o;for(int i=0;i<8;i++)box(.05f+.19f*(1-i/8.f),0,.22f+i*.09f,.38f*(1-i/8.f)+.02f,.015f,.092f,m(C.cream*D));}{One o;for(int i=0;i<7;i++)box(-.05f-.12f*(1-i/7.f),0,.22f+i*.085f,.24f*(1-i/7.f)+.02f,.015f,.087f,m(mix(C.cream,C.red,.35f)*D));}}
+   for(F u=-w*2+fr(sh/w)*w;u<4.4f;u+=w){One o;const V p=P_(u,v+up,d);sph(p.x,p.y,p.z-.20f,w*.56f,.05f,.30f,m(c));sph(p.x,p.y+.03f,p.z-.225f,w*.47f,.05f,.265f,m(mix(c,hex(0xffffff),.72f)));sph(p.x,p.y+.06f,p.z-.26f,w*.41f,.05f,.245f,m(c*1.08f));}
+   const V p=P_(2,v+up-.62f,d-.02f);box(p.x,p.y,p.z-.36f,5.4f,.03f,.66f,m(c));}
+ }
+ if(const F t=mood("rain");t>=0){
+  back(m({1,1,1},T_RAIN,shown(NIGHT?.50f:.66f)));for(int i=0;i<13;i++){const F u=i*.36f-.15f;One o;ball(u,3.05f+.10f*sinf(i*2.3f),2.2f,.40f,.34f+.08f*sinf(i*1.3f),m(own(0x7f8da0,"sky1",s1,.22f)*(D*(.82f+.18f*hsh(i,2,4)))));}
+  ball(.8f,1.0f,2.1f,1.7f,.62f,m(own(0x6f8f8c,"hill1",hill1)*D));ball(3.2f,.95f,2.0f,1.6f,.66f,m(own(0x5f7f7a,"hill1",hill1)*D));ball(2.f,.1f,1.5f,2.9f,.72f,m(own(0x4f7565,"ground",hill2),T_GRASS));
+  for(int i=0;i<6;i++){const F u=.25f+i*.72f,s=.8f+.3f*sinf(i*3.1f);const V p=P_(u,.62f+.10f*sinf(i*1.7f),1.2f);const F bend=.03f*sinf(2*M_PI*t+i);One o;tube(p-V(0,0,.1f),p+V(bend,0,.30f*s),.03f,m(own(0x4a3a34,"trunk",C.wood2)*D));sph(p.x+bend,p.y,p.z+.52f*s,.27f*s,.12f,.33f*s,m(own(0x3f7560,"tree",hex(0x3f7560),.45f)*D,T_GRASS));}
+  const V pu=P_(2.f,.22f,.75f);sph(pu.x,pu.y,pu.z,1.35f,.30f,.05f,m(own(0xa9c4d2,"sky0",s0)*D));for(int i=0;i<5;i++){const F a=fr(t+i*.41f);const V p=P_(1.05f+i*.46f,.24f+.07f*sinf(i*2.f),.55f);Light l;X q;const F r_=.05f+.17f*a;q=tr(p.x,p.y,p.z);add(TORUS,q,{r_,.012f*(1-a)+.002f,0},glow(hex(0xeaf6ff),.9f*(1-a)+.1f));}
+  for(int k=0;k<2;k++)for(int i=0;i<(k?26:20);i++){const F s=k?.62f:1,u=hsh(i,k,3)*4.3f,v=3.5f-3.6f*fr(hsh(i,k,8)+t*(k?1:2)),d=k?1.7f:.25f;Light l;const V p=P_(u-.10f*(3.5f-v),v,d);tube(p,p+V(.06f*s,0,.46f*s),.024f*s,glow(hex(0xeef6fc),shown(k?.75f:1.05f)),.008f);}
+ }
+ if(const F t=mood("stream");t>=0){
+  back(m({1,1,1},T_DAWN,shown(NIGHT?.60f:.88f)));ball(.6f,1.75f,2.4f,1.3f,.75f,m(own(0x7fa79a,"hill1",hill1)*D));ball(3.2f,1.80f,2.3f,1.5f,.85f,m(own(0x6f9a8a,"hill1",hill1)*D));
+  const V g=own(0x86b56a,"ground",hill2);ball(.2f,.75f,1.9f,1.75f,.80f,m(g*D,T_GRASS));ball(3.9f,.75f,1.85f,1.75f,.80f,m(g*(D*.92f),T_GRASS));ball(2.f,.0f,1.7f,3.4f,.95f,m(g*(D*1.05f),T_GRASS));
+  auto way=[](F a){return V(1.95f+.62f*sinf(a*5.2f)*(.35f+.65f*a),1.42f-1.55f*a,1.40f-.9f*a);};const V wa=own(0x4fabd0,"sky0",hex(0x4fabd0),.2f)*D;
+  {One o;for(int i=0;i<=26;i++){const F a=i/26.f,w=.13f+.46f*a;const V q=way(a);ball(q.x,q.y,q.z,w,.085f+.03f*a,m(wa));}}
+  for(int k=0;k<3;k++)for(int i=0;i<7;i++){const F b=(i+fr(t+k*.33f))/7,w=.13f+.46f*b;const V q=way(b);const F side=(k-1)*.56f+.14f*sinf(b*11+k*2);ball(q.x+side*w,q.y+.02f,q.z-.09f,(.05f+.11f*b)*(1.f-.22f*fabsf(k-1.f)),.011f+.013f*b,m(mix(wa,hex(0xffffff),.80f)));}   // the foam goes on by the space between two, so a round has no end
+  int n=0;for(V s:{V(.42f,-.55f,.13f),V(.58f,.70f,.15f),V(.80f,-.35f,.17f),V(.22f,.9f,.09f),V(.90f,.75f,.14f)}){const V q=way(s.x);const F w=.13f+.46f*s.x;One o;ball(q.x+s.y*w*1.25f,q.y+.03f,q.z-.14f,s.z*1.2f,s.z*.85f,m(own(0x8f9490,"stone",C.stone),T_STONE));ball(q.x+s.y*w*1.25f-.02f,q.y+.03f+s.z*.55f,q.z-.13f,s.z*.7f,s.z*.36f,m(own(0x7fae5c,"tree",C.leaf)));n++;}
+  for(int i=0;i<6;i++){const bool l=i<3;const F u=l?.25f+i*.45f:2.95f+(i-3)*.42f,s=.75f+.25f*sinf(i*2.7f);const V p=P_(u,1.25f-.12f*(i%3),1.45f);One o;tube(p-V(0,0,.15f),p+V(0,0,.25f*s),.03f,m(own(0x5a4334,"trunk",C.wood2)*D));for(int k=0;k<3;k++)sph(p.x+(k-1)*.13f*s,p.y,p.z+(.42f+(k==1?.14f:0))*s,.20f*s,.1f,.22f*s,m(mix(own(0x5f9a55,"tree",C.leaf),own(0x3f7a4c,"tree2",C.leaf2),i%2)*D,T_GRASS));}
+  for(int i=0;i<12;i++){const bool l=i<6;const F u=(l?.15f:3.0f)+(i%6)*.15f,b=.06f*sinf(2*M_PI*t+i*.5f);const V p=P_(u,.10f+.04f*sinf(i*3.f),.45f);tube(p,p+V(b,0,.44f+.12f*sinf(i*2.1f)),.02f,m(own(0x4f8650,"leaf",C.leaf)*D),.006f);if(i%3==1){const F z=.44f+.12f*sinf(i*2.1f);sph(p.x+b,p.y,p.z+z,.035f,.03f,.09f,m(own(0x7a4a2c,"wood",C.wood)*D));}}
+ }
+}
+// ── the screen: u,v 0..1, v up
+static V filmed(F u,F v){
+ auto on=[&](uint32_t c,F t){return LOOK?mix(hex(c),scr[(int)clampf(roundf(t*5),0,5)],.22f):hex(c);};
+ if(const F t=mood("fire");t>=0){   // a hearth, as a film of one: the flames climb by whole rounds of their own noise, so the last frame leads into the first
+  const F X=(u-.5f)*1.39f,wall=.055f;V c=on(0x8a4b39,.6f);{const int row=floorf(v/.125f);const F q=X/.25f+(row&1)*.5f;c=c*(.78f+.40f*hsh(floorf(q),row,3));if(fr(q)<.06f||fr(v/.125f)<.10f)c=on(0x4a2a24,.8f);}
+  const F arch=v<.52f?fabsf(X)-.50f:len({X,(v-.52f)*1.35f,0})-.50f;if(arch<wall)c=on(0xb9785a,.5f)*(.85f+.25f*hsh(floorf(atan2f(v-.52f,X)*5),floorf(v*7),9));if(arch<0){c=mix(on(0x1c0d0b,.9f),on(0x7a2a12,.8f),clampf(1.05f-v*1.15f-fabsf(X)*.8f,0,1));
+   auto loop=[&](V p,F sp){const V a=p-V(0,sp*t,0),b=p-V(0,sp*(t-1),0);return fbm(a)*(1-t)+fbm(b)*t;};
+   const F n=loop(V(X*3.4f,v*2.3f,4),2.3f),n2=loop(V(X*8.f,v*5.f,9),5.f),x=X+(n-.5f)*.42f*sst(.1f,.8f,v);const F h=(.80f+.30f*(n2-.5f))*(1-powf(fabsf(x)/.45f,1.7f))*(.72f+.28f*cosf(x*17+3.f*(n-.5f)));const F f=clampf((h-(v-.10f))/.62f,0,1);
+   if(f>0){V k=hex(0xd8391a);if(f>.20f)k=hex(0xf2691d);if(f>.40f)k=hex(0xffa42e);if(f>.62f)k=hex(0xffdb70);if(f>.84f)k=hex(0xfff4c4);if(v>.08f)c=k*1.25f;}
+   for(int i=0;i<7;i++){const F a=fr(t+i*.29f),sx=(hsh(i,2,7)-.5f)*.5f+.05f*sinf(a*9+i),sv=.35f+a*.62f;if(len({X-sx,sv-v,0})<.013f*(1.2f-a))c=hex(0xffd27a)*1.4f;}
+   for(int i=0;i<3;i++){const F s=i==2?0:i?1:-1,cx=i==2?0:s*.13f,vv=i==2?.17f:.085f;const F y=v-vv-(X-cx)*s*.16f;if(fabsf(X-cx)<.27f&&fabsf(y)<.052f){c=on(0x6a3d27,.7f)*(.55f+.6f*vn(V(X*7,v*46,2)));if(y>.022f)c=mix(c,hex(0xff8a30),.55f);if(fabsf(X-cx)>.245f)c=on(0xd6a06a,.3f);}}}
+  if(v<.035f)c=on(0x5a4038,.8f);return c;}
+ for(int k=0;k<3;k++){static const char*N_[]={"balanced","bright","dark"};const F t=mood(N_[k]);if(t<0)continue;   // snow without a station: the colours of the look, from its darkest to its lightest
+  const int fr_=int(t*97)+k*31;const F s=k==0?44:k==1?62:15;F n=k==2?vn(V(u*s,v*s*.75f,fr_*7.3f)):hsh(floorf(u*s*1.39f),floorf(v*s),fr_);auto lum=[](V q){return q.x*.3f+q.y*.59f+q.z*.11f;};static const auto ends=[&]{pair<V,V> e{LOOK?scr[0]:hex(0x2b2a33),LOOK?scr[0]:hex(0xf2ecdc)};if(LOOK)for(int i=1;i<6;i++){if(lum(scr[i])<lum(e.first))e.first=scr[i];if(lum(scr[i])>lum(e.second))e.second=scr[i];}e.first=mix(e.first,hex(0x24232b),.5f);e.second=mix(e.second,hex(0xfbf6ea),.45f);return e;}();
+  if(k==0)n=n<.45f?n*.5f:.35f+n*.65f;if(k==1)n=.22f+.78f*powf(n,.55f);if(k==2){n=.02f+.42f*sst(.25f,.8f,n);const F b=fr(v+t)*1.f;n*=b<.24f?.25f+.75f*fabsf(b-.12f)/.12f:1;}
+  V c=mix(ends.first,ends.second,n);const F e=min(min(u,1-u)*1.39f,min(v,1-v));return c*(.72f+.28f*sst(0,.16f,e))*(k==1?1.f:.94f+.06f*cosf(v*150));}
+ return landscape(fr(u),v,1);
+}
 static void scene(){
+ const bool SHOWN=mood("fire")>=0||mood("balanced")>=0||mood("bright")>=0||mood("dark")>=0;const F RUNS=SHOWN?1:ease(act("films")*3);BEAM=RUNS*(NIGHT?.16f:.34f);BEAMC=K("lamplight",hex(0xffe9b8));
  // ── shell: slab, walls
  const F W=5.5,TH=.34;
  box(5-TH/2,5-TH/2,-.62,10+TH,10+TH,.5,m(C.stone,T_STONE)); box(5,5,-.12,10,10,.12,m(C.floor,T_FLOOR));
@@ -113,6 +187,7 @@ static void scene(){
  // corner posts
  box(-.05,9.93,0,.44,.2,W,wd2());box(9.93,-.05,0,.2,.44,W,wd2());
  // ── WINDOW: outside
+const size_t O0=P.size();
 TAG=5; if(OUT)outside();else{box(1.1,-3.3,-.2,6.6,.05,1.95,m({1,1,1},T_SKY,NIGHT?.75:1.5));box(1.1,-1.8,-.1,6.6,3,.3,m(K("ground",DUNE?hex(0xd9a060):hex(0x86b26c)),T_GRASS));
   auto house=[&](F x,F y,F s,V wl,V rf,F rot){Grp g(tr(x,y,.2)*rz(rot)*sc(s));box(0,0,0,.8,.7,.75,m(wl));
     if(DUNE){add(SPH,[&]{X q;q.a={.42,0,0};q.b={0,.36,0};q.c={0,0,.35};q.o={0,0,.75};return q;}(),{1,1,1},m(rf));}
@@ -121,6 +196,7 @@ TAG=5; if(OUT)outside();else{box(1.1,-3.3,-.2,6.6,.05,1.95,m({1,1,1},T_SKY,NIGHT
   house(.95,-1.25,1.2,C.cream,C.red,-14);house(2.2,-1.05,1.15,hex(DUNE?0xe8bd80:0xf2d9b0),DUNE?C.brass:C.teal,10);house(3.7,-1.3,1.15,hex(DUNE?0xdca765:0xf6e6c8),C.cap,-8);house(.6,-2.6,1.0,C.cream,DUNE?C.brass:hex(0x6a7fa0),6);house(2.9,-2.55,1.0,hex(0xf0d0a0),C.red,12);house(1.8,-2.75,.85,C.cream,C.cap,-6);
   for(int i=0;i<30;i++){F x=R.r(-.6,5.2),y=R.r(-2.9,-.6);bool near=false;for(V h:{V(.95,-1.25,0),V(2.2,-1.05,0),V(3.7,-1.3,0),V(.6,-2.6,0),V(2.9,-2.55,0),V(1.8,-2.75,0)})if(len(V(x,y,0)-h)<.8)near=true;if(near)continue;F s=R.r(.13,.22);V c=mix(K("tree",DUNE?hex(0x9a9a4e):hex(0x5f9a55)),K("tree2",DUNE?hex(0x8a7a3e):hex(0x3f7a4c)),R());if(!DUNE&&R()<.18)c=hex(0xe9a0a8);tube({x,y,.2},{x,y,.2f+s*1.5f},.03,m(C.wood2));sph(x,y,.2+s*2.1,s,s,s*1.15,m(c,T_GRASS));}
  }
+ if(mood("night")>=0||mood("ocean")>=0||mood("rain")>=0||mood("stream")>=0){for(size_t i=O0;i<P.size();i++){Prim&q=P[i];const V d(0,0,-900);q.w.o=q.w.o+d;q.i=q.w.inv();q.lo=q.lo+d;q.hi=q.hi+d;}const int was=curId;curId=900000;moods();curId=was;}   // what is seen every day goes out of sight, not away: all that follows keeps its chance and its number
  if(getenv("ROOM_THINGS")){TAG=25;box((wx0+wx1)/2,-.2,wz0-.2,wx1-wx0+.3,.01,wz1-wz0+.4,m({1,1,1}));TAG=5;}   // where one looks out
  {Mat f=m(C.trim);F cx=(wx0+wx1)/2,w=wx1-wx0,h=wz1-wz0;box(cx,-.06,wz1-.02,w+.36,.34,.2,f);box(cx,.04,wz0-.14,w+.5,.42,.16,f);for(F x:{wx0+.02f,wx1-.02f})box(x,-.08,wz0,.2,.3,h,f);
   for(int i=1;i<4;i++)box(wx0+w*i/4,-.12,wz0,i==2?.13:.08,.12,h,f);box(cx,-.12,wz0+h*.66,w,.1,.08,f);
@@ -129,15 +205,16 @@ TAG=16;  box(cx,.52,0,w+.3,.94,.92,wd());for(int i=0;i<4;i++)box(wx0+w*(i+.5)/4,
   rbox(wx0+.55,.38,1.16,.62,.26,.6,.12,m(C.mustard),rx(-14));rbox(wx0+1.15,.42,1.16,.56,.24,.52,.11,m(C.red),rx(-16)*rz(6));rbox(wx1-.5,.38,1.16,.62,.26,.6,.12,m(C.cream),rx(-14));
   // curtains
 TAG=5;  tube({wx0-.75,.3,4.98},{wx1+.75,.3,4.98},.055,brs());sph(wx0-.8,.3,4.98,.1,.1,.1,brs());sph(wx1+.8,.3,4.98,.1,.1,.1,brs());
-  V cc=K("curtain",DUNE?C.red:GOU?C.cream:hex(0xd9803f));for(int s=0;s<2;s++)for(int i=0;i<7;i++){F x=s?wx1+.62-i*.13:wx0-.62+i*.13;F in=s?-1:1;V a(x,.3+.05*(i%2),4.95),b(x-in*i*.035,.32+.05*(i%2),3.0),c(x-in*i*.095,.32+.05*(i%2),2.35),d(x-in*i*.05,.34+.05*(i%2),1.12);Mat q=m(cc*(i%2?1.f:.86f));One o;tube(a,b,.085,q);tube(b,c,.085,q,.06);tube(c,d,.06,q,.1);}
+  V cc=K("curtain",DUNE?C.red:GOU?C.cream:hex(0xd9803f));for(int s=0;s<2;s++)for(int i=0;i<7;i++){F x=s?wx1+.62-i*.13:wx0-.62+i*.13;F in=s?-1:1;V a(x,.3+.05*(i%2),4.95),b(x-in*i*.035,.32+.05*(i%2),3.0),c(x-in*i*.095,.32+.05*(i%2),2.35),d(x-in*i*.05,.34+.05*(i%2),1.12);if(const F t=act("github");t>0){const F e=swing(clampf(t*1.25f-i*.035f,0,1),1.5f);b.x+=in*e*.10f;b.y+=fabsf(e)*.05f;d.x+=in*e*.34f;d.y+=fabsf(e)*.22f;d.z+=fabsf(e)*.07f;c.x+=in*e*.03f;}Mat q=m(cc*(i%2?1.f:.86f));One o;tube(a,b,.085,q);tube(b,c,.085,q,.06);tube(c,d,.06,q,.1);}
   for(int s=0;s<2;s++)add(TORUS,tr(s?wx1+.38:wx0-.38,.34,2.36)*sc(1),{.30,.045,0},brs());
   // telescope
 TAG=6;  V piv(5.15,2.35,1.95),dir=norm(V(-.42,-.62,.50));for(int i=0;i<3;i++){F a=i*2.094f+.5f;V ft(piv.x+cosf(a)*.72f,piv.y+sinf(a)*.72f,0);tube(piv,ft,.055,wd2(),.04);sph(ft.x,ft.y,.05,.07,.07,.06,brs());}
-  add(CYL,tr(piv.x,piv.y,.85),{.26,.26,.025},brs());sph(piv.x,piv.y,piv.z+.02,.15,.15,.15,brs());V o=piv+V(0,0,.2);tube(o-dir*.95f,o+dir*.75f,.15,m(K("scope",GOU?C.dark:DUNE?C.teal:hex(0x2f5f77))),.19);tube(o+dir*.75f,o+dir*1.5f,.225,m(K("scope",GOU?C.dark:DUNE?C.teal:hex(0x2f5f77))),.235);tube(o+dir*1.42f,o+dir*1.6f,.27,brs());tube(o+dir*.62f,o+dir*.8f,.25,brs());tube(o-dir*1.0f,o-dir*.84f,.185,brs());tube(o-dir*1.35f,o-dir*1.0f,.09,brs());tube(o-dir*1.45f,o-dir*1.33f,.125,m(C.dark));tube(o+V(0,0,.24)-dir*.3f,o+V(0,0,.24)+dir*.35f,.05,brs());
+  add(CYL,tr(piv.x,piv.y,.85),{.26,.26,.025},brs());const F look=ease(act("arxiv"));Grp turn(tr(piv.x,piv.y,piv.z+.2f)*rz(-24*look)*rx(7*look)*tr(-piv.x,-piv.y,-piv.z-.2f));sph(piv.x,piv.y,piv.z+.02,.15,.15,.15,brs());V o=piv+V(0,0,.2);tube(o-dir*.95f,o+dir*.75f,.15,m(K("scope",GOU?C.dark:DUNE?C.teal:hex(0x2f5f77))),.19);tube(o+dir*.75f,o+dir*1.5f,.225,m(K("scope",GOU?C.dark:DUNE?C.teal:hex(0x2f5f77))),.235);tube(o+dir*1.42f,o+dir*1.6f,.27,brs());tube(o+dir*.62f,o+dir*.8f,.25,brs());tube(o-dir*1.0f,o-dir*.84f,.185,brs());tube(o-dir*1.35f,o-dir*1.0f,.09,brs());tube(o-dir*1.45f,o-dir*1.33f,.125,m(C.dark));tube(o+V(0,0,.24)-dir*.3f,o+V(0,0,.24)+dir*.35f,.05,brs());
  }
  // newspaper rack and bundle
-TAG=8; {Grp g(tr(7.05,1.9,0)*rz(-28));for(F s:{-.62f,.62f}){tube({s,-.3,0},{s,.0,1.75},.045,wd());tube({s,.42,0},{s,.0,1.75},.045,wd());}for(int i=0;i<4;i++){F z=.42+i*.38,y=.38-z*.21;tube({-.66,y,z},{.66,y,z},.035,wd2());X r=rx(-14);for(F s:{-.3f,.31f})box(s+R.r(-.03,.03),y+.05,z-.30,.53,.03,.40,m(C.cream,T_NEWS),r);}tube({-.66,0,1.75},{.66,0,1.75},.05,wd2());}
-TAG=7; {Grp g(tr(5.95,3.0,0)*rz(18));for(int i=0;i<6;i++)box(R.r(-.03,.03),R.r(-.03,.03),i*.075,.62,.8,.07,i==5?m(C.cream,T_NEWS):m(C.cream*(i%2?.82f:.95f)));box(0,0,0,.05,.82,.46,m(C.red));}
+TAG=8; {Grp g(tr(7.05,1.9,0)*rz(-28));for(F s:{-.62f,.62f}){tube({s,-.3,0},{s,.0,1.75},.045,wd());tube({s,.42,0},{s,.0,1.75},.045,wd());}for(int i=0;i<4;i++){F z=.42+i*.38,y=.38-z*.21;tube({-.66,y,z},{.66,y,z},.035,wd2());X r=rx(-14);for(F s:{-.3f,.31f}){const F at=s+R.r(-.03,.03);static int nth=0;const int k=nth++;const F e=k==7?1:k==4?.7f:k==2?.8f:0,q=ease(act("top")*1.5f-(k==7?0.f:k==4?.25f:.5f))*e;box(at,y+.05+q*.05f,z-.30+q*.27f,.53,.03,.40,m(C.cream,T_NEWS),r*ry(q*(k==4?5.f:-6.f)));}}tube({-.66,0,1.75},{.66,0,1.75},.05,wd2());}
+TAG=7; {Grp g(tr(5.95,3.0,0)*rz(18));for(int i=0;i<6;i++){const F bx=R.r(-.03,.03),by=R.r(-.03,.03);const F t=act("news");if(i<5||t<=0){box(bx,by,i*.075,.62,.8,.07,i==5?m(C.cream,T_NEWS):m(C.cream*(i%2?.82f:.95f)));continue;}
+  box(bx,by,i*.075,.62,.8,.05,m(C.cream));Grp h(tr(bx,by,i*.075f+.052f));const int S=6;for(int side=0;side<2;side++){Grp d(rz(side*180.f));V p(.03,0,0);const F L=.28f/S,up=ease(t*1.35f-side*.35f)*(side?58:17)+swing(clampf(t*1.2f-side*.2f,0,1),1.5f)*(side?10:4);One o;for(int k=0;k<S;k++){const F a=up*(k+.6f)/S;Grp g2(tr(p.x,0,p.z)*ry(-a));box(L/2,0,0,L+.003f,.8,.016f,m(C.cream));const F v0=(k+.5f)/S;if(v0>.12f&&v0<.9f)for(int n=0;n<7;n++){const F y=.31f-n*.095f;if(n==1&&!side)continue;box(L/2,y,.0155f,L+.002f,n?.022f:.06f,.0035f,m(C.dark*(n?2.4f:1.4f)));}const F r2=a*M_PI/180;p=p+V(cosf(r2)*L,0,sinf(r2)*L);}}}box(0,0,0,.05,.82,.46,m(C.red));}
  // ── NOOK: tall shelves on the left wall, near the back corner
 TAG=3; {const F y0=1.0,y1=3.7,D=.72,H=4.35;F cy=(y0+y1)/2;box(.05,cy,0,.1,y1-y0,H,wd2());for(F y:{y0,cy,y1})box(D/2,y,0,D,.1,H,wd());box(D/2,cy,H,D+.16,y1-y0+.3,.14,wd2());box(D/2,cy,H+.14,D+.04,y1-y0+.14,.08,wd());box(D/2+.02,cy,0,D+.06,y1-y0+.12,.26,wd2());
   F zs[]={.26,1.05,1.86,2.66,3.48};for(int i=0;i<5;i++){box(D/2,cy,zs[i]-.04,D,y1-y0,.08,wd());for(int s=0;s<2;s++){F a=y0+.06+s*(cy-y0),b=a+(cy-y0)-.12;F hh=.70;
@@ -151,14 +228,14 @@ TAG=3; {const F y0=1.0,y1=3.7,D=.72,H=4.35;F cy=(y0+y1)/2;box(.05,cy,0,.1,y1-y0,
  // big plant in the back corner
 TAG=13; plant(1.25,.72,0,1.15,30,1);
  // cinema screen on the wall, console, projector
-TAG=2; {F cy=5.45;box(.10,cy,2.0,.10,2.75,2.05,wd2());{Mat f=m({1,1,1},T_FILM,NIGHT?1.9:.95);TAG=26;box(.17,cy,2.12,.05,2.5,1.8,f);TAG=2;}cyl(.2,cy,0,.001,.001,m(C.dark));tube({.2,cy-1.45,4.2},{.2,cy+1.45,4.2},.12,m(C.cream));for(F s:{-1.45f,1.45f})sph(.2,cy+s,4.2,.13,.07,.13,brs());
+TAG=2; {F cy=5.45;box(.10,cy,2.0,.10,2.75,2.05,wd2());{Mat f=m({1,1,1},T_FILM,SHOWN?shown(NIGHT?.70f:.74f):RUNS>0?(NIGHT?1.9f+.6f*RUNS:1.08f):NIGHT?1.9f:.95f);TAG=26;box(.17,cy,2.12,.05,2.5,1.8,f);TAG=2;}cyl(.2,cy,0,.001,.001,m(C.dark));tube({.2,cy-1.45,4.2},{.2,cy+1.45,4.2},.12,m(C.cream));for(F s:{-1.45f,1.45f})sph(.2,cy+s,4.2,.13,.07,.13,brs());
 TAG=0;  box(.42,cy,.12,.72,2.6,.78,wd());box(.42,cy,.9,.8,2.72,.07,wd2());for(int i=0;i<3;i++){box(.79,cy-.86+i*.86,.2,.03,.76,.62,i==1?wd2():m(C.wood*.8f,T_GRAIN));if(i!=1){add(CYL,tr(.81,cy-.86+i*.86,.51)*ry(90),{.24,.24,.02},m(C.dark));add(CYL,tr(.83,cy-.86+i*.86,.51)*ry(90),{.09,.09,.02},m(C.metal));}else{F y=cy-.36+.02;while(y<cy+.33){V c=bookc();box(.83,y+.03,.24,.03,.045,.5,m(c));y+=.058;}}}
   for(int k=0;k<3;k++)add(CYL,tr(.42,cy+.95,.99+k*.09),{.3-.02f*k,.3-.02f*k,.035},m(k==1?C.metal:C.dark*1.5f));rbox(.42,cy-.95,.97,.34,.46,.34,.05,m(C.red));box(.60,cy-.95,1.05,.02,.36,.18,m(C.cream));}
  // projector on a stool
-TAG=2; {Grp g(tr(3.35,5.35,0)*rz(90));for(int i=0;i<3;i++){F a=i*2.094f+1;tube({cosf(a)*.12f,sinf(a)*.12f,.95},{cosf(a)*.36f,sinf(a)*.36f,0},.035,wd());}cyl(0,0,.93,.3,.07,wd2());rbox(0,0,1.0,.36,.62,.4,.05,m(K("scope",DUNE?C.teal:hex(0x4d6f7a))));tube({0,.3,1.22},{0,.5,1.22},.1,brs(),.12);for(F s:{-.2f,.24f}){add(CYL,tr(0,s,1.68)*ry(90),{.26,.26,.045},m(C.dark*1.4f));add(CYL,tr(0,s,1.68)*ry(90),{.08,.08,.06},brs());}}
+TAG=2; {Grp g(tr(3.35,5.35,0)*rz(90));for(int i=0;i<3;i++){F a=i*2.094f+1;tube({cosf(a)*.12f,sinf(a)*.12f,.95},{cosf(a)*.36f,sinf(a)*.36f,0},.035,wd());}cyl(0,0,.93,.3,.07,wd2());rbox(0,0,1.0,.36,.62,.4,.05,m(K("scope",DUNE?C.teal:hex(0x4d6f7a))));tube({0,.3,1.22},{0,.5,1.22},.1,brs(),.12);if(const F t=ease(act("films")*3);t>0)sph(0,.5,1.22,.105,.05,.105,glow(K("lamplight",hex(0xffe9b8)),3.5f*t));for(F s:{-.2f,.24f}){add(CYL,tr(0,s,1.68)*ry(90),{.26,.26,.045},m(C.dark*1.4f));add(CYL,tr(0,s,1.68)*ry(90),{.08,.08,.06},brs());}}
  // gramophone on a round table
 TAG=1; {Grp g(tr(1.75,7.15,0));cyl(0,0,0,.36,.07,wd2());cyl(0,0,.07,.08,.95,wd());cyl(0,0,1.0,.62,.08,wd2());add(TORUS,tr(0,0,1.04),{.62,.035,0},wd());Grp h(rz(-38)*sc(1.12));rbox(0,0,.98,.78,.78,.34,.03,wd());box(0,0,.98,.86,.86,.08,wd2());for(F s:{-1.f,1.f})box(0,.40*1,1.12,.5,.02,.12,brs());cyl(0,0,1.32,.34,.05,m(C.dark));cyl(0,0,1.37,.11,.01,m(C.red));
-  V a(-.32,-.30,1.32),b(-.36,-.36,1.75),c(-.18,-.20,2.05);tube(a,b,.055,brs());tube(b,c,.06,brs(),.075);X q=along(c,c+V(.55,.62,.34));q.o=c+norm(V(.55,.62,.34))*.55f;add(HORN,q,{.74,0,.62},brs());tube({.44,0,1.14},{.64,0,1.14},.025,brs());}
+  V a(-.32,-.30,1.32),b(-.36,-.36,1.75),c(-.18,-.20,2.05);tube(a,b,.055,brs());tube(b,c,.06,brs(),.075);const F br=act("music"),be=ease(br);const V hd(.55,.62,.34f+.07f*be);X q=along(c,c+hd);q.o=c+norm(hd)*(.55f*(1+.05f*be));add(HORN,q,{.74f*(1+.07f*be),0,.62f*(1+.05f*be)},brs());tube({.44,0,1.14},{.64,0,1.14},.025,brs());}
  // armchair, stool, blanket, lamp, little rug
 TAG=0; {X q=tr(2.75,3.15,.0)*rz(-62);{Grp g(q);add(BOX,tr(.0,.45,.015),{1.45,1.35,.015},m(C.teal,T_RUG2));}
 TAG=4;  Grp g(q*tr(0,0,.03));Mat a=m(K("sofa",DUNE||GOU?C.teal:hex(0x3a8a86))),b=m(K("sofa2",DUNE||GOU?C.teal*1.2f:hex(0x4ca09a)));for(F x:{-.5f,.5f})for(F y:{-.4f,.45f})cyl(x,y,0,.05,.22,wd2(),.07);rbox(0,0,.2,1.35,1.2,.42,.12,a);rbox(0,.08,.56,.98,1.05,.26,.11,b);rbox(0,-.52,.4,1.3,.34,1.42,.16,a,rx(9));rbox(0,-.34,.78,.92,.22,.86,.1,b,rx(9));for(F s:{-.62f,.62f}){rbox(s,.05,.35,.28,1.18,.66,.13,a);}rbox(.12,-.12,.84,.5,.2,.46,.09,m(C.mustard),rx(16)*ry(10));
@@ -167,8 +244,13 @@ TAG=4;  Grp g(q*tr(0,0,.03));Mat a=m(K("sofa",DUNE||GOU?C.teal:hex(0x3a8a86))),b
 TAG=14; {F x=1.55,y=4.15;y=2.25;x=1.62;cyl(x,y,0,.28,.06,brs());tube({x,y,.05},{x,y,2.55},.03,brs());add(CYL,tr(x,y,2.72),{.42,.22,.24},glow(K("lamp",NIGHT?hex(0xffc56a):hex(0xffe3a8)),NIGHT?2.6:.55));if(NIGHT)Ls.push_back({{x,y,2.55},.16,K("lamplight",hex(0xffb050))*34*Kf("lamps",1)});else Ls.push_back({{x,y,2.55},.16,hex(0xffc070)*3.2f});}
  // ── DESK: free standing at the lower left
 TAG=9; {Grp g(tr(2.75,9.0,0)*rz(0));box(0,-.08,1.42,3.05,1.42,.11,wd2());box(0,-.08,1.36,2.95,1.32,.07,wd());for(F s:{-1.08f,1.08f}){box(s,-.08,.1,.72,1.18,1.26,wd());for(int i=0;i<3;i++){box(s,.52,.18+i*.4,.62,.03,.35,m(C.wood*1.15f,T_GRAIN));sph(s,.56,.36+i*.4,.045,.03,.045,brs());}box(s,-.08,0,.78,1.24,.12,wd2());}box(1.45,-.08,.2,.02,1.0,1.05,m(C.wood*1.1f,T_GRAIN));box(0,-.6,.5,1.45,.06,.86,wd());
-  F z=1.53;box(-.15,.14,z,.72,.52,.02,m(C.cream,T_NOTE),rz(8));box(.02,.06,z+.02,.62,.46,.018,m(K("cream",hex(0xfffaf0)),T_NOTE),rz(-9));box(.62,.25,z,.42,.36,.02,m(K("rug2",hex(DUNE?0xf0c890:0xf6d5c8)),T_NOTE),rz(24));
-  cyl(.52,-.25,z,.12,.16,m(K("scope",DUNE?C.teal:hex(0x35506f))));cyl(.52,-.25,z+.16,.07,.05,brs());tube({.52,-.25,z+.15},{.70,-.40,z+.78},.012,m(C.cream));{X q=along({.61,-.32,z+.5},{.72,-.42,z+.92});X s;s.a=q.a*.085f;s.b=q.b*.02f;s.c=q.c*.28f;s.o={.67,-.375,z+.68};add(SPH,s,{1,1,1},m(C.cream));}
+  F z=1.53;box(-.15,.14,z,.72,.52,.02,m(C.cream,T_NOTE),rz(8));box(.02,.06,z+.02,.62,.46,.018,m(K("cream",hex(0xfffaf0)),T_SCRIB),rz(-9));box(.62,.25,z,.42,.36,.02,m(K("rug2",hex(DUNE?0xf0c890:0xf6d5c8)),T_NOTE),rz(24));
+  cyl(.52,-.25,z,.12,.16,m(K("scope",DUNE?C.teal:hex(0x35506f))));cyl(.52,-.25,z+.16,.07,.05,brs());{const F t=act("notes");V to;F lean=0;
+   if(t>0){const V tip(.52f,-.25f,.15f);auto on=[&](int k,F x,F up){V q=rz(-9).dr(V(x,penY(k,x),0));return V(.02f+q.x,.06f+q.y,.042f+up)-tip;};
+    if(t<.24f){const F a=ease(t/.24f);to=on(0,-WX,0)*a+V(0,0,.34f*sinf(a*M_PI));lean=a*10;}
+    else{const F u=(t-.24f)/.76f,bk=clampf((u-.44f)/.12f,0,1);WROTE[0]=clampf(u/.44f,0,1);WROTE[1]=clampf((u-.56f)/.44f,0,1);const bool wr=u<.44f||u>=.56f;
+     to=u<.44f?on(0,WX*(2*WROTE[0]-1),0):wr?on(1,WX*(2*WROTE[1]-1),0):mix(on(0,WX,0),on(1,-WX,0),ease(bk))+V(0,0,.06f*sinf(bk*M_PI));lean=10+(wr?4*sinf(u*52):0);}}
+   Grp pen(tr(to.x,to.y,to.z)*tr(.52,-.25,z+.15f)*ry(lean)*tr(-.52,.25,-z-.15f));tube({.52,-.25,z+.15},{.70,-.40,z+.78},.012,m(C.cream));{X q=along({.61,-.32,z+.5},{.72,-.42,z+.92});X s;s.a=q.a*.085f;s.b=q.b*.02f;s.c=q.c*.28f;s.o={.67,-.375,z+.68};add(SPH,s,{1,1,1},m(C.cream));}}
   // typewriter
   {Grp t(tr(-.02,-.36,z)*rz(4));}
   for(int k=0;k<4;k++)box(-1.12+R.r(-.03,.03),-.42,z+k*.11,.62-.03*k,.46,.105,m(bookc()),rz(R.r(-9,9)));{F y=-.42;cyl(-1.12,y,z+.44,.1,.17,m(C.cream));add(TORUS,tr(-1.12+.12,y,z+.53)*rx(90),{.05,.017,0},m(C.cream));}
@@ -178,32 +260,32 @@ TAG=9;  {F x=-.95,y=.22;cyl(x,y,z,.13,.24,m(C.red));for(int i=0;i<5;i++)tube({x,
   // chair behind
 TAG=0;  Grp c(tr(-.05,-1.35,0)*rz(6));for(F x:{-.32f,.32f}){tube({x,.3,0},{x,.3,.78},.04,wd2());tube({x,-.32,0},{x*.96f,-.42,2.05},.045,wd2());}rbox(0,0,.76,.82,.78,.14,.05,m(C.red));for(int i=0;i<3;i++)tube({-.32,-.36-.02f*i,1.25+i*.33f},{.32,-.36-.02f*i,1.25+i*.33f},.05,wd());}
  // pin board and shelf on the wall behind the desk
-TAG=10; {F y=8.55;box(.06,y,2.35,.1,2.1,1.55,wd2());box(.09,y,2.45,.08,1.9,1.35,m(K("cork",DUNE?hex(0xc08a50):hex(0xc99a62))));V nc[]={C.cream,hex(0xf6c8b0),hex(0xf5e08a),hex(0xb9dbd4),C.cream,hex(0xf6d5c8),hex(0xf5e08a),C.cream};if(LOOK){nc[1]=mix(C.red,C.cream,.6f);nc[2]=mix(C.mustard,C.cream,.35f);nc[3]=mix(C.teal,C.cream,.6f);nc[5]=mix(C.red,C.cream,.75f);nc[6]=nc[2];}for(int i=0;i<8;i++){F yy=y-.72+(i%4)*.48+R.r(-.04,.04),z=2.52+(i/4)*.64+R.r(-.03,.05);box(.145,yy,z,.02,.36,.44,i==1||i==6?m({1,1,1},T_PIC1):m(nc[i],T_NOTE),rx(R.r(-7,7)));sph(.17,yy,z+.4,.035,.035,.035,m(C.red));}
+TAG=10; {F y=8.55;box(.06,y,2.35,.1,2.1,1.55,wd2());box(.09,y,2.45,.08,1.9,1.35,m(K("cork",DUNE?hex(0xc08a50):hex(0xc99a62))));V nc[]={C.cream,hex(0xf6c8b0),hex(0xf5e08a),hex(0xb9dbd4),C.cream,hex(0xf6d5c8),hex(0xf5e08a),C.cream};if(LOOK){nc[1]=mix(C.red,C.cream,.6f);nc[2]=mix(C.mustard,C.cream,.35f);nc[3]=mix(C.teal,C.cream,.6f);nc[5]=mix(C.red,C.cream,.75f);nc[6]=nc[2];}for(int i=0;i<8;i++){F yy=y-.72+(i%4)*.48+R.r(-.04,.04),z=2.52+(i/4)*.64+R.r(-.03,.05);box(.145,yy,z,.02,.36,.44,i==1||i==6?m({1,1,1},T_PIC1):m(nc[i],T_NOTE),[&]{const F a=R.r(-7,7),t=act("forms");if(t<=0)return rx(a);const F e=swing(clampf(t*1.45f-((i*3)%8)*.055f,0,1),2)*(i%2?15.f:-15.f),o=.4f;return tr(0,0,o)*rx(e)*tr(0,0,-o)*rx(a);}());sph(.17,yy,z+.4,.035,.035,.035,m(C.red));}
 TAG=20;  box(.24,y+.05,1.95-.25,.44,1.9,.07,wd());plant(.27,y+.72,1.77,.42,10,2);box(.24,y-.5,1.77,.24,.5,.34,m(C.mustard));}
  // robot
 TAG=11; {Grp g(tr(5.35,8.35,0)*rz(-40)*sc(1.12));Mat b=m(C.robot),d=m(C.dark*1.3f),w=m(C.cream);for(F s:{-.2f,.2f}){rbox(s,.06,0,.27,.4,.16,.07,d);tube({s,0,.14},{s,0,.42},.07,m(C.metal));}rbox(0,0,.4,.78,.6,.74,.16,b);rbox(0,.27,.5,.5,.1,.42,.05,w);add(CYL,tr(-.12,.335,.80)*rx(-90),{.05,.05,.012},m(C.red,0,NIGHT?1.5:.1));add(CYL,tr(.02,.335,.80)*rx(-90),{.05,.05,.012},m(C.mustard,0,NIGHT?1.5:.1));box(0,.335,.58,.34,.015,.1,m(C.teal));
-  tube({0,0,1.12},{0,0,1.24},.12,m(C.metal));rbox(0,0,1.2,.96,.68,.66,.2,b);rbox(0,.29,1.28,.74,.14,.46,.1,d);for(F s:{-.17f,.17f})sph(s,.365,1.54,.075,.03,.10,m(K("eyes",hex(0xaef5ff)),0,NIGHT?4:1.3));tube({-.08,.37,1.38},{.08,.37,1.38},.016,m(K("eyes",hex(0xaef5ff)),0,NIGHT?3:1.1));
+  const F at=act("ai"),up=ease(at*3.2f)*ease((1-at)*3.2f),blink=(at>.30f&&at<.40f)||(at>.66f&&at<.74f)?.12f:1;{Grp head(tr(0,0,1.2f)*ry(-9*up)*rz(-6*up)*tr(0,0,-1.2f));tube({0,0,1.12},{0,0,1.24},.12,m(C.metal));rbox(0,0,1.2,.96,.68,.66,.2,b);rbox(0,.29,1.28,.74,.14,.46,.1,d);for(F s:{-.17f,.17f})sph(s,.365,1.54,.075,.03,.10f*blink,m(K("eyes",hex(0xaef5ff)),0,NIGHT?4:1.3));tube({-.08,.37,1.38},{.08,.37,1.38},.016,m(K("eyes",hex(0xaef5ff)),0,NIGHT?3:1.1));
   tube({0,0,1.86},{0,0,2.1},.022,m(C.metal));sph(0,0,2.15,.075,.075,.075,m(C.red,0,NIGHT?2:.2));for(F s:{-.5f,.5f})add(CYL,tr(s,0,1.53)*ry(90),{.13,.13,.05},m(C.metal));
-  tube({.42,0,1.0},{.66,.12,.78},.07,m(C.metal));sph(.68,.14,.74,.1,.1,.1,b);tube({-.42,0,1.0},{-.68,.14,1.28},.07,m(C.metal));sph(-.71,.16,1.35,.1,.1,.1,b);}
+  }tube({.42,0,1.0},{.66,.12,.78},.07,m(C.metal));sph(.68,.14,.74,.1,.1,.1,b);const V sh(-.42,0,1.0),el=mix(V(-.55f,.07f,1.14f),V(-.74f,.22f,1.10f),up),ha=mix(V(-.71f,.16f,1.35f),V(-.92f+.17f*sinf(at*M_PI*7),.30f,1.50f),up);tube(sh,el,.07,m(C.metal));if(up>0)sph(el.x,el.y,el.z,.07,.07,.07,m(C.metal));tube(el,ha,.07,m(C.metal));sph(ha.x,ha.y,ha.z,.1,.1,.1,b);}
 TAG=21; {Grp g(tr(.95,9.2,0));cyl(0,0,0,.3,.62,m(C.cap,T_GRAIN),.36);for(int i=0;i<5;i++)tube({0,0,.3},{.22f*cosf(i*1.26f),.22f*sinf(i*1.26f),1.25f+.1f*(i%2)},.055,m(C.cream*(i%2?.86f:1.f)));}
  // ── CABINET on the right wall
 TAG=12; {Grp g(tr(8.45,.72,0));Mat k=m(GOU?C.wood*.9f:K("cab",DUNE?hex(0x7a4a28):hex(0x3f7263))),k2=m(GOU?C.green:K("cab2",DUNE?hex(0x5e371d):hex(0x2f5a4e)));box(0,0,.12,2.5,1.24,3.55,k);box(0,.02,0,2.62,1.34,.2,k2);box(0,.02,3.6,2.66,1.38,.14,k2);for(F x:{-1.22f,1.22f})box(x,.62,.2,.12,.06,3.4,brs());box(0,.63,1.62,2.4,.05,.09,brs());
   // upper left: window with gears
   box(-.5,.61,1.8,1.3,.05,1.65,m(C.dark));for(F x:{-1.15f,.15f})box(x,.65,1.8,.08,.07,1.65,brs());for(F z:{1.8f,3.4f})box(-.5,.65,z,1.36,.07,.08,brs());
-  auto gear=[&](F x,F z,F r,F n,Mat q){add(GEAR,tr(x,.70,z)*rx(-90),{r,0,.05},q,n,0);cyl(0,0,-9,.001,.001,q);};
+  const F gt=act("system"),ge=ease(gt);int gi=0;auto gear=[&](F x,F z,F r,F n,Mat q){static const int by[]={3,-3,-3,4};const F a=by[gi++%4]*360.f/n*ge;add(GEAR,tr(x,.70,z)*rx(-90)*rz(a),{r,0,.05},q,n,0);cyl(0,0,-9,.001,.001,q);};
   gear(-.72,2.95,.38,12,brs());gear(-.16,2.55,.30,10,m(C.metal*1.1f));gear(-.72,2.2,.30,10,m(C.cap));gear(-.05,3.12,.18,8,brs());
   // upper right: clock and gauges
   add(CYL,tr(.72,.66,2.95)*rx(-90),{.44,.44,.05},brs());add(CYL,tr(.72,.70,2.95)*rx(-90)*rz(180),{.38,.38,.03},m(C.cream,T_CLOCK));
   for(F x:{.45f,.98f}){add(CYL,tr(x,.65,2.12)*rx(-90),{.21,.21,.04},brs());add(CYL,tr(x,.69,2.12)*rx(-90)*rz(180),{.17,.17,.025},m(C.cream,T_DIAL));}
   // lower: glowing glass and drawers
   box(-.5,.62,.42,1.2,.04,1.05,m(K("tank",NIGHT?hex(0x7fe8d8):hex(0x9fe0d2)),0,NIGHT?1.7:.75));for(F x:{-1.1f,-.5f,.1f})box(x,.66,.40,.06,.06,1.1,brs());for(F z:{.38f,.93f,1.46f})box(-.5,.66,z,1.26,.06,.06,brs());
-  for(int i=0;i<3;i++){box(.72,.63,.38+i*.39,.86,.04,.34,k2);tube({.55,.70,.55+i*.39f},{.89,.70,.55+i*.39f},.025,brs());}for(int i=0;i<4;i++)sph(.42+i*.2,.68,1.55+.12,.04,.03,.04,m(hex(i%3==0?0xff7a5a:i%3==1?0x8df0a0:0xffd060),0,NIGHT?3.5:.8));
+  for(int i=0;i<3;i++){box(.72,.63,.38+i*.39,.86,.04,.34,k2);tube({.55,.70,.55+i*.39f},{.89,.70,.55+i*.39f},.025,brs());}for(int i=0;i<4;i++)sph(.42+i*.2,.68,1.55+.12,.04,.03,.04,m(hex(i%3==0?0xff7a5a:i%3==1?0x8df0a0:0xffd060),0,(NIGHT?3.5f:.8f)*(gt<=0||gt>=1?1.f:fmodf(gt*8+4-i,4)<1.4f?1.6f:.25f)));
   // side: pipes and wheel
   for(F y:{-.3f,.05f}){tube({1.36,y,.3},{1.36,y,3.0},.07,m(C.cap));tube({1.36,y,1.1},{1.36,y,1.25},.1,brs());tube({1.36,y,2.4},{1.36,y,2.55},.1,brs());}add(TORUS,tr(1.42,-.12,1.85)*ry(90),{.24,.04,0},m(C.red));tube({1.3,-.36,1.85},{1.42,.12,1.85},.03,m(C.red));
   // chimney pipes up the wall
   tube({-.95,-.35,3.7},{-.95,-.35,4.7},.1,m(C.cap));tube({-.95,-.35,4.7},{-.95,-.75,4.7},.1,m(C.cap));tube({-.95,-.35,4.05},{-.95,-.35,4.2},.14,brs());
   // cat asleep on top
-  {Grp c(tr(.32,.05,3.74)*rz(-8));V o=K("cat",hex(0xe59a4a));sph(0,0,.26,.62,.42,.30,m(o,T_CAT));sph(.50,.20,.26,.27,.25,.23,m(o,T_CAT));sph(.62,.40,.20,.11,.08,.08,m(C.cream));sph(.62,.475,.225,.03,.02,.02,m(hex(0xd87a78)));for(F s:{.36f,.63f})add(CYL,tr(s,.18,.52)*rx(-8),{.095,.005,.10},m(o));for(int i=0;i<9;i++){F a=2.6+i*.23f,b=a+.23f;One q;tube({.72f*cosf(a),.50f*sinf(a)*-1+.02f,.13},{.72f*cosf(b),.50f*sinf(b)*-1+.02f,.13},.10,m(i%3==2?o*.62f:o));}
+  {Grp c(tr(.32,.05,3.74)*rz(-8));V o=K("cat",hex(0xe59a4a));const F ct=act("cat"),bre=sinf(ct*M_PI)*sinf(ct*M_PI),flick=swing(ct,1.5f);sph(0,0,.26f+.03f*bre,.62,.42f+.015f*bre,.30f*(1+.13f*bre),m(o,T_CAT));Grp hd(tr(0,0,.035f*bre));sph(.50,.20,.26,.27,.25,.23,m(o,T_CAT));sph(.62,.40,.20,.11,.08,.08,m(C.cream));sph(.62,.475,.225,.03,.02,.02,m(hex(0xd87a78)));for(F s:{.36f,.63f})add(CYL,tr(s,.18,.52)*rx(-8),{.095,.005,.10},m(o));for(int i=0;i<9;i++){F a=2.6+i*.23f,b=a+.23f;One q;tube({.72f*cosf(a),.50f*sinf(a)*-1+.02f,.13f+.16f*fabsf(flick)*i*i/64.f},{.72f*cosf(b),.50f*sinf(b)*-1+.02f,.13f+.16f*fabsf(flick)*(i+1)*(i+1)/64.f},.10,m(i%3==2?o*.62f:o));}
    for(F s:{.54f,.70f})tube({s-.035,.445,.30},{s+.035,.445,.30},.012,m(C.dark));}
   if(NIGHT)Ls.push_back({V(8.0,1.75,1.0),.2,K("tank",hex(0x60e0d0))*2.6f});}
  // tool box and cable by the cabinet
@@ -224,9 +306,13 @@ TAG=17; {box(1.25,.05,2.75,.95,.08,1.2,brs());box(1.25,.10,2.85,.75,.03,1.0,m({1
  // string of little lamps along the cornice
 TAG=0; if(getenv("ROOM_THINGS"));else if(STR)strings(W);else for(int w=0;w<2;w++)for(int i=0;i<15;i++){F t=(i+.5f)/15*9.6f+.2f,s=fr(t/2.4f),z=W-.42-.42*(4*s*(1-s));V p=w?V(t,.22,z):V(.22,t,z);{F t2=t+.64f,s2=fr(t2/2.4f),z2=W-.42-.42*(4*s2*(1-s2));V q=w?V(t2,.22,z2):V(.22,t2,z2);if(i<14)tube(p,q,.012,m(C.dark));}sph(p.x,p.y,p.z-.08,.06,.06,.08,glow(bulb(i),NIGHT?5:1.0));if(NIGHT&&i%3==1)Ls.push_back({w?V(t,.75f,z-.25f):V(.75f,t,z-.25f),.3,K("lamplight",hex(0xffb050))*2.6f});}
 }
+// two notes as solid things, seen as the horn is seen: drawn alone (ROOM_NOTE=1|2), acts.py cuts them out and the page lets them drift
+static void melody(int k){Grp g(tr(5,5,2.4)*sc(.30)*tr(-5,-5,-2.4));const V fr_=norm(V(1,1,0)*.70711f),R_=norm(V(1,-1,0));V o(5,5,2.4);auto at=[&](F x,F y){return o+R_*x+V(0,0,1)*y;};const Mat q=brs();auto head=[&](F x,F y){X h;h.a=(R_*.92f+V(0,0,1)*.36f)*.60f;h.b=(V(0,0,1)*.92f-R_*.36f)*.42f;h.c=fr_*.30f;h.o=at(x,y);add(SPH,h,{1,1,1},q);};One u;
+ if(k==1){head(-.3f,-1.2f);tube(at(.23f,-1.05f),at(.23f,1.35f),.085f,q);tube(at(.23f,1.35f),at(.80f,.72f),.12f,q,.10f);tube(at(.80f,.72f),at(.72f,.10f),.10f,q,.03f);}
+ else{head(-1.15f,-1.25f);head(.75f,-.95f);tube(at(-.62f,-1.1f),at(-.62f,1.1f),.085f,q);tube(at(1.28f,-.8f),at(1.28f,1.4f),.085f,q);for(F d:{0.f,.16f,.32f})tube(at(-.62f,1.06f-d),at(1.28f,1.36f-d),.10f,q);}}
 #include "court.h"
 #include "still.h"
-int main(int ac,char**av){string mode=av[1];COURT=mode=="court"||mode=="tall"||mode=="crest";TALL=mode=="tall";GOU=COURT||mode=="gouache";int N=atoi(av[2]),SPP=atoi(av[3]);NIGHT=mode=="night";if(ac>5){readLook(av[5]);NIGHT=Kf("night",0)>0;STUDIO=Kf("studio",0)>0;}DUNE=mode=="dune";if(getenv("ROOM_POSE"))sscanf(getenv("ROOM_POSE"),"%d %f %f",&LEAN,&LEANA,&OPEN);pal();if(LOOK){auto l=Kl("screen");for(size_t i=0;i<6&&i<l.size();i++)scr[i]=l[i];}if(getenv("ROOM_STILL"))still(getenv("ROOM_STILL"));else if(mode=="crest")crest();else if(COURT)court();else scene();Ix.resize(P.size());for(size_t i=0;i<P.size();i++)Ix[i]=i;build(0,P.size());fprintf(stderr,"%zu prims\n",P.size());
+int main(int ac,char**av){string mode=av[1];COURT=mode=="court"||mode=="tall"||mode=="crest";TALL=mode=="tall";GOU=COURT||mode=="gouache";int N=atoi(av[2]),SPP=atoi(av[3]);NIGHT=mode=="night";if(ac>5){readLook(av[5]);NIGHT=Kf("night",0)>0;STUDIO=Kf("studio",0)>0;}DUNE=mode=="dune";if(getenv("ROOM_POSE"))sscanf(getenv("ROOM_POSE"),"%d %f %f",&LEAN,&LEANA,&OPEN);pal();if(LOOK){auto l=Kl("screen");for(size_t i=0;i<6&&i<l.size();i++)scr[i]=l[i];}if(getenv("ROOM_STILL"))still(getenv("ROOM_STILL"));else if(getenv("ROOM_NOTE"))melody(atoi(getenv("ROOM_NOTE")));else if(mode=="crest")crest();else if(COURT)court();else scene();Ix.resize(P.size());for(size_t i=0;i<P.size();i++)Ix[i]=i;build(0,P.size());fprintf(stderr,"%zu prims\n",P.size());
  const F el=(COURT?9:34)*M_PI/180,q2=COURT?0.f:.70711f,qy=COURT?1.f:.70711f;V rt=COURT?V(1,0,0):norm(V(1,-1,0)),up(-sinf(el)*q2,-sinf(el)*qy,cosf(el)),fw(-cosf(el)*q2,-cosf(el)*qy,-sinf(el));if(COURT)rt=V(-1,0,0);const F HF=COURT?6.f:7.62f;V ctr=COURT?V(0,0,5.2):V(5,5,1.9)+up*.55f;
  F HFv=HF,FAR=40;
  if(getenv("ROOM_STILL")){const F e=24*M_PI/180,z=26*M_PI/180;fw=V(-cosf(e)*sinf(z),-cosf(e)*cosf(z),-sinf(e));rt=V(-cosf(z),sinf(z),0);up=cross(fw,rt)*-1.f;ctr=V(0,0,STILLZ);HFv=STILLW*(getenv("ROOM_WIDE")?atof(getenv("ROOM_WIDE")):1);FAR=5;}   // one thing of Studio Mono, a little from above
@@ -235,9 +321,13 @@ int main(int ac,char**av){string mode=av[1];COURT=mode=="court"||mode=="tall"||m
  auto off=[&](int x,int y){if(win.empty())return false;for(size_t i=0;i<win.size();i+=2)if(x>=win[i].x&&y>=win[i].y&&x<win[i+1].x&&y<win[i+1].y)return false;return true;};
  int S=2,NN=N*S;vector<float> col(N*N*3),alp(N*N),alb(LOOK?N*N*3:0);struct GB{int id;V n;F z;int pi=-1;};vector<GB> gb((size_t)NN*NN);
  auto ray=[&](F px,F py,V&o){F u=(px/N*2-1)*HFv,v=(1-py/N*2)*HFv;o=ctr+rt*u+up*v-fw*FAR;};
+ // frames of a thing at work (acts.py): two rays a side are sent first; where they bring back what they brought in the picture at rest (ROOM_BASE), that point is taken from there
+ const char*BASE=getenv("ROOM_BASE");const bool SAVE=getenv("ROOM_SAVE")!=nullptr;vector<float> pr(BASE||SAVE?N*N*3:0),pb,bc,ba,bl;if(BASE){auto rd=[&](const string&p,vector<vector<float>*> v,long skip,long gap){FILE*f=fopen(p.c_str(),"rb");if(!f)exit(3);fseek(f,skip,0);for(size_t i=0;i<v.size();i++){if(i==2)fseek(f,gap,1);if(fread(v[i]->data(),4,v[i]->size(),f)!=v[i]->size())exit(3);}fclose(f);};pb.resize(N*N*3);bc.resize(N*N*3);ba.resize(N*N);bl.resize(LOOK?N*N*3:0);rd(string(BASE)+".probe",{&pb},0,0);if(LOOK)rd(BASE,{&bc,&ba,&bl},4,(long)N*N*4*3);else rd(BASE,{&bc,&ba},4,0);}
  atomic<int> row{0};vector<thread> th;int TN=thread::hardware_concurrency();TN=getenv("ROOM_THREADS")?atoi(getenv("ROOM_THREADS")):max(1,TN-6);
- for(int k=0;k<TN;k++)th.emplace_back([&]{for(int y;(y=row++)<N;)for(int x=0;x<N;x++){if(off(x,y))continue;Rng r((uint64_t)y*N+x+1);for(int a=0;a<S*S;a++){V o;ray(x+(a%S+.5f)/S,y+(a/S+.5f)/S,o);Hit h;GB g{0,{},1e9};if(trace(o,fw,h,false))g={P[h.i].id,h.n,h.t,h.i};gb[((size_t)y*S+a/S)*NN+x*S+a%S]=g;}
-   V sum,sa;F al=0;int q=max(1,(int)sqrtf(SPP)),n=q*q;for(int s=0;s<n;s++){V o,d=fw;ray(x+(s%q+r())/q,y+(s/q+r())/q,o);V thr(1,1,1),L;bool mir=false;for(int b=0;b<(STUDIO?7:4);b++){Hit h;if(!trace(o,d,h,false)){if(b)L=L+thr*(mir?studioLight(d):sky*(.75f+.45f*max(0.f,d.z)));break;}if(!b)al+=1;const Prim&p=P[h.i];V w=o+d*h.t;V a=tex(p,h.l,w,h.n);if(!b)sa=sa+a;if(EM.x+EM.y+EM.z>0)L=L+thr*EM*(b?.5f:1.f);if(p.m.em>0){V e=a*p.m.em;if(b&&p.m.nosh)e=e*0;else if(b)e=e*1.2f;L=L+thr*e;if(p.m.em>=1&&p.m.tex!=T_SKY)break;if(p.m.tex==T_SKY)break;}
+ for(int PASS=BASE||SAVE?1:2;PASS<4;PASS+=PASS==1?2:9){row=0;th.clear();
+ for(int k=0;k<TN;k++)th.emplace_back([&]{for(int y;(y=row++)<N;)for(int x=0;x<N;x++){if(off(x,y))continue;if(PASS<3)for(int a=0;a<S*S;a++){V o;ray(x+(a%S+.5f)/S,y+(a/S+.5f)/S,o);Hit h;GB g{0,{},1e9};F far=0;bool hit;while((hit=trace(o,fw,h,false))&&P[h.i].tag==99){far+=h.t+.01f;o=o+fw*(h.t+.01f);h=Hit();}if(hit)g={P[h.i].id,h.n,h.t+far,h.i};gb[((size_t)y*S+a/S)*NN+x*S+a%S]=g;}
+   if(PASS==3&&BASE){F e=0;int m=0;for(int j=-2;j<3;j++)for(int i=-2;i<3;i++){const int X=x+i,Y=y+j;if(X<0||Y<0||X>=N||Y>=N||off(X,Y))continue;m++;for(int c=0;c<3;c++)e+=min(fabsf(pr[(Y*N+X)*3+c]-pb[(Y*N+X)*3+c]),1.f);}if(e<.02f*m){const int i=y*N+x;for(int c=0;c<3;c++){col[i*3+c]=bc[i*3+c];if(LOOK)alb[i*3+c]=bl[i*3+c];}alp[i]=ba[i];continue;}}
+   Rng r((uint64_t)y*N+x+1);V sum,sa;F al=0;int q=PASS==1?2:max(1,(int)sqrtf(SPP)),n=q*q;for(int s=0;s<n;s++){V o,d=fw;ray(x+(s%q+r())/q,y+(s/q+r())/q,o);V thr(1,1,1),L;bool mir=false;for(int b=0;b<(STUDIO?7:4);b++){Hit h;if(!trace(o,d,h,false)){if(b)L=L+thr*(mir?studioLight(d):sky*(.75f+.45f*max(0.f,d.z)));break;}if(!b){al+=1;if(BEAM>0){const F t0=(2.85f-o.x)/d.x,t1=min(h.t,(.22f-o.x)/d.x);F in=0;for(int i=0;i<16&&t1>t0;i++){const V q=o+d*(t0+(t1-t0)*(i+r())/16);const F k=(2.85f-q.x)/2.63f;if(k<=.02f||k>.96f)continue;const F y=fabsf(q.y-mix(V(5.35,0,0),V(5.45,0,0),k).x)/(1.25f*k),z=fabsf(q.z-(1.22f+1.80f*k))/(.9f*k);in+=(1-sst(.8f,1,y))*(1-sst(.8f,1,z))*(1-.55f*k);}if(t1>t0)L=L+BEAMC*(in/16*(t1-t0)*BEAM);}}const Prim&p=P[h.i];V w=o+d*h.t;V a=tex(p,h.l,w,h.n);if(!b)sa=sa+a;if(EM.x+EM.y+EM.z>0)L=L+thr*EM*(b?.5f:1.f);if(p.m.em>0){V e=a*p.m.em;if(b&&p.m.nosh)e=e*0;else if(b)e=e*1.2f;L=L+thr*e;if(p.m.em>=1&&p.m.tex!=T_SKY)break;if(p.m.tex==T_SKY||p.m.tex>=T_NIGHT)break;}
       if(const int fin=finish(p.m)){   // studio: it mirrors, or lets light through
        F co=max(0.f,-dot(h.n,d)),fz=powf(1-co,5);auto ball=[&]{F z=r()*2-1,q=r()*2*M_PI,e=sqrtf(1-z*z);return V(e*cosf(q),e*sinf(q),z);};auto bounce=[&](F rough){V g=d-h.n*(2*dot(d,h.n));g=norm(g+ball()*rough*cbrtf(r()));if(dot(g,h.n)<.01f)g=norm(g+h.n*(.02f-dot(g,h.n)));d=g;o=w+h.n*2e-3f;mir=true;};
        if(fin==ALU){V sd=norm(sunD+ball()*.05f),hv=norm(sd-d);F sp=powf(max(0.f,dot(hv,h.n)),46)*max(0.f,dot(h.n,sd));if(sp>.01f){Hit s2;if(!trace(w+h.n*2e-3f,sd,s2,true))L=L+thr*a*sunC*(sp*1.3f);}thr=thr*a*(.92f+.08f*fz);bounce(.20f);continue;}
@@ -247,8 +337,9 @@ int main(int ac,char**av){string mode=av[1];COURT=mode=="court"||mode=="tall"||m
       if(!Ls.empty()){int nl=Ls.size(),k0=b?min((int)(r()*nl),nl-1):0,k1=b?k0+1:nl;for(int li=k0;li<k1;li++){const Lt&l=Ls[li];V tp=l.p+V(r()-.5f,r()-.5f,r()-.5f)*(l.r*1.6f);V dl=tp-po;F D2=dot(dl,dl),D=sqrtf(D2);dl=dl*(1/D);F c=dot(h.n,dl);if(c>0){Hit s2;s2.t=D-.02f;if(!trace(po,dl,s2,true)){V e=a*l.c*(c*(b?nl:1)/(D2+.35f)/3.1416f);if(LOOK&&b){F q=max(e.x,max(e.y,e.z));if(q>.8f)e=e*(.8f/q);}L=L+thr*e;}}}}
       thr=thr*a;F u1=r()*2-1,ph=r()*2*M_PI,sr=sqrtf(1-u1*u1);d=norm(h.n+V(sr*cosf(ph),sr*sinf(ph),u1)*.999f);o=po;if(b>1){F q2=max(thr.x,max(thr.y,thr.z));if(r()>q2)break;thr=thr*(1/q2);}}
      F mx=max(L.x,max(L.y,L.z));if(mx>6)L=L*(6/mx);sum=sum+L;}
-   int i=y*N+x;F iv=al>0?1/al:0;col[i*3]=sum.x*iv;col[i*3+1]=sum.y*iv;col[i*3+2]=sum.z*iv;alp[i]=al/n;if(LOOK){alb[i*3]=sa.x*iv;alb[i*3+1]=sa.y*iv;alb[i*3+2]=sa.z*iv;}}});
- for(auto&t:th)t.join();
+   int i=y*N+x;F iv=al>0?1/al:0;if(PASS==1){pr[i*3]=sum.x*iv;pr[i*3+1]=sum.y*iv;pr[i*3+2]=sum.z*iv;continue;}col[i*3]=sum.x*iv;col[i*3+1]=sum.y*iv;col[i*3+2]=sum.z*iv;alp[i]=al/n;if(LOOK){alb[i*3]=sa.x*iv;alb[i*3+1]=sa.y*iv;alb[i*3+2]=sa.z*iv;}}});
+ for(auto&t:th)t.join();}
+ if(SAVE){FILE*f=fopen((string(av[4])+".probe").c_str(),"wb");fwrite(pr.data(),4,pr.size(),f);fclose(f);}
  if(getenv("ROOM_THINGS")){FILE*f=fopen(av[4],"wb");fwrite(&NN,4,1,f);for(auto&g:gb)fputc(g.pi<0?0:P[g.pi].tag,f);fclose(f);return 0;}   // only which thing is where
  // one book that can lean out of the shelf: seen whole, short enough to pass under the board, nothing standing where it leans, high up and far back rather than behind the cards. Lower left corner of its back, width, height; then the comic on the stool: a corner, and its three edges
  if(getenv("ROOM_BOOK")){auto at=[&](V p){V q=p-ctr;return V((dot(q,rt)/HF+1)*500,(1-dot(q,up)/HF)*500,0);};auto see=[&](V s)->const GB&{int X=clampf(s.x/1000*NN,0,NN-1),Y=clampf(s.y/1000*NN,0,NN-1);return gb[(size_t)Y*NN+X];};

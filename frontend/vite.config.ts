@@ -5,8 +5,8 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // The files of the looks keep their names when they are drawn anew, and are kept for a day on the way and on the device. So their address carries a print of what is in them (FE-A24).
-const print = (dir: string) => { const h = createHash('md5'); for (const f of readdirSync(dir, { withFileTypes: true })) if (f.isFile()) h.update(f.name).update(readFileSync(`${dir}/${f.name}`)); return h.digest('hex').slice(0, 8) }
-const LOOKS = { css: print('public/looks'), ...Object.fromEntries(['t', 'room', 'acts', 'icon'].map(d => [d, print(`public/looks/${d}`)])) } as Record<string, string>
+const print = (dir: string) => { const h = createHash('md5'), add = (d: string) => { for (const f of readdirSync(d, { withFileTypes: true })) if (f.isFile()) h.update(f.name).update(readFileSync(`${d}/${f.name}`)); else if (d !== 'public/looks') { h.update(f.name); add(`${d}/${f.name}`) } }; add(dir); return h.digest('hex').slice(0, 8) }
+const LOOKS = { css: print('public/looks'), ...Object.fromEntries(['t', 'room', 'acts', 'moods', 'icon'].map(d => [d, print(`public/looks/${d}`)])) } as Record<string, string>
 let out = 'dist'
 const looks: Plugin = {
   name: 'looks', apply: 'build',

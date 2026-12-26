@@ -48,8 +48,8 @@
 .things path:first-child { stroke: var(--c-bg); stroke-width: 4; opacity: .55; }
 .things path:last-child { stroke: var(--c-ink); stroke-width: 1.5; opacity: .8; }
 .things .is-lit path:first-child { stroke-width: 9; opacity: .85; }
-.things .is-lit path:last-child { stroke: var(--c-accent); stroke-width: 4; opacity: 1; stroke-dasharray: 1; animation: thing-line .42s var(--ease-out); }
-@keyframes thing-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.things .is-lit path:last-child { stroke: var(--c-accent); stroke-width: 4; opacity: 1; animation: thing-line .42s var(--ease-out); }
+@keyframes thing-line { from { stroke-dasharray: 3; stroke-dashoffset: 3; } to { stroke-dasharray: 3; stroke-dashoffset: 0; } }   /* a dash is measured on the screen, the path in the picture: in a room wider than 1000 px a dash of 1 ends before the line does. So 3, and no dash at all once it is drawn */
 .bloom { --w: 150px; --h: 135px; position: absolute; z-index: 3; width: 0; height: 0; transition: opacity .16s; }
 .bloom[data-closing] { opacity: 0; pointer-events: none; }
 .bloom .hub { --name: clamp(15px, calc(var(--w) * .1), 19px); }

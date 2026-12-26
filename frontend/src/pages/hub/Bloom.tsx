@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { PLACES, type Place } from '../../shell/rooms'
+import { useWeather } from './Moods'
 import { THINGS } from './things.gen'
 
 /** The things of a corner: one for each of its own functions, then the ones left over, for the cards its owner adds. */
@@ -22,11 +23,13 @@ export function thingAt(x: number, y: number): { thing: string; place: Place['ke
 
 /** The light around the things of a corner: a thin line around each, a strong one around the thing whose card is pointed at (FE-A33). */
 export function Outlines({ place, lit }: { place?: Place; lit: string | null }) {
+  const weather = useWeather()
   return (
     <svg className="things" viewBox="0 0 1000 1000" aria-hidden="true">
-      {place && thingsOf(place).filter(k => k === lit || place.doors.some(d => d.key === k)).map(k => (
-        <g key={k} data-thing={k} className={k === lit ? 'is-lit' : undefined}><path d={THINGS[k].d} /><path d={THINGS[k].d} pathLength={1} /></g>
-      ))}
+      {place && thingsOf(place).filter(k => k === lit || place.doors.some(d => d.key === k)).map(k => {
+        const d = k === lit && !(weather && k === 'arxiv') && THINGS[k].end || THINGS[k].d   // pointed at, it moves (Acts), and the line goes where it goes
+        return <g key={k} data-thing={k} className={k === lit ? 'is-lit' : undefined}><path d={d} /><path d={d} pathLength={1} /></g>
+      })}
     </svg>
   )
 }

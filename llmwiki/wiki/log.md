@@ -2102,3 +2102,11 @@
 - Chủ nhà thấy đỉnh phòng của Navy Line bị xén. Soát 145 giao diện: 5 cái bị. Navy Line, GNOME, Vernacular Web tô nền cho thanh trên nên che đỉnh phòng; bánh răng của Victoria đè biển "Window"; Noir thì thanh phát nhạc che chân phòng vì `.home` thiếu `position: relative`.
 - Sửa ở gốc: thanh trên luôn nằm sau căn phòng (`frontend/src/pages/HomePage.css`), chỉ chữ và nút đứng trước. Giao diện mới tô gì cho thanh cũng không che được phòng nữa.
 - Rào: FE-A42 đo đường viền phòng ở mọi giao diện, 6 cỡ màn, có và không có thanh phát nhạc; bản cũ trượt, bản mới qua.
+
+## 2026-12-26 — fix(fe) — Mọi vật trong phòng tự cử động, viền chọn khép kín
+
+- Chủ nhà: cuốn truyện đứng lại giữa hai khung khi chuột rời đi; "mới có shelf và book follow luật … nhiều cái khác vẫn như cũ đó là dùng asset khác lạc quẻ"; "sao tất cả nội thất đều không bo hết khi hover".
+- Đồ vật: máy vẽ phòng dời chính món đồ rồi vẽ lại mảnh phòng đó, 14 đoạn khung hình cho 12 chức năng, 145 giao diện (`frontend/scripts/room-art/room.cpp` `act()`, `acts.py`). Trang chỉ chiếu khung, số khung là số nguyên (`frontend/src/pages/hub/Acts.tsx`).
+- Cảnh theo âm thanh nền: biển, mưa, suối, đêm là vật thật dựng ngoài cửa sổ, lửa và ba loại nhiễu là phim trên màn chiếu, cũng do máy vẽ phòng vẽ (`moods()`, `filmed()`, `moods.py`).
+- Viền sáng: nét gạch đo theo màn hình còn đường viền đo theo ảnh, nên phòng rộng quá 1000 px là hở. Vẽ xong thì bỏ nét gạch; viền ôm theo dáng mới của món đồ.
+- Rào: FE-A33 (viền kín ở 2560 px), FE-A36 (khung nguyên khi bị ngắt giữa chừng, không hình vẽ thêm), FE-A39 (cảnh vẽ cùng phòng); cả ba trượt trên bản cũ, qua trên bản mới.

@@ -1373,6 +1373,15 @@ const CHECKS = {
         await p.waitForTimeout(600); await p.locator('.corner-sheet .home-tile[data-door="forms"]').hover(); await p.waitForTimeout(80); const now = await p.evaluate(lit); no(now === 'forms', `in the open corner the mouse is on Form, lit is ${now}`)
         return bad
       })))
+      // 26/12/2026, "sao tất cả nội thất đều không bo hết khi hover vậy": on a large screen a quarter of the strong line was missing. It must be the same picture as a line without any gap
+      ways.push(...await Promise.all(['nook', 'window', 'desk', 'cabinet'].map(place => withPage('/', { device: { viewport: { width: 2560, height: 1440 } }, bug, wait: '.room-spot' }, async p => {
+        const bad = []; await p.addStyleTag({ content: '.acts{visibility:hidden}' }); await p.mouse.move(...await mid(p.locator(`[data-place="${place}"]`)), { steps: 3 }); await p.locator(`.bloom .place-${place} .petal`).first().waitFor(); await p.waitForTimeout(800)
+        for (const c of await p.locator('.bloom .home-tile:not(.link-tile)').all()) {
+          const door = await c.getAttribute('data-door'); await p.mouse.move(...await mid(c), { steps: 4 }); await p.waitForTimeout(700); const g = p.locator('.things .is-lit'); if (await g.count() !== 1) { bad.push(`2560 px: no line around ${door}`); continue }
+          const clip = await g.boundingBox(), is = await p.screenshot({ clip }); await p.evaluate(() => document.querySelector('.things .is-lit').lastElementChild.style.setProperty('stroke-dasharray', 'none', 'important')); if (!is.equals(await p.screenshot({ clip }))) bad.push(`2560 px: the line around ${door} is open`)
+        }
+        return bad
+      }))))
       // 25/12/2026, the gate on a busy machine: the mouse crossed one corner and stopped on another in the very moment the cards of the first came. That move was lost, the wrong cards stayed
       ways.push(await withPage('/', { device: DESKTOP, bug, wait: '.room-spot' }, p => p.evaluate(async () => {
         const go = k => { const e = document.querySelector(`[data-place="${k}"]`), r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })) }
@@ -1519,26 +1528,27 @@ const CHECKS = {
     bug: { css: '.acts [data-act]{display:none}' },
     run: async bug => {
       const act = (p, k) => p.locator(`.acts [data-act="${k}"]`), seen = (p, k, ms = 2500) => act(p, k).waitFor({ timeout: ms }).then(() => true, () => false)
-      const corners = await withPage('/', { device: DESKTOP, bug, wait: '.room-spot' }, async p => {
+      // 26/12/2026, "dùng chính sprite gốc và vẽ lại hoạt ảnh từ chính chúng" and "nhiều cái khác vẫn như cũ đó là dùng asset khác lạc quẻ": every thing moves as frames of the room that is worn, and as nothing else.
+      // "hoạt ảnh bị lỗi" (the comic stood still between two frames when the mouse had left it half open): looked at on every repaint, what shows is one whole frame, on the way out and on the way back
+      const watch = () => { window.films = {}; const look = () => { for (const f of document.querySelectorAll('.acts [data-film]')) { const b = f.ownerSVGElement, w = b.viewBox.baseVal.width, m = b.getScreenCTM(), col = (m.e - f.getBoundingClientRect().left) / m.a / (w + 2), o = window.films[f.closest('[data-act]').dataset.act + ' ' + f.dataset.film] ??= { at: [], half: 0 }; o.many = Math.round((f.getBBox().width + 2) / (w + 2)); if (o.many < 2) continue; if (o.at.at(-1) !== Math.round(col)) o.at.push(Math.round(col)); if (Math.abs(col - Math.round(col)) > .02) o.half++ } requestAnimationFrame(look) }; look() }
+      const corners = (await Promise.all(['nook', 'window', 'desk', 'cabinet'].map(place => withPage('/', { device: DESKTOP, bug, wait: '.room-spot' }, async p => {
         const bad = []; if (await p.locator('.acts [data-act]').count()) bad.push('a thing is at work though the app has only just been opened')
-        for (const place of ['nook', 'window', 'desk', 'cabinet']) {
-          const s = await p.locator(`[data-place="${place}"]`).boundingBox(); await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.locator(`.bloom .place-${place} .petal`).first().waitFor(); await p.waitForTimeout(700)
-          for (const c of await p.locator('.bloom .home-tile:not(.link-tile)').all()) { const k = await c.getAttribute('data-door'), b = await c.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 }); if (!await seen(p, k)) bad.push(`the mouse is on the card ${k}, its thing does nothing`) }
-          await p.mouse.move(1430, 890); await p.locator('.bloom').waitFor({ state: 'detached' }).catch(() => {})
-        }
-        // 26/12/2026, "dùng chính sprite gốc và vẽ lại hoạt ảnh từ chính chúng chứ không phải thêm thành phần có style khác": frames of the room itself, one after the other. They keep the last one while pointed at, then run back
-        const s = await p.locator('[data-place="nook"]').boundingBox()
-        for (const k of ['books', 'comics']) {
-          await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.evaluate(() => { window.moved = []; document.addEventListener('transitionrun', e => e.target.dataset?.film && window.moved.push(getComputedStyle(e.target).transitionTimingFunction)) })
-          const c = p.locator(`.petal [data-door="${k}"]`); await c.waitFor(); await p.waitForTimeout(700); const b = await c.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 })
-          const film = p.locator(`.acts [data-act="${k}"] [data-film]`); if (!await film.waitFor({ state: 'attached', timeout: 2500 }).then(() => true, () => false)) { bad.push(`${k}: nothing moves`); continue }
-          await p.waitForTimeout(2000); const end = await film.evaluate(e => { const c = getComputedStyle(e), n = +c.getPropertyValue('--n'); return { last: Math.abs(new DOMMatrix(c.transform).e + (n - 1) * parseFloat(c.getPropertyValue('--col'))) < 1, own: e.getAttribute('href').includes('/looks/acts/' + (document.documentElement.dataset.theme ?? 'tron') + '.webp'), steps: window.moved.some(f => f.startsWith(`steps(${n}`)), alone: e.closest('[data-act]').querySelectorAll('path, rect, circle').length } })
-          if (!end.last || !end.steps) bad.push(`${k}: ${end.steps ? 'does not keep its last frame' : 'does not run frame by frame'}`)
-          if (!end.own || end.alone) bad.push(`${k}: not drawn from the room that is worn`)
-          await p.mouse.move(1430, 890); await p.waitForTimeout(1600); if (await act(p, k).count()) bad.push(`${k}: left, but it did not go back`)
+        const s = await p.locator(`[data-place="${place}"]`).boundingBox(), open = async () => { await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2, { steps: 3 }); await p.locator(`.bloom .place-${place} .petal`).first().waitFor(); await p.waitForTimeout(700) }; await open(); await p.evaluate(watch)
+        const cards = await p.locator('.bloom .home-tile:not(.link-tile)').evaluateAll(l => l.map(e => e.dataset.door)), to = async k => { const b = await p.locator(`.petal [data-door="${k}"]`).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 }) }
+        for (const [i, k] of cards.entries()) {
+          const point = () => to(k), leave = async () => { if (cards.length > 1) return to(cards[(i + 1) % cards.length]); await p.mouse.move(1430, 890) }, back = async () => { if (cards.length < 2) await open() }, gone = () => act(p, k).waitFor({ state: 'detached', timeout: 3000 }).then(() => true, () => false), films = () => p.evaluate(k => Object.fromEntries(Object.entries(window.films).filter(([n]) => n.startsWith(k + ' ')).map(([n, f]) => [n.split(' ')[1], f])), k)
+          await p.evaluate(() => { window.films = {} }); await point(); if (!await seen(p, k)) { bad.push(`the mouse is on the card ${k}, its thing does nothing`); continue }
+          await p.waitForFunction(k => Object.entries(window.films).some(([n, f]) => n.startsWith(k + ' ') && f.at.at(-1) > f.many * .3), k, { timeout: 2500 }).catch(() => {}); await leave(); if (!await gone()) bad.push(`${k}: left half way, it did not go back`)   // half way, and away
+          const cut = await films(); await back(); await p.evaluate(() => { window.films = {} }); await point(); await p.waitForTimeout(2300); const full = await films()
+          const what = await act(p, k).evaluate(e => ({ own: [...e.querySelectorAll('image')].every(i => i.getAttribute('href').includes(`/looks/acts/${document.documentElement.dataset.theme ?? 'tron'}/`)), drawn: e.querySelectorAll('path, rect, circle, ellipse, line, polygon, polyline, text').length })).catch(() => ({}))
+          if (!what.own || what.drawn) bad.push(`${k}: not made of the room that is worn`)
+          if (!Object.keys(full).length) bad.push(`${k}: nothing moves`)
+          for (const [n, f] of Object.entries(full)) { if (f.at.at(-1) !== f.many - 1) bad.push(`${k}: ${n} does not keep its last frame`); const step = Math.max(...f.at.map((v, i) => Math.abs(v - (f.at[i - 1] ?? v)))); if (step > 4 || f.at.length < 4) bad.push(`${k}: ${n} does not run frame by frame (${f.at.length} seen, ${step} at once)`) }
+          for (const [n, f] of Object.entries(cut)) if (f.half) bad.push(`${k}: ${n} shows parts of two frames when the mouse leaves it half way`)
+          await leave(); if (!await gone()) bad.push(`${k}: left, but it did not go back`)
         }
         return bad
-      })
+      })))).flat()
       const used = (await Promise.all([PHONE, DESKTOP].map(device => withPage('/music/tracks', { device, bug, player: true }, async p => {
         const bad = [], at = `${device.viewport.width} px: `, home = () => p.evaluate(() => { history.pushState({ key: 'x' }, '', '/'); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }), pp = p.locator('.mini-pp, .pbar-pp').filter({ visible: true }).first()
         await pp.click(); await home(); await p.locator('.room-spot').first().waitFor(); if (!await seen(p, 'music')) bad.push('a song plays, the gramophone is silent')
@@ -1552,7 +1562,7 @@ const CHECKS = {
       })))).flat()
       const films = await withPage('/video', { device: PHONE, bug, wait: 'main' }, async p => {
         await p.evaluate(() => { history.pushState({ key: 'x' }, '', '/'); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }); await p.locator('.room-spot').first().waitFor()
-        const bad = await seen(p, 'films') ? [] : ['back from the films, the projector is dark']; await p.waitForTimeout(3200); if (await p.locator('.acts [data-act]').count()) bad.push('back from the films, the projector goes on for ever'); return bad
+        const bad = await seen(p, 'films') ? [] : ['back from the films, the projector is dark']; await p.waitForTimeout(4200); if (await p.locator('.acts [data-act]').count()) bad.push('back from the films, the projector goes on for ever'); return bad
       })
       return [...corners, ...used, ...films]
     },
@@ -1647,6 +1657,8 @@ const CHECKS = {
         const bad = [], m = p.locator('.moods'); if (!await m.isVisible()) return { bad: [`${s}: nothing to be seen`] }
         if (await m.getAttribute('data-mood') !== s) bad.push(`${s}: the room shows ${await m.getAttribute('data-mood')}`)
         await p.waitForTimeout(900)
+        // 26/12/2026, "dùng asset khác lạc quẻ": the view is drawn with the room, in the look that is worn, and nothing is painted over it
+        bad.push(...(await p.evaluate(s => { const m = document.querySelector('.moods'); return [...[...m.querySelectorAll('image')].some(i => i.getAttribute('href').includes(`/looks/moods/${document.documentElement.dataset.theme ?? 'tron'}/${s}.webp`)) ? [] : ['not a view of the room that is worn'], ...m.querySelector('path, rect, circle, ellipse, line, polygon, polyline, canvas') ? ['a shape is drawn over the room'] : []] }, s)).map(x => `${s}: ${x}`))
         bad.push(...(await p.evaluate(() => { const l = document.querySelector('.moods').getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations === Infinity), out = []
           if (!l.length) out.push('it does not move'); const smooth = l.filter(a => ![a.effect.getTiming().easing, ...a.effect.getKeyframes().map(k => k.easing)].some(e => e?.includes('steps'))); if (smooth.length) out.push(`${smooth.length} movements without steps`); return out })).map(x => `${s}: ${x}`))
         // the picture itself: the place of this sound is another one than without it, the other place is untouched

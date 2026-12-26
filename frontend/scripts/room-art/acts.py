@@ -1,10 +1,26 @@
 """One look's frames: see acts.sh. A frame holds only what differs from the picture at rest, so that it lies on it without a seam."""
-import glob, os, re, subprocess, sys
+import glob, os, subprocess, sys
 from PIL import Image, ImageChops, ImageFilter
 
 HERE = os.environ.get('here') or os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '../..')
-BOOK, COMIC = (10, 48, 72), (20, 84, 76)   # frames, width and height of one, in points of a picture 1280 wide
-AT = (593, 654)                            # where the comic's frame begins; the book's is another in every look
+# How many frames, where the piece lies in a picture 1280 wide and how large it is, ms a frame. Every movement is made in room.cpp, act("<name>").
+ACTS = {
+    'books':  (10, 0, 0, 48, 72, 55),   # its place is another in every look
+    'comics': (20, 593, 654, 84, 76, 55),
+    'films':  (14, 244, 344, 256, 336, 110),
+    'github': (14, 686, 204, 132, 304, 95), 'github2': (14, 972, 350, 88, 160, 95),
+    'arxiv':  (12, 752, 436, 124, 282, 65),
+    'news':   (10, 764, 710, 108, 76, 75),
+    'top':    (12, 884, 646, 116, 118, 70),
+    'notes':  (20, 206, 652, 148, 142, 85),
+    'forms':  (14, 70, 484, 136, 150, 90),
+    'ai':     (16, 340, 756, 184, 124, 105),
+    'system': (14, 980, 546, 150, 194, 90), 'cat': (14, 1034, 482, 156, 98, 130),
+    'music':  (12, 292, 530, 146, 174, 95),   # half a breath: to and fro as long as a song plays
+}
+# drawn together: far enough from each other that none throws its light or its shadow on another
+GROUPS = [['books', 'comics', 'notes', 'arxiv', 'system', 'forms'], ['github', 'github2', 'news', 'ai', 'top', 'music'], ['films', 'cat']]
+NOTES = [(612, 614, 58, 78), (590, 614, 92, 80)]   # the two notes of the melody, drawn alone
 GAP = 2
 
 def shelf(tmp, key):
@@ -14,39 +30,48 @@ def shelf(tmp, key):
 
 def draw(tmp, out, key):
     own = key not in ('dune', 'gouache'); order = [f'{tmp}/orders/{key}.txt'] if own else []; x, y, nth = shelf(tmp, key)
-    pic = Image.open(f'{ROOT}/public/looks/room/{key}.webp').convert('RGBA'); n = pic.width; k = n / 1280; at = [(round(x * 1.28) - 8, round(y * 1.28) - 62), AT]
-    ease = lambda t: t * t * (3 - 2 * t)
-    def frame(f):
-        books = f <= BOOK[0]; win = [v for i, (a, b) in enumerate(at) if books or i for v in ((a - 24) / 1.28, (b - 24) / 1.28, (a + (BOOK, COMIC)[i][1] + 24) / 1.28, (b + (BOOK, COMIC)[i][2] + 24) / 1.28)]
-        env = {**os.environ, 'ROOM_WIN': ' '.join(f'{v:.2f}' for v in win), 'ROOM_POSE': f'{nth} {30 * ease(min(1, f / BOOK[0])):.3f} {f / COMIC[0]:.4f}'}; raw, px = f'{tmp}/{key}.raw', f'{tmp}/{key}.px'
-        subprocess.run([f'{tmp}/room', 'look' if own else key, str(n), '49', raw, *order], env=env, check=True, stderr=subprocess.DEVNULL)
+    pic = Image.open(f'{ROOT}/public/looks/room/{key}.webp').convert('RGBA'); n = pic.width; k = n / 1280
+    box = {a: v[1:5] for a, v in ACTS.items()}; box['books'] = (round(x * 1.28) - 8, round(y * 1.28) - 62, 48, 72)
+    ease = lambda t: t * t * (3 - 2 * t); spp = os.environ.get('SPP', '25'); os.makedirs(f'{out}/{key}', exist_ok=True)
+    def render(win, env):
+        rest = not env; base = f'{tmp}/{key}.base'; env = {**os.environ, **({'ROOM_SAVE': '1'} if rest else {'ROOM_BASE': base} if 'ROOM_NOTE' not in env else {}), 'ROOM_WIN': ' '.join(f'{v / 1.28:.2f}' for a, b, w, h in win for v in (a - 14, b - 14, a + w + 14, b + h + 14)), **env}; raw, px = base if rest else f'{tmp}/{key}.raw', f'{tmp}/{key}.px'
+        subprocess.run([f'{tmp}/room', 'look' if own else key, str(n), spp, raw, *order], env=env, check=True, stderr=subprocess.DEVNULL)
         subprocess.run([f'{tmp}/gouache', raw, px, '1'] if key == 'gouache' else [f'{tmp}/tone', 'look' if own else key, raw, px, *order], check=True)
-        im = Image.frombytes('RGBA', (n, n), open(px, 'rb').read()).convert('RGB'); os.remove(raw); os.remove(px); return im
-    rest = frame(0); sheet = Image.new('RGBA', ((COMIC[1] + GAP) * COMIC[0], BOOK[2] + GAP + COMIC[2]))
-    for f in range(1, COMIC[0] + 1):
-        im = frame(f)
-        for i, (many, w, h) in enumerate((BOOK, COMIC)):
-            if f > many: continue
-            a, b = at[i]; box = [round(v * k) for v in (a, b, a + w, b + h)]; one, was, base = im.crop(box), rest.crop(box), pic.crop(box).convert('RGB')
-            new = ImageChops.subtract(ImageChops.add(base, ImageChops.subtract(one, was)), ImageChops.subtract(was, one))   # what surrounds it (the glow of a lamp) stays as it is in the picture
-            far = ImageChops.difference(one, was); r, g, c = far.split(); mask = ImageChops.lighter(ImageChops.lighter(r, g), c).point(lambda v: 255 if v > 7 else 0).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.7))
-            edge = Image.new('L', mask.size, 0); edge.paste(255, (3, 3, mask.width - 3, mask.height - 3)); mask = ImageChops.multiply(mask, edge.filter(ImageFilter.GaussianBlur(1.5))); new.putalpha(mask)
-            sheet.paste(new if k == 1 else new.resize((w, h), Image.LANCZOS), ((w + GAP) * (f - 1), i * (BOOK[2] + GAP)))
-    sheet.save(f'{out}/{key}.webp', quality=80, method=6, alpha_quality=80, exif=f'{at[0][0]} {at[0][1]}'.encode()); print(key, flush=True)
+        im = Image.frombytes('RGBA', (n, n), open(px, 'rb').read()); os.remove(px); return im
+    cut = lambda b: [round(v * k) for v in (b[0], b[1], b[0] + b[2], b[1] + b[3])]
+    def save(sheet, name, **more): sheet.save(f'{out}/{key}/{name}.webp', quality=52, method=6, alpha_quality=40, **more)
+    for group in GROUPS:
+        rest = render([box[a] for a in group], {}).convert('RGB'); sheets = {a: Image.new('RGBA', ((box[a][2] + GAP) * ACTS[a][0] - GAP, box[a][3])) for a in group}
+        for f in range(1, max(ACTS[a][0] for a in group) + 1):
+            now = [a for a in group if f <= ACTS[a][0]]; t = {a: f / ACTS[a][0] for a in now}
+            env = {'ROOM_ACT': ' '.join(f'{a}={v:.4f}' for a, v in t.items() if a not in ('books', 'comics', 'github2'))}
+            if 'comics' in group: env['ROOM_POSE'] = f"{nth} {30 * ease(t.get('books', 0)):.3f} {t.get('comics', 0):.4f}"
+            im = render([box[a] for a in now], env).convert('RGB')
+            for a in now:
+                c, (w, h) = cut(box[a]), box[a][2:]; one, was, base = im.crop(c), rest.crop(c), pic.crop(c).convert('RGB')
+                new = ImageChops.subtract(ImageChops.add(base, ImageChops.subtract(one, was)), ImageChops.subtract(was, one))   # what surrounds it (the glow of a lamp) stays as it is in the picture
+                r, g, b = ImageChops.difference(one, was).split(); mask = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > 7 else 0)
+                if a not in ('books', 'comics'): mask = mask.filter(ImageFilter.MedianFilter(5))   # a grain here and there is not the thing
+                mask = mask.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.7))
+                edge = Image.new('L', mask.size, 0); edge.paste(255, (3, 3, mask.width - 3, mask.height - 3)); mask = ImageChops.multiply(mask, edge.filter(ImageFilter.GaussianBlur(1.5))); new.putalpha(mask)
+                sheets[a].paste(new if k == 1 else new.resize((w, h), Image.LANCZOS), ((w + GAP) * (f - 1), 0))
+        for a, s in sheets.items(): save(s, a, **({'exif': f'{box[a][0]} {box[a][1]}'.encode()} if a == 'books' else {}))
+    tune = Image.new('RGBA', (sum(b[2] for b in NOTES), max(b[3] for b in NOTES))); at = 0
+    for i, b in enumerate(NOTES): im = render([b], {'ROOM_NOTE': str(i + 1)}).crop(cut(b)); tune.paste(im if k == 1 else im.resize(b[2:], Image.LANCZOS), (at, 0)); at += b[2]
+    save(tune, 'tune')
+    for e in ('.raw', '.base', '.base.probe'): os.remove(f'{tmp}/{key}{e}')
+    print(key, flush=True)
 
 def lay():
-    """Where each look's book is, read back from the sheets."""
-    rows = [(os.path.basename(f)[:-5], Image.open(f).info['exif'].decode().split()) for f in sorted(glob.glob(f'{ROOT}/public/looks/acts/*.webp'))]
+    """What the page needs to know, and where each look's book is, read back from the sheets."""
+    rows = [(f.split('/')[-2], Image.open(f).info['exif'].decode().split()) for f in sorted(glob.glob(f'{ROOT}/public/looks/acts/*/books.webp'))]
     with open(f'{ROOT}/src/pages/hub/frames.gen.ts', 'w', newline='\n') as f:
-        f.write(f'''// Made by scripts/room-art/acts.sh. Do not edit.
-/** The frames of public/looks/acts/<look>.webp, in points of a room 1280 wide: how many, how wide and high one is, the top of its row in the sheet. GAP lies between two. */
-export const FRAMES = {{ books: [{BOOK[0]}, {BOOK[1]}, {BOOK[2]}, 0], comics: [{COMIC[0]}, {COMIC[1]}, {COMIC[2]}, {BOOK[2] + GAP}] }}
-export const GAP = {GAP}
-/** Where the frames lie in the room: the comic, and the book of each look. */
-export const COMIC = [{AT[0]}, {AT[1]}]
-export const BOOK: Record<string, number[]> = {{
-''' + ''.join(f"  '{k}': [{x}, {y}],\n" for k, (x, y) in rows) + '}\n')
+        f.write('// Made by scripts/room-art/acts.sh. Do not edit.\n/** The frames of public/looks/acts/<look>/<name>.webp, side by side: how many, where they lie in a room 1280 wide, how wide and high one is, ms a frame. GAP lies between two. */\nexport const FRAMES = {\n'
+                + ''.join(f"  {a}: [{', '.join(map(str, v))}],\n" for a, v in ACTS.items()) + '} as const\n'
+                + f"export const GAP = {GAP}\n/** The two notes in tune.webp: where each begins, its width and height. */\nexport const TUNE = [[0, {NOTES[0][2]}, {NOTES[0][3]}], [{NOTES[0][2]}, {NOTES[1][2]}, {NOTES[1][3]}]] as const\n/** The book that leans out is another one in every look. */\nexport const BOOK: Record<string, readonly [number, number]> = {{\n"
+                + ''.join(f"  '{k}': [{x}, {y}],\n" for k, (x, y) in rows) + '}\n')
     print(len(rows), 'looks')
 
 if sys.argv[1] == '--list': lay()
+elif sys.argv[1] == '--end': print(' '.join(f'{a}=1' for a in ACTS if a not in ('books', 'comics', 'github2')))
 else: draw(os.environ['tmp'], os.environ['out'], sys.argv[1])
