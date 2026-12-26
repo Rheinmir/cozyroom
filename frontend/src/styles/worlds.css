@@ -116,7 +116,7 @@
 :root[data-theme="gothic"] .home::before { top: 18%; left: 28%; width: 44%; height: 82%; opacity: .7; background: linear-gradient(rgba(226, 178, 122, .22), transparent 75%); box-shadow: none; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: w-sway 5s ease-in-out both; }
 @keyframes w-sway { 0% { transform: rotate(-9deg); } 60% { transform: rotate(6deg); } 100% { transform: none; } }
 /* Victoria: two wheels behind the doors turn into each other and stop */
-:root[data-theme="victoria"] .home-top::before, :root[data-theme="victoria"] .home-top::after { content: ""; position: absolute; z-index: -1; pointer-events: none; top: var(--g-top); width: var(--g-size); aspect-ratio: 1; animation: w-turn 4.5s cubic-bezier(.3, 0, .1, 1) both; }
+:root[data-theme="victoria"] .home-top::before, :root[data-theme="victoria"] .home-top::after { content: ""; position: absolute; z-index: 0; pointer-events: none; top: var(--g-top); width: var(--g-size); aspect-ratio: 1; animation: w-turn 4.5s cubic-bezier(.3, 0, .1, 1) both; }
 :root[data-theme="victoria"] .home::before { content: none; }
 :root[data-theme="victoria"] .home-top::before { --g-size: 104px; --g-top: 12px; --g-from: -140deg; right: 74px; background: url(./worlds/v-gear.svg) center / contain; }
 :root[data-theme="victoria"] .home-top::after { --g-size: 62px; --g-top: 46px; --g-from: 220deg; right: 168px; background: url(./worlds/v-gear2.svg) center / contain; }

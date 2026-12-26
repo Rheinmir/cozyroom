@@ -473,6 +473,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A41, điện thoại và máy tính.
 - **Baseline:** 0 lỗi. Đạt.
 
+### FE-A42 — Căn phòng luôn nguyên vẹn
+- **Vì sao:** Chủ nhà, 26/12/2026: "theme bị lỗi mất ở góc 12 giờ kìa có theme nào trong 145 thêm bị nữa không ta". Đỉnh phòng được vẽ nhô lên vùng thanh trên; giao diện nào tô nền cho thanh ấy thì che mất đỉnh. Có 5 giao diện bị: Navy Line, GNOME, Vernacular Web, Victoria (bánh răng đè cả biển "Window") và Noir (thanh phát nhạc che chân phòng).
+- **Cách làm:** `.home-top` không có `z-index`: nền của nó, dù giao diện tô gì, nằm sau căn phòng; chỉ chữ và nút bên trong đứng trước. `.home` tự có `position: relative`, không trông vào từng giao diện.
+- **Đo / ngưỡng:** Đọc đường viền phòng từ chính ảnh; ở cả 145 giao diện, 6 cỡ màn, có và không có thanh phát nhạc, không vật gì có nền nằm trên đường viền hay trên biển tên góc, không cạnh trang nào cắt đỉnh hay chân phòng (fail).
+- **Kiểm:** [máy] FE-A42.
+- **Baseline:** 5 giao diện lỗi trước khi sửa, nay 0. Đạt.
+
 ## 4b. Biểu mẫu (B)
 
 ### FE-B01 — Ba kiểu soạn là ba cách nhìn cùng một biểu mẫu
@@ -706,6 +713,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A39 | âm thanh nền nhìn thấy trong phòng | máy (ui-check) | đạt |
 | FE-A40 | Navy Line: chữ mảnh, góc vuông, khung teal theo chuột | máy (ui-check) | đạt |
 | FE-A41 | Thêm bài vào playlist: bìa, tên, một dấu tích | máy (ui-check) | đạt |
+| FE-A42 | căn phòng nguyên vẹn ở mọi giao diện | máy (ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

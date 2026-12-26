@@ -1725,6 +1725,48 @@ const CHECKS = {
       return (await Promise.all([...still, ...playing, ...mouse])).flat()
     },
   },
+  // 26/12/2026, "theme bị lỗi mất ở góc 12 giờ kìa": a bar painted white by its look lay over the top corner of the house
+  'FE-A42 the house is whole: in every look, on every shape of screen, with and without the player, nothing that has paint of its own lies over its outline or over the name of a corner, and no edge of the page cuts its top or its foot': {
+    bug: { css: ':root .home-top{z-index:1}:root[data-theme="navyline"] .home-top{background:#fff}' },
+    run: async bug => {
+      const all = [...LOOKS, ...GALLERY], size = (width, height) => ({ viewport: { width, height } })
+      const sizes = [size(1985, 1080), size(1440, 900), size(1366, 768), size(1080, 1830), size(820, 1180), PHONE].flatMap(device => [true, false].map(player => ({ device, player })))
+      const jobs = sizes.flatMap(x => [0, 1].map(n => ({ ...x, looks: all.filter((_, i) => i % 2 === n) })))
+      return [...new Set((await inTurn(jobs, ({ device, player, looks }) => withPage('/', { device, player, theme: looks[0], bug: STILL({ ...bug, css: '*,*::before,*::after{pointer-events:auto!important}' + (bug.css ?? '') }), wait: '.room-spot' }, async p => {
+        const bad = [], at = `${device.viewport.width}x${device.viewport.height}${player ? ' playing' : ''}`
+        // the outline, read once from the picture itself: every house is seen by the same camera
+        const line = await p.evaluate(async () => {
+          const i = document.querySelector('.room-pic img'); await i.decode(); const n = i.naturalWidth, c = Object.assign(document.createElement('canvas'), { width: n, height: n }), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, n, n)
+          const d = g.getImageData(0, 0, n, n).data, on = (x, y) => d[(y * n + x) * 4 + 3] > 128, out = []
+          for (let x = 24; x < n - 24; x += Math.abs(x - n / 2) < 16 ? 2 : 16) { let a = 0, b = n - 1; while (a < n && !on(x, a)) a++; while (b > a && !on(x, b)) b--; if (b - a > 8) out.push([(x + .5) / n, (a + 1) / n, 'roof'], [(x + .5) / n, b / n, 'foot']) }   // the very edge: the bar of Navy Line took 3 px of the corner
+          return out
+        })
+        if (line.length < 150) return [`${at}: the outline of the house was not read`]
+        for (const look of looks) {
+          await p.evaluate(t => { document.cookie = `home_look=${t}; path=/`; dispatchEvent(new Event('focus')) }, look)
+          await p.waitForFunction(t => (document.documentElement.dataset.theme ?? 'tron') === t, look, { timeout: 9000 }).catch(() => bad.push(`${at} ${look}: not put on`))
+          bad.push(...(await p.evaluate(async line => {
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+            const pic = document.querySelector('.room-pic'), q = pic.querySelector('img').getBoundingClientRect(), over = {}
+            const paint = e => [undefined, '::before', '::after'].some(at => { const s = getComputedStyle(e, at); if (at && (s.content === 'none' || s.display === 'none')) return false; const a = s.backgroundColor.match(/[\d.]+/g) ?? []; return +s.opacity > .05 && (a.length > 3 ? +a[3] > .04 : a.length === 3) || s.backgroundImage !== 'none' })
+            for (const e of pic.querySelectorAll('.room-sign')) {   // nor over the name of a corner
+              const r = e.getBoundingClientRect()
+              for (const [x, y] of [[.5, .5], [.08, .2], [.92, .2], [.08, .8], [.92, .8]]) { const l = document.elementsFromPoint(r.left + x * r.width, r.top + y * r.height), n = l.findIndex(a => e.contains(a)), what = l.slice(0, Math.max(n, 0)).filter(a => !pic.contains(a) && paint(a))[0]; if (what) over[`.${String(what.className).split(' ')[0]} lies over the sign of ${e.closest('.room-spot').dataset.place}`] = 1 }
+            }
+            for (const [x, y, part] of line) {
+              const X = q.left + x * q.width, Y = q.top + y * q.height
+              if (X < 1 || X > innerWidth - 1) continue   // a phone shows the middle of the house, that is meant
+              const l = Y < 0 || Y > innerHeight ? [] : document.elementsFromPoint(X, Y), n = l.findIndex(e => pic.contains(e) && !e.closest('.room-spot'))
+              const what = n < 0 ? 'the edge of the page' : l.slice(0, n).filter(e => !pic.contains(e) && !e.closest('.recent, .room-bubble') && paint(e)).map(e => `.${String(e.className?.baseVal ?? e.className).split(' ')[0] || e.tagName}`)[0]
+              if (what) over[`${what} lies over the ${part}`] = (over[`${what} lies over the ${part}`] ?? 0) + 1
+            }
+            return Object.entries(over).map(([k, n]) => `${k} (${n} points)`)
+          }, line)).map(x => `${at} ${look}: ${x}`))
+        }
+        return bad
+      }), 6)).flat())]
+    },
+  },
   'FE-A41 adding a song to a playlist: a cover, the name on one line and one mark; what is on this device says so; one field finds a list or names a new one, and the new one has the song in it': {
     bug: { css: '.plp-t b{white-space:normal!important}' },
     run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/music/tracks', { device, bug, player: true, wait: '.ui-row' }, async p => {

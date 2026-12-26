@@ -2096,3 +2096,9 @@
 - Chủ nhà thích một trang cá nhân chụp đồ vật kiểu ảnh sản phẩm đơn sắc và hỏi tên kiểu: studio đơn sắc, họ hàng của thiết kế công nghiệp tối giản. Làm thành một giao diện, kể cả kiểu ảnh; hình đều tự vẽ, không lấy gì của trang đó.
 - Máy vẽ phòng có thêm chất liệu (`studio 1` trong `room-art/room.cpp`): nhôm xước soi mờ, kính mờ cho ánh sáng đi qua, đen lì, sứ trắng. Phòng của 144 giao diện cũ vẽ lại vẫn như trước (đã so ba phòng, không lệch điểm nào).
 - Mỗi thẻ có một món đồ riêng chụp trên nền trắng: `room-art/still.h`, `stills.sh`, `public/looks/studio/<thẻ>.webp`. Kiểu thẻ mới `studio` trong `gallery/doors.mjs`, chữ nghiêng Newsreader ở dòng hai. Nay có 145 giao diện.
+
+## 2026-12-26 — fix(fe) — Căn phòng bị mất góc 12 giờ
+
+- Chủ nhà thấy đỉnh phòng của Navy Line bị xén. Soát 145 giao diện: 5 cái bị. Navy Line, GNOME, Vernacular Web tô nền cho thanh trên nên che đỉnh phòng; bánh răng của Victoria đè biển "Window"; Noir thì thanh phát nhạc che chân phòng vì `.home` thiếu `position: relative`.
+- Sửa ở gốc: thanh trên luôn nằm sau căn phòng (`frontend/src/pages/HomePage.css`), chỉ chữ và nút đứng trước. Giao diện mới tô gì cho thanh cũng không che được phòng nữa.
+- Rào: FE-A42 đo đường viền phòng ở mọi giao diện, 6 cỡ màn, có và không có thanh phát nhạc; bản cũ trượt, bản mới qua.

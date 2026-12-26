@@ -1,8 +1,9 @@
 /* Trang chủ: a picture of one cozy room, one screen. A corner is pressed, the picture comes closer (HomePage.tsx, useCloser) and the
    cards of that corner open beside it or under it. A new function is one more card: the page itself does not grow. */
 
-.home { overflow: clip; display: flex; flex-direction: column; min-height: 100%; padding: 0 16px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--c-ink); }
-.home-top { flex: none; display: flex; align-items: center; gap: var(--sp-4); min-height: 68px; z-index: 1; }
+.home { position: relative; overflow: clip; display: flex; flex-direction: column; min-height: 100%; padding: 0 16px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--c-ink); }
+.home-top { flex: none; display: flex; align-items: center; gap: var(--sp-4); min-height: 68px; }
+.home-top > * { z-index: 1; }   /* the words and the buttons stand before the house; the bar itself, whatever a look paints on it, stays behind (FE-A42) */
 .home-top h1 { flex: 1; min-width: 0; font-size: var(--fs-h2); font-weight: var(--fw-heavy); line-height: var(--lh-title); letter-spacing: var(--ls-tight); }
 .home-custom { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: var(--tap); height: var(--tap); border-radius: var(--r-pill); background: var(--c-surface-2); font-weight: var(--fw-semibold); }
 .home-custom .ui-icon { width: 21px; height: 21px; }
