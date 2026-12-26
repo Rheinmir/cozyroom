@@ -2129,3 +2129,6 @@
 - "bớt unittest đi unit test 1 vòng thôi": `gate.sh` runs one round; `--self-test` only by hand for a check that is new or changed.
 - "sao có tận 2 chỗ background sound thế này": the background sounds are chosen from the player bar; the row under Customize is there only when that bar is not (phone, nothing played yet) (FE-A39).
 - "bạn báo 1 tiếng 25p làm tôi thấy thật đáng ngờ": `pace.py` tells the end of a drawing run from its own measured pace, and nothing before it knows.
+
+## [2026-12-26] perf | the check round runs in three browsers beside each other
+- 68 checks waited for 8 page slots of one browser while the machine was idle: 498 s. `--part i/3` splits them: 258 s for the same checks. FE-P13 and FE-A33 measure time and run alone after them (63 s).

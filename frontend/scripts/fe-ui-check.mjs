@@ -2144,9 +2144,13 @@ const CHECKS = {
 }
 
 // ── Run ──
+const [PART, PARTS] = (/^\d+\/\d+$/.exec(process.argv[process.argv.indexOf('--part') + 1])?.[0] ?? '1/1').split('/').map(Number)
 const t0 = Date.now()
-for (const text of [ONLY, SKIP]) if (text && !Object.keys(CHECKS).some(n => n.includes(text))) die(`no check is called "${text}"`)
-const todo = Object.entries(CHECKS).filter(([name]) => (!ONLY || name.includes(ONLY)) && !(SKIP && name.includes(SKIP)))
+const named = (name, list) => list.split('|').some(t => name.includes(t))   // 'FE-P13|FE-A33' names two
+for (const text of [ONLY, SKIP].flatMap(l => l ? l.split('|') : [])) if (!Object.keys(CHECKS).some(n => n.includes(text))) die(`no check is called "${text}"`)
+const todo = Object.entries(CHECKS).filter(([name]) => (!ONLY || named(name, ONLY)) && !(SKIP && named(name, SKIP)))
+// --part 2/3: the second of three runs beside each other, each with a browser of its own. One browser alone uses a third of the machine (27/12/2026)
+  .filter((_, i) => i % PARTS === PART - 1)
 // Saved PASSes. Only a PASS is saved, never a failure, and never for longer than a day.
 const KEEP = process.env.FE_UI_KEEP || path.join(os.homedir(), '.cache/cozyroom-fe-ui')
 const hash = crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).update(chromium.executablePath())

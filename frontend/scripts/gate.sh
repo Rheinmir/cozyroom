@@ -6,8 +6,9 @@
 # 1. builds the image: Dockerfile.frontend runs fe-static.mjs first, a violation stops the build
 #    and the image starts with its own nginx.conf: pages open, /feeds/ answers only the addresses it lists
 # 2. opens that exact build in a browser against fake data (fe-ui-check.mjs)
-#    all at once, except FE-P13: it measures how long scrolling blocks the screen, so it runs with nothing beside it
-#    (24/12/2026: with 120 other pages open it read 676 ms, alone under 200 every time)
+#    in three browsers beside each other (one alone: 498 s, three: 258 s for the same checks, 26/12/2026),
+#    except the two that measure time, they run with nothing beside them: FE-P13, how long scrolling blocks the screen
+#    (24/12/2026: with 120 other pages open it read 676 ms, alone under 200 every time), and FE-A33, the mouse on its way to a card
 # 3. one round, no more (the owner, 26/12/2026: "bớt unittest đi unit test 1 vòng thôi"). That a check still catches its old bug is
 #    proved once, when the check is written or changed: fe-ui-check.mjs --only <its name> --self-test
 #    a gate that was stopped goes on where it was: same command, checks already passed on this build are kept
@@ -58,7 +59,9 @@ docker rm -f "$W" > /dev/null
 echo "nginx.conf: starts, addresses PASS, feeds are kept warm"
 bash frontend/scripts/resume-test.sh "$TMP/dist" || { echo "GATE: FAIL, a stopped check run would start over"; exit 1; }
 R=0
-node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --skip FE-P13 > "$TMP/ui" 2>&1 || R=1
-node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --only FE-P13 >> "$TMP/ui" 2>&1 || R=1
-cat "$TMP/ui"
+ALONE='FE-P13|FE-A33' P=()
+for i in 1 2 3; do node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --skip "$ALONE" --part $i/3 > "$TMP/ui$i" 2>&1 & P+=($!); done
+for p in "${P[@]}"; do wait "$p" || R=1; done
+node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --only "$ALONE" > "$TMP/ui4" 2>&1 || R=1
+cat "$TMP"/ui[1-4]
 [ $R = 0 ] && echo "GATE: PASS, image $TAG can be pushed" || { echo "GATE: FAIL, do not deploy"; exit 1; }
