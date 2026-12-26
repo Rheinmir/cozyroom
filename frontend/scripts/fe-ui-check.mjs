@@ -1669,8 +1669,8 @@ const CHECKS = {
     },
   },
   // Navy Line: thin letters, square corners, one line of teal that comes with the mouse. The look is only these few things, so each is held here.
-  'FE-A40 Navy Line: no letter heavier than 500, titles in thin capitals, square corners, no stripe on one edge, a white bar with navy words; the mouse brings a teal frame up and to the right and the card stands still; every word readable, every button as large as a thumb': {
-    bug: { css: '.home-tile:hover{transform:translateY(-3px)!important}' },
+  'FE-A40 Navy Line: no letter heavier than 500, titles in thin capitals, square corners, no stripe on one edge, one white sheet: the bars at the top and at the foot are the page itself, no line between; the mouse brings a teal frame up and to the right and the card stands still; every word readable, every button as large as a thumb': {
+    bug: { css: '.room-bar{box-shadow:0 1px 0 #e6e9ee!important}' },
     run: async bug => {
       const TEAL = 'rgb(95, 209, 193)', theme = 'navyline'
       const pages = ['/', '/?goc=nook', '/?goc=window', '/?goc=desk', '/?goc=cabinet', '/music', '/music/tracks', '/music/albums', '/music/artists', '/music/search?q=bai', '/music/playlists', '/music/albums/al1', '/explore/news', '/explore/trending', '/explore/arxiv', '/video', '/read/books', '/read/comics', '/notes', '/notes/forms', '/f/navyline', '/ai', '/ai/stats', '/system/tools', '/system/debug']
@@ -1700,7 +1700,12 @@ const CHECKS = {
         }
         for (const w of [400, 500]) if (!document.fonts.check(`${w} 16px "Be Vietnam Pro"`, 'Ệa') || ![...document.fonts].some(f => /Be Vietnam/.test(f.family) && f.status === 'loaded')) out.add(`its letters at ${w} did not load`)
         if (innerWidth < 900) for (const e of document.querySelectorAll('.room-tab, .app-tab, .ui-chip, .ui-btn, .ui-icon-btn, .home-tile, .room-spot, .recent a, .mini-open, .ui-seg-btn, .home-top button')) { const q = e.getBoundingClientRect(); if (e.checkVisibility() && q.width && (q.height < 43.5 || q.width < 43.5)) out.add(`${name(e)} is ${Math.round(q.width)}x${Math.round(q.height)} for a thumb`) }
-        const bar = document.querySelector('.room-bar'); if (bar?.checkVisibility() && getComputedStyle(bar).backgroundColor !== 'rgb(255, 255, 255)') out.add(`the bar on top is ${getComputedStyle(bar).backgroundColor}`)
+        // one sheet: a bar is the page's own white, and nothing is drawn between them
+        for (const e of document.querySelectorAll('.room-bar, .home-top, .app-tabs, .pbar')) if (e.checkVisibility()) {
+          const s = getComputedStyle(e), a = getComputedStyle(e, '::after'), ground = getComputedStyle(document.querySelector('.app-shell'), '::before').backgroundColor
+          if (s.backgroundColor !== 'rgb(255, 255, 255)' || ground !== s.backgroundColor) out.add(`${name(e)} is ${s.backgroundColor} on a page of ${ground}`)
+          if (s.boxShadow !== 'none' || [s.borderTopWidth, s.borderBottomWidth].some(w => parseFloat(w)) || a.content !== 'none' && a.display !== 'none') out.add(`a line cuts ${name(e)} off the page`)
+        }
         return [...out]
       }
       const still = pages.flatMap(route => [PHONE, DESKTOP].map(device => [route, device])).map(([route, device]) => withPage(route, { theme, device, bug, player: true, wait: 'h1, h2, .room-spot, .v-page .f-list' }, async p => (await p.evaluate(async f => { await document.fonts.ready; return (0, eval)(`(${f})`)() }, look.toString())).map(x => `${route} ${devName(device)}: ${x}`)))

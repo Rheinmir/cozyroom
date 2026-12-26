@@ -2085,3 +2085,8 @@
 - Mục Báo cáo đứng ở 23/12 vì chưa ai cho nó tự chạy; ba số đầu là làm tay. `frontend/scripts/reports-digest.py` giờ chạy ngay sau điểm tin (`papers-schedule.sh`): mở bài gốc, tìm thêm nguồn qua Hacker News và Bing, agent viết 3 đến 5 báo cáo, con số và câu trích phải có y nguyên trong bài. Đã làm bù 24, 25, 26/12.
 - Rào: `fe-static` FE-D10 báo lỗi khi một mục của tờ báo không có việc nào trong lịch làm mới nó; `gate.sh` chạy `reports-digest.py --self-test`.
 - Bảng "Thêm vào playlist" làm lại (FE-A41), một thành phần `PlaylistPicker` cho cả trình phát và menu ⋯; playlist mới có ngay bài đang chọn.
+
+## 2026-12-26 — fix(fe) — Navy Line: một tờ trắng liền, không đường kẻ
+
+- Chủ nhà: bỏ đường kẻ dưới thanh trên để cả màn hình là một nền liền, không bị cắt ở đâu. Nền trang nay trắng hẳn (`#ffffff`, trước là `#f8f9fa`), thanh trên, thanh phát nhạc và hàng thẻ dưới điện thoại dùng đúng nền đó, không kẻ, không bóng.
+- FE-A40 bắt cả hai lỗi: thanh khác màu nền, hoặc có nét ngăn. Sửa ở `frontend/src/styles/navy-line.css`, `tokens.css`, `ui/coverColor.ts`.

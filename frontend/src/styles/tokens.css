@@ -882,7 +882,7 @@
   --fw-semibold: 500; --fw-bold: 500; --fw-heavy: 500;
   --dur-base: 200ms; --dur-slow: 200ms; --ease-out: cubic-bezier(.2, .7, .2, 1);
   --r-xs: 0px; --r-s: 0px; --r-m: 0px; --r-l: 0px; --r-xl: 0px; --r-pill: 0px;
-  --c-bg: #f8f9fa;
+  --c-bg: #ffffff;
   --c-surface-1: #ffffff;
   --c-surface-2: #f4f5f8;
   --c-surface-3: #e2e4ea;
