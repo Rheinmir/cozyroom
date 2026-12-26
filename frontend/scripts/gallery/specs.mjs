@@ -121,4 +121,10 @@ export const SPECS = [
   { k: 'midcentury', n: 'Mid-century', c: 'design', w: 'mid-century modern thập niên 50 gỗ tếch eames ghế sao nổ atomic teak fifties starburst', s: 'style-midcentury', m: 'light', bg: '#f5ead4', a: '#963c10', b: '#2f6f66', door: 'teak', f: 'news', r: 14, x: 0 },
   // drawn by hand after the Japanese sports posters of the sixties; no mark of the maker
   { k: 'onitsuka', n: 'Onitsuka Tiger', c: 'design', w: 'hổ cọp vằn giày thể thao nhật bản vàng đen chạy bộ đường chạy mexico tiger stripes sneakers japan running track yellow', s: 'style-onitsuka', m: 'light', bg: '#f8c41c', a: '#b3201a', b: '#17130f', door: 'tiger', f: 'sys', r: 14, x: .02, plate: '#fff8e6', caps: 1 },
+
+  // ── Chuyển màu ── four blends, each by how it should feel; the colours are the owner's pick (26/12/2026), --g runs from the strong end to the pale one
+  { k: 'peachrust', n: 'Peach Rust', c: 'blend', w: 'chuyển màu ấm áp đào san hô gỉ sắt cam đỏ kem warm gradient coral cream orange red', s: 'style-peachrust', m: 'light', bg: '#fff1e2', a: '#a83218', b: '#ff7b6b', door: 'blend', f: 'news', r: 16, x: .5, g: ['#c13b1e', '#ff7b6b', '#ffc6a8', '#fff1e2'] },
+  { k: 'tealnavy', n: 'Teal Navy', c: 'blend', w: 'chuyển màu tin cậy ngọc lam xanh két xanh hải quân bạc hà trustworthy gradient turquoise mint blue', s: 'style-tealnavy', m: 'dark', bg: '#062a4a', a: '#7fe9da', b: '#0d7f7b', door: 'blend', f: 'news', r: 16, x: .1, g: ['#d3f8ee', '#36d9c6', '#0d7f7b', '#062a4a'] },
+  { k: 'oatcharcoal', n: 'Oat Charcoal', c: 'blend', w: 'chuyển màu sang trọng yến mạch nâu xám than ngà đắt tiền expensive luxury gradient oatmeal taupe ivory muted', s: 'style-oatcharcoal', m: 'dark', bg: '#2f2c28', a: '#e6d8c8', b: '#a89a8c', door: 'blend', f: 'news', r: 16, x: .5, g: ['#f7f2e8', '#e6d8c8', '#a89a8c', '#3a3732'] },
+  { k: 'skyelectric', n: 'Sky Electric', c: 'blend', w: 'chuyển màu tương lai xanh trời tím nhạt xanh điện băng futuristic gradient lilac electric blue ice', s: 'style-skyelectric', m: 'light', bg: '#eaf8fd', a: '#1d4fe0', b: '#c9a6ff', door: 'blend', f: 'sys', r: 16, x: .1, g: ['#2861ff', '#6fc8ff', '#c9a6ff', '#e6f7fc'] },
 ]

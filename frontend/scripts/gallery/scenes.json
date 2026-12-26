@@ -1220,5 +1220,57 @@
 "#0a0a0d",
 "#fffdef"
 ]
+},
+"peachrust": {
+"ground": "#bb3b1e",
+"greet": [
+"#f6c7ad",
+"#f7d7c2",
+"#f6c8af",
+"#f8d3bb"
+],
+"all": [
+"#bb3b1d",
+"#f8e9da"
+]
+},
+"tealnavy": {
+"ground": "#147a7a",
+"greet": [
+"#082a49",
+"#092c4a",
+"#082a49",
+"#092c4a"
+],
+"all": [
+"#082a49",
+"#cdf1e7"
+]
+},
+"oatcharcoal": {
+"ground": "#e8e0d5",
+"greet": [
+"#3a3732",
+"#3b3834",
+"#3a3732",
+"#3b3834"
+],
+"all": [
+"#3a3732",
+"#eae3d8"
+]
+},
+"skyelectric": {
+"ground": "#275ff7",
+"greet": [
+"#ddedf2",
+"#e0f1f6",
+"#ddedf2",
+"#e0f1f6"
+],
+"all": [
+"#275ef6",
+"#e0f0f5"
+]
 }
 }

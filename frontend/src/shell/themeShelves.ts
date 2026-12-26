@@ -3,7 +3,7 @@ import { GALLERY } from '../gallery.gen'
 import { THEMES as TONES } from '../ui/coverColor'
 import { themeName, type Classic, type Theme } from '../theme'
 
-export const SHELVES = ['screen', 'places', 'xmas', 'space', 'nature', 'ancient', 'retro', 'material', 'print', 'design', 'desktop', 'calm'] as const
+export const SHELVES = ['screen', 'places', 'xmas', 'space', 'nature', 'ancient', 'retro', 'material', 'print', 'design', 'blend', 'desktop', 'calm'] as const
 export type Shelf = typeof SHELVES[number]
 
 const CLASSIC: Record<Classic, [Shelf, string]> = {

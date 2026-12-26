@@ -331,5 +331,15 @@ ${T} { border: 9px solid transparent; background: linear-gradient(var(--plate), 
 @media (max-width: 899px) { ${T} { border-width: 7px; box-shadow: inset 0 0 0 1.5px #17130f, 0 0 0 1.5px #17130f, 3px 4px 0 1px rgba(23, 19, 15, .85); } }
 ${ART} { border-radius: 4px; }
 ${barEdge('var(--coat)', 6)}`,
+
+  // a printed blend: the strong colour comes down from the top and is gone where the words begin; a little grain, as on paper
+  blend: p => `S { --g: ${p.g[0]}, ${p.g[1]} 26%, ${p.g[2]} 54%, ${p.g[3]}; --grain: url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0 0 0 -.36'/></filter><rect width='140' height='140' filter='url(#n)' opacity='.3'/></svg>")}"); --frame-in: 13px; --paper-top: 12px; }
+@media (max-width: 899px) { S { --frame-in: 9px; } }
+${T} { background: var(--grain), linear-gradient(180deg, ${p.g[0]}, ${p.g[1]} 30%, ${p.g[2]} 58%, var(--plate) calc(100% - var(--hub-text) - 6px)); box-shadow: inset 0 0 0 1px ${p.dark ? 'rgba(255, 255, 255, .18)' : 'rgba(255, 255, 255, .5)'}, 0 2px 3px rgba(0, 0, 0, .12), 0 18px 30px -16px ${p.dark ? 'rgba(0, 0, 0, .7)' : p.a('ink', .5)}; }
+S .home-tile.hub-paper { background: var(--grain), linear-gradient(180deg, ${p.g[1]}, var(--plate) 46px); }
+${ART} { border-radius: max(4px, calc(var(--door-r) - 8px)); box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .45); }
+/* nothing in the scene competes with the room, so the veil over it is thin */
+S .app-shell[data-home]::after { opacity: .28; }
+${barEdge('linear-gradient(90deg, var(--g))', 4)}`,
 }
 export { DOORS }

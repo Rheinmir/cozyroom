@@ -52,7 +52,7 @@ function tune(s) {
   p.screw = dark ? '#b9b3a8' : '#8d8d92'
   p.mailA = '#c8353b'; p.mailB = '#2b5ba8'
   p.leaf = mix(p.plate, black, .07)
-  p.pal = s.pal; p.palInk = s.pal?.map(c => contrast('#141414', c) >= contrast(white, c) ? '#141414' : white)
+  p.g = s.g; p.pal = s.pal; p.palInk = s.pal?.map(c => contrast('#141414', c) >= contrast(white, c) ? '#141414' : white)
   // words of a door that has its own colour
   if (s.plate) { const lt = luminance(s.plate) > .4; p.pInk = lt ? '#24170e' : '#fff3e2'; p.pInk2 = lt ? '#4d3826' : '#f6dfc4' }
   p.a = (k, al) => rgba(p[k] ?? k, al)

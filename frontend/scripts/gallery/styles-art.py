@@ -274,6 +274,16 @@ def onitsuka():
     o += path('M-8-216C-10-160-9-120 0-60C9-120 10-160 8-216Z', K) + path('M-44 44C-30 32 30 32 44 44C44 74 16 92 0 100C-16 92-44 74-44 44Z', '#c8362a', stroke=K, stroke_width=9, stroke_linejoin='round') + path('M0 100V124', stroke=K, stroke_width=9)
     return o + ''.join(path(f'M{m * 96} {a}Q{m * 190} {b} {m * 300} {c}', stroke=K, stroke_width=4, stroke_linecap='round') for m in (-1, 1) for a, b, c in ((98, 70, 84), (112, 104, 132), (124, 140, 178))) + '</g>'
 
+# ── four blends: wide soft fields of colour, one over the other, and the grain of a print ──
+def _blend(ground, fields, foot=''):
+    white = grain('gw', .58, 1.1, 2, 9).replace('0 0 0 0 0  0 0 0 0 0  0 0 0 0 0', '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1')
+    s = f'<defs>{grain("gr", .62, 1.1, 2, 5)}{white}' + ''.join(f'<filter id="b{i}" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="{b}"/></filter>' for i, (_, _, b, _) in enumerate(fields)) + '</defs>' + rect(0, 0, W, H, ground)
+    return s + ''.join(f'<g filter="url(#b{i})" opacity="{o}">{path(d, c)}</g>' for i, (d, c, b, o) in enumerate(fields)) + foot + rect(0, 0, W, H, '#fff', filter='url(#gr)', opacity=.3) + rect(0, 0, W, H, '#fff', filter='url(#gw)', opacity=.13)
+def peachrust(): return _blend('#fff1e2', [('M-300-300H2200V60C1500 190 600 40-300 210Z', '#ffc6a8', 110, .9), ('M-300 1400V640C300 520 620 420 960 470S1700 640 2200 520V1400Z', '#ffc6a8', 90, 1), ('M-300 1400V800C300 700 640 560 980 610S1700 800 2200 700V1400Z', '#ff7b6b', 80, 1), ('M-300 1400V930C300 860 660 740 990 780S1700 940 2200 860V1400Z', '#c13b1e', 75, 1)])
+def tealnavy(): return _blend('#062a4a', [('M1290-300C900 120 900 900 1330 1400H2300V-300Z', '#0d7f7b', 120, 1), ('M1500-300C1120 160 1130 900 1560 1400H2300V-300Z', '#36d9c6', 85, 1), ('M1720-300C1330 200 1360 860 1790 1400H2400V-300Z', '#d3f8ee', 70, 1), ('M-300 1400V1130C120 1120 520 1010 900 700C760 1010 520 1260 200 1400Z', '#0d7f7b', 70, .9), ('M240 1180C560 1090 800 930 1010 640C900 960 660 1180 330 1290Z', '#36d9c6', 46, .75)])
+def oatcharcoal(): return _blend('#3a3732', [('M-300 1400V700C300 760 660 560 1000 560S1700 760 2200 640V1400Z', '#a89a8c', 130, .9), ('M-300 1400V960C300 980 700 790 1010 790S1700 960 2200 880V1400Z', '#e6d8c8', 100, .95), ('M-300 1400V1120C300 1120 720 960 1020 960S1700 1110 2200 1050V1400Z', '#f7f2e8', 70, .9)])
+def skyelectric(): return _blend('#e6f7fc', [('M1150-300C1240 200 1520 520 2300 640V-300Z', '#c9a6ff', 130, 1), ('M-300 1400V640C260 660 620 520 980 540S1760 760 2300 470V1400Z', '#6fc8ff', 110, 1), ('M-300 1400V860C260 860 640 720 1000 740S1760 900 2300 700V1400Z', '#2861ff', 90, 1)])
+
 # ── the two that are modelled: a height at every point, lit ──
 def mapped(fn, name, out, w=1200, h=675):
     with Pool(12) as p: rows = p.map(fn, [(y, w, h) for y in range(h)], chunksize=8)
@@ -327,7 +337,7 @@ def puff_row(a):
         out += bytes(int(max(0, min(255, z))) for z in col)
     return bytes(out)
 
-DRAWN = {g.__name__: g for g in (artnouveau, destijl, memphis, psychedelic, vaporwave, steampunk, grunge, papercut, glitch, antidesign, isometric, ukiyoe, brutalism, bauhaus, midcentury, onitsuka)}
+DRAWN = {g.__name__: g for g in (artnouveau, destijl, memphis, psychedelic, vaporwave, steampunk, grunge, papercut, glitch, antidesign, isometric, ukiyoe, brutalism, bauhaus, midcentury, onitsuka, peachrust, tealnavy, oatcharcoal, skyelectric)}
 if __name__ == '__main__':
     out, only = sys.argv[1], sys.argv[2:]; Path(out).mkdir(parents=True, exist_ok=True)
     for k, g in DRAWN.items():

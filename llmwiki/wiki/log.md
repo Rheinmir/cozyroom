@@ -2069,3 +2069,8 @@
 
 - Chủ nhà yêu cầu. Áp phích thể thao Nhật thập niên 60: nền vàng, vằn hổ đen, mặt trời đỏ, đầu hổ, khúc cua đường chạy. Tất cả tự vẽ (`styles-art.py`), không dùng logo hay hình của hãng.
 - Kiểu thẻ mới `tiger` (viền vằn hổ), mẫu tường mới `tiger` trong `room-art/look.h`. Nay có 139 giao diện.
+
+## 2026-12-26 — feat — Bốn giao diện chuyển màu
+
+- Chủ nhà gửi một video về bốn bộ chuyển màu và nhờ làm thêm giao diện theo đó: Peach Rust (ấm), Teal Navy (tin cậy), Oat Charcoal (sang), Sky Electric (tương lai). Dùng đúng 12 mã màu ghi trong video, không dùng hình hay tên hãng trong đó.
+- Kệ mới "Chuyển màu", kiểu thẻ mới `blend` (màu đậm ở đỉnh tan dần xuống chữ, có hạt in), mẫu tường mới `blend` trong `room-art/look.h`, nền vẽ trong `styles-art.py`. Màn phủ trên nền Trang chủ mỏng hơn ở bốn giao diện này. Nay có 144 giao diện (cùng Navy Line).
