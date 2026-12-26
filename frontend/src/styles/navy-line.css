@@ -1,4 +1,4 @@
-/* Navy Line: a white page, a navy bar, thin letters. Lines are one pixel, corners are square, nothing floats. The one ornament comes with the
+/* Navy Line: a white page, a white bar, thin navy letters. Lines are one pixel, corners are square, nothing floats. The one ornament comes with the
    mouse: a frame of teal behind the card, a little up and to the right; the card itself stands still (FE-A40).
    Loaded last. Colours are in tokens.css. Letters: Be Vietnam Pro, SIL OFL 1.1, src/fonts/BeVietnamPro-OFL.txt. */
 @font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(../fonts/BeVietnamPro-400-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
@@ -30,17 +30,15 @@
 :root[data-theme="navyline"] .app-shell::before, :root[data-theme="navyline"] .app-shell[data-home]::before { background: var(--c-bg); }
 :root[data-theme="navyline"] .home::before { content: none; }
 
-/* ── the navy bar ── on top on a wide screen; on a phone the greeting and the tabs at the bottom */
-:root[data-theme="navyline"] :is(.room-bar, .home-top, .app-tabs) {
-  --c-bg: #082352; --c-surface-1: #082352; --c-surface-2: #16315e; --c-surface-3: #294572; --c-ink: #ffffff; --c-ink-2: #c6cfdf; --c-ink-3: #aab6cc; --c-line: rgba(255, 255, 255, .14); --c-line-2: rgba(255, 255, 255, .26);
-  --c-accent: var(--teal); --c-on-accent: #082352; --c-focus: var(--teal); --c-glass: #082352; background: #082352; color: var(--c-ink);
-}
+/* ── the bar on top ── the page's own white, words in navy; a thin line under it, and a teal one under the page you are on. On a phone the same goes for the tabs at the bottom */
+:root[data-theme="navyline"] :is(.room-bar, .home-top, .app-tabs) { --c-bg: #ffffff; --c-glass: #ffffff; background: #ffffff; color: var(--c-ink); }
+:root[data-theme="navyline"] :is(.room-bar, .home-top) { box-shadow: 0 1px 0 var(--c-line-2); }
 :root[data-theme="navyline"] .room-bar::after { content: none; }
-:root[data-theme="navyline"] .room-tabs .room-tab[aria-current="page"] { background: var(--c-ink); color: var(--c-bg); }
+:root[data-theme="navyline"] .room-tabs .room-tab[aria-current="page"] { background: linear-gradient(var(--teal), var(--teal)) 50% 100% / calc(100% - 20px) 2px no-repeat; color: var(--c-ink); }
 :root[data-theme="navyline"] .home-top { margin: 0 -16px; padding: 0 16px; }
 :root[data-theme="navyline"] .home-custom { background: none; }
 :root[data-theme="navyline"] .home[data-corner] .home-top { opacity: 1; }   /* the bar is not part of the room: it stays while a corner is open */
-:root[data-theme="navyline"] .app-tabs { border-top: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="navyline"] .app-tabs { border-top: 1px solid var(--c-line-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-theme="navyline"] .app-tab[aria-current="page"] .app-tab-ic { box-shadow: none; }
 
 /* ── nothing floats: a line instead of a shadow. Only what lies over the page (a sheet, a menu) throws one ── */

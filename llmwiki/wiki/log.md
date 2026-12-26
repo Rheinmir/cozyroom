@@ -2074,3 +2074,8 @@
 
 - Chủ nhà gửi một video về bốn bộ chuyển màu và nhờ làm thêm giao diện theo đó: Peach Rust (ấm), Teal Navy (tin cậy), Oat Charcoal (sang), Sky Electric (tương lai). Dùng đúng 12 mã màu ghi trong video, không dùng hình hay tên hãng trong đó.
 - Kệ mới "Chuyển màu", kiểu thẻ mới `blend` (màu đậm ở đỉnh tan dần xuống chữ, có hạt in), mẫu tường mới `blend` trong `room-art/look.h`, nền vẽ trong `styles-art.py`. Màn phủ trên nền Trang chủ mỏng hơn ở bốn giao diện này. Nay có 144 giao diện (cùng Navy Line).
+
+## 2026-12-26 — fix(fe) — Navy Line: thanh trên màu trắng
+
+- Chủ nhà: khối navy đậm trên đầu trang nặng, muốn trắng như cả trang, chữ navy, thêm chút teal ("less is more"). Thanh trên, thanh tên phòng và hàng thẻ dưới điện thoại giờ trắng; trang đang mở có một nét teal mảnh ở dưới.
+- FE-A40 đòi nền trắng thay cho `#082352`. Sửa ở `frontend/src/styles/navy-line.css`.

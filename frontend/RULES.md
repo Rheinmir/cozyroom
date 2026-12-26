@@ -461,7 +461,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A39.
 ### FE-A40 — Navy Line: chữ mảnh, góc vuông, một nét teal theo chuột
 - **Vì sao:** Chủ nhà, 26/12/2026, chọn một giao diện thanh lịch, nét mảnh, khác hẳn kiểu chữ đậm. Nó chỉ có vài thứ làm nên dáng, thêm một nét đậm hay một góc tròn là hết còn là nó.
-- **Đo / ngưỡng:** Chữ không nặng quá 500; tên trang và tên góc in hoa nét 400 bằng Be Vietnam Pro; mọi góc vuông (trừ thứ vốn tròn: đĩa nhạc, bong bóng, ô "chọn một", chấm trạng thái); không vạch đậm ở một cạnh; thanh trên `#082352`; chữ ≥ 12 px, tương phản ≥ 4,5 trên nền trơn; nút trên điện thoại ≥ 44 px (fail). Rê chuột: khung teal 1 px lệch lên trên và sang phải, thẻ không nhúc nhích (fail). Teal không dùng cho chữ trên nền sáng: chỉ 1,85:1.
+- **Đo / ngưỡng:** Chữ không nặng quá 500; tên trang và tên góc in hoa nét 400 bằng Be Vietnam Pro; mọi góc vuông (trừ thứ vốn tròn: đĩa nhạc, bong bóng, ô "chọn một", chấm trạng thái); không vạch đậm ở một cạnh; thanh trên và hàng thẻ dưới điện thoại nền trắng `#ffffff`, chữ navy, chỉ một nét mảnh phân cách và một nét teal dưới trang đang mở (chủ nhà, 26/12/2026: "less is more"; bản đầu là khối navy `#082352`); chữ ≥ 12 px, tương phản ≥ 4,5 trên nền trơn; nút trên điện thoại ≥ 44 px (fail). Rê chuột: khung teal 1 px lệch lên trên và sang phải, thẻ không nhúc nhích (fail). Teal không dùng cho chữ trên nền sáng: chỉ 1,85:1.
 - **Sửa ở đâu:** `src/styles/navy-line.css`, màu ở `tokens.css`. Phông ở `src/fonts/BeVietnamPro-*`, giấy phép SIL OFL 1.1 nằm cạnh.
 - **Kiểm:** [máy] FE-A40, 25 trang trên điện thoại và máy tính.
 - **Baseline:** 0 lỗi. Đạt.

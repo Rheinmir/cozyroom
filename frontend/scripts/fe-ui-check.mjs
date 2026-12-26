@@ -1669,7 +1669,7 @@ const CHECKS = {
     },
   },
   // Navy Line: thin letters, square corners, one line of teal that comes with the mouse. The look is only these few things, so each is held here.
-  'FE-A40 Navy Line: no letter heavier than 500, titles in thin capitals, square corners, no stripe on one edge, a navy bar; the mouse brings a teal frame up and to the right and the card stands still; every word readable, every button as large as a thumb': {
+  'FE-A40 Navy Line: no letter heavier than 500, titles in thin capitals, square corners, no stripe on one edge, a white bar with navy words; the mouse brings a teal frame up and to the right and the card stands still; every word readable, every button as large as a thumb': {
     bug: { css: '.home-tile:hover{transform:translateY(-3px)!important}' },
     run: async bug => {
       const TEAL = 'rgb(95, 209, 193)', theme = 'navyline'
@@ -1700,7 +1700,7 @@ const CHECKS = {
         }
         for (const w of [400, 500]) if (!document.fonts.check(`${w} 16px "Be Vietnam Pro"`, 'Ệa') || ![...document.fonts].some(f => /Be Vietnam/.test(f.family) && f.status === 'loaded')) out.add(`its letters at ${w} did not load`)
         if (innerWidth < 900) for (const e of document.querySelectorAll('.room-tab, .app-tab, .ui-chip, .ui-btn, .ui-icon-btn, .home-tile, .room-spot, .recent a, .mini-open, .ui-seg-btn, .home-top button')) { const q = e.getBoundingClientRect(); if (e.checkVisibility() && q.width && (q.height < 43.5 || q.width < 43.5)) out.add(`${name(e)} is ${Math.round(q.width)}x${Math.round(q.height)} for a thumb`) }
-        const bar = document.querySelector('.room-bar'); if (bar?.checkVisibility() && getComputedStyle(bar).backgroundColor !== 'rgb(8, 35, 82)') out.add(`the bar on top is ${getComputedStyle(bar).backgroundColor}`)
+        const bar = document.querySelector('.room-bar'); if (bar?.checkVisibility() && getComputedStyle(bar).backgroundColor !== 'rgb(255, 255, 255)') out.add(`the bar on top is ${getComputedStyle(bar).backgroundColor}`)
         return [...out]
       }
       const still = pages.flatMap(route => [PHONE, DESKTOP].map(device => [route, device])).map(([route, device]) => withPage(route, { theme, device, bug, player: true, wait: 'h1, h2, .room-spot, .v-page .f-list' }, async p => (await p.evaluate(async f => { await document.fonts.ready; return (0, eval)(`(${f})`)() }, look.toString())).map(x => `${route} ${devName(device)}: ${x}`)))
