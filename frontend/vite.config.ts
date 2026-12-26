@@ -1,9 +1,28 @@
-import { defineConfig } from 'vite'
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// The files of the looks keep their names when they are drawn anew, and are kept for a day on the way and on the device. So their address carries a print of what is in them (FE-A24).
+const print = (dir: string) => { const h = createHash('md5'); for (const f of readdirSync(dir, { withFileTypes: true })) if (f.isFile()) h.update(f.name).update(readFileSync(`${dir}/${f.name}`)); return h.digest('hex').slice(0, 8) }
+const LOOKS = { css: print('public/looks'), ...Object.fromEntries(['t', 'room', 'acts', 'icon'].map(d => [d, print(`public/looks/${d}`)])) } as Record<string, string>
+let out = 'dist'
+const looks: Plugin = {
+  name: 'looks', apply: 'build',
+  configResolved: c => { out = c.build.outDir },
+  transformIndexHtml: html => {
+    const to = html.replace('/looks/icon/tron.webp', `$&?v=${LOOKS.icon}`).replace(`'.css" onerror`, `'.css?v=${LOOKS.css}" onerror`)
+    if (to.split('?v=').length !== 3) throw new Error('index.html: a look file without its print')
+    return to
+  },
+  closeBundle() { for (const f of readdirSync(`${out}/looks`)) if (f.endsWith('.css')) writeFileSync(`${out}/looks/${f}`, readFileSync(`${out}/looks/${f}`, 'utf8').replace(/url\("?(\/looks\/[^")?]+)"?\)/g, `url("$1?v=${LOOKS.css}")`)) },
+}
+
 export default defineConfig({
+  define: { __LOOKS__: JSON.stringify(LOOKS) },
   plugins: [
+    looks,
     react(),
     VitePWA({
       registerType: 'autoUpdate',

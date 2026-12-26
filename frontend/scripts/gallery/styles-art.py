@@ -246,6 +246,34 @@ def midcentury():
     boom = lambda x, y, q, z, c: f'<g transform="translate({x} {y}) rotate({q}) scale({z})">' + path('M-120 60C-60-60 60-60 120 60C130 90 96 96 80 70C40 10-40 10-80 70C-96 96-130 90-120 60Z', c) + '</g>'
     return o + star(480, 270, 128, K, O) + star(1450, 860, 150, K, T) + star(1440, 170, 74, T, M) + star(470, 930, 70, O, K) + boom(500, 610, 24, .9, M) + boom(1430, 480, -30, 1, O) + boom(720, 1020, 8, .7, T) + boom(1160, 60, 186, .66, V)
 
+def onitsuka():
+    # a sports poster of the sixties: a tiger before the red sun, the bend of a running track
+    r = random.Random(8); Y, K, E, B, C, O = '#f8c41c', '#17130f', '#d42a1e', '#1f3f94', '#fff8e6', '#f08a18'
+    def wedge(x, y, q, L, w, c=K): return f'<g transform="translate({f(x)} {f(y)}) rotate({f(q)})">' + path(f'M0 {f(-w / 2)}C{f(L * .3)} {f(-w * .8)} {f(L * .62)} {f(-w * .1)} {f(L)} {f(w * .35)}C{f(L * .6)} {f(w * .5)} {f(L * .3)} {f(w * .9)} 0 {f(w / 2)}Z', c) + '</g>'
+    o = rect(0, 0, W, H, Y)
+    # the track: lanes round the lower right corner
+    o += ''.join(circ(2010, 1190, R, c) for R, c in ((900, K), (884, C), (874, E), (764, C), (754, E), (644, C), (634, E), (524, C), (514, B), (404, C), (394, Y)))
+    for i, R in enumerate((819, 699, 579)):
+        for a in (196, 232): x, y = polar(2010, 1190, R, math.radians(a)); o += f'<text x="{f(x)}" y="{f(y)}" fill="{C}" font-family="DejaVu Sans" font-weight="700" font-size="74" text-anchor="middle" dominant-baseline="central" transform="rotate({a + 90} {f(x)} {f(y)})">{i + 1}</text>'
+    # the coat comes in from the edges
+    for x, L, w in ((640, 250, 58), (790, 170, 46), (930, 230, 56), (1080, 150, 44), (1230, 240, 58), (1390, 180, 50), (1530, 210, 54)): o += wedge(x, -8, 90 + r.uniform(-9, 9), L, w)
+    for y, L, w in ((60, 330, 66), (170, 220, 54), (280, 300, 60)): o += wedge(1930, y, 180 + r.uniform(-8, 8), L, w)
+    for x, L, w in ((650, 210, 54), (800, 150, 44), (950, 190, 50)): o += wedge(x, 1090, -90 + r.uniform(-9, 9), L, w)
+    o += circ(320, 560, 372, E)
+    def half():
+        s = path('M118-196C122-262 176-292 226-262C272-234 270-172 232-138Z', O, stroke=K, stroke_width=11, stroke_linejoin='round') + path('M150-190C156-228 184-242 212-226C236-210 234-180 212-160Z', C)
+        s += path('M0-226C70-232 142-214 188-160C224-116 238-62 236-10L276 26L238 44L262 92L218 98L226 146L178 142C142 206 78 246 0 246', O, stroke=K, stroke_width=11, stroke_linejoin='round') + path('M-2-220H40V240H-2Z', O)
+        s += path('M226 30L262 34L230 50L246 88L208 90L212 134L172 130C140 186 84 226 -2 230V150L60 40C110 66 170 60 226 30Z', C)                       # cheek
+        s += path('M34-66C54-112 122-118 154-76C126-84 76-82 34-66Z', C)                                                                            # brow
+        s += path('M38-22C66-62 124-62 152-36C130-2 74 6 38-22Z', '#ffe14a', stroke=K, stroke_width=9, stroke_linejoin='round') + circ(98, -31, 15, K) + circ(103, -37, 5, C) + path('M30-20C60-72 126-74 164-38C126-54 74-52 30-20Z', K)
+        s += path('M-2 44C34 40 84 62 92 108C94 146 46 160 -2 146Z', C) + path('M0 122V146C22 176 70 172 92 138', stroke=K, stroke_width=9, stroke_linecap='round') + path('M0 178C26 188 44 186 56 178C50 206 26 218 -2 218V178Z', '#f4e2c0')
+        s += ''.join(circ(a, b, 4.5, K) for a, b in ((40, 104), (60, 96), (58, 118), (78, 110)))
+        for a in ((214, -104, 168, 92, 30), (236, -52, 176, 84, 30), (240, 4, 186, 84, 28), (242, 70, 172, 80, 24), (206, 132, 196, 78, 24), (168, -160, 142, 84, 28), (150, 190, 212, 74, 22)): s += wedge(*a)
+        return s + wedge(0, -128, -16, 104, 26) + wedge(0, -168, -12, 88, 24) + wedge(0, -92, -22, 70, 20)
+    o += '<g transform="translate(320 640) scale(1.1)">' + '<g transform="scale(-1 1)">' + half() + '</g>' + half()
+    o += path('M-8-216C-10-160-9-120 0-60C9-120 10-160 8-216Z', K) + path('M-44 44C-30 32 30 32 44 44C44 74 16 92 0 100C-16 92-44 74-44 44Z', '#c8362a', stroke=K, stroke_width=9, stroke_linejoin='round') + path('M0 100V124', stroke=K, stroke_width=9)
+    return o + ''.join(path(f'M{m * 96} {a}Q{m * 190} {b} {m * 300} {c}', stroke=K, stroke_width=4, stroke_linecap='round') for m in (-1, 1) for a, b, c in ((98, 70, 84), (112, 104, 132), (124, 140, 178))) + '</g>'
+
 # ── the two that are modelled: a height at every point, lit ──
 def mapped(fn, name, out, w=1200, h=675):
     with Pool(12) as p: rows = p.map(fn, [(y, w, h) for y in range(h)], chunksize=8)
@@ -299,7 +327,7 @@ def puff_row(a):
         out += bytes(int(max(0, min(255, z))) for z in col)
     return bytes(out)
 
-DRAWN = {g.__name__: g for g in (artnouveau, destijl, memphis, psychedelic, vaporwave, steampunk, grunge, papercut, glitch, antidesign, isometric, ukiyoe, brutalism, bauhaus, midcentury)}
+DRAWN = {g.__name__: g for g in (artnouveau, destijl, memphis, psychedelic, vaporwave, steampunk, grunge, papercut, glitch, antidesign, isometric, ukiyoe, brutalism, bauhaus, midcentury, onitsuka)}
 if __name__ == '__main__':
     out, only = sys.argv[1], sys.argv[2:]; Path(out).mkdir(parents=True, exist_ok=True)
     for k, g in DRAWN.items():

@@ -31,10 +31,15 @@ function apply(t: Theme, save: boolean) {
 /** A look chosen by hand. It ends the look of the day. */
 export function setTheme(t: Theme): Promise<boolean> { keep(DAY, 'off'); return put(t, true).then(ok => { if (ok && getTheme() === t && !followsDay()) share(t); return ok }) }
 
+const file = (dir: 't' | 'room' | 'acts' | 'icon', t: string) => `/looks/${dir}/${t}.webp?v=${__LOOKS__[dir]}`
+/** The photograph of a look, for the lists. */
+export const lookShot = (t: string) => file('t', t)
 /** The picture of the room in a look. */
-export const roomPic = (t: Theme) => `/looks/room/${t}.webp`
+export const roomPic = (t: Theme) => file('room', t)
+/** The frames of what moves in that room. */
+export const roomActs = (t: Theme) => file('acts', t)
 /** The same picture, small and cut to its outline (scripts/room-art/icons.py): the icon in the browser tab (FE-A35), and the bubble. */
-export const roomFace = (t: Theme) => `/looks/icon/${t}.webp`
+export const roomFace = (t: Theme) => file('icon', t)
 export const wearIcon = () => document.querySelector('link[rel="icon"]')?.setAttribute('href', roomFace(wornLook()))
 const houses = new Map<Theme, HTMLImageElement>()
 /** The house on Trang chủ in a look (scripts/room-art/rooms.sh), as the very picture that was fetched: put into the page it is there at once, whatever the browser keeps. */
@@ -81,7 +86,7 @@ function sheet(t: Theme): Promise<boolean> {
   if (!isGallery(t) || document.querySelector(`link[data-look="${t}"]`)) return Promise.resolve(true)
   return new Promise(done => {
     const l = document.createElement('link')
-    l.rel = 'stylesheet'; l.href = `/looks/${t}.css`
+    l.rel = 'stylesheet'; l.href = `/looks/${t}.css?v=${__LOOKS__.css}`
     l.onload = () => { if (wanted === t) l.setAttribute('data-look', t); else l.remove(); done(true) }
     l.onerror = () => { l.remove(); done(false) }
     document.head.append(l)

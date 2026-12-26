@@ -100,4 +100,5 @@ export const GALLERY: GalleryLook[] = [
   ['g-brutalism', 'Brutalism', 'design', 'bê tông thô kiến trúc khối nặng xám concrete architecture raw slab', 'light', '#dedbd3', '#d6d3cb', '#222120', '#444240'],
   ['g-bauhaus', 'Bauhaus', 'design', 'đức hình tròn vuông tam giác đỏ vàng xanh weimar geometry circle square triangle', 'light', '#f4ecda', '#e4e0d5', '#1e2125', '#434444'],
   ['g-midcentury', 'Mid-century', 'design', 'mid-century modern thập niên 50 gỗ tếch eames ghế sao nổ atomic teak fifties starburst', 'light', '#f5ead4', '#e6e1cc', '#1e211f', '#43433e'],
+  ['g-onitsuka', 'Onitsuka Tiger', 'design', 'hổ cọp vằn giày thể thao nhật bản vàng đen chạy bộ đường chạy mexico tiger stripes sneakers japan running track yellow', 'light', '#f8c41c', '#e7b71b', '#261e05', '#4a3a09'],
 ]

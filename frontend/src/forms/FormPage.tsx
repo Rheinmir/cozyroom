@@ -5,7 +5,7 @@ import { useDialogs } from '../DialogContext'
 import i18n from '../i18n/i18n'
 import { ROUTES } from '../routes'
 import { lazyPage } from '../staleChunk'
-import { takeBack, themeName, wearLook, type Theme } from '../theme'
+import { lookShot, takeBack, themeName, wearLook, type Theme } from '../theme'
 import { Button, EmptyState, Icon, IconButton, Segmented, Sheet, SkeletonRows } from '../ui'
 import { useDesktop } from '../shell/useDesktop'
 import { AnswerForm, Thanks } from './AnswerForm'
@@ -82,7 +82,7 @@ function Open({ pw, form, saved, change }: { pw: string; form: Form; saved: stri
       </div>
       <Segmented<Mode> className="b-seg" label={t('forms.mode')} value={mode} onChange={turn} options={[{ value: 'edit', label: t('forms.m_edit'), icon: 'edit' }, { value: 'view', label: t('forms.m_view'), icon: 'eye' }, { value: 'print', label: t('forms.m_print'), icon: 'print' }, { value: 'answers', label: t('forms.m_answers'), icon: 'stats' }]} />
       <div className="b-act">
-        <button type="button" className="b-look" aria-haspopup="dialog" aria-label={t('forms.look_now', { look: themeName(form.look as Theme) })} onClick={() => setSheet('look')}><img src={`/looks/t/${form.look}.webp`} alt="" /><span>{themeName(form.look as Theme)}</span></button>
+        <button type="button" className="b-look" aria-haspopup="dialog" aria-label={t('forms.look_now', { look: themeName(form.look as Theme) })} onClick={() => setSheet('look')}><img src={lookShot(form.look)} alt="" /><span>{themeName(form.look as Theme)}</span></button>
         <Button variant="solid" icon="link" onClick={() => setSheet('link')}>{t('forms.link')}</Button>
       </div>
     </div>

@@ -1207,5 +1207,18 @@
 "#462918",
 "#fbeed6"
 ]
+},
+"onitsuka": {
+"ground": "#f8c41c",
+"greet": [
+"#13100f",
+"#fbc71c",
+"#f8c41c",
+"#f8c41c"
+],
+"all": [
+"#0a0a0d",
+"#fffdef"
+]
 }
 }

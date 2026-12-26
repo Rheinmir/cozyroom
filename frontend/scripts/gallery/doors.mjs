@@ -324,5 +324,12 @@ S .place-doors { row-gap: 30px; padding-bottom: 16px; }
 ${ART} { border-radius: 8px 8px 22px 22px / 8px 8px 14px 14px; }
 S .hub-pic { filter: sepia(.18) saturate(.95); }
 ${barEdge('repeating-linear-gradient(92deg, rgba(60, 24, 6, .25) 0 1px, transparent 1px 6px), linear-gradient(90deg, #b8713a, #8f4f24, #a8622e)', 6)}`,
+
+  // the coat of a tiger all round, on white leather
+  tiger: p => `S { --coat: ${svg("<path fill='#f8b81c' d='M0 0H48V48H0z'/><path fill='COL' d='M-6 8Q10 -2 30 10Q12 14 -6 8zM22 30Q38 18 56 28Q40 38 22 30zM-2 42Q8 32 20 40Q8 50 -2 42zM34 6Q44 -4 54 2Q46 12 34 6z'/>", 48, 48, '#17130f')} 0 0 / 40px 40px; --frame-in: 6px; --paper-top: 10px; --fine: inset 0 0 0 2px #17130f; }
+${T} { border: 9px solid transparent; background: linear-gradient(var(--plate), var(--plate)) padding-box, var(--coat) border-box; box-shadow: inset 0 0 0 2px #17130f, 0 0 0 2px #17130f, 6px 8px 0 1px rgba(23, 19, 15, .85); }
+@media (max-width: 899px) { ${T} { border-width: 7px; box-shadow: inset 0 0 0 1.5px #17130f, 0 0 0 1.5px #17130f, 3px 4px 0 1px rgba(23, 19, 15, .85); } }
+${ART} { border-radius: 4px; }
+${barEdge('var(--coat)', 6)}`,
 }
 export { DOORS }

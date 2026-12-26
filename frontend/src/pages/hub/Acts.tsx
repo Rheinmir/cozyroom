@@ -1,19 +1,19 @@
-import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { LIBRARY_STALE_TIME, fetchVideos } from '../../api'
 import { MEDIA } from '../../endpoints'
 import { usePlayer } from '../../PlayerContext'
 import type { DoorKey } from '../../shell/rooms'
-import { roomPic } from '../../theme'
+import { roomActs, roomPic, type Theme } from '../../theme'
 import { useThemeName } from '../../ui'
-import { SHELF } from './shelf.gen'
+import { BOOK, COMIC, FRAMES, GAP } from './frames.gen'
 import { GLASS, THINGS } from './things.gen'
 import './Acts.css'
 
 /* What each thing of the room does when it is used (FE-A36): the thing itself moves. A book leans out of the shelf, the comic
  * on the stool opens, the cat breathes. Where it can, the part that moves is cut out of the picture that is worn, so it fits every look.
  * Drawn in thousandths of the picture. It happens once and is over, except for the gramophone while a song plays. */
-type Kit = { pic: string; id: string; theme: string; still?: string }
+type Kit = { pic: string; id: string; theme: Theme; still?: string }
 const css = (o: Record<string, string | number>) => o as CSSProperties
 /** A piece of the picture that is worn, cut out along `d`, to be moved by the class around it. */
 const Piece = ({ d, name, pic, id }: { d: string; name: string } & Pick<Kit, 'pic' | 'id'>) =>
@@ -28,28 +28,17 @@ const SPARK = 'M0 -22C2 -6 6 -2 22 0C6 2 2 6 0 22C-2 6 -6 2 -22 0C-6 -2 -2 -6 0 
 /** A melody: a soft line that swells and falls, 480 long, so that it can flow by one of its waves. */
 const TUNE = 'M-80 0' + 'q20 -17 40 0t40 0'.repeat(6)
 
-/** A book of the shelf that is worn leans out of it, standing on the lower edge of its back. Three faces, all in its own colours: the cover (a line of its back drawn wide), the pages on top, the back itself. */
-const Lean = ({ theme, ...kit }: Kit) => {
-  const book = SHELF[theme]; if (!book) return null
-  const [x, y, w, h] = book, at = x + w * .45
+/** The room's own frames, as in a game: the renderer has moved the thing and drawn the piece of the picture around it anew (scripts/room-art/acts.sh). Before the first frame there is nothing, so the picture itself is the pose at rest. */
+const Film = ({ k, theme }: { k: keyof typeof FRAMES; theme: Theme }) => {
+  const [many, w, h, top] = FRAMES[k], at = k === 'comics' ? COMIC : BOOK[theme], src = roomActs(theme), [ready, setReady] = useState(''), film = useRef<SVGImageElement>(null)
+  useEffect(() => { let here = true; const i = new Image(); i.src = src; i.decode().then(() => { if (here && film.current) { void getComputedStyle(film.current).transform; setReady(src) } }, () => {}); return () => { here = false } }, [src])
+  if (!at) return null
   return (
-    <g className="act-book" transform={`translate(${x} ${y})`} style={css({ '--h': h })}>
-      <clipPath id={`${kit.id}o`}><path d={`M0 9V${-h * 1.3}H${h}V9Z`} /></clipPath><clipPath id={`${kit.id}c`}><path d={`M0 0V${-h}H27V0Z`} /></clipPath>
-      <g clipPath={`url(#${kit.id}o)`}><g className="act-side"><g clipPath={`url(#${kit.id}c)`}><image href={kit.pic} width="1000" height="1000" preserveAspectRatio="none" transform={`matrix(12 0 0 1 ${-12 * at} ${-(y - .56 * (at - x))})`} /></g><path className="act-shade" d={`M0 0V${-h}H27V0Z`} /></g></g>
-      <path className="act-pages" d={`M0 0H${h * .577}V${w}H0Z`} />
-      <g className="act-spine"><g transform={`translate(${-x} ${-y})`}><Piece {...kit} name="b" d={`M${x} ${y}V${y - h}l${w} ${-.56 * w}V${y - .56 * w}Z`} /></g><path className="act-edge" d={`M0 0V${-h}l${w} ${-.56 * w}V${-.56 * w}Z`} /></g>
-    </g>
+    <svg x={at[0] / 1.28} y={at[1] / 1.28} width={w / 1.28} height={h / 1.28} viewBox={`0 0 ${w} ${h}`}>
+      <image ref={film} className={`act-film${ready === src ? ' is-on' : ''}`} data-film={k} href={src} y={-top} style={css({ '--col': `${w + GAP}px`, '--n': many })} />
+    </svg>
   )
 }
-/** One page of the comic: frames and a shout. `k` tells the pages apart. */
-const Page = ({ k }: { k: number }) => <>
-  <rect width="42" height="56" rx="1.5" className="act-paper" />
-  <path className="act-ink" d={k % 2 ? 'M4 5H38V24H4ZM4 28H19V51H4ZM23 28H38V51H23Z' : 'M4 5H19V30H4ZM23 5H38V30H23ZM4 34H38V51H4Z'} />
-  <path className="act-pop" d={k % 2 ? 'M21 8L24 12L30 10L27 15L31 19L24 18L21 22L18 18L11 19L15 15L12 10L18 12Z' : 'M21 36L24 40L31 38L28 43L32 47L24 46L21 50L18 46L10 47L14 43L11 38L18 40Z'} />
-</>
-
-/** What turns over the back of the comic. A leaf comes twice, for what lies on top changes as it turns: closed, the cover hides all; open, the last one turned does. */
-const Leaf = ({ cls, i = 0, children }: { cls: string; i?: number; children: ReactNode }) => <g className={`act-turn ${cls}`} style={css({ '--i': i })}>{children}</g>
 
 const ACTS: Record<DoorKey, (kit: Kit) => ReactNode> = {
   // the horn breathes, a melody flows out of it, three small notes drift along
@@ -65,16 +54,8 @@ const ACTS: Record<DoorKey, (kit: Kit) => ReactNode> = {
     <g className="act-screen" transform="matrix(1 -.58 0 1 197 345)"><rect width="119" height="100" />{still && <image href={still} width="119" height="100" preserveAspectRatio="xMidYMid slice" />}</g>
     {[[393, 508], [414, 520]].map(([x, y]) => <g key={x} transform={`matrix(.78 .45 0 1 ${x} ${y})`}><g className="act-reel">{[0, 120, 240].map(a => <circle key={a} transform={`rotate(${a}) translate(0 -9.5)`} r="3.1" />)}</g></g>)}
   </>,
-  books: kit => <Lean {...kit} />,
-  // the red comic on the stool: its cover opens, two pages turn, and it lies open. In the comic's own plane: 42 wide, 56 high, its back at 0
-  comics: kit => (
-    <g transform="translate(497.1 542.3)">
-      <Leaf cls="act-lies"><Page k={1} /></Leaf>
-      <Leaf cls="act-lid act-under"><Page k={0} /></Leaf>{[0, 1].map(i => <Leaf key={i} cls="act-leaf act-under" i={i}><Page k={i + 1} /></Leaf>)}
-      {[1, 0].map(i => <Leaf key={i} cls="act-leaf act-over" i={i}><Page k={i} /></Leaf>)}
-      <Leaf cls="act-lid act-over"><g transform="matrix(1.7279 -.0875 .1618 2.9881 0 0) translate(-497.1 -542.3)"><Piece {...kit} name="k" d="M497.1 542.3L521.3 543L519.6 561.7L495.3 561Z" /></g></Leaf>
-    </g>
-  ),
+  books: kit => <Film k="books" theme={kit.theme} />,
+  comics: kit => <Film k="comics" theme={kit.theme} />,
   // behind the panes, not over them
   github: ({ id }) => <><clipPath id={`${id}g`}><path d={GLASS} /></clipPath><g clipPath={`url(#${id}g)`}>{[[628, 214, 1.15], [676, 226, .8]].map(([x, y, s], i) =>
     <g key={x} transform={`translate(${x} ${y}) scale(${s})`}><g className="act-fall" style={css({ '--i': i })}><path className="act-tail" d="M-16 -10L-92 -58" /><path d={STAR} /></g></g>)}</g></>,
@@ -107,17 +88,19 @@ const ACTS: Record<DoorKey, (kit: Kit) => ReactNode> = {
 const POSED = ['books', 'comics']
 const BACK = 700   // ms, longer than the way back in Acts.css
 
-/** lit: the thing whose card is pointed at. just: the one that was pressed, or whose room one has come back from. */
-export function Acts({ lit, just }: { lit: string | null; just: string | null }) {
+/** lit: the thing whose card is pointed at. just: the one that was pressed, or whose room one has come back from. children: the lines around the things; frames are part of the picture and lie under them. */
+export function Acts({ lit, just, children }: { lit: string | null; just: string | null; children: ReactNode }) {
   const { isPlaying } = usePlayer(), { data: videos } = useQuery({ queryKey: ['videos'], queryFn: fetchVideos, staleTime: LIBRARY_STALE_TIME })
   const theme = useThemeName(), pic = roomPic(theme), id = useId()
+  useEffect(() => { const t = setTimeout(() => { new Image().src = roomActs(theme) }, 1500); return () => clearTimeout(t) }, [theme])   // the frames are there before the first card is pointed at
   const film = videos?.[0], still = film && (film.poster_url || `${MEDIA}/video-posters/${film.id}`), now = [lit, just, isPlaying ? 'music' : null]
   const [posed, setPosed] = useState<string[]>([]), more = POSED.filter(k => now.includes(k) && !posed.includes(k)), gone = posed.filter(k => !now.includes(k)).join()
   if (more.length) setPosed([...posed, ...more])
   useEffect(() => { if (!gone) return; const t = setTimeout(() => setPosed(p => p.filter(k => !gone.split(',').includes(k))), BACK); return () => clearTimeout(t) }, [gone])
-  return (
+  const layer = (framed: boolean) => (
     <svg className="acts" viewBox="0 0 1000 1000" aria-hidden="true">
-      {(Object.keys(ACTS) as DoorKey[]).filter(k => now.includes(k) || posed.includes(k)).map(k => <g key={k} data-act={k} className={now.includes(k) ? undefined : 'is-back'}>{ACTS[k]({ pic, id, theme, still })}</g>)}
+      {(Object.keys(ACTS) as DoorKey[]).filter(k => POSED.includes(k) === framed && (now.includes(k) || posed.includes(k))).map(k => <g key={k} data-act={k} className={now.includes(k) ? undefined : 'is-back'}>{ACTS[k]({ pic, id, theme, still })}</g>)}
     </svg>
   )
+  return <>{layer(true)}{children}{layer(false)}</>
 }

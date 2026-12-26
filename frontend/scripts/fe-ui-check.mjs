@@ -170,7 +170,7 @@ const CARDS = () => {
     SETTLE()
     const bad = [], pic = document.querySelector('.room-pic img'), q = box(pic), signs = all('.room-sign'), wide = Math.min(innerWidth, innerHeight), end = Math.min(innerHeight, ...all('.pbar, .mini').map(e => box(e).top).filter(Boolean))
     if (!pic.naturalWidth) bad.push('the picture of the room did not load')
-    const own = `/looks/room/${document.documentElement.dataset.theme ?? 'tron'}.webp`; if (!pic.currentSrc.endsWith(own)) bad.push(`the room is ${pic.currentSrc.split('/').pop()}, not the one of this look`)
+    const own = `/looks/room/${document.documentElement.dataset.theme ?? 'tron'}.webp`; if (!pic.currentSrc.split('?')[0].endsWith(own)) bad.push(`the room is ${pic.currentSrc.split('/').pop()}, not the one of this look`)
     if (q.width < wide * .62) bad.push(`the room is small, ${Math.round(q.width)} px on a screen of ${wide}`)
     if (signs.length !== 4) bad.push(`${signs.length} signs, expected 4`)
     signs.forEach((e, i) => {
@@ -1242,7 +1242,7 @@ const CHECKS = {
         const got = await cards.evaluateAll(l => l.map(e => e.dataset.look))
         if (key ? !got.includes(key) || got.length < least || got.length > 40 : got.length || !await p.locator('.theme-sheet .ui-empty, .theme-sheet [class*="empty"]').count()) bad.push(`searching "${q}" gives ${got.length ? got.slice(0, 5) : 'nothing'}`)
       }
-      await p.route('**/looks/g-mars.css', r => r.abort())
+      await p.route('**/looks/g-mars.css*', r => r.abort())
       const before = await now(); await box.fill('mars'); await p.locator('[data-look="g-mars"].set-theme').click(); await p.waitForTimeout(400)
       if (await now() !== before) bad.push(`a look that could not be fetched still changed the page to ${await now()}`)
       if (!/chưa|không|lỗi/i.test(await p.locator('.tg-say').textContent())) bad.push('nothing says that the look could not be fetched')
@@ -1500,7 +1500,7 @@ const CHECKS = {
         // as another app of the house puts it on: the cookie, then this page comes to the front again
         await p.evaluate(t => { document.cookie = `home_look=${t}; path=/`; dispatchEvent(new Event('focus')) }, look)
         await p.waitForFunction(t => (document.documentElement.dataset.theme ?? 'tron') === t, look, { timeout: 9000 }).catch(() => bad.push(`${look}: not put on`))
-        const href = await icon(); if (!href.endsWith(`/looks/icon/${look}.webp`)) { bad.push(`${look}: the icon is ${href.slice(0, 40)}`); continue }
+        const href = await icon(); if (!href.split('?')[0].endsWith(`/looks/icon/${look}.webp`)) { bad.push(`${look}: the icon is ${href.slice(0, 40)}`); continue }
         // the room itself, with nothing around it: it reaches both sides, and the corners are clear
         const told = await p.evaluate(async src => {
           const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'), n = c.width = c.height = 64, x = c.getContext('2d'); x.drawImage(i, 0, 0, n, n)
@@ -1526,14 +1526,15 @@ const CHECKS = {
           for (const c of await p.locator('.bloom .home-tile:not(.link-tile)').all()) { const k = await c.getAttribute('data-door'), b = await c.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 }); if (!await seen(p, k)) bad.push(`the mouse is on the card ${k}, its thing does nothing`) }
           await p.mouse.move(1430, 890); await p.locator('.bloom').waitFor({ state: 'detached' }).catch(() => {})
         }
-        // 26/12/2026, "quyển sách tĩnh xong bị dịch chuyển, đang thẳng thì bị nghiêng 30 độ khỏi tủ là đủ": a real book of the shelf and the red one on the stool. They keep their pose while pointed at, then go back
-        const s = await p.locator('[data-place="nook"]').boundingBox(), turn = (cls, v) => p.locator(`.acts ${cls}`).first().evaluate((e, v) => parseFloat(getComputedStyle(e).getPropertyValue(v)), v)
-        for (const [k, cls, v, to] of [['books', '.act-book', '--lean', 30], ['comics', '.act-lid', '--open', 178]]) {
-          await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.evaluate(() => { window.moved = []; document.addEventListener('transitionrun', e => window.moved.push(e.propertyName)) }); const c = p.locator(`.petal [data-door="${k}"]`); await c.waitFor(); await p.waitForTimeout(700); const b = await c.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 })
-          if (!await p.locator(`.acts ${cls}`).first().waitFor({ timeout: 2500 }).then(() => true, () => false)) { bad.push(`${k}: nothing moves`); continue }
-          await p.waitForTimeout(2600); const end = await turn(cls, v), moved = await p.evaluate(v => window.moved.includes(v), v)
-          if (!moved || Math.abs(end - to) > 1) bad.push(`${k}: ${moved ? 'moved' : 'jumped'} to ${end} degrees, not by degrees to ${to} and staying so`)
-          if (!await p.locator(`.acts ${cls} image`).count() && k === 'books') bad.push('the book that leans is not one of the picture')
+        // 26/12/2026, "dùng chính sprite gốc và vẽ lại hoạt ảnh từ chính chúng chứ không phải thêm thành phần có style khác": frames of the room itself, one after the other. They keep the last one while pointed at, then run back
+        const s = await p.locator('[data-place="nook"]').boundingBox()
+        for (const k of ['books', 'comics']) {
+          await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.evaluate(() => { window.moved = []; document.addEventListener('transitionrun', e => e.target.dataset?.film && window.moved.push(getComputedStyle(e.target).transitionTimingFunction)) })
+          const c = p.locator(`.petal [data-door="${k}"]`); await c.waitFor(); await p.waitForTimeout(700); const b = await c.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 })
+          const film = p.locator(`.acts [data-act="${k}"] [data-film]`); if (!await film.waitFor({ state: 'attached', timeout: 2500 }).then(() => true, () => false)) { bad.push(`${k}: nothing moves`); continue }
+          await p.waitForTimeout(2000); const end = await film.evaluate(e => { const c = getComputedStyle(e), n = +c.getPropertyValue('--n'); return { last: Math.abs(new DOMMatrix(c.transform).e + (n - 1) * parseFloat(c.getPropertyValue('--col'))) < 1, own: e.getAttribute('href').includes('/looks/acts/' + (document.documentElement.dataset.theme ?? 'tron') + '.webp'), steps: window.moved.some(f => f.startsWith(`steps(${n}`)), alone: e.closest('[data-act]').querySelectorAll('path, rect, circle').length } })
+          if (!end.last || !end.steps) bad.push(`${k}: ${end.steps ? 'does not keep its last frame' : 'does not run frame by frame'}`)
+          if (!end.own || end.alone) bad.push(`${k}: not drawn from the room that is worn`)
           await p.mouse.move(1430, 890); await p.waitForTimeout(1600); if (await act(p, k).count()) bad.push(`${k}: left, but it did not go back`)
         }
         return bad
@@ -1541,10 +1542,10 @@ const CHECKS = {
       const used = (await Promise.all([PHONE, DESKTOP].map(device => withPage('/music/tracks', { device, bug, player: true }, async p => {
         const bad = [], at = `${device.viewport.width} px: `, home = () => p.evaluate(() => { history.pushState({ key: 'x' }, '', '/'); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }), pp = p.locator('.mini-pp, .pbar-pp').filter({ visible: true }).first()
         await pp.click(); await home(); await p.locator('.room-spot').first().waitFor(); if (!await seen(p, 'music')) bad.push('a song plays, the gramophone is silent')
-        await p.waitForTimeout(3200); const n = await p.evaluate(() => document.querySelector('.acts').getAnimations({ subtree: true }).filter(a => a.playState === 'running').map(a => a.effect.getTiming().easing + (a.effect.getKeyframes()[0].easing ?? '')).filter(e => !e.includes('steps')).length)
+        await p.waitForTimeout(3200); const n = await p.evaluate(() => [...document.querySelectorAll('.acts')].flatMap(a => a.getAnimations({ subtree: true })).filter(a => a.playState === 'running').map(a => a.effect.getTiming().easing + (a.effect.getKeyframes()[0].easing ?? '')).filter(e => !e.includes('steps')).length)
         if (n) bad.push(`${n} movements go on without steps while a song plays`)
         // soft: small steps, but not so many that the page is painted all the time
-        const pace = await p.evaluate(() => document.querySelector('.acts').getAnimations({ subtree: true }).filter(a => a.playState === 'running').map(a => { const k = a.effect.getKeyframes(); return [a.animationName, k.slice(0, -1).reduce((s, f) => s + +(/steps\((\d+)/.exec(f.easing)?.[1] ?? 0), 0) / (a.effect.getTiming().duration / 1000)] }).filter(([, r]) => r < 4 || r > 30))
+        const pace = await p.evaluate(() => [...document.querySelectorAll('.acts')].flatMap(a => a.getAnimations({ subtree: true })).filter(a => a.playState === 'running').map(a => { const k = a.effect.getKeyframes(); return [a.animationName, k.slice(0, -1).reduce((s, f) => s + +(/steps\((\d+)/.exec(f.easing)?.[1] ?? 0), 0) / (a.effect.getTiming().duration / 1000)] }).filter(([, r]) => r < 4 || r > 30))
         if (pace.length) bad.push(`steps a second, 4 to 30 allowed: ${pace.map(([k, r]) => `${k} ${r.toFixed(0)}`)}`)
         await pp.click(); await p.waitForTimeout(400); if (await act(p, 'music').count()) bad.push('the song was paused, the gramophone goes on')
         return bad.map(b => at + b)
@@ -1578,7 +1579,7 @@ const CHECKS = {
               if (innerWidth >= 900 && s.bottom > b.top) out.push('the panel lies over its bubble')
               for (const i of document.querySelectorAll('.rp-item')) { const r = i.getBoundingClientRect(), n = i.lastElementChild; if (r.height < 44 || r.width < 44) out.push(`${n.textContent}: too small for a finger`); if (n.scrollHeight > n.clientHeight + 3) out.push(`${n.textContent}: its name is cut`) }
               if (document.querySelectorAll('.rp-item').length !== 13) out.push(`${document.querySelectorAll('.rp-item').length} cards, 13 expected`)
-              for (const i of document.querySelectorAll('.rp-item image')) if (!i.getAttribute('href').endsWith('/looks/room/dune.webp')) out.push('a card is not cut out of the room that is worn')
+              for (const i of document.querySelectorAll('.rp-item image')) if (!i.getAttribute('href').split('?')[0].endsWith('/looks/room/dune.webp')) out.push('a card is not cut out of the room that is worn')
               return out }))
           }
           await item.click({ timeout: 5000 }).catch(() => bad.push(`${k}: cannot be pressed`)); await p.locator('.room-panel').waitFor({ state: 'detached', timeout: 5000 }).catch(() => bad.push(`${k}: the panel stays open`))
@@ -1586,7 +1587,7 @@ const CHECKS = {
         }
         if (!await ball.evaluate(e => e === document.activeElement)) bad.push('closed with Esc, the bubble has not got the focus back')
         await p.evaluate(() => { document.cookie = 'home_look=wuxia; path=/'; dispatchEvent(new Event('focus')) }); await p.waitForFunction(() => document.documentElement.dataset.theme === 'wuxia')
-        await p.waitForTimeout(50); const face = await ball.locator('img').evaluate(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0]); if (!face[0].endsWith('/wuxia.webp') || !face[1]) bad.push(`the look changed, the face is ${face}`)
+        await p.waitForTimeout(50); const face = await ball.locator('img').evaluate(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0]); if (!face[0].includes('/wuxia.webp?v=') || !face[1]) bad.push(`the look changed, the face is ${face}`)
         await go(p, '/'); await p.locator('.room-spot').first().waitFor(); if (await ball.count()) bad.push('a bubble on Trang chủ')
         return bad.map(b => at + b)
       }))
@@ -1693,7 +1694,7 @@ const CHECKS = {
     bug: { js: "const open = HTMLImageElement.prototype.setAttribute, S = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), one = v => String(v).replace(/looks\\/room\\/[\\w-]+/, 'looks/room/noir'); HTMLImageElement.prototype.setAttribute = function (k, v) { return open.call(this, k, k === 'src' ? one(v) : v) }; Object.defineProperty(HTMLImageElement.prototype, 'src', { get: S.get, set(v) { S.set.call(this, one(v)) } })" },
     run: async bug => (await Promise.all([
       ...[PHONE, DESKTOP].map(device => withPage('/', { device, bug, wait: '.room-spot' }, async p => {
-        const bad = [], src = () => p.locator('.room-pic img').evaluate(e => e.currentSrc.split('/').pop())
+        const bad = [], src = () => p.locator('.room-pic img').evaluate(e => e.currentSrc.split('?')[0].split('/').pop())
         await p.locator('.home-custom:not(.home-mute)').click(); await p.locator('.set-themes button').first().waitFor()
         for (const i of [1, 2]) { await p.locator('.set-themes button').nth(i).click(); await p.waitForTimeout(700); const [look, now] = [await p.evaluate(() => document.documentElement.dataset.theme ?? 'tron'), await src()]; if (now !== look + '.webp') bad.push(`${devName(device)}: ${look} is worn, the room is ${now}`) }
         return bad
@@ -1727,7 +1728,7 @@ const CHECKS = {
         const look = () => {
           marked ||= card.getAttribute('aria-busy') === 'true' || card.getAttribute('aria-pressed') === 'true'
           if (html.dataset.theme !== to) return performance.now() > end ? done([`${at} ${to}: was never put on`]) : requestAnimationFrame(look)
-          const now = performance.now(), img = document.querySelector('.room-pic img'), late = []; if (!img.currentSrc.endsWith(`/${to}.webp`) || !img.complete || !img.naturalWidth) late.push('the house')
+          const now = performance.now(), img = document.querySelector('.room-pic img'), late = []; if (!img.currentSrc.includes(`/${to}.webp?v=`) || !img.complete || !img.naturalWidth) late.push('the house')
           const took = Math.round(now - asked)
           // a picture that is asked for only now, or once more, was not there in that frame
           setTimeout(() => { for (const u of shown()) { const l = performance.getEntriesByName(new URL(u, location.href).href); if (!l.some(e => e.responseEnd > 0 && e.responseEnd <= now) || l.some(e => e.startTime >= now - 1)) late.push(u.split('/').pop()) } done([...(late.length ? [`${at} ${to}: the look is on, still missing after ${took} ms: ${late.slice(0, 4).join(', ')}`] : []), ...(marked ? [] : [`${at} ${to}: the tapped card was not marked while the look was on its way (${took} ms)`])]) }, 1100)

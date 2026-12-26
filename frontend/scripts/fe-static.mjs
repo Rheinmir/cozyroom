@@ -150,9 +150,11 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
   for (const k of [...old, ...keys]) if (!has(`public/looks/t/${k}.webp`)) bad(`no photograph of ${k}: run scripts/gallery/thumbs.mjs`)
   // 26/12/2026: Steampunk showed the photograph of Liquid Chrome
   const shot = new Map(); for (const k of [...old, ...keys]) if (has(`public/looks/t/${k}.webp`)) { const h = fs.readFileSync(path.join(ROOT, `public/looks/t/${k}.webp`), 'base64'); if (shot.has(h)) bad(`${k} shows the photograph of ${shot.get(h)}: run scripts/gallery/thumbs.mjs ${k}`); shot.set(h, k) }
+  // 26/12/2026: the photograph was right on the server, and the old one was still shown for a day: a file drawn anew needs a new address
+  for (const f of code) if (!/\.check\.ts$/.test(f)) for (const m of texts.get(f).matchAll(/[`'"]\/looks\/[^`'"\n]*[`'"]/g)) if (!m[0].includes('?v=')) bad(`${f}:${lineAt(texts.get(f), m.index)} ${m[0]}: an address without the print of the file, use lookShot, roomPic, roomActs or roomFace of theme.ts`)
   for (const k of [...old, ...keys]) if (!has(`public/looks/room/${k}.webp`)) fails.push(`FE-A30 ${k} has no room of its own: a line in scripts/room-art/rooms.mjs, then scripts/room-art/rooms.sh ${k}`)
-  const shelf = fs.readFileSync(path.join(ROOT, 'src/pages/hub/shelf.gen.ts'), 'utf8')
-  for (const k of [...old, ...keys]) if (!shelf.includes(`'${k}': [`)) fails.push(`FE-A36 ${k}: no book leans out of its shelf: run scripts/room-art/books.sh`)
+  const frames = fs.readFileSync(path.join(ROOT, 'src/pages/hub/frames.gen.ts'), 'utf8')
+  for (const k of [...old, ...keys]) if (!has(`public/looks/acts/${k}.webp`) || !frames.includes(`'${k}': [`)) fails.push(`FE-A36 ${k}: its book and its comic have no frames: run scripts/room-art/acts.sh ${k}`)
   if (!/Permission is hereby granted/.test(has('public/looks/LICENSE-fragma-ui.txt') ? read(at('public/looks/LICENSE-fragma-ui.txt')) : '')) bad('public/looks/LICENSE-fragma-ui.txt must stay beside the scenes (MIT)')
 }
 

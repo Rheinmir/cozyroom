@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchLastfmStatus, type LastfmStatus } from '../api'
 import { API } from '../endpoints'
-import { ALL_THEMES, ready, setTheme, themeName, THEMES, type Theme } from '../theme'
+import { ALL_THEMES, lookShot, ready, setTheme, themeName, THEMES, type Theme } from '../theme'
 import { setLanguage, type Lang } from '../i18n/i18n'
 import { useBgSounds } from '../BgSoundsContext'
 import { Button, Chip, Icon, Segmented, useThemeName } from '../ui'
@@ -20,7 +20,7 @@ export function ThemeCard({ look, onPick }: { look: Theme; onPick?: () => Promis
   const pick = () => { setBusy(true); (onPick ?? (() => setTheme(look)))().finally(() => setBusy(false)) }
   return (
     <button type="button" className="set-theme" data-look={look} aria-pressed={look === theme} aria-busy={busy || undefined} onClick={pick}>
-      <img src={`/looks/t/${look}.webp`} width={400} height={250} loading="lazy" fetchPriority="low" decoding="async" alt="" /><span>{themeName(look)}</span>
+      <img src={lookShot(look)} width={400} height={250} loading="lazy" fetchPriority="low" decoding="async" alt="" /><span>{themeName(look)}</span>
     </button>
   )
 }

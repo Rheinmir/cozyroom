@@ -189,8 +189,7 @@ export default function HomePage() {
         <div className="room-pic" ref={room} {...mouse.pic}>
           <div ref={house} />
           <Moods />
-          <Outlines place={shown} lit={mouse.lit} />
-          <Acts lit={mouse.lit} just={just} />
+          <Acts lit={mouse.lit} just={just}><Outlines place={shown} lit={mouse.lit} /></Acts>
           {PLACES.map(p => {
             const { box: [x, y, w, h], sign } = SPOTS[p.key], names = p.doors.map(d => t(d.label))
             return (

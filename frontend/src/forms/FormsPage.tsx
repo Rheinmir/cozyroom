@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useDialogs } from '../DialogContext'
 import { paths } from '../routes'
-import { getTheme } from '../theme'
+import { getTheme, lookShot } from '../theme'
 import { Button, EmptyState, IconButton, PageHeader, SkeletonRows } from '../ui'
 import { createForm, deleteForm, listForms, linkOf, type FormRow, type FormsError } from './api'
 import { make } from './model'
@@ -39,7 +39,7 @@ export default function FormsPage() {
           {q.data.map(f => (
             <li key={f.id} className="fl-row">
               <Link to={paths.form(f.id)} className="fl-go">
-                <img src={`/looks/t/${f.look}.webp`} width={400} height={250} alt="" loading="lazy" decoding="async" />
+                <img src={lookShot(f.look)} width={400} height={250} alt="" loading="lazy" decoding="async" />
                 <span><b>{f.title || t('forms.untitled')}</b><small>{t('forms.answers_n', { count: f.answers })} · {t(!f.open ? 'forms.st_closed' : shutToday(f) ? 'forms.st_over' : 'forms.st_open')}</small></span>
               </Link>
               <div className="fl-act"><IconButton icon="link" label={t('forms.copy')} onClick={() => copy(f)} /><IconButton icon="trash" label={t('forms.del')} onClick={() => drop(f)} /></div>

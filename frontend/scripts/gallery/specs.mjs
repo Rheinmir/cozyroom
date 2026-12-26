@@ -119,4 +119,6 @@ export const SPECS = [
   { k: 'brutalism', n: 'Brutalism', c: 'design', w: 'bê tông thô kiến trúc khối nặng xám concrete architecture raw slab', s: 'style-brutalism', m: 'light', bg: '#dedbd3', a: '#8f3208', b: '#6e6a62', door: 'concrete', f: 'sys', r: 0, x: 0, plate: '#cbc8c0', caps: 1 },
   { k: 'bauhaus', n: 'Bauhaus', c: 'design', w: 'đức hình tròn vuông tam giác đỏ vàng xanh weimar geometry circle square triangle', s: 'style-bauhaus', m: 'light', bg: '#f4ecda', a: '#b3241a', b: '#1f4e9c', door: 'shapes', f: 'sys', r: 0, x: 0, lower: 1, pal: ['#cf2f22', '#1f4e9c', '#efb21e'] },
   { k: 'midcentury', n: 'Mid-century', c: 'design', w: 'mid-century modern thập niên 50 gỗ tếch eames ghế sao nổ atomic teak fifties starburst', s: 'style-midcentury', m: 'light', bg: '#f5ead4', a: '#963c10', b: '#2f6f66', door: 'teak', f: 'news', r: 14, x: 0 },
+  // drawn by hand after the Japanese sports posters of the sixties; no mark of the maker
+  { k: 'onitsuka', n: 'Onitsuka Tiger', c: 'design', w: 'hổ cọp vằn giày thể thao nhật bản vàng đen chạy bộ đường chạy mexico tiger stripes sneakers japan running track yellow', s: 'style-onitsuka', m: 'light', bg: '#f8c41c', a: '#b3201a', b: '#17130f', door: 'tiger', f: 'sys', r: 14, x: .02, plate: '#fff8e6', caps: 1 },
 ]

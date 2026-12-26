@@ -2049,3 +2049,15 @@
 
 - Chủ nhà: "sao steam punk lại trắng hếu thế". 11 trong 17 giao diện mới mang ảnh của giao diện khác. `thumbs.mjs` dùng lại một cửa sổ cho nhiều giao diện, cookie `home_look` của giao diện trước thắng `localStorage`.
 - Nay xoá cookie trước mỗi ảnh và dừng nếu trang không mặc đúng giao diện. FE-A24 (tĩnh): hai giao diện chung một ảnh là fail, trượt trên bản cũ. Chụp lại cả 138.
+
+## 2026-12-26 — fix — Sách và truyện cử động bằng khung hình của chính căn phòng
+
+- Chủ nhà: "dùng chính sprite gốc và vẽ lại hoạt ảnh từ chính chúng chứ không phải thêm thành phần có style khác vào". Bản trước đặt hình SVG lên tranh nên lạc kiểu.
+- Nay máy vẽ phòng dời quyển sách (10 khung) và mở quyển truyện (20 khung) rồi vẽ lại mảnh tranh quanh đó: `room-art/acts.sh`, `public/looks/acts/<key>.webp`, `hub/frames.gen.ts`. Bỏ `books.sh`, `shelf.gen.ts`. Khung hình nằm dưới đường viền sáng.
+- Lỗi gặp khi làm: ảnh đã có sẵn thì trình duyệt nhảy thẳng tới khung cuối; nay tính kiểu của khung đầu trước.
+- Ảnh Steampunk đúng trên máy chủ nhưng khách vẫn thấy ảnh cũ: mạng ở giữa giữ file một ngày mà địa chỉ không đổi. Địa chỉ mọi file giao diện nay mang dấu nội dung `?v=` (`vite.config.ts`, `theme.ts`). FE-A24 (tĩnh) bắt địa chỉ thiếu dấu.
+
+## 2026-12-26 — feat — Giao diện Onitsuka Tiger
+
+- Chủ nhà yêu cầu. Áp phích thể thao Nhật thập niên 60: nền vàng, vằn hổ đen, mặt trời đỏ, đầu hổ, khúc cua đường chạy. Tất cả tự vẽ (`styles-art.py`), không dùng logo hay hình của hãng.
+- Kiểu thẻ mới `tiger` (viền vằn hổ), mẫu tường mới `tiger` trong `room-art/look.h`. Nay có 139 giao diện.
