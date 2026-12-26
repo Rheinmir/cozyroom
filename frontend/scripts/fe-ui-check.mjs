@@ -1748,8 +1748,9 @@ const CHECKS = {
       // the mouse: the same box before and after, and a line of teal that goes right and up
       const over = async (p, what, box, mark = box) => {
         const see = () => p.evaluate(([a, b]) => { const q = document.querySelector(a).getBoundingClientRect(); return { at: [q.x, q.y, q.width, q.height].map(v => Math.round(v * 10) / 10).join(' '), line: getComputedStyle(document.querySelector(b)).boxShadow } }, [box, mark])
-        const was = await see(); await p.locator(box).first().hover(); await p.waitForTimeout(500); const now = await see()
         const teal = l => l.split(/,(?![^(]*\))/).some(x => { const v = (x.replace(/\w+\([^)]*\)/, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat); return x.includes(TEAL) && !/inset/.test(x) && v[0] > 0 && v[1] < 0 && !v[2] })
+        const was = await see(); await p.locator(box).first().hover(); await p.waitForTimeout(500); let now = await see()
+        for (let i = 0; i < 14 && !teal(now.line); i++) { await p.waitForTimeout(250); now = await see() }   // 27/12/2026: read after half a second beside 23 other pages, the frame was still on its way
         return [...was.at !== now.at ? [`${what} moves under the mouse: ${was.at} became ${now.at}`] : [], ...teal(was.line) ? [`${what} has its teal frame before the mouse comes`] : [], ...teal(now.line) ? [] : [`${what}: no teal frame up and to the right under the mouse (${now.line})`]]
       }
       const mouse = [
