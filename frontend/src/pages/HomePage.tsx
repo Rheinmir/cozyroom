@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { LIBRARY_STALE_TIME, fetchEbooks, fetchPlayStats, fetchStats, fetchVideos } from '../api'
 import { MEDIA } from '../endpoints'
 import { useBgSounds } from '../BgSoundsContext'
+import { usePlayer } from '../PlayerContext'
+import { useDesktop } from '../shell/useDesktop'
 import { Button, Cover, Icon, IconButton, Sheet, SkeletonRows, type IconName } from '../ui'
 import { linksQuery, platesFor, type LinkCard } from '../links/links'
 import { LinkTile } from '../links/LinkTile'
@@ -138,7 +140,7 @@ function useCloser(at: number) {
  */
 export default function HomePage() {
   const { t } = useTranslation()
-  const bg = useBgSounds()
+  const bg = useBgSounds(), { track } = usePlayer(), inBar = useDesktop() && !!track   // the player bar has a button for the background sounds: one place is enough
   const doors = useDoors()
   const install = useInstallState()
   const house = useHouse()
@@ -236,7 +238,7 @@ export default function HomePage() {
         <SettingRow icon="sun" title={t('settings.theme')}><ThemeSwitch onAll={() => setSheet('themes')} /></SettingRow>
         <SettingRow icon="language" title={t('settings.language')}><LanguageSwitch /></SettingRow>
         <SettingRow icon="lastfm" title={t('settings.lastfm')} hint={t('settings.lastfm_hint')}><LastfmSettings /></SettingRow>
-        <SettingRow icon="sound" title={t('settings.bg')} hint={t('settings.bg_hint')}><BgSoundsList /></SettingRow>
+        {!inBar && <SettingRow icon="sound" title={t('settings.bg')} hint={t('settings.bg_hint')}><BgSoundsList /></SettingRow>}
         {install !== 'none' && <SettingRow icon="install" title={t('settings.install')}><InstallHint /></SettingRow>}
       </Sheet>
       <Sheet open={sheet === 'themes'} onClose={() => setSheet('')} label={t('settings.theme')} header={<h2>{t('settings.theme')}</h2>} cancelLabel={t('ui.close')} className="theme-sheet"><Suspense fallback={<SkeletonRows count={6} />}><ThemeGallery /></Suspense></Sheet>

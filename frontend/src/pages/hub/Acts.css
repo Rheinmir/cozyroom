@@ -4,5 +4,8 @@
 /* the gramophone, as long as a song plays. It never ends, so it moves in steps (FE-P10). One step is one frame. */
 .act-horn { animation: act-breathe 2.75s steps(11) infinite alternate; }
 @keyframes act-breathe { to { transform: translateX(var(--to)); } }
+.act-turn { animation: act-turn 5s steps(100) infinite paused; }
+[data-disc=on] .act-turn { animation-play-state: running; }
+@keyframes act-turn { to { transform: rotate(360deg); } }
 .act-drift { opacity: 0; animation: act-drift 9s calc(var(--i) * -3s) steps(45) infinite; }   /* 45 for each of its parts: about 25 a second */
 @keyframes act-drift { 0% { opacity: 0; transform: translate(26px, 0); } 18% { opacity: 1; transform: translate(62px, -14px); } 40% { transform: translate(106px, 8px); } 62% { opacity: 1; transform: translate(150px, -12px); } 100% { opacity: 0; transform: translate(222px, 4px); } }

@@ -2122,3 +2122,10 @@
 - Causes of failures taken away: Last.fm not connected (401 on every song) is 204; the language of a song is told by its letters, then remembered, and not knowing is no failure (502); a book or film whose file is gone is 404, a broken book 422 (500/503); a YouTube video without a picture is 404 (503).
 - Frontend: "vẫn chưa bọc selected hết kìa" was the mended line in a tab opened before the mend. The room asks for a new version every 5 minutes and when the tab is looked at again, never while a song plays (FE-M04).
 - Theo dấu: the locked page has a heading (FE-A40 found none); titles for three failures without a road.
+
+## [2026-12-26] feat | the record of the gramophone: the cover of the song lies on it and turns
+- Owner: "phần đĩa nhạc này, cần có hình trên đĩa và đĩa quay cho có motion ấy". The horn hid the record; `room.cpp` now has a smaller horn behind and a large record in front, in all 145 looks.
+- `things.sh` writes where the record lies (`DISC`), `Acts.tsx` lays the cover there; it turns while a song plays or its card is pointed at, and stands still on pause (FE-A36). `ONLY="music films" acts.sh` draws only some movements.
+- "bớt unittest đi unit test 1 vòng thôi": `gate.sh` runs one round; `--self-test` only by hand for a check that is new or changed.
+- "sao có tận 2 chỗ background sound thế này": the background sounds are chosen from the player bar; the row under Customize is there only when that bar is not (phone, nothing played yet) (FE-A39).
+- "bạn báo 1 tiếng 25p làm tôi thấy thật đáng ngờ": `pace.py` tells the end of a drawing run from its own measured pace, and nothing before it knows.

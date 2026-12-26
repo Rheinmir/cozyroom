@@ -16,11 +16,13 @@ ACTS = {
     'forms':  (14, 70, 484, 136, 150, 90),
     'ai':     (16, 340, 756, 184, 124, 105),
     'system': (14, 980, 546, 150, 194, 90), 'cat': (14, 1034, 482, 156, 98, 130),
-    'music':  (12, 292, 530, 146, 174, 95),   # half a breath: to and fro as long as a song plays
+    'music':  (12, 294, 504, 122, 150, 95),   # half a breath: to and fro as long as a song plays
 }
 # drawn together: far enough from each other that none throws its light or its shadow on another
 GROUPS = [['books', 'comics', 'notes', 'arxiv', 'system', 'forms'], ['github', 'github2', 'news', 'ai', 'top', 'music'], ['films', 'cat']]
 NOTES = [(612, 614, 58, 78), (590, 614, 92, 80)]   # the two notes of the melody, drawn alone
+ONLY = os.environ.get('ONLY', '').split()   # when a change in room.cpp touches a few of them: ONLY="music films" acts.sh
+if ONLY: GROUPS = [g for g in ([a for a in g if a in ONLY] for g in GROUPS) if g]
 GAP = 2
 
 def shelf(tmp, key):
@@ -56,9 +58,10 @@ def draw(tmp, out, key):
                 edge = Image.new('L', mask.size, 0); edge.paste(255, (3, 3, mask.width - 3, mask.height - 3)); mask = ImageChops.multiply(mask, edge.filter(ImageFilter.GaussianBlur(1.5))); new.putalpha(mask)
                 sheets[a].paste(new if k == 1 else new.resize((w, h), Image.LANCZOS), ((w + GAP) * (f - 1), 0))
         for a, s in sheets.items(): save(s, a, **({'exif': f'{box[a][0]} {box[a][1]}'.encode()} if a == 'books' else {}))
-    tune = Image.new('RGBA', (sum(b[2] for b in NOTES), max(b[3] for b in NOTES))); at = 0
-    for i, b in enumerate(NOTES): im = render([b], {'ROOM_NOTE': str(i + 1)}).crop(cut(b)); tune.paste(im if k == 1 else im.resize(b[2:], Image.LANCZOS), (at, 0)); at += b[2]
-    save(tune, 'tune')
+    if not ONLY:
+        tune = Image.new('RGBA', (sum(b[2] for b in NOTES), max(b[3] for b in NOTES))); at = 0
+        for i, b in enumerate(NOTES): im = render([b], {'ROOM_NOTE': str(i + 1)}).crop(cut(b)); tune.paste(im if k == 1 else im.resize(b[2:], Image.LANCZOS), (at, 0)); at += b[2]
+        save(tune, 'tune')
     for e in ('.raw', '.base', '.base.probe'): os.remove(f'{tmp}/{key}{e}')
     print(key, flush=True)
 

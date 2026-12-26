@@ -1542,7 +1542,7 @@ const CHECKS = {
   },
   // 26/12/2026, "mở nhạc thì cái loa phát nhạc ra … tương tự với phim … đang dùng gì thì có tương tác của đồ vật đó"
   'FE-A36 the things of the room are at work when they are used: pointed at, pressed, on coming back from their room; the gramophone as long as a song plays; nothing goes on after that': {
-    bug: { css: '.acts [data-act]{display:none}' },
+    bug: { css: '.acts [data-act]{display:none}.act-turn{animation:none!important}' },
     run: async bug => {
       const act = (p, k) => p.locator(`.acts [data-act="${k}"]`), seen = (p, k, ms = 2500) => act(p, k).waitFor({ timeout: ms }).then(() => true, () => false)
       // 26/12/2026, "dùng chính sprite gốc và vẽ lại hoạt ảnh từ chính chúng" and "nhiều cái khác vẫn như cũ đó là dùng asset khác lạc quẻ": every thing moves as frames of the room that is worn, and as nothing else.
@@ -1569,12 +1569,16 @@ const CHECKS = {
       const used = (await Promise.all([PHONE, DESKTOP].map(device => withPage('/music/tracks', { device, bug, player: true }, async p => {
         const bad = [], at = `${device.viewport.width} px: `, home = () => p.evaluate(() => { history.pushState({ key: 'x' }, '', '/'); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }), pp = p.locator('.mini-pp, .pbar-pp').filter({ visible: true }).first()
         await pp.click(); await home(); await p.locator('.room-spot').first().waitFor(); if (!await seen(p, 'music')) bad.push('a song plays, the gramophone is silent')
-        await p.waitForTimeout(3200); const n = await p.evaluate(() => [...document.querySelectorAll('.acts')].flatMap(a => a.getAnimations({ subtree: true })).filter(a => a.playState === 'running').map(a => a.effect.getTiming().easing + (a.effect.getKeyframes()[0].easing ?? '')).filter(e => !e.includes('steps')).length)
+        // 26/12/2026: "cần có hình trên đĩa và đĩa quay cho có motion ấy"
+        const disc = () => p.locator('[data-disc]').evaluate(d => { const i = d.querySelector('image'), q = i.getBoundingClientRect(), pic = document.querySelector('.room-pic').getBoundingClientRect(); return { art: i.getAttribute('href'), turn: getComputedStyle(i).transform, wide: q.width / pic.width } }).catch(() => null)
+        const lie = await disc(); if (!lie || !/track-covers|looks\/icon/.test(lie.art) || lie.wide < .05) bad.push('the cover of the song is not on the record')
+        await p.waitForTimeout(3200); const later = await disc(); if (lie && later?.turn === lie.turn) bad.push('a song plays, the record stands still')
+        const n = await p.evaluate(() => [...document.querySelectorAll('.acts')].flatMap(a => a.getAnimations({ subtree: true })).filter(a => a.playState === 'running').map(a => a.effect.getTiming().easing + (a.effect.getKeyframes()[0].easing ?? '')).filter(e => !e.includes('steps')).length)
         if (n) bad.push(`${n} movements go on without steps while a song plays`)
         // soft: small steps, but not so many that the page is painted all the time
         const pace = await p.evaluate(() => [...document.querySelectorAll('.acts')].flatMap(a => a.getAnimations({ subtree: true })).filter(a => a.playState === 'running').map(a => { const k = a.effect.getKeyframes(); return [a.animationName, k.slice(0, -1).reduce((s, f) => s + +(/steps\((\d+)/.exec(f.easing)?.[1] ?? 0), 0) / (a.effect.getTiming().duration / 1000)] }).filter(([, r]) => r < 4 || r > 30))
         if (pace.length) bad.push(`steps a second, 4 to 30 allowed: ${pace.map(([k, r]) => `${k} ${r.toFixed(0)}`)}`)
-        await pp.click(); await p.waitForTimeout(400); if (await act(p, 'music').count()) bad.push('the song was paused, the gramophone goes on')
+        await pp.click(); await p.waitForTimeout(400); if (await act(p, 'music').count()) bad.push('the song was paused, the gramophone goes on'); const held = await disc(); await p.waitForTimeout(400); if (!held || (await disc()).turn !== held.turn) bad.push('the song was paused, the record goes on or is empty')
         return bad.map(b => at + b)
       })))).flat()
       const films = await withPage('/video', { device: PHONE, bug, wait: 'main' }, async p => {
@@ -1692,7 +1696,7 @@ const CHECKS = {
         const b = await s.boundingBox(), r = await p.locator('.room-pic').boundingBox()
         for (const [x, y, w, h, name] of [[.62, .2, .15, .24, 'the window'], [.195, .28, .12, .165, 'the screen']]) if (b.x < r.x + r.width * (x + w) && b.x + b.width > r.x + r.width * x && b.y < r.y + r.height * (y + h) && b.y + b.height > r.y + r.height * y) bad.push(`the panel lies over ${name}`)
         if (await p.locator('.ui-scrim').evaluate(e => getComputedStyle(e).backgroundColor) !== 'rgba(0, 0, 0, 0)') bad.push('the room is dark behind the panel')
-        await s.locator('.set-chips button').first().click(); await p.waitForTimeout(200); if (await p.locator('.moods').count()) bad.push('the sound is off, the view stays')
+        await s.locator('.set-chips button').first().click(); await p.waitForTimeout(200); if (await p.locator('.moods').count()) bad.push('the sound is off, the view stays'); await p.keyboard.press('Escape'); await s.waitFor({ state: 'detached' }); await p.locator('.home-custom:not(.home-mute)').click(); await p.locator('.home-sheet').waitFor(); if (await p.locator('.home-sheet .set-bg').count()) bad.push('the background sounds are offered twice, in the bar and under Tùy chỉnh')
       })
       return bad
     },

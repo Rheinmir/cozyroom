@@ -15,7 +15,7 @@ task:
 
 ## Origin
 - **SPEC:** `wiki/sources/draft/261226-trace-room-be-fe.md`
-- **Commit:** _(verify-before-commit điền)_
+- **Commit:** 59718ce, dbeea52
 
 ## Global constraints
 - CLAUDE.md: "TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỤNG VÀO DATABASE". Dấu vết không đọc và không ghi database này. Không đổi mount của container đang chạy.

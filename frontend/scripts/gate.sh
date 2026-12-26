@@ -8,7 +8,8 @@
 # 2. opens that exact build in a browser against fake data (fe-ui-check.mjs)
 #    all at once, except FE-P13: it measures how long scrolling blocks the screen, so it runs with nothing beside it
 #    (24/12/2026: with 120 other pages open it read 676 ms, alone under 200 every time)
-# 3. checks that the browser checks themselves still catch the old bugs (--self-test)
+# 3. one round, no more (the owner, 26/12/2026: "bớt unittest đi unit test 1 vòng thôi"). That a check still catches its old bug is
+#    proved once, when the check is written or changed: fe-ui-check.mjs --only <its name> --self-test
 #    a gate that was stopped goes on where it was: same command, checks already passed on this build are kept
 #    (resume-test.sh proves that first)
 set -euo pipefail
@@ -56,10 +57,8 @@ docker exec "$W" wget -q -T 5 -O - http://127.0.0.1/bao/base.json | grep -q '"re
 docker rm -f "$W" > /dev/null
 echo "nginx.conf: starts, addresses PASS, feeds are kept warm"
 bash frontend/scripts/resume-test.sh "$TMP/dist" || { echo "GATE: FAIL, a stopped check run would start over"; exit 1; }
-node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --skip FE-P13 > "$TMP/ui" 2>&1 & A=$!
-node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --skip FE-P13 --self-test > "$TMP/self" 2>&1 & B=$!
-R=0; wait $A || R=1; wait $B || R=1
+R=0
+node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --skip FE-P13 > "$TMP/ui" 2>&1 || R=1
 node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --only FE-P13 >> "$TMP/ui" 2>&1 || R=1
-node frontend/scripts/fe-ui-check.mjs --dist "$TMP/dist" --only FE-P13 --self-test >> "$TMP/self" 2>&1 || R=1
-cat "$TMP/ui"; echo; cat "$TMP/self"
+cat "$TMP/ui"
 [ $R = 0 ] && echo "GATE: PASS, image $TAG can be pushed" || { echo "GATE: FAIL, do not deploy"; exit 1; }
