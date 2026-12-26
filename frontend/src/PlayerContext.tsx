@@ -6,6 +6,7 @@ import { fetchSmartQueue, lastfmNowPlaying, lastfmScrobble, recordPlay } from '.
 import { getOfflineObjectURL } from './offlineStore'
 import pkg from '../package.json'
 import { API, MEDIA } from './endpoints'
+import { songAsked, songFailed, songGone, songId, songSounds } from './trace/send'
 
 export type RepeatMode  = 'off' | 'one' | 'all'
 export type ShuffleMode = 'off' | 'shuffle' | 'smart'
@@ -433,7 +434,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const q = qualityRef.current
     // Fresh correlation ID for this real playback attempt — reused unchanged
     // by any network retry / quality fallback that follows for this track.
-    attemptIdRef.current = safeUUID()
+    attemptIdRef.current = songId()
+    songAsked(t.id, attemptIdRef.current)
 
     if (t.id.startsWith('yt:')) {
       // Pause dual-audio local elements
@@ -733,6 +735,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Non-retryable error or retries exhausted: set error state
+      songFailed(`code ${errCode}: ${errMsg}`, tId)
       setPlaybackError({
         code: errCode,
         message: errMsg,
@@ -751,7 +754,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     // connection is already handled by onError's MEDIA_ERR_NETWORK retry
     // (with its own backoff + re-entrancy guard) below.
 
+    const onSound = (e: Event) => { if (e.target === getActive()) songSounds() }
+
     for (const el of [a, b, yt]) {
+      el.addEventListener('playing',        onSound)
       el.addEventListener('timeupdate',     onTime)
       el.addEventListener('loadedmetadata', onMeta)
       el.addEventListener('ended',          onEnd)
@@ -760,6 +766,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
     return () => {
       for (const el of [a, b, yt]) {
+        el.removeEventListener('playing',        onSound)
         el.removeEventListener('timeupdate',     onTime)
         el.removeEventListener('loadedmetadata', onMeta)
         el.removeEventListener('ended',          onEnd)
@@ -857,7 +864,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const toggle = () => {
     const active = getActive()
-    if (isPlaying) { active.pause(); setPlaying(false) }
+    if (isPlaying) { songGone(); active.pause(); setPlaying(false) }
     else           { initAudioCtx(); active.play().catch(console.error); setPlaying(true) }
   }
 

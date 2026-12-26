@@ -5,13 +5,11 @@ import {
   fetchDebugInstance, fetchDebugServices, fetchDebugTraceroute,
   type DebugInstance, type DebugServiceCheck, type DebugTraceroute,
 } from '../api'
-import { Button, Chip, Icon, IconButton, PageHeader, Skeleton } from '../ui'
+import { Button, Chip, IconButton, Skeleton } from '../ui'
 import './RequestLogPage.css'
 
-// Request log (/system/debug). The whole page is gated by the owner password — it shows real infra info
-// (pod/node names, internal IPs, service reachability). The password typed here lives in sessionStorage
-// (this tab only) under the same key as every other owner prompt, exactly as before.
-const OWNER_PW_KEY = 'cozyroom_owner_password'
+// The last 500 requests and how the server reaches its neighbours: the part of Theo dấu (/system/trace) for whoever repairs the machine.
+// It shows real infra info (pod and node names, internal addresses), so the tab hands it the owner password.
 const PAGE = 100   // rows drawn at a time (the buffer holds 500)
 
 const fmtMs = (ms: number) => ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${Math.round(ms)}ms`
@@ -80,37 +78,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   )
 }
 
-function Gate({ onOpen }: { onOpen: (pw: string) => Promise<string> }) {
-  const { t } = useTranslation()
-  const [value, setValue] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const submit = async () => {
-    if (!value.trim() || busy) return
-    setBusy(true)
-    setError(await onOpen(value.trim()))
-    setBusy(false)
-  }
-  return (
-    <div className="rl-page rl-page--gate">
-      <PageHeader title={t('shell.request_log')} />
-      <form className="rl-gate" onSubmit={e => { e.preventDefault(); submit() }}>
-        <span className="rl-gate-ill" aria-hidden="true"><Icon name="lock" size={32} /></span>
-        <h2 className="rl-gate-t">{t('reqlog.gate_title')}</h2>
-        <p className="rl-gate-d">{t('reqlog.gate_desc')}</p>
-        <input
-          className="rl-field" type="password" autoComplete="current-password" autoFocus value={value}
-          aria-label={t('reqlog.password')} placeholder={t('reqlog.password')} aria-invalid={!!error || undefined}
-          onChange={e => { setValue(e.target.value); setError('') }}
-        />
-        {error && <p className="rl-gate-err" role="alert">{error}</p>}
-        <Button variant="solid" type="submit" block disabled={!value.trim() || busy}>{t('reqlog.unlock')}</Button>
-      </form>
-    </div>
-  )
-}
-
-export default function RequestLogPage() {
+export default function RequestLogPage({ password: ownerPassword }: { password: string }) {
   const { t } = useTranslation()
   const [entries, setEntries] = useState<RequestEntry[]>([])
   const [loading, setLoading] = useState(true)
@@ -120,45 +88,15 @@ export default function RequestLogPage() {
   const [shown, setShown] = useState(PAGE)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const [ownerPassword, setOwnerPassword] = useState(() => sessionStorage.getItem(OWNER_PW_KEY) || '')
-  const [authorized, setAuthorized] = useState(false)
-  const [authChecking, setAuthChecking] = useState(true)
-
   const [instance, setInstance] = useState<DebugInstance | null>(null)
   const [services, setServices] = useState<DebugServiceCheck[]>([])
   const [traceroute, setTraceroute] = useState<DebugTraceroute | null>(null)
   const [tracerouteLoading, setTracerouteLoading] = useState(false)
 
-  const loadDebugPanels = useCallback(async (pw: string): Promise<{ ok: boolean; wrongPassword: boolean }> => {
-    try {
-      const [inst, svc] = await Promise.all([fetchDebugInstance(pw), fetchDebugServices(pw)])
-      setInstance(inst)
-      setServices(svc)
-      return { ok: true, wrongPassword: false }
-    } catch (e) {
-      const wrongPassword = e instanceof Error && e.message.startsWith('401')
-      return { ok: false, wrongPassword }
-    }
-  }, [])
-
   useEffect(() => {
-    (async () => {
-      if (!ownerPassword) { setAuthChecking(false); return }
-      const { ok } = await loadDebugPanels(ownerPassword)
-      if (ok) { setAuthorized(true) } else { sessionStorage.removeItem(OWNER_PW_KEY); setOwnerPassword('') }
-      setAuthChecking(false)
-    })()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // returns the error to show ('' = opened)
-  const handlePasswordSubmit = async (pw: string): Promise<string> => {
-    const { ok, wrongPassword } = await loadDebugPanels(pw)
-    if (!ok) return wrongPassword ? t('reqlog.wrong_password') : t('reqlog.no_server')
-    sessionStorage.setItem(OWNER_PW_KEY, pw)
-    setOwnerPassword(pw)
-    setAuthorized(true)
-    return ''
-  }
+    fetchDebugInstance(ownerPassword).then(setInstance, () => {})
+    fetchDebugServices(ownerPassword).then(setServices, () => {})
+  }, [ownerPassword])
 
   const handleRunTraceroute = async () => {
     setTracerouteLoading(true)
@@ -178,24 +116,13 @@ export default function RequestLogPage() {
     setLoading(false)
   }, [ownerPassword])
 
-  useEffect(() => { if (authorized) load() }, [authorized, load])
+  useEffect(() => { load() }, [load])
 
   useEffect(() => {
-    if (!authorized || !autoRefresh) { if (intervalRef.current) clearInterval(intervalRef.current); return }
+    if (!autoRefresh) { if (intervalRef.current) clearInterval(intervalRef.current); return }
     intervalRef.current = setInterval(load, 5000)
     return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
-  }, [authorized, autoRefresh, load])
-
-  if (authChecking) {
-    return (
-      <div className="rl-page">
-        <PageHeader title={t('shell.request_log')} sub={t('reqlog.checking')} />
-        <Skeleton shape="block" height={180} />
-      </div>
-    )
-  }
-
-  if (!authorized) return <Gate onOpen={handlePasswordSubmit} />
+  }, [autoRefresh, load])
 
   const filtered = entries.filter(e => {
     if (filter === '2xx' && (e.status < 200 || e.status >= 300)) return false
@@ -214,7 +141,7 @@ export default function RequestLogPage() {
 
   return (
     <div className="rl-page">
-      <PageHeader title={t('shell.request_log')} sub={t('reqlog.sub')} />
+      <p className="rl-note">{t('reqlog.sub')}</p>
       <div className="rl-bar">
         <Chip pressed={autoRefresh} onClick={() => setAutoRefresh(a => !a)} className="rl-live">
           <span className={autoRefresh ? 'rl-live-dot is-on' : 'rl-live-dot'} aria-hidden="true" />{autoRefresh ? t('reqlog.live') : t('reqlog.paused')}

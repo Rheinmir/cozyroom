@@ -14,7 +14,7 @@ if [ "${1:-}" = remove ]; then
 fi
 mkdir -p "$D/issues" "$U"   # issues/ is mounted into the app (k8s/frontend.yaml): it must exist and be ours
 # a copy: the schedule must not depend on which branch is checked out
-for f in papers-digest.py news-digest.py reports-digest.py day-look.py bao_agents.py trending-day.sh; do tr -d '\r' < "$(dirname "$0")/$f" > "$D/$f"; done
+for f in papers-digest.py news-digest.py reports-digest.py day-look.py bao_agents.py trending-day.sh job-mark.sh; do tr -d '\r' < "$(dirname "$0")/$f" > "$D/$f"; done
 cat > "$U/cozyroom-papers.service" <<S
 [Unit]
 Description=Cozyroom: the paper of the day and the new research papers
@@ -22,10 +22,12 @@ Description=Cozyroom: the paper of the day and the new research papers
 Type=oneshot
 Environment=PATH=$HOME/.local/bin:$HOME/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
 WorkingDirectory=$D
+ExecStartPre=-/bin/bash $D/job-mark.sh paper begin
 ExecStart=-/usr/bin/python3 -u $D/news-digest.py
 ExecStart=-/usr/bin/python3 -u $D/day-look.py
 ExecStart=-/usr/bin/python3 -u $D/reports-digest.py
 ExecStart=/usr/bin/python3 -u $D/papers-digest.py --live
+ExecStopPost=-/bin/bash $D/job-mark.sh paper end $D/issues/{day}.json
 TimeoutStartSec=70min
 Nice=10
 S
@@ -46,7 +48,9 @@ cat > "$U/cozyroom-trending.service" <<S
 Description=Cozyroom: today's GitHub list
 [Service]
 Type=oneshot
+ExecStartPre=-/bin/bash $D/job-mark.sh trending begin
 ExecStart=/bin/bash $D/trending-day.sh
+ExecStopPost=-/bin/bash $D/job-mark.sh trending end
 TimeoutStartSec=15min
 S
 cat > "$U/cozyroom-trending.timer" <<S

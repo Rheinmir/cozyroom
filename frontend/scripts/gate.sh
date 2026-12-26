@@ -33,6 +33,10 @@ for want in 200:/ 200:/explore/arxiv 200:/bao/index.json 200:/looks/g-halong.css
 done
 # forms are a service of their own: the address must lead there (200, or 502/504 where this machine cannot reach it), never to the music backend or to a page
 case "$(code /api/v1/forms/health)" in 200|502|504|'') ;; *) echo "GATE: /api/v1/forms does not lead to the forms service"; exit 1 ;; esac
+# so is the trace service, and the door writes one JSON line for each request without what stands behind the "?" (trace/mark.go reads it)
+case "$(code /api/v1/trace/ping)" in 200|502|504|'') ;; *) echo "GATE: /api/v1/trace does not lead to the trace service"; exit 1 ;; esac
+docker exec "$W" wget -q -T 5 -O /dev/null --header 'traceparent: 00-0af7651916cd43dd8448eb211c80319c-0000000000000001-01' 'http://127.0.0.1/bao/index.json?q=private' && sleep 0.3
+docker logs "$W" 2>/dev/null | grep '/bao/index.json' | tail -n 1 | python3 -c 'import json,sys; l=sys.stdin.read(); x=json.loads(l); sys.exit(not (x["trace"]=="0af7651916cd43dd8448eb211c80319c" and x["s"]==200 and "private" not in l))' || { echo "GATE: the line nginx writes for a request is not the one the trace service reads"; exit 1; }
 docker exec "$W" sh -c "ps | grep -q '[9]0-feeds-warm'" || { echo "GATE: feeds-warm.sh does not run in the image"; exit 1; }
 # the other apps of the house read the look of the day in this list, and nothing else here (FE-A32)
 open_to() { docker exec "$W" wget -q -T 5 -S -O /dev/null "http://127.0.0.1$1" 2>&1 | grep -ci 'access-control-allow-origin: \*'; }

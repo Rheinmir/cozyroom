@@ -175,3 +175,6 @@
 }
 /* a short phone keeps the whole room above the player */
 @media (max-width: 899px) and (max-height: 720px) { .place-doors { grid-auto-rows: 116px; } .place-doors > :nth-child(odd):last-child { height: 134px; } .place-doors:has(> :nth-child(odd):last-child) { padding-bottom: 18px; } }
+
+/* something new broke (FE-A43): a dot that stands still, on the System card and the sign of its corner */
+.hub-new { display: inline-block; width: 10px; height: 10px; margin-left: 8px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 2px #fff; vertical-align: middle; }

@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react'
+import { Suspense, useEffect, type ReactNode } from 'react'
 import { Routes, Route, Navigate, useParams, useLocation, generatePath } from 'react-router-dom'
 import { PlayerProvider } from './PlayerContext'
 import { BgSoundsProvider } from './BgSoundsContext'
@@ -15,6 +15,7 @@ import SearchPage from './pages/SearchPage'
 import PlaylistsPage from './pages/PlaylistsPage'
 import { ROUTES, LEGACY_REDIRECTS } from './routes'
 import { lazyPage } from './staleChunk'
+import { pageOpened } from './trace/send'
 import { RouteBoundary, RouteFallback } from './shell/RouteFallback'
 
 // Code splitting (FE-P05). In the main chunk: the shell, Now Playing and the music core (Trang chủ = PWA start_url,
@@ -41,7 +42,7 @@ const AIAssistantPage = lazyPage(() => import('./pages/AIAssistantPage'))
 const AIStatsPage = lazyPage(() => import('./pages/AIStatsPage'))
 const MusicStatsPage = lazyPage(() => import('./pages/MusicStatsPage'))
 const ToolsPage = lazyPage(() => import('./pages/ToolsPage'))
-const RequestLogPage = lazyPage(() => import('./pages/RequestLogPage'))
+const TracePage = lazyPage(() => import('./trace/TracePage'))
 
 // Old URL -> new URL: keeps :id params, ?query, #hash and router state (e.g. the AI prompt).
 function LegacyRedirect({ to }: { to: string }) {
@@ -52,7 +53,9 @@ function LegacyRedirect({ to }: { to: string }) {
 
 // a page that failed to load shows its message until the user goes elsewhere
 function RouteBoundaryByPath({ children }: { children: ReactNode }) {
-  return <RouteBoundary resetKey={useLocation().pathname}>{children}</RouteBoundary>
+  const { pathname } = useLocation()
+  useEffect(() => pageOpened(pathname), [pathname])
+  return <RouteBoundary resetKey={pathname}>{children}</RouteBoundary>
 }
 
 /** A form someone was sent: only the form, never the family's rooms or player around it. */
@@ -105,7 +108,7 @@ export default function AppRoutes() {
           <Route path={ROUTES.aiStats}    element={<AIStatsPage />} />
           <Route path={ROUTES.musicStats} element={<MusicStatsPage />} />
           <Route path={ROUTES.tools}       element={<ToolsPage />} />
-          <Route path={ROUTES.debug}       element={<RequestLogPage />} />
+          <Route path={ROUTES.trace}       element={<TracePage />} />
           {LEGACY_REDIRECTS.map(([from, to]) => <Route key={from} path={from} element={<LegacyRedirect to={to} />} />)}
         </Routes>
         </Suspense>

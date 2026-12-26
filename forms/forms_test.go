@@ -5,8 +5,10 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -283,6 +285,22 @@ func TestBackupComesBack(t *testing.T) {
 	a.want(a.own("POST", "/api/forms/backups/2020-01-01", nil), 400, "") // no such day
 	if s, err := openStore(a.s.root); err != nil || s.code[f.Code] != f.ID {
 		t.Fatal("a restart forgets", err)
+	}
+}
+
+func TestFailureCarriesTheIDOfTheTap(t *testing.T) {
+	var out bytes.Buffer
+	log.SetOutput(&out)
+	defer log.SetOutput(os.Stderr)
+	const id = "0af7651916cd43dd8448eb211c80319c"
+	h := traced(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fail(w, errors.New("disk is gone")) }))
+	for _, parent := range []string{"00-" + id + "-0000000000000001-01", "", "someone's own words"} {
+		r := httptest.NewRequest("GET", "/", nil)
+		r.Header.Set("traceparent", parent)
+		h.ServeHTTP(httptest.NewRecorder(), r)
+	}
+	if s := out.String(); strings.Count(s, "trace=") != 1 || !strings.Contains(s, "error: trace="+id+" disk is gone") || strings.Contains(s, "own words") {
+		t.Fatal(s)
 	}
 }
 

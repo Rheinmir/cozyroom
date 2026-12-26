@@ -12,6 +12,8 @@ import { LivePhoto } from '../paper/LivePhoto'
 import { dayOf, issuesQuery } from '../paper/paper'
 import { PLACES, type Door, type DoorKey } from '../shell/rooms'
 import { recentDoors } from '../shell/recent'
+import { dotQuery } from '../trace/api'
+import { ROUTES } from '../routes'
 import { lazyPage } from '../staleChunk'
 import { ThemeSwitch, LanguageSwitch, LastfmSettings, BgSoundsList, InstallHint } from '../shell/Settings'
 import { useInstallState } from '../shell/installPrompt'
@@ -148,6 +150,7 @@ export default function HomePage() {
   const at = PLACES.findIndex(p => p.key === params.get('goc')), corner = PLACES[at]
   const room = useCloser(at)
   const { data: links = [] } = useQuery(linksQuery)
+  const { data: broken = 0 } = useQuery(dotQuery)   // new troubles, on the owner's devices only: a still dot on the System card and its corner (FE-A43)
   const [changing, setChanging] = useState(false), [edit, setEdit] = useState<{ link?: LinkCard; wears: string } | null>(null)
   const mouse = useCorner(!!corner || sheet !== ''), shown = corner ?? PLACES.find(p => p.key === mouse.on)
   const added = links.filter(l => l.place === shown?.key), plates = platesFor(shown?.doors.map(d => d.wears) ?? [], added.length + 1)
@@ -162,11 +165,12 @@ export default function HomePage() {
 
   const door = (d: Door) => {
     const line = doors[d.key].line ?? (d.line && t(d.line))
+    const dot = d.key === 'system' && broken > 0
     return (
-      <Link key={d.key} to={d.to} className={`home-tile ${d.wears} door-${d.key}`} data-door={d.key}>
+      <Link key={d.key} to={dot ? ROUTES.trace : d.to} className={`home-tile ${d.wears} door-${d.key}`} data-door={d.key}>
         <i className="hub-crest" aria-hidden="true" />
         <span className="hub-art" aria-hidden="true">{doors[d.key].art}</span>
-        <span className="hub-name">{t(d.label)}</span>
+        <span className="hub-name">{t(d.label)}{dot && <i className="hub-new" role="img" aria-label={t('trace.dot')} />}</span>
         {line && <span className="hub-line">{line}</span>}
       </Link>
     )
@@ -199,7 +203,7 @@ export default function HomePage() {
                 onClick={e => { const at = e.detail ? mouse.hit(e) : null; setJust(at?.thing ?? null); setParams({ goc: at?.place || p.key }, { state: { here: true } }) }}
               >
                 <span className="room-sign" style={{ left: `${(sign[0] - x) / w * 100}%`, top: `${(sign[1] - y) / h * 100}%` }}>
-                  <b className="place-name">{t(p.label)}</b>
+                  <b className="place-name">{t(p.label)}{broken > 0 && p.doors.some(d => d.key === 'system') && <i className="hub-new" role="img" aria-label={t('trace.dot')} />}</b>
                   <small className="place-has">{names.length > 4 ? `${names.slice(0, 4).join(', ')}…` : names.join(', ')}</small>
                 </span>
               </button>

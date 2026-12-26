@@ -5,7 +5,7 @@ import { generatePath, matchPath } from 'react-router-dom'
 //
 // Scheme: /<module>/<collection>/<id>, plural collections.
 //   music   /music ...            video   /video ...        read    /read/books, /read/comics
-//   explore /explore/news, /explore/reports, /explore/trending, /explore/arxiv, /explore/top     system  /system/tools, /system/debug
+//   explore /explore/news, /explore/reports, /explore/trending, /explore/arxiv, /explore/top     system  /system/tools, /system/trace
 //   ai      /ai, /ai/stats        notes   /notes, /notes/forms     f   /f/<code>: a form sent to someone, outside the rooms
 export const ROUTES = {
   home:       '/',                       // Trang chủ: the rooms (shell/rooms.ts), Tùy chỉnh
@@ -37,7 +37,7 @@ export const ROUTES = {
   ai:         '/ai',
   aiStats:    '/ai/stats',
   tools:      '/system/tools',
-  debug:      '/system/debug',
+  trace:      '/system/trace',           // Theo dấu: is everything all right, and if not, where did it break
 } as const
 
 // Old URL -> new URL. Bookmarks, the installed PWA and links from other tools keep working.
@@ -58,7 +58,8 @@ export const LEGACY_REDIRECTS: ReadonlyArray<readonly [old: string, to: string]>
   ['/comics',      ROUTES.comics],
   ['/trending',    ROUTES.trending],
   ['/tools',       ROUTES.tools],
-  ['/debug',       ROUTES.debug],
+  ['/debug',       ROUTES.trace],
+  ['/system/debug', ROUTES.trace],
 ]
 
 type Id = string | number

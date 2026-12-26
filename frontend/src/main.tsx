@@ -20,6 +20,9 @@ import './styles/chill-minimal.css'
 import './styles/movements.css'
 import './styles/navy-line.css'
 import './i18n/i18n'
+import { start } from './trace/send'
+
+start()   // tab "Theo dấu": before anything asks for anything
 
 const queryClient = new QueryClient()
 

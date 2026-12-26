@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, EmptyState, Skeleton, SkeletonRows } from '../ui'
+import { crashed } from '../trace/send'
 import './RouteFallback.css'
 
 /** While a lazy page's code downloads: the page's own shape (title + rows) inside the shell, so nothing flashes white
@@ -34,7 +35,7 @@ function RouteFailed() {
 export class RouteBoundary extends Component<{ resetKey: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
-  componentDidCatch(error: unknown) { console.error('route failed to load', error) }
+  componentDidCatch(error: unknown) { console.error('route failed to load', error); crashed(error) }
   componentDidUpdate(prev: { resetKey: string }) { if (prev.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false }) }
   render() { return this.state.failed ? <RouteFailed /> : this.props.children }
 }

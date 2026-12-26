@@ -82,9 +82,24 @@ const API = [
   [/^\/forms\/mine$/, () => ['victoria', 'tron', 'g-rune'].map((look, i) => ({ ...FORM, items: undefined, id: `f${i}`, look, answers: i * 7, title: i === 1 ? '' : FORM.title }))],
   [/^\/forms\/mine\/\w+\/answers$/, () => FORM_ANSWERS],
   [/^\/forms\/mine\/\w+$/, () => FORM],
+  [/^\/trace\/now$/, () => traceNow()],
+  [/^\/trace\/run\/\w+$/, () => traceRun],
   [/^\/forms\/f\/\w+$/, u => ({ ...FORM, look: u.pathname.split('/').pop().replace('_', '-') })],
   [/^\/forms\/print\/\w+$/, u => ({ form: { ...FORM, look: u.pathname.split('/').pop().split('__')[0].replace('_', '-') }, mode: u.pathname.split('__')[1] })],
 ]
+// Theo dấu (trace/web.go): books do not open because the data store does not answer. `more` turns it into another day of the house.
+const RUN = 'a'.repeat(32), FROM = Date.now() - 600_000
+const traceRun = [
+  { t: FROM, id: RUN, at: 'me', do: 'page', on: '/read/books', ms: 300, kind: 'iPhone' }, { t: FROM + 20, id: RUN, at: 'door', do: 'GET /api/ebooks', ms: 2100, code: 500, bad: true, kind: 'iPhone' },
+  { t: FROM + 24, id: RUN, at: 'music', do: 'GET /api/ebooks', ms: 2090, code: 500, bad: true }, { t: FROM + 30, id: RUN, at: 'store', do: 'database', on: 'GET /api/ebooks', ms: 2000, bad: true, why: 'dial tcp …: i/o timeout' },
+]
+const traceNow = (more = {}) => ({
+  now: Date.now(), day: '', have: ['2026-12-26', '2026-12-25'], sight: 'ok', since: FROM, full: false, wait: 1400, songs: 144, key: 'k', newest: [{ id: RUN, t: FROM, do: 'page', on: '/read/books', ms: 300, bad: true, kind: 'iPhone' }], parts: [],
+  places: ['me', 'door', 'music', 'store', 'out', 'job'].map(at => ({ at, now: at === 'store' ? 'bad' : 'ok', n: 90, bad: at === 'store' ? 27 : 0, last: FROM })),
+  hours: Array.from({ length: 24 }, (_, i) => ({ t: Date.now() - (23 - i) * 3600_000, n: i * 9, bad: i > 19 ? i : 0, bot: 3 })),
+  issues: [{ id: 'i1', at: 'store', do: 'GET /api/ebooks', code: 500, why: 'dial tcp …: i/o timeout', state: 'open', first: FROM, last: FROM, n: 27, again: false, runs: [RUN], days: {} }], shut: [],
+  jobs: [{ job: 'paper', t: FROM, end: FROM + 9, ok: true, good: FROM + 9, by: '10:15', late: false }], ...more,
+})
 const FORM_ITEMS = [
   { type: 'section', title: 'Về bạn', help: 'Vài câu để gọi đúng tên.' }, { type: 'short', title: 'Tên đầy đủ', need: true }, { type: 'email', title: 'Email', need: true }, { type: 'phone', title: 'Số điện thoại' }, { type: 'number', title: 'Mấy người đi cùng', min: 0, maxv: 5 }, { type: 'link', title: 'Trang cá nhân' },
   { type: 'yesno', title: 'Đã tới đây chưa?' }, { type: 'section', title: 'Buổi nghe nhạc' }, { type: 'one', title: 'Muốn nghe thể loại nào?', opts: ['Nhạc xưa', 'Jazz', 'Rock Việt', 'Cổ điển'], other: true }, { type: 'many', title: 'Mang gì tới?', opts: ['Đĩa than', 'Băng cassette', 'Loa nhỏ'] },
@@ -1685,7 +1700,7 @@ const CHECKS = {
     bug: { css: '.room-bar{box-shadow:0 1px 0 #e6e9ee!important}' },
     run: async bug => {
       const TEAL = 'rgb(95, 209, 193)', theme = 'navyline'
-      const pages = ['/', '/?goc=nook', '/?goc=window', '/?goc=desk', '/?goc=cabinet', '/music', '/music/tracks', '/music/albums', '/music/artists', '/music/search?q=bai', '/music/playlists', '/music/albums/al1', '/explore/news', '/explore/trending', '/explore/arxiv', '/video', '/read/books', '/read/comics', '/notes', '/notes/forms', '/f/navyline', '/ai', '/ai/stats', '/system/tools', '/system/debug']
+      const pages = ['/', '/?goc=nook', '/?goc=window', '/?goc=desk', '/?goc=cabinet', '/music', '/music/tracks', '/music/albums', '/music/artists', '/music/search?q=bai', '/music/playlists', '/music/albums/al1', '/explore/news', '/explore/trending', '/explore/arxiv', '/video', '/read/books', '/read/comics', '/notes', '/notes/forms', '/f/navyline', '/ai', '/ai/stats', '/system/tools', '/system/trace']
       const look = () => {   // the whole page as it stands
         const out = new Set, name = e => `.${String(e.className?.baseVal ?? e.className).split(' ').filter(Boolean).slice(0, 2).join('.') || e.tagName.toLowerCase()}`
         const rgb = v => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = v; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255] }
@@ -1800,6 +1815,52 @@ const CHECKS = {
       return bad
     })))).flat(),
   },
+  // 26/12/2026: "giờ tui cần 1 hệ thống tracing mọi thứ và visualize trong 1 tab"
+  'FE-A43 Theo dấu: one sentence says how the house is and never says well when it cannot see; one press shows the step that broke, with a sign and words; a still dot in the room; nothing in the app waits for it': {
+    bug: { css: '.tr-step[data-cause] :is(b,.tr-took){display:none!important}' },
+    run: async bug => {
+      const quiet = traceNow().places.map(x => ({ ...x, now: 'ok', bad: 0 })), OWN = "sessionStorage.setItem('cozyroom_owner_password', 'x')"
+      const on = (p, re, f) => p.route(u => re.test(u.pathname), f)
+      const see = (device, theme, more, status = 200) => withPage('/system/tools', { device, theme, bug, wait: '.mcp-search' }, async p => {
+        await on(p, /\/trace\/now$/, r => status === 200 ? r.fulfill({ json: traceNow(more) }) : r.fulfill({ status, contentType: 'text/html', body: 'x' }))
+        await p.evaluate(OWN); await p.goto(BASE + '/system/trace'); await p.locator('.tr-top h1, .tr .ui-empty-title').first().waitFor(); if (bug?.css) await p.addStyleTag({ content: bug.css })
+        const bad = [], at = `${devName(device)} ${theme}: `, no = (ok, what) => { if (!ok) bad.push(at + what) }, text = await p.locator('.tr').innerText()
+        if (status !== 200) { no(!/đang tốt/i.test(text) && /chưa trả lời/.test(text), 'the service is down and the tab does not say so'); return bad }
+        const say = await p.locator('.tr-top h1').innerText()
+        if (more?.sight === 'lost') { no(/^Mất dấu/i.test(say) && !(await p.locator('.tr-places').innerText()).includes('tốt'), `it sees nothing and says "${say}"`); return bad }
+        if (more) { no(/đang tốt/i.test(say), `a quiet house is called "${say}"`); return bad }
+        no(/Kho dữ liệu đang hỏng/i.test(say), `the store is broken, the page says "${say}"`)
+        await p.locator('.tr-row button').first().click(); await p.locator('.tr-step').first().waitFor()
+        const cause = p.locator('.tr-step[data-cause]'); no(await cause.count() === 1, 'the broken step has no mark of its own')
+        no(await cause.locator('.ui-icon[aria-label]').isVisible() && await cause.locator('b').isVisible() && /chờ quá lâu/.test(await cause.innerText()), 'the broken step is told by its colour alone')
+        await p.locator('.tr-more summary').first().click(); no(await p.locator('.tr table tbody tr').count() === 24, 'the day has no table')
+        for (const x of await p.evaluate(phone => { const out = []
+          if (document.documentElement.scrollWidth > innerWidth) out.push('the page is wider than the screen')
+          for (const e of document.querySelectorAll('.tr button, .tr summary')) { const q = e.getBoundingClientRect(); if (phone && q.width && q.height < 43.5) out.push(`"${e.textContent.slice(0, 20)}" is ${Math.round(q.height)} px high`) }
+          for (const e of document.querySelectorAll('.tr *')) if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).overflowX === 'hidden') out.push(`${e.className || e.tagName} is cut`)
+          if (document.getAnimations().some(a => a.effect?.target?.closest?.('.tr') && a.effect.getComputedTiming().iterations === Infinity)) out.push('something never stops moving')
+          return out }, device === PHONE)) bad.push(at + x)
+        return bad
+      })
+      const room = (key, answer, want) => withPage('/', { device: DESKTOP, wait: '.room-spot' }, async p => {
+        let asked = 0
+        await on(p, /\/trace\/dot$/, r => { asked++; return answer(r) }); await p.evaluate(k => k && localStorage.setItem('cozyroom_trace_key', k), key)
+        const t = Date.now(); await p.goto(BASE + '/?goc=cabinet'); await p.locator('.door-system').first().waitFor(); const took = Date.now() - t; await p.waitForTimeout(900)
+        const dots = await p.locator('.door-system .hub-new:visible').count()
+        return [...(dots !== want ? [`the System card has ${dots} dots, expected ${want}`] : []), ...(!key && asked ? ['a device that never opened the tab asks for it'] : []), ...(took > 6000 ? [`the room waited ${took} ms for the trace`] : [])]
+      })
+      // a person's browser: the app tells what happened, every question carries the id of its tap, and a dead service leaves no trace in the app
+      const tell = withPage('/system/tools', { wait: '.mcp-search' }, async p => {
+        const sent = [], ids = [], errs = []; p.on('pageerror', e => errs.push(e.message))
+        await p.context().addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }))
+        await on(p, /^\/api\/trace$/, r => { sent.push(r.request().postData() ?? ''); return r.fulfill({ status: 503 }) }); p.on('request', r => { if (/^\/api\/v1\/(stats|ebooks|videos)/.test(new URL(r.url()).pathname)) ids.push(r.headers().traceparent ?? '') })
+        await p.goto(BASE + '/'); await p.locator('.room-spot').first().waitFor(); await p.waitForTimeout(6000)
+        return [...(sent.some(x => /"do":"page"/.test(x)) ? [] : ['an opened page is not told']), ...(ids.length && ids.every(x => /^00-[0-9a-f]{32}-0{15}1-01$/.test(x)) ? [] : ['questions without the id of their tap']), ...(new Set(ids).size > 1 ? ['one opening has several ids'] : []), ...errs.map(e => 'the app breaks with it: ' + e)]
+      })
+      return (await Promise.all([...[PHONE, DESKTOP].flatMap(d => ['tron', 'victoria', 'navyline'].map(t => see(d, t))), see(PHONE, 'tron', { places: quiet, issues: [] }), see(DESKTOP, 'tron', { places: quiet, issues: [], sight: 'lost' }), see(DESKTOP, 'tron', {}, 502),
+        room('k', r => r.fulfill({ json: { new: 2 } }), 1), room('k', r => r.fulfill({ json: { new: 0 } }), 0), room('k', () => {}, 0), room('', r => r.fulfill({ json: { new: 2 } }), 0), tell])).flat()
+    },
+  },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {
     bug: { css: ':root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name{letter-spacing:1.6em!important}' },
     run: async bug => {
@@ -1876,7 +1937,7 @@ const CHECKS = {
   // 24/12/2026: in Windows Aero the round "Chat" stood in a square of its own cut-off light
   'FE-S07 the light around a button is not cut off by the row or column it stands in, in every look': {
     bug: { css: '.room-tabs{margin:0!important;padding:0!important}' },
-    run: async bug => (await Promise.all(['/ai', '/ai/stats', '/music/search?q=bai', '/explore/trending', '/notes', '/notes/forms/f0', '/system/tools', '/system/debug'].flatMap(route => [PHONE, DESKTOP].map(device => withPage(route, { device, bug: STILL(bug), wait: 'main, .app-main' }, p => p.evaluate(async ([looks, route]) => {
+    run: async bug => (await Promise.all(['/ai', '/ai/stats', '/music/search?q=bai', '/explore/trending', '/notes', '/notes/forms/f0', '/system/tools', '/system/trace'].flatMap(route => [PHONE, DESKTOP].map(device => withPage(route, { device, bug: STILL(bug), wait: 'main, .app-main' }, p => p.evaluate(async ([looks, route]) => {
       const out = new Set
       for (const t of looks) {
         document.documentElement.dataset.theme = t; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))

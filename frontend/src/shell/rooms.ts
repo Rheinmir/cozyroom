@@ -48,7 +48,7 @@ export const ROOMS: Room[] = [
   ] },
   { key: 'system', base: '/system',       label: 'rooms.system', line: 'rooms.system_line', pages: [
     { to: ROUTES.tools, icon: 'tools', label: 'shell.tools' },
-    { to: ROUTES.debug, icon: 'log',   label: 'shell.request_log' },
+    { to: ROUTES.trace, icon: 'log',   label: 'trace.title' },
   ] },
 ]
 

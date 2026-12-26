@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -36,6 +37,20 @@ func newServer(s *Store, password string, p *printer) *server {
 	}
 }
 
+// The id a request has had since the page (nginx.conf): the trace service (trace/) finds the reason of a failure by it.
+const traceHeader = "X-Trace"
+
+var reParent = regexp.MustCompile(`^00-([0-9a-f]{32})-`)
+
+func traced(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if p := reParent.FindStringSubmatch(r.Header.Get("traceparent")); p != nil {
+			w.Header().Set(traceHeader, "trace="+p[1]+" ")
+		}
+		h.ServeHTTP(w, r)
+	})
+}
+
 func say(w http.ResponseWriter, code int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(code)
@@ -58,7 +73,7 @@ func fail(w http.ResponseWriter, err error) {
 	case errors.As(err, &big):
 		no(w, 413, "big")
 	default:
-		log.Printf("error: %v", err)
+		log.Printf("error: %s%v", w.Header().Get(traceHeader), err)
 		no(w, 500, "error")
 	}
 }
@@ -382,14 +397,14 @@ func (s *server) routes() http.Handler {
 		picture(w, b)
 	})
 
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return traced(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Cache-Control", "no-store")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
 		h.Set("Referrer-Policy", "no-referrer")
 		m.ServeHTTP(w, r)
-	})
+	}))
 }
 
 func (s *server) pdf(w http.ResponseWriter, r *http.Request, f *Form, a *Answer) {

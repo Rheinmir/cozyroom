@@ -1,0 +1,132 @@
+# Theo dấu: dịch vụ riêng (trace/). Chỉ đọc nhật ký và trạng thái các phần trong nhà; không phần nào gọi hay chờ nó.
+# Dữ liệu ở /home/olive/.local/share/cozyroom-trace của máy nhà: marks/<ngày>.jsonl (14 ngày), days.json (1 năm).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: trace
+  namespace: cozyroom-k8s
+---
+# đọc, và chỉ đọc: không sửa, không xóa, không khởi động lại được gì, không xem được mật khẩu
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: trace
+  namespace: cozyroom-k8s
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: trace
+  namespace: cozyroom-k8s
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trace
+subjects:
+  - kind: ServiceAccount
+    name: trace
+    namespace: cozyroom-k8s
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trace
+  namespace: cozyroom-k8s
+spec:
+  replicas: 1
+  # hai bản cùng ghi một thư mục thì lệch nhau, nên bản cũ tắt rồi bản mới mới lên; bản mới đọc bù quãng ở giữa
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: trace
+  template:
+    metadata:
+      labels:
+        app: trace
+    spec:
+      serviceAccountName: trace
+      enableServiceLinks: false
+      # chỉ máy nhà có thư mục dữ liệu, xem k8s/frontend.yaml
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - rhein-e2144g-p630-16-256
+                      - rhein-k8s-s2-2698bv3-k620-8-128
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: trace
+          image: 100.88.197.64:5000/cozyroom-trace:k8s
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8091
+          env:
+            - name: COZYROOM_OWNER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cozyroom-owner
+                  key: password
+                  optional: true
+            - name: TRACE_APP
+              value: http://frontend.cozyroom-k8s.svc.cluster.local
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            httpGet:
+              path: /api/trace/ping
+              port: 8091
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/trace/ping
+              port: 8091
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          hostPath:
+            path: /home/olive/.local/share/cozyroom-trace
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trace
+  namespace: cozyroom-k8s
+spec:
+  selector:
+    app: trace
+  ports:
+    - port: 8091
+      targetPort: 8091

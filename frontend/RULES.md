@@ -480,6 +480,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A42.
 - **Baseline:** 5 giao diện lỗi trước khi sửa, nay 0. Đạt.
 
+### FE-A43 — Theo dấu: biết hỏng ở đâu, và không bao giờ báo tốt khi chưa biết
+- **Vì sao:** Chủ nhà, 26/12/2026: "giờ tui cần 1 hệ thống tracing mọi thứ và visualize trong 1 tab ở cozyroom thiết kế với 0 lỗi". Trước đó 149 lần hỏng trong một ngày không ai được báo, và lý do không được ghi ở đâu.
+- **Cách làm:** `src/trace/`: `send.ts` gửi dấu (trang mở, bài có tiếng sau bao lâu, lỗi trên màn hình, hình không hiện, câu hỏi không ai trả lời), `words.ts` đổi lời của máy thành lời thường, `TracePage.tsx` là tab ở `/system/trace`. Không gửi chữ người ta gõ hay đọc. Không phần nào của app chờ dịch vụ `trace/`.
+- **Đo / ngưỡng:** Câu đầu nói đúng tình hình; bộ theo dấu mất dấu hay không trả lời thì không được hiện "tốt" (fail). Một lần chạm vào chỗ hỏng là thấy bước hỏng, có biểu tượng và chữ, không chỉ có màu (fail). Có bảng số cho biểu đồ; nút ≥ 44 px trên điện thoại; không gì cử động mãi. Chấm đứng yên trên thẻ Hệ thống chỉ hiện khi có chỗ hỏng mới, chỉ trên máy đã mở tab; phòng không chờ nó (fail). Mọi câu hỏi của một lần chạm mang một mã (fail).
+- **Kiểm:** [máy] FE-A43; `words.check.ts`, `send.check.ts`.
+- **Baseline:** 0 lỗi. Đạt.
+
 ## 4b. Biểu mẫu (B)
 
 ### FE-B01 — Ba kiểu soạn là ba cách nhìn cùng một biểu mẫu
@@ -714,6 +721,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A40 | Navy Line: chữ mảnh, góc vuông, khung teal theo chuột | máy (ui-check) | đạt |
 | FE-A41 | Thêm bài vào playlist: bìa, tên, một dấu tích | máy (ui-check) | đạt |
 | FE-A42 | căn phòng nguyên vẹn ở mọi giao diện | máy (ui-check) | đạt |
+| FE-A43 | Theo dấu: biết hỏng ở đâu, không báo tốt khi chưa biết | máy (ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |
