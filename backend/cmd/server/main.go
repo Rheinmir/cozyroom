@@ -16,6 +16,7 @@ import (
 	"cozyroom/internal/enricher"
 	"cozyroom/internal/teams"
 	"cozyroom/internal/telegram"
+	"cozyroom/internal/trace"
 	"cozyroom/internal/hls"
 	"cozyroom/internal/library"
 	repo "cozyroom/internal/repository/postgres"
@@ -62,6 +63,7 @@ func main() {
 	tmdbAPIKey      := envOr("TMDB_API_KEY", "")
 	cloakProxyURL   := envOr("CLOAK_PROXY_URL", "")
 
+	http.DefaultTransport = trace.Outside(http.DefaultTransport) // calls to other machines are steps of the request that makes them
 	database, err := db.Open(databaseURL)
 	if err != nil {
 		log.Fatalf("open db: %v", err)
@@ -230,29 +232,30 @@ func main() {
 
 	// ---- Trending repos poll (every 12h) ----
 	go func() {
-		run := func() {
+		run := func() error {
 			repos, err := enricher.FetchWithRetry(func() ([]enricher.TrendingRepo, error) {
 				return enricher.FetchTrendingRepos(githubToken)
 			}, enricher.TrendingWaits, time.Sleep)
 			if err != nil {
 				log.Printf("trending: fetch: %v", err)
-				return
+				return err
 			}
 			if err := enricher.SaveTrendingSnapshot(rawDB, repos); err != nil {
 				log.Printf("trending: save: %v", err)
-				return
+				return err
 			}
 			log.Printf("trending: saved %d repos", len(repos))
 			go enricher.BackfillStarHistory(rawDB, repos, githubToken)
 			if len(geminiKeys) > 0 || openRouterKey != "" {
 				enricher.EnrichWithAI(rawDB, geminiKeys, openRouterKey)
 			}
+			return nil
 		}
-		run()
+		trace.Job("github", run)
 		ticker := time.NewTicker(12 * time.Hour)
 		defer ticker.Stop()
 		for range ticker.C {
-			run()
+			trace.Job("github", run)
 		}
 	}()
 
@@ -274,7 +277,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           handler,
+		Handler:           trace.Handler(handler),
 		ReadHeaderTimeout: 10 * time.Second,  // chặn slowloris
 		WriteTimeout:      5 * time.Minute,   // đủ cho HLS + audio stream qua 5G
 		IdleTimeout:       2 * time.Minute,   // giải phóng goroutine khi client drop

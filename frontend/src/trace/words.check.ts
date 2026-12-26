@@ -17,6 +17,7 @@ eq([named('store', 'GET /api/ebooks'), named('music', 'POST /api/playlists'), na
 eq([named('me', 'crash /music'), named('me', 'image /looks'), named('me', 'nothing GET /api/ebooks'), named('me', 'play', 'silent'), named('door', 'GET /stream/{id}', 'slow'), named('door', 'GET /api/lastfm/now', 'not signed in', 401), named('door', 'GET /api/albums/{id}', 'asked over and over', 404), named('out', 'page AGs'), named('door', 'the front door'), named('door', 'GET /api/search', 'slow')],
   ['crash', 'image', 'nothing', 'song', 'song_slow', 'lastfm', 'missing', 'shut', 'front', 'slow'], 'more titles')
 eq([reasonOf({ why: 'dial tcp …: i/o timeout' }), reasonOf({ why: 'open …: no such file or directory' }), reasonOf({ why: 'dial tcp: lookup postgres: no such host' }), reasonOf({ code: 502 }), reasonOf({ why: 'something odd', code: 500 })], ['timeout', 'file', 'name', 'nobody', ''], 'reasons')
+eq([named('music', 'panic', 'nil map'), named('store', 'database'), titleOf({ at: 'music', do: 'forms' }).thing], ['panic', 'base', 'forms'], 'titles without a road')
 
 const run: Mark[] = [
   { t: 10, at: 'door', do: 'GET /api/ebooks', ms: 2100, code: 500, bad: true },
@@ -39,7 +40,7 @@ for (const [lang, all] of Object.entries({ vi, en })) {
   for (const k of PLACE_KEYS) need(`at_${k}`)
   for (const k of THINGS) need(`t_${k}`)
   for (const k of WHYS) need(`w_${k}`)
-  for (const k of ['job', 'late', 'restarted', 'down', 'shut', 'front', 'crash', 'image', 'nothing', 'lastfm', 'missing', 'song', 'song_slow', 'slow', 'unsaved']) need(`x_${k}`)
+  for (const k of ['job', 'late', 'restarted', 'down', 'shut', 'front', 'crash', 'image', 'nothing', 'lastfm', 'missing', 'song', 'song_slow', 'slow', 'unsaved', 'panic', 'base']) need(`x_${k}`)
   for (const k of ['page', 'play', 'crash', 'image', 'nothing', 'store', 'out', 'job', 'inside', 'door', 'music', 'front']) need(`s_${k}`)
 }
 console.log(`trace words: ${n} checks PASS`)

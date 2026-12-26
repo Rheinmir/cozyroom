@@ -1299,6 +1299,8 @@
     "x_restarted": "{{name}} tự khởi động lại",
     "x_down": "{{name}} đang không chạy",
     "x_front": "Không vào được cổng",
+    "x_panic": "Máy chủ nhạc lỗi giữa chừng",
+    "x_base": "Kho dữ liệu báo lỗi",
     "w_late": "quá giờ",
     "w_stuck": "bắt đầu mà không kết thúc",
     "w_restarted": "bị ngắt rồi chạy lại",
@@ -1337,6 +1339,8 @@
     "part_cloak_proxy": "Bộ đọc hộ trang web",
     "part_cloudflared": "Đường ra internet",
     "part_paper": "Nhật Báo",
-    "part_trending": "Tab GitHub"
+    "part_trending": "Tab GitHub",
+    "part_github": "Lấy danh sách GitHub",
+    "part_scheduled": "Việc hẹn giờ của trợ lý"
   }
 }

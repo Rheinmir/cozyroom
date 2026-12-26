@@ -1,0 +1,142 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T1 · Bộ theo dấu",
+  "output": "261226-trace-room-t1.html",
+  "viewBox": [
+   1000,
+   526
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "read",
+    "label": "Đọc và ghi",
+    "focus": [
+     "gate",
+     "be",
+     "svc",
+     "box"
+    ],
+    "note": "App không chờ bộ theo dấu."
+   },
+   {
+    "id": "down",
+    "label": "Khi bộ này hỏng",
+    "focus": [
+     "svc",
+     "gate"
+    ],
+    "note": "Đọc bù sau khi chạy lại."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "gate",
+   "type": "cloud",
+   "label": "Cổng vào",
+   "sublabel": "nginx"
+  },
+  {
+   "id": "be",
+   "type": "backend",
+   "label": "Máy chủ nhạc",
+   "sublabel": "backend"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Bộ theo dấu",
+   "sublabel": "trace"
+  },
+  {
+   "id": "box",
+   "type": "database",
+   "label": "Thư mục dấu",
+   "sublabel": "máy nhà"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "gate",
+   "to": "svc",
+   "y": 170,
+   "label": "nhật ký như hiện nay",
+   "variant": "default"
+  },
+  {
+   "id": "m1",
+   "from": "svc",
+   "to": "gate",
+   "y": 208,
+   "label": "đọc nhật ký, chỉ đọc",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "svc",
+   "to": "be",
+   "y": 246,
+   "label": "đọc nhật ký, chỉ đọc",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "svc",
+   "to": "box",
+   "y": 284,
+   "label": "bỏ phần riêng tư rồi ghi",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "gate",
+   "to": "svc",
+   "y": 322,
+   "label": "bộ này tắt: app vẫn chạy",
+   "variant": "security"
+  },
+  {
+   "id": "m5",
+   "from": "svc",
+   "to": "gate",
+   "y": 360,
+   "label": "chạy lại: đọc bù phần đã lỡ",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m6",
+   "from": "box",
+   "to": "svc",
+   "y": 398,
+   "label": "trả lại phần 14 ngày gần nhất",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "be",
+   "from": 240,
+   "to": 260,
+   "type": "backend"
+  },
+  {
+   "participant": "svc",
+   "from": 164,
+   "to": 412,
+   "type": "backend"
+  },
+  {
+   "participant": "box",
+   "from": 278,
+   "to": 412,
+   "type": "database"
+  }
+ ],
+ "cards": []
+}

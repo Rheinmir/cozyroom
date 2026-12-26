@@ -1,0 +1,141 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T2 · Mỗi lượt một mã",
+  "output": "261226-trace-room-t2.html",
+  "viewBox": [
+   1000,
+   526
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "tap",
+    "label": "Từ lúc chạm",
+    "focus": [
+     "own",
+     "web",
+     "gate"
+    ],
+    "note": "Một mã đi suốt lượt đó."
+   },
+   {
+    "id": "bad",
+    "label": "Khi trang hỏng",
+    "focus": [
+     "web",
+     "svc"
+    ],
+    "note": "Lỗi được gửi kèm mã."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "own",
+   "type": "external",
+   "label": "Người dùng",
+   "sublabel": "điện thoại, máy tính"
+  },
+  {
+   "id": "web",
+   "type": "frontend",
+   "label": "Trang web",
+   "sublabel": "trong trình duyệt"
+  },
+  {
+   "id": "gate",
+   "type": "cloud",
+   "label": "Cổng vào",
+   "sublabel": "nginx"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Bộ theo dấu",
+   "sublabel": "trace"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "own",
+   "to": "web",
+   "y": 170,
+   "label": "chạm vào bài hát",
+   "variant": "default"
+  },
+  {
+   "id": "m1",
+   "from": "web",
+   "to": "gate",
+   "y": 208,
+   "label": "xin nhạc, kèm mã mới đặt",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "gate",
+   "to": "web",
+   "y": 246,
+   "label": "trả nhạc",
+   "variant": "return"
+  },
+  {
+   "id": "m3",
+   "from": "gate",
+   "to": "svc",
+   "y": 284,
+   "label": "dòng nhật ký có mã",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "web",
+   "to": "svc",
+   "y": 322,
+   "label": "chờ 0,8 giây thì có tiếng",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m5",
+   "from": "web",
+   "to": "svc",
+   "y": 360,
+   "label": "trang hỏng: gửi lý do",
+   "variant": "security"
+  },
+  {
+   "id": "m6",
+   "from": "svc",
+   "to": "web",
+   "y": 398,
+   "label": "quá nhiều thì bỏ bớt",
+   "variant": "security"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "web",
+   "from": 164,
+   "to": 412,
+   "type": "frontend"
+  },
+  {
+   "participant": "gate",
+   "from": 202,
+   "to": 298,
+   "type": "cloud"
+  },
+  {
+   "participant": "svc",
+   "from": 278,
+   "to": 412,
+   "type": "backend"
+  }
+ ],
+ "cards": []
+}

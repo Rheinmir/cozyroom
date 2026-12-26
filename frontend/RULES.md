@@ -533,8 +533,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-M04 — Deploy bản mới không làm PWA trắng trang
 - **Vì sao:** Đã từng có sự cố này (wiki `SW blank page postmortem`): service worker giữ `index.html` cũ trỏ tới bundle không còn tồn tại.
-- **Đo / ngưỡng:** `index.html` có `Cache-Control: no-store`. `registerType` là `autoUpdate`. Sau khi reload với SW đang bật, `#root` có nội dung và không có lỗi JS.
-- **Kiểm:** [máy, một phần] nginx đang trả `no-cache, no-store` (kiểm bằng curl). [cần viết] Chế độ `fe-check --sw` không chặn service worker, tải trang 2 lần và kiểm `#root`.
+- **Đo / ngưỡng:** `index.html` có `Cache-Control: no-store`. `registerType` là `autoUpdate`. Sau khi reload với SW đang bật, `#root` có nội dung và không có lỗi JS. Trang chủ để mở sẵn tự lấy bản mới trong 5 phút, hoặc ngay khi người dùng quay lại tab; đang phát nhạc thì không tải lại.
+- **Kiểm:** [máy, một phần] nginx đang trả `no-cache, no-store` (kiểm bằng curl). `fe-ui-check` FE-M04: ra bản mới trong lúc trang chủ đang mở. [cần viết] Chế độ `fe-check --sw` không chặn service worker, tải trang 2 lần và kiểm `#root`.
 - **Ghi chú:** wiki NowPlayingUI ghi `registerType: 'prompt'`, mâu thuẫn với postmortem và với code hiện tại (`autoUpdate`). Cần sửa wiki.
 
 ### FE-M05 — Service worker chỉ cache GET dữ liệu đọc

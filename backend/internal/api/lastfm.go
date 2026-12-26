@@ -104,7 +104,11 @@ func (h *handlers) lastfmNowPlaying(w http.ResponseWriter, r *http.Request) {
 
 	sessionKey, err := h.lfmSession(r)
 	if err != nil {
-		http.Error(w, "not connected to Last.fm", http.StatusUnauthorized)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if sessionKey == "" { // nobody connected Last.fm: nothing to tell it, and no failure
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 
@@ -142,7 +146,11 @@ func (h *handlers) lastfmScrobble(w http.ResponseWriter, r *http.Request) {
 
 	sessionKey, err := h.lfmSession(r)
 	if err != nil {
-		http.Error(w, "not connected to Last.fm", http.StatusUnauthorized)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if sessionKey == "" { // nobody connected Last.fm: nothing to tell it, and no failure
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 
@@ -172,12 +180,9 @@ func (h *handlers) lastfmScrobble(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// lfmSession is "" when nobody connected Last.fm.
 func (h *handlers) lfmSession(r *http.Request) (string, error) {
-	key, err := h.settings.Get(r.Context(), "lastfm_session_key")
-	if err != nil || key == "" {
-		return "", fmt.Errorf("no session")
-	}
-	return key, nil
+	return h.settings.Get(r.Context(), "lastfm_session_key")
 }
 
 func lfmSign(params map[string]string, secret string) string {

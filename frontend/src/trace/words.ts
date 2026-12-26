@@ -41,6 +41,9 @@ export function titleOf(x: Pick<Trouble, 'at' | 'do' | 'why' | 'code'>): Say {
   if (d.startsWith('part ')) return { key: why.startsWith('restarted') ? 'restarted' : 'down', name: rest }
   if (d.startsWith('page ') && !rest.startsWith('/')) return { key: 'shut', name: rest }
   if (d === 'the front door') return { key: 'front' }
+  if (d === 'panic') return { key: 'panic' }
+  if (d === 'database') return { key: 'base' }
+  if (d === 'forms') return { key: 'shut', thing: 'forms' }
   if (d.startsWith('crash ')) return { key: 'crash', thing }
   if (d.startsWith('image ')) return { key: 'image' }
   if (d.startsWith('nothing ')) return { key: 'nothing', thing }

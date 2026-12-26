@@ -1,0 +1,158 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T5 · Tab Theo dấu",
+  "output": "261226-trace-room-t5.html",
+  "viewBox": [
+   1000,
+   602
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "look",
+    "label": "Nhìn chung",
+    "focus": [
+     "own",
+     "web",
+     "svc"
+    ],
+    "note": "Một câu nói rõ tình hình."
+   },
+   {
+    "id": "one",
+    "label": "Một lượt",
+    "focus": [
+     "web",
+     "svc",
+     "box"
+    ],
+    "note": "Chạm là tới bước hỏng."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "own",
+   "type": "external",
+   "label": "Chủ nhà",
+   "sublabel": "có mật khẩu"
+  },
+  {
+   "id": "web",
+   "type": "frontend",
+   "label": "Trang web",
+   "sublabel": "trong trình duyệt"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Bộ theo dấu",
+   "sublabel": "trace"
+  },
+  {
+   "id": "box",
+   "type": "database",
+   "label": "Thư mục dấu",
+   "sublabel": "máy nhà"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "own",
+   "to": "web",
+   "y": 170,
+   "label": "mở Hệ thống, tab Theo dấu",
+   "variant": "default"
+  },
+  {
+   "id": "m1",
+   "from": "web",
+   "to": "svc",
+   "y": 208,
+   "label": "xin 24 giờ, kèm mật khẩu",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "svc",
+   "to": "web",
+   "y": 246,
+   "label": "sai mật khẩu: không trả gì",
+   "variant": "security"
+  },
+  {
+   "id": "m3",
+   "from": "svc",
+   "to": "box",
+   "y": 284,
+   "label": "đọc và cộng",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "svc",
+   "to": "web",
+   "y": 322,
+   "label": "nơi hỏng, số lần, giờ",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "own",
+   "to": "web",
+   "y": 360,
+   "label": "chạm vào một chỗ hỏng",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m6",
+   "from": "web",
+   "to": "svc",
+   "y": 398,
+   "label": "xin một lượt cụ thể",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m7",
+   "from": "svc",
+   "to": "web",
+   "y": 436,
+   "label": "từng bước của lượt đó",
+   "variant": "return"
+  },
+  {
+   "id": "m8",
+   "from": "svc",
+   "to": "web",
+   "y": 474,
+   "label": "mất dấu: ghi rõ từ lúc nào",
+   "variant": "security"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "web",
+   "from": 164,
+   "to": 488,
+   "type": "frontend"
+  },
+  {
+   "participant": "svc",
+   "from": 202,
+   "to": 488,
+   "type": "backend"
+  },
+  {
+   "participant": "box",
+   "from": 278,
+   "to": 298,
+   "type": "database"
+  }
+ ],
+ "cards": []
+}

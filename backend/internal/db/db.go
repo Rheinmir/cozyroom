@@ -4,11 +4,11 @@ import (
 	"database/sql"
 	"log"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
+	"cozyroom/internal/trace"
 )
 
 func Open(databaseURL string) (*RDB, error) {
-	raw, err := sql.Open("pgx", databaseURL)
+	raw, err := trace.OpenStore(databaseURL) // sql.Open("pgx", …) that also notes what each request asked (tab Theo dấu)
 	if err != nil {
 		return nil, err
 	}

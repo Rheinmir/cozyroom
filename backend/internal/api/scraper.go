@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"github.com/PuerkitoBio/goquery"
+
+	"cozyroom/internal/trace"
 )
 
 type ScraperHandlers struct {
@@ -40,12 +42,12 @@ func NewScraperHandlers(cloakURL string) *ScraperHandlers {
 			bannedUntil: time.Time{},
 			client: &http.Client{
 				Timeout: 30 * time.Second,
-				Transport: &http.Transport{
+				Transport: trace.Outside(&http.Transport{
 					MaxIdleConns:        5,
 					IdleConnTimeout:     120 * time.Second,
 					TLSClientConfig:    &tls.Config{MinVersion: tls.VersionTLS12},
 					DisableKeepAlives:   true,
-				},
+				}),
 			},
 		},
 	}

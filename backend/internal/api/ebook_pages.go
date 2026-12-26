@@ -3,8 +3,10 @@ package api
 import (
 	"archive/zip"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"mime"
 	"net/http"
 	"net/url"
@@ -13,6 +15,23 @@ import (
 	"strconv"
 	"strings"
 )
+
+var errNoSuchPage = errors.New("no such page")
+
+// bookFailure tells a book whose file is gone or broken from a failure of the
+// server itself.
+func bookFailure(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		http.Error(w, "the file of this book is gone", http.StatusNotFound)
+	case errors.Is(err, errNoSuchPage):
+		http.Error(w, err.Error(), http.StatusNotFound)
+	case errors.Is(err, zip.ErrFormat):
+		http.Error(w, "the file of this book is broken", http.StatusUnprocessableEntity)
+	default:
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
 
 type epubPageInfo struct {
 	Index int    `json:"index"`
@@ -32,7 +51,7 @@ func (h *handlers) ebookPages(w http.ResponseWriter, r *http.Request) {
 	}
 	pages, err := listEpubPages(ebook.FilePath)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		bookFailure(w, err)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -53,7 +72,7 @@ func (h *handlers) ebookPage(w http.ResponseWriter, r *http.Request) {
 	}
 	data, ct, err := serveEpubPage(ebook.FilePath, n, id)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		bookFailure(w, err)
 		return
 	}
 	w.Header().Set("Content-Type", ct)
@@ -75,7 +94,7 @@ func (h *handlers) ebookAsset(w http.ResponseWriter, r *http.Request) {
 	}
 	zr, err := zip.OpenReader(ebook.FilePath)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		bookFailure(w, err)
 		return
 	}
 	defer zr.Close()
@@ -137,7 +156,7 @@ func serveEpubPage(epubPath string, n int, ebookID string) ([]byte, string, erro
 		return nil, "", err
 	}
 	if n >= len(spine) {
-		return nil, "", fmt.Errorf("page %d out of range (total %d)", n, len(spine))
+		return nil, "", fmt.Errorf("%w: %d of %d", errNoSuchPage, n, len(spine))
 	}
 
 	zipPath := spine[n]
@@ -344,7 +363,7 @@ func (h *handlers) ebookTOC(w http.ResponseWriter, r *http.Request) {
 	}
 	entries, err := parseTOC(ebook.FilePath)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		bookFailure(w, err)
 		return
 	}
 	if entries == nil {

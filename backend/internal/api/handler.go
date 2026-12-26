@@ -278,9 +278,10 @@ func (h *handlers) cover(w http.ResponseWriter, r *http.Request) {
 			})
 		}
 		if _, err := os.Stat(cachePath); os.IsNotExist(err) {
-			// Thumbnail unavailable — return 503 so client onerror fires and can retry.
+			// YouTube gave no picture: there is none to show now. no-store keeps the
+			// answer out of caches, so the next look asks again.
 			w.Header().Set("Cache-Control", "no-store")
-			http.Error(w, "thumbnail unavailable", http.StatusServiceUnavailable)
+			http.Error(w, "YouTube has no picture for this video", http.StatusNotFound)
 			return
 		}
 		w.Header().Set("Cache-Control", "public, max-age=604800")

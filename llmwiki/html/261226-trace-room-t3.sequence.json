@@ -1,0 +1,141 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T3 · Bên trong máy chủ nhạc",
+  "output": "261226-trace-room-t3.html",
+  "viewBox": [
+   1000,
+   526
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "steps",
+    "label": "Từng bước",
+    "focus": [
+     "gate",
+     "be",
+     "out"
+    ],
+    "note": "Bước nào chậm thì thấy bước đó."
+   },
+   {
+    "id": "why",
+    "label": "Lý do hỏng",
+    "focus": [
+     "be",
+     "svc"
+    ],
+    "note": "Lý do ở lại trong nhà."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "gate",
+   "type": "cloud",
+   "label": "Cổng vào",
+   "sublabel": "nginx"
+  },
+  {
+   "id": "be",
+   "type": "backend",
+   "label": "Máy chủ nhạc",
+   "sublabel": "backend"
+  },
+  {
+   "id": "out",
+   "type": "external",
+   "label": "Kho, ngoài",
+   "sublabel": "database, dịch"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Bộ theo dấu",
+   "sublabel": "trace"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "gate",
+   "to": "be",
+   "y": 170,
+   "label": "yêu cầu kèm mã",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m1",
+   "from": "be",
+   "to": "out",
+   "y": 208,
+   "label": "hỏi kho dữ liệu",
+   "variant": "default"
+  },
+  {
+   "id": "m2",
+   "from": "out",
+   "to": "be",
+   "y": 246,
+   "label": "trả lời, mất 12 ms",
+   "variant": "return"
+  },
+  {
+   "id": "m3",
+   "from": "be",
+   "to": "out",
+   "y": 284,
+   "label": "nhờ dịch vụ ngoài",
+   "variant": "default"
+  },
+  {
+   "id": "m4",
+   "from": "out",
+   "to": "be",
+   "y": 322,
+   "label": "không trả lời",
+   "variant": "security"
+  },
+  {
+   "id": "m5",
+   "from": "be",
+   "to": "svc",
+   "y": 360,
+   "label": "từng bước, thời gian, lý do hỏng",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m6",
+   "from": "be",
+   "to": "gate",
+   "y": 398,
+   "label": "báo gọn, giấu chi tiết",
+   "variant": "emphasis"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "be",
+   "from": 164,
+   "to": 412,
+   "type": "backend"
+  },
+  {
+   "participant": "out",
+   "from": 202,
+   "to": 336,
+   "type": "external"
+  },
+  {
+   "participant": "svc",
+   "from": 354,
+   "to": 374,
+   "type": "backend"
+  }
+ ],
+ "cards": []
+}

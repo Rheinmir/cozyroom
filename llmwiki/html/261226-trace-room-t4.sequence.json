@@ -1,0 +1,140 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T4 · Việc chạy ngầm và máy móc",
+  "output": "261226-trace-room-t4.html",
+  "viewBox": [
+   1000,
+   526
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "jobs",
+    "label": "Việc hằng ngày",
+    "focus": [
+     "job",
+     "svc"
+    ],
+    "note": "Không chạy cũng là một lỗi."
+   },
+   {
+    "id": "self",
+    "label": "Tự kiểm",
+    "focus": [
+     "svc",
+     "k"
+    ],
+    "note": "Người gác cũng bị gác."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "job",
+   "type": "messagebus",
+   "label": "Việc ngầm",
+   "sublabel": "báo sáng"
+  },
+  {
+   "id": "k",
+   "type": "cloud",
+   "label": "Cụm máy",
+   "sublabel": "các phần đang chạy"
+  },
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Bộ theo dấu",
+   "sublabel": "trace"
+  },
+  {
+   "id": "box",
+   "type": "database",
+   "label": "Thư mục dấu",
+   "sublabel": "máy nhà"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "job",
+   "to": "svc",
+   "y": 170,
+   "label": "bắt đầu làm báo sáng",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m1",
+   "from": "job",
+   "to": "svc",
+   "y": 208,
+   "label": "xong, hoặc hỏng ở bước nào",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "job",
+   "to": "svc",
+   "y": 246,
+   "label": "quá giờ chưa thấy: ghi là trễ",
+   "variant": "security"
+  },
+  {
+   "id": "m3",
+   "from": "svc",
+   "to": "k",
+   "y": 284,
+   "label": "hỏi các phần còn chạy không",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "k",
+   "to": "svc",
+   "y": 322,
+   "label": "phần nào vừa khởi động lại",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "svc",
+   "to": "k",
+   "y": 360,
+   "label": "tự thử một lượt mỗi 5 phút",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m6",
+   "from": "svc",
+   "to": "box",
+   "y": 398,
+   "label": "ghi kết quả",
+   "variant": "emphasis"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "k",
+   "from": 278,
+   "to": 374,
+   "type": "cloud"
+  },
+  {
+   "participant": "svc",
+   "from": 164,
+   "to": 412,
+   "type": "backend"
+  },
+  {
+   "participant": "box",
+   "from": 392,
+   "to": 412,
+   "type": "database"
+  }
+ ],
+ "cards": []
+}

@@ -141,6 +141,7 @@ const wav = (rate, n) => { const b = Buffer.alloc(44 + n, 128); b.write('RIFF', 
 const WAV = wav(8000, 80_000)
 const WAV_LONG = wav(3000, 900_000)   // 5 min: the colour tracks must not end (and change) while they are measured
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' }
+let release = 0
 const server = http.createServer((q, s) => {
   const u = new URL(q.url, 'http://x')
   const send = (code, type, body) => { s.writeHead(code, { 'content-type': type }); s.end(body) }
@@ -161,6 +162,7 @@ const server = http.createServer((q, s) => {
   const feed = u.pathname.match(/^\/feeds\/(?:arxiv\/(\w+)\/(\d)|dair\/(\d+))$/)
   if (feed) return feed[1] ? send(200, 'application/atom+xml', arxivFeed(feed[1], +feed[2])) : +feed[3] === YEAR - 1 ? send(200, 'text/plain; charset=utf-8', DAIR) : send(404, 'text/plain', '')
   if (u.pathname === '/bao/papers.json') return send(200, 'application/json', JSON.stringify(DIGESTS))
+  if (u.pathname === '/sw7.js') { s.setHeader('cache-control', 'no-cache'); return send(200, 'text/javascript', `${fs.readFileSync(path.join(DIST, 'sw7.js'), 'utf8')}\n// ${release}`) }   // FE-M04 brings out a new version
   let f = path.join(DIST, decodeURIComponent(u.pathname))
   if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, 'index.html')
   if (/^\/looks\/.*\.webp$/.test(u.pathname)) s.setHeader('cache-control', 'public, max-age=86400')   // as nginx.conf does
@@ -1814,6 +1816,22 @@ const CHECKS = {
       const made = (await lists()).find(l => l.name === 'Mưa khuya'); no(made?.track_ids.length === 1, 'the new list is empty'); no(await p.locator('.plp-find input').inputValue() === '', 'the field keeps the name')
       return bad
     })))).flat(),
+  },
+  // 26/12/2026: "vẫn chưa bọc selected hết kìa": the line was mended and live, his tab was still the version of the afternoon
+  'FE-M04 a room left open takes the new version by itself, but not while a song plays': {
+    bug: { js: 'ServiceWorkerRegistration.prototype.update = async () => {}' },
+    run: async bug => {
+      const ctx = await browser.newContext(DESKTOP), bad = []
+      try {
+        await ctx.addInitScript(() => localStorage.setItem('cozyroom-theme', 'tron')); if (bug?.js) await ctx.addInitScript(bug.js)
+        const p = await ctx.newPage(); await p.goto(BASE + '/'); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15_000 }); await p.locator('.room-spot').first().waitFor()
+        const back = plays => p.evaluate(on => { window.old = 1; sessionStorage.setItem('hs-on', on ? '1' : '0'); document.dispatchEvent(new Event('visibilitychange')) }, plays)
+        release++; await back(true); await p.waitForTimeout(2500)
+        if (!await p.evaluate(() => window.old)) bad.push('the page reloaded while a song played')
+        await back(false); await p.waitForFunction(() => !window.old && document.querySelector('.room-spot'), null, { timeout: 10_000 }).catch(() => bad.push('a new version is out, the open room still shows the old one'))
+      } finally { await ctx.close() }
+      return bad
+    },
   },
   // 26/12/2026: "giờ tui cần 1 hệ thống tracing mọi thứ và visualize trong 1 tab"
   'FE-A43 Theo dấu: one sentence says how the house is and never says well when it cannot see; one press shows the step that broke, with a sign and words; a still dot in the room; nothing in the app waits for it': {

@@ -2110,3 +2110,15 @@
 - Cảnh theo âm thanh nền: biển, mưa, suối, đêm là vật thật dựng ngoài cửa sổ, lửa và ba loại nhiễu là phim trên màn chiếu, cũng do máy vẽ phòng vẽ (`moods()`, `filmed()`, `moods.py`).
 - Viền sáng: nét gạch đo theo màn hình còn đường viền đo theo ảnh, nên phòng rộng quá 1000 px là hở. Vẽ xong thì bỏ nét gạch; viền ôm theo dáng mới của món đồ.
 - Rào: FE-A33 (viền kín ở 2560 px), FE-A36 (khung nguyên khi bị ngắt giữa chừng, không hình vẽ thêm), FE-A39 (cảnh vẽ cùng phòng); cả ba trượt trên bản cũ, qua trên bản mới.
+
+## 2026-12-26 — propose — Tab Theo dấu
+
+- Chủ nhà: "giờ tui cần 1 hệ thống tracing mọi thứ và visualize trong 1 tab ở cozyroom thiết kế với 0 lỗi".
+- Viết đề xuất [[261226-trace-room-be-fe]] kèm trang xem `llmwiki/html/261226-trace-room-seq.html` có hình mẫu của tab. Chưa viết code, chờ duyệt.
+- Đo được khi soát, chỉ đọc: 149 lần máy chủ báo lỗi trong 24 giờ mà không ai được báo, lý do không được ghi lại. Bộ đếm Prometheus ở máy khác vẫn chạy, giữ 30 ngày.
+
+## [2026-12-26] fix | the music server says why; an open room takes new versions
+- Backend: `internal/trace` writes one `TRACE` line per request with its steps (database, outside services) and the reason of a failure; the visitor gets one plain sentence. GitHub list and scheduled tasks leave a mark too.
+- Causes of failures taken away: Last.fm not connected (401 on every song) is 204; the language of a song is told by its letters, then remembered, and not knowing is no failure (502); a book or film whose file is gone is 404, a broken book 422 (500/503); a YouTube video without a picture is 404 (503).
+- Frontend: "vẫn chưa bọc selected hết kìa" was the mended line in a tab opened before the mend. The room asks for a new version every 5 minutes and when the tab is looked at again, never while a song plays (FE-M04).
+- Theo dấu: the locked page has a heading (FE-A40 found none); titles for three failures without a road.

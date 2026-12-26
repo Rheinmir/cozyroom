@@ -1,0 +1,121 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T6 · Dọn lỗi và báo",
+  "output": "261226-trace-room-t6.html",
+  "viewBox": [
+   820,
+   488
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "tell",
+    "label": "Báo",
+    "focus": [
+     "svc",
+     "web",
+     "own"
+    ],
+    "note": "Chỉ báo chỗ mới."
+   },
+   {
+    "id": "again",
+    "label": "Tái diễn",
+    "focus": [
+     "svc",
+     "web"
+    ],
+    "note": "Đã đóng vẫn bị canh."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "svc",
+   "type": "backend",
+   "label": "Bộ theo dấu",
+   "sublabel": "trace"
+  },
+  {
+   "id": "web",
+   "type": "frontend",
+   "label": "Trang web",
+   "sublabel": "trong trình duyệt"
+  },
+  {
+   "id": "own",
+   "type": "external",
+   "label": "Chủ nhà",
+   "sublabel": "có mật khẩu"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "svc",
+   "to": "web",
+   "y": 170,
+   "label": "chỗ hỏng mới, đã gom lại",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m1",
+   "from": "web",
+   "to": "own",
+   "y": 208,
+   "label": "dấu nhỏ trên thẻ Hệ thống",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "own",
+   "to": "web",
+   "y": 246,
+   "label": "xem, sửa, hoặc cho qua",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "web",
+   "to": "svc",
+   "y": 284,
+   "label": "ghi lại đã xử lý",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "svc",
+   "to": "web",
+   "y": 322,
+   "label": "hỏng lại: tự mở lại",
+   "variant": "security"
+  },
+  {
+   "id": "m5",
+   "from": "svc",
+   "to": "web",
+   "y": 360,
+   "label": "7 ngày không tái diễn: đóng",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "web",
+   "from": 164,
+   "to": 374,
+   "type": "frontend"
+  },
+  {
+   "participant": "own",
+   "from": 202,
+   "to": 260,
+   "type": "external"
+  }
+ ],
+ "cards": []
+}

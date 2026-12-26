@@ -154,10 +154,10 @@ export default function TracePage() {
   if (!pw || q.error?.status === 401) {
     // the service of the trace may be down while the password is right, so the password is asked of the house itself
     const enter = async () => { await withOwner(async p => { if (!await checkOwner(p)) throw new Error('401') }); again(); qc.invalidateQueries({ queryKey: ['trace', 'now'] }) }
-    return <div className="tr"><EmptyState icon="lock" title={t('trace.locked')} action={<Button variant="solid" onClick={enter}>{t('forms.enter')}</Button>}>{t('trace.locked_line')}</EmptyState>{sheet}</div>
+    return <div className="tr"><h1 className="tr-name">{t('trace.title')}</h1><EmptyState icon="lock" title={t('trace.locked')} action={<Button variant="solid" onClick={enter}>{t('forms.enter')}</Button>}>{t('trace.locked_line')}</EmptyState>{sheet}</div>
   }
-  if (q.isPending) return <div className="tr" aria-busy="true"><Skeleton height={52} /><SkeletonRows count={6} /></div>
-  if (!q.data) return <div className="tr"><EmptyState icon="offline" title={t('trace.off')} action={<Button onClick={() => q.refetch()}>{t('forms.retry')}</Button>}>{t(q.error?.status === 429 ? 'trace.off_slow' : 'trace.off_line')}</EmptyState></div>
+  if (q.isPending) return <div className="tr" aria-busy="true"><h1 className="tr-name">{t('trace.title')}</h1><Skeleton height={52} /><SkeletonRows count={6} /></div>
+  if (!q.data) return <div className="tr"><h1 className="tr-name">{t('trace.title')}</h1><EmptyState icon="offline" title={t('trace.off')} action={<Button onClick={() => q.refetch()}>{t('forms.retry')}</Button>}>{t(q.error?.status === 429 ? 'trace.off_slow' : 'trace.off_line')}</EmptyState></div>
   const v = q.data, [say, line] = headline(v, w)
   const at = v.day ? v.have.indexOf(v.day) : 0, older = v.have[at + 1], newer = at > 0 ? v.have[at - 1] : undefined
   const close = (x: Trouble) => <div className="tr-acts"><Button variant="soft" icon="check" disabled={shut.isPending} onClick={() => shut.mutate({ id: x.id, state: 'fixed' })}>{t('trace.fixed')}</Button><Button variant="ghost" disabled={shut.isPending} onClick={() => shut.mutate({ id: x.id, state: 'skip' })}>{t('trace.skip')}</Button></div>

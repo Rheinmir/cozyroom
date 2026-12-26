@@ -838,13 +838,8 @@ func (h *handlers) detectLyricsLanguage(w http.ResponseWriter, r *http.Request) 
 		http.Error(w, "text required", http.StatusBadRequest)
 		return
 	}
-	lang, confidence, err := detectLanguage(text)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadGateway)
-		return
-	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{"lang": lang, "confidence": confidence})
+	json.NewEncoder(w).Encode(whichLanguage(text, detectLanguage))
 }
 
 func (h *handlers) translateLyricsHandler(w http.ResponseWriter, r *http.Request) {

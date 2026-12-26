@@ -1299,6 +1299,8 @@
     "x_restarted": "{{name}} restarted by itself",
     "x_down": "{{name}} is not running",
     "x_front": "The front door did not open",
+    "x_panic": "The music server broke down in the middle",
+    "x_base": "The database reports a failure",
     "w_late": "late",
     "w_stuck": "began and did not end",
     "w_restarted": "was cut off and started again",
@@ -1337,6 +1339,8 @@
     "part_cloak_proxy": "Web page reader",
     "part_cloudflared": "Way to the internet",
     "part_paper": "Newspaper",
-    "part_trending": "GitHub tab"
+    "part_trending": "GitHub tab",
+    "part_github": "Fetching the GitHub list",
+    "part_scheduled": "Scheduled task of the assistant"
   }
 }

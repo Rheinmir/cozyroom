@@ -8,6 +8,7 @@
 .tr ul, .tr ol { margin: 0; padding: 0; list-style: none; }
 .tr code { font-family: var(--font-mono); font-size: var(--fs-caption); overflow-wrap: anywhere; }
 
+.tr-name { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }   /* for who hears the page: the locked page shows its own sentence */
 .tr-top h1 { margin: 0; overflow-wrap: anywhere; text-wrap: balance; }
 .tr-top p { margin: var(--sp-2) 0 0; max-width: 62ch; color: var(--c-ink-2); font-size: var(--fs-title); line-height: var(--lh-loose); }
 

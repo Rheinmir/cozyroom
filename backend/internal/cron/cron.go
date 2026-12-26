@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"cozyroom/internal/api"
+	"cozyroom/internal/trace"
 	"github.com/robfig/cron/v3"
 )
 
@@ -67,7 +68,11 @@ func (m *CronManager) LoadAndScheduleAll() error {
 			
 			// Execute through AI Agent Runtime!
 			// session_id is "cron_" + task.ID
-			resText, _, err := m.aiHandlers.ExecutePrompt("cron_"+task.ID, task.Prompt, nil, "")
+			var resText string
+			err := trace.Job("scheduled", func() (err error) {
+				resText, _, err = m.aiHandlers.ExecutePrompt("cron_"+task.ID, task.Prompt, nil, "")
+				return err
+			})
 			if err != nil {
 				log.Printf("[Cron] Error executing task %s: %v", task.ID, err)
 				return

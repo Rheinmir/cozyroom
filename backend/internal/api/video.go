@@ -103,6 +103,10 @@ func (h *VideoHandlers) serveHLS(w http.ResponseWriter, r *http.Request) {
 	dir := h.hlsMgr.Dir(id)
 
 	if file == "index.m3u8" {
+		if _, err := os.Stat(v.FilePath); os.IsNotExist(err) {
+			http.Error(w, "the file of this film is gone", http.StatusNotFound)
+			return
+		}
 		if err := h.hlsMgr.EnsureReady(r.Context(), id, v.FilePath); err != nil {
 			http.Error(w, "transcoding unavailable", 503)
 			return
