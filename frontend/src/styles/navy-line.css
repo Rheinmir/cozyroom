@@ -20,7 +20,7 @@
 :root[data-theme="navyline"] :is(.pbar-seek, .npo-range, .set-vol input)::-moz-range-thumb { border-radius: 0; }
 
 /* ── letters ── two weights: 400 and 500. The places and pages are named in thin capitals; songs, albums and what people wrote keep their own */
-:root[data-theme="navyline"] :is(b, strong, h1, h2, h3, h4, h5, h6, th, em, .dropdown-header, .dropdown-type-toggle button, .dropdown-add-btn, .p-grid td, .rl-t1, .act-n, .np-no, .hub-lead):not(.x) { font-weight: 500; }
+:root[data-theme="navyline"] :is(b, strong, h1, h2, h3, h4, h5, h6, th, em, .p-grid td, .rl-t1, .act-n, .np-no, .hub-lead):not(.x) { font-weight: 500; }
 :root[data-theme="navyline"] :is(.home-top h1, .ui-h1, .ui-ph-title, .ui-h2, .room-name, .place-name, .hub-name, .app-sheet-title, .dlg-title, .sh-title):not(input, .hub-paper .hub-name) { font-weight: 400; text-transform: uppercase; }
 :root[data-theme="navyline"] .np-lead p::first-letter { font-weight: 500; }
 :root[data-theme="navyline"] :is(.resume-eyebrow, .npo-src small) { font-size: var(--fs-micro); }

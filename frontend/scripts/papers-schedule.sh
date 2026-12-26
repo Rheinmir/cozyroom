@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every morning agents write the front page of Cozyroom Nhật Báo (news-digest.py), choose the look of the day from it
-# (day-look.py) and sum up the new papers of the tabs
+# (day-look.py), write its reports (reports-digest.py) and sum up the new papers of the tabs
 # arXiv and Top 10 (papers-digest.py --live).
 #   bash frontend/scripts/papers-schedule.sh           install, or update after one of the scripts changed
 #   bash frontend/scripts/papers-schedule.sh remove    stop it; the app keeps the last summaries
@@ -14,7 +14,7 @@ if [ "${1:-}" = remove ]; then
 fi
 mkdir -p "$D/issues" "$U"   # issues/ is mounted into the app (k8s/frontend.yaml): it must exist and be ours
 # a copy: the schedule must not depend on which branch is checked out
-for f in papers-digest.py news-digest.py day-look.py bao_agents.py trending-day.sh; do tr -d '\r' < "$(dirname "$0")/$f" > "$D/$f"; done
+for f in papers-digest.py news-digest.py reports-digest.py day-look.py bao_agents.py trending-day.sh; do tr -d '\r' < "$(dirname "$0")/$f" > "$D/$f"; done
 cat > "$U/cozyroom-papers.service" <<S
 [Unit]
 Description=Cozyroom: the paper of the day and the new research papers
@@ -24,8 +24,9 @@ Environment=PATH=$HOME/.local/bin:$HOME/.npm-global/bin:/usr/local/bin:/usr/bin:
 WorkingDirectory=$D
 ExecStart=-/usr/bin/python3 -u $D/news-digest.py
 ExecStart=-/usr/bin/python3 -u $D/day-look.py
+ExecStart=-/usr/bin/python3 -u $D/reports-digest.py
 ExecStart=/usr/bin/python3 -u $D/papers-digest.py --live
-TimeoutStartSec=45min
+TimeoutStartSec=70min
 Nice=10
 S
 cat > "$U/cozyroom-papers.timer" <<S

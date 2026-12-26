@@ -5,10 +5,11 @@ import { trackArt } from '../api'
 import { usePlayer } from '../PlayerContext'
 import { useDialogs } from '../DialogContext'
 import { paths } from '../routes'
-import { Button, Cover, Menu, MenuItem, Segmented, Sheet } from '../ui'
+import { Cover, Menu, MenuItem, Sheet } from '../ui'
 import type { Track } from '../types'
 import { FAVORITES, usePlaylistActions, usePlaylists } from './playlists'
-import { TrackTitle, langOf, useNames } from './text'
+import { PlaylistPicker } from './PlaylistPicker'
+import { TrackTitle, useNames } from './text'
 import type { OfflineCtl } from './useOffline'
 import './TrackMenu.css'
 
@@ -34,8 +35,6 @@ function TrackMenu({ track, anchor, onClose, offline }: { track: Track; anchor: 
   const { all } = usePlaylists()
   const act = usePlaylistActions()
   const [view, setView] = useState<'main' | 'lists'>('main')
-  const [name, setName] = useState('')
-  const [shared, setShared] = useState<'local' | 'shared'>('local')
   const isYt = track.album_id?.startsWith('yt:')
   const starred = all.some(l => l.name === FAVORITES && l.track_ids.includes(track.id))
   const go = (to: string) => { onClose(); navigate(to) }
@@ -67,32 +66,10 @@ function TrackMenu({ track, anchor, onClose, offline }: { track: Track; anchor: 
             )}
           </Menu>
         ) : (
-          <div className="mu-menu-lists">
-            <Menu label={t('playlist.add_to_playlist')}>
-              <MenuItem icon="chevron-left" onSelect={() => setView('main')}>{t('playlist.add_to_playlist')}</MenuItem>
-              <div className="mu-menu-scroll">
-                {all.filter(l => l.name !== FAVORITES).map(l => {
-                  const on = l.track_ids.includes(track.id)
-                  return (
-                    <MenuItem key={l.id} icon="playlist" checked={on} onSelect={() => act.toggleTrack(l, track.id, !on)}>
-                      <span className="mu-menu-pl"><span className="mu-menu-pl-n" lang={langOf(l.name)}>{l.name}</span><span className="mu-menu-kind">{l.is_local ? t('music.kind_local') : t('music.kind_shared')}</span></span>
-                    </MenuItem>
-                  )
-                })}
-                {!all.some(l => l.name !== FAVORITES) && <p className="mu-menu-empty">{t('playlist.no_playlists')}</p>}
-              </div>
-            </Menu>
-            <form className="mu-menu-new" onSubmit={async e => { e.preventDefault(); if (await act.create(name, shared === 'shared')) setName('') }}>
-              <input className="mu-field" type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('music.new_playlist')} aria-label={t('music.new_playlist')} />
-              <div className="mu-menu-new-row">
-                <Segmented
-                  label={t('music.kind')} value={shared} onChange={setShared}
-                  options={[{ value: 'local', label: t('music.kind_local') }, { value: 'shared', label: t('music.kind_shared') }]}
-                />
-                <Button variant="solid" type="submit" icon="plus" disabled={!name.trim()}>{t('playlist.create_btn')}</Button>
-              </div>
-            </form>
-          </div>
+          <>
+            <MenuItem icon="chevron-left" onSelect={() => setView('main')}>{t('playlist.add_to_playlist')}</MenuItem>
+            <PlaylistPicker trackId={track.id} act={act} />
+          </>
         )}
       </Sheet>
       {act.sheet}

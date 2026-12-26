@@ -2079,3 +2079,9 @@
 
 - Chủ nhà: khối navy đậm trên đầu trang nặng, muốn trắng như cả trang, chữ navy, thêm chút teal ("less is more"). Thanh trên, thanh tên phòng và hàng thẻ dưới điện thoại giờ trắng; trang đang mở có một nét teal mảnh ở dưới.
 - FE-A40 đòi nền trắng thay cho `#082352`. Sửa ở `frontend/src/styles/navy-line.css`.
+
+## 2026-12-26 — feat — Báo cáo tự chạy mỗi sáng, bảng thêm bài vào playlist làm lại
+
+- Mục Báo cáo đứng ở 23/12 vì chưa ai cho nó tự chạy; ba số đầu là làm tay. `frontend/scripts/reports-digest.py` giờ chạy ngay sau điểm tin (`papers-schedule.sh`): mở bài gốc, tìm thêm nguồn qua Hacker News và Bing, agent viết 3 đến 5 báo cáo, con số và câu trích phải có y nguyên trong bài. Đã làm bù 24, 25, 26/12.
+- Rào: `fe-static` FE-D10 báo lỗi khi một mục của tờ báo không có việc nào trong lịch làm mới nó; `gate.sh` chạy `reports-digest.py --self-test`.
+- Bảng "Thêm vào playlist" làm lại (FE-A41), một thành phần `PlaylistPicker` cho cả trình phát và menu ⋯; playlist mới có ngay bài đang chọn.

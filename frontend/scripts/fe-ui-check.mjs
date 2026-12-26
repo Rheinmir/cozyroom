@@ -1720,6 +1720,27 @@ const CHECKS = {
       return (await Promise.all([...still, ...playing, ...mouse])).flat()
     },
   },
+  'FE-A41 adding a song to a playlist: a cover, the name on one line and one mark; what is on this device says so; one field finds a list or names a new one, and the new one has the song in it': {
+    bug: { css: '.plp-t b{white-space:normal!important}' },
+    run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/music/tracks', { device, bug, player: true, wait: '.ui-row' }, async p => {
+      const bad = [], at = `${devName(device)}: `, no = (ok, what) => { if (!ok) bad.push(at + what) }
+      const lists = () => p.evaluate(() => JSON.parse(localStorage.getItem('cozyroom_local_playlists') || '[]'))
+      await p.evaluate(() => localStorage.setItem('cozyroom_local_playlists', JSON.stringify([{ id: 'l1', name: 'Một cái tên rất dài để xem nó có xuống dòng hay bị cắt mất hay không', track_ids: ['x', 'y'] }])))
+      await p.evaluate(() => dispatchEvent(new StorageEvent('storage', { key: 'cozyroom_local_playlists' })))
+      if (device === DESKTOP) { await p.locator('.fav-arrow').waitFor(); await p.locator('.fav-arrow').click() } else { await p.locator('.ui-row-more').first().click(); await p.locator('.ui-menu-item').nth(2).click() }
+      await p.locator('.plp-row').nth(2).waitFor(); await p.waitForTimeout(300)
+      for (const x of await p.evaluate(() => { const out = [], box = document.querySelector('[data-sheet]').getBoundingClientRect()
+        if (box.left < 0 || box.right > innerWidth + 1 || box.top < 0 || box.bottom > innerHeight + 1) out.push('the picker runs off the screen')
+        for (const r of document.querySelectorAll('.plp-row')) { const n = r.querySelector('b'), q = r.getBoundingClientRect(); if (n.offsetHeight > parseFloat(getComputedStyle(n).lineHeight) * 1.4) out.push(`"${n.textContent.slice(0, 20)}" takes more than one line`); if (q.height < 44) out.push(`a row is ${q.height} px high`); if (!r.title) out.push('a cut name cannot be read in full') }
+        return out })) bad.push(at + x)
+      const row = p.locator('.plp-row', { hasText: 'Một cái tên' }); no(/2 .*·/.test(await row.locator('.plp-t span').innerText()), 'a list of this device does not say so')
+      await row.click(); no(await row.getAttribute('aria-checked') === 'true' && (await lists())[0].track_ids.length === 3, 'a tap does not put the song in'); await row.click(); no((await lists())[0].track_ids.length === 2, 'a second tap does not take it out')
+      await p.locator('.plp-find input').fill('nau'); no(await p.locator('.plp-row[role="menuitemcheckbox"]').count() === 1, 'typing without accents does not find "Nấu ăn"')
+      await p.locator('.plp-find input').fill('Mưa khuya'); await p.locator('.plp-row[role="menuitem"]').last().click(); await p.waitForTimeout(200)
+      const made = (await lists()).find(l => l.name === 'Mưa khuya'); no(made?.track_ids.length === 1, 'the new list is empty'); no(await p.locator('.plp-find input').inputValue() === '', 'the field keeps the name')
+      return bad
+    })))).flat(),
+  },
   'FE-A25 every look of the gallery: its scene loads, no name on a door is cut or on two lines, all four corners are on the screen (small iPhone, laptop, upright screen)': {
     bug: { css: ':root .corner-sheet .home-tile.home-tile.home-tile.home-tile .hub-name{letter-spacing:1.6em!important}' },
     run: async bug => {

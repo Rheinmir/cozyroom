@@ -82,14 +82,15 @@ export function usePlaylistActions() {
     saveLocalPlaylists([...getLocalPlaylists(), { id: 'local_favs_' + Date.now(), name: FAVORITES, track_ids: [trackId] }])
   }, [toggleTrack])
 
-  const create = useCallback(async (name: string, shared: boolean): Promise<boolean> => {
+  /** A new list; `trackId` is put into it at once. */
+  const create = useCallback(async (name: string, shared: boolean, trackId?: string): Promise<boolean> => {
     const v = name.trim()
     if (!v) return false
     if (!shared) {
-      saveLocalPlaylists([...getLocalPlaylists(), { id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name: v, track_ids: [] }])
+      saveLocalPlaylists([...getLocalPlaylists(), { id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name: v, track_ids: trackId ? [trackId] : [] }])
       return true
     }
-    try { const r = await withOwner(pw => createPlaylist(v, pw)); refresh(); return !!r } catch (e) { fail(e); return false }
+    try { const r = await withOwner(async pw => { const l = await createPlaylist(v, pw); if (trackId) await addTrackToPlaylist(l.id, trackId, pw); return l }); refresh(); return !!r } catch (e) { fail(e); return false }
   }, [withOwner, refresh, fail])
 
   const remove = useCallback(async (list: AnyPlaylist): Promise<boolean> => {

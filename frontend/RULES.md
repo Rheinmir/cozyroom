@@ -226,7 +226,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-D10 — Mỗi sáng có số báo mới, mà không làm trống trang nào
 - **Vì sao:** Chủ nhà mở báo sau 9 giờ và vẫn thấy số hôm qua (24/12/2026): lịch sáng chỉ tóm tắt bài nghiên cứu, không ai làm trang nhất. Số buổi sáng chỉ có điểm tin, nên Báo cáo và phiếu việc phải giữ bài gần nhất.
 - **Đo / ngưỡng:** `news-digest.py` chạy 9 giờ và chạy bù 13 giờ. Số mới đứng đầu; phiếu việc và báo cáo lấy từ số gần nhất có chúng.
-- **Kiểm:** [máy] `fe-ui-check` FE-D10; `gate.sh` thử đặt một số mới vào thư mục buổi sáng và đọc lại.
+- **Báo cáo (26/12/2026):** Chủ nhà thấy mục Báo cáo đứng ở 23/12: chưa ai cho nó tự chạy. `reports-digest.py` chạy ngay sau điểm tin, mở bài gốc và tìm thêm nguồn khác; con số hay câu trích không có trong bài thì bỏ; dưới 2 bài thì hôm đó không có, trang giữ số gần nhất. Mọi mục của tờ báo phải có một việc trong `papers-schedule.sh` làm mới nó (fail).
+- **Kiểm:** [máy] `fe-ui-check` FE-D10; `gate.sh` thử đặt một số mới vào thư mục buổi sáng và đọc lại; `reports-digest.py --self-test`; `fe-static` so các mục của tờ báo với lịch.
 
 ### FE-A01 — Chữ đạt tương phản WCAG AA (4,5:1, chữ lớn 3:1)
 - **Vì sao:** Người nhà đọc trên điện thoại ngoài trời và trên laptop đặt độ sáng thấp. Chữ xám trên nền xám thì không đọc được. Vì đối tượng giờ là cả gia đình chứ không chỉ chủ nhà, PRODUCT.md ("not a compliance target") đã lỗi thời ở điểm này.
@@ -466,6 +467,12 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A40, 25 trang trên điện thoại và máy tính.
 - **Baseline:** 0 lỗi. Đạt.
 
+### FE-A41 — Thêm bài vào playlist: bìa, tên, một dấu tích
+- **Vì sao:** Chủ nhà, 26/12/2026: "design lại playlist này". Bảng cũ lặp nhãn "Máy này / Dùng chung" ở từng dòng, tên dài xuống dòng rồi bị cắt, phần tạo mới chiếm gần nửa bảng, và playlist vừa tạo lại rỗng.
+- **Đo / ngưỡng:** Mỗi dòng có bìa, tên trên một dòng, số bài, một dấu tích; chỉ danh sách riêng của máy mới ghi "Máy này"; dòng cao ≥ 44 px; bảng nằm trọn trong màn hình (fail). Một ô vừa tìm (không cần dấu) vừa đặt tên; playlist mới có ngay bài đang chọn (fail). Trình phát và menu ⋯ dùng chung một bảng, `src/music/PlaylistPicker.tsx`.
+- **Kiểm:** [máy] FE-A41, điện thoại và máy tính.
+- **Baseline:** 0 lỗi. Đạt.
+
 ## 4b. Biểu mẫu (B)
 
 ### FE-B01 — Ba kiểu soạn là ba cách nhìn cùng một biểu mẫu
@@ -698,6 +705,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A38 | thẻ trình duyệt nói tên bài | máy (ui-check) | đạt |
 | FE-A39 | âm thanh nền nhìn thấy trong phòng | máy (ui-check) | đạt |
 | FE-A40 | Navy Line: chữ mảnh, góc vuông, khung teal theo chuột | máy (ui-check) | đạt |
+| FE-A41 | Thêm bài vào playlist: bìa, tên, một dấu tích | máy (ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

@@ -210,6 +210,12 @@ for (const f of code) {
   })
 }
 
+// ── FE-D10 ── a part of the paper that no morning job renews stands still without anybody noticing (the reports did, for three days)
+{
+  const JOB = { news: 'news-digest.py', reports: 'reports-digest.py', trending: 'trending-day.sh', arxiv: 'papers-digest.py', top: 'papers-digest.py' }, jobs = [...read(path.join(HERE, 'papers-schedule.sh')).matchAll(/^ExecStart=.*\/([\w-]+\.(?:py|sh))/gm)].map(m => m[1])
+  for (const [, part] of read(path.join(ROOT, 'src/routes.ts')).matchAll(/'\/explore\/(\w+)',/g)) if (!jobs.includes(JOB[part])) fails.push(`FE-D10 /explore/${part} is a part of the paper, but papers-schedule.sh runs nothing that renews it`)
+}
+
 // ── FE-P12 ── (nginx.conf sits next to frontend/)
 const nginx = path.join(ROOT, '..', 'nginx.conf')
 if (fs.existsSync(nginx)) {
