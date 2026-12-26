@@ -26,13 +26,15 @@ spec:
                     operator: NotIn
                     values:
                       - rhein-e2144g-p630-16-256
-        podAntiAffinity:
+        # Beside Postgres: from the other node every query took 175 ms instead of 0.3 ms (27/12), and without
+        # the node of Postgres a PgBouncer elsewhere has nothing to talk to.
+        podAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               podAffinityTerm:
                 labelSelector:
                   matchLabels:
-                    app: db-adapter
+                    app: postgres
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: pgbouncer

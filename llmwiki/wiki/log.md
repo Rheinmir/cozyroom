@@ -2127,4 +2127,9 @@
 - Books and pictures that waited 60 s: one of the two `db-adapter` pods lost the name of `postgres` on 22/12 and let every login wait, while its open port kept it "ready". `k8s/db-adapter.yaml` uses the address of the Service and the readiness check logs in for real; the backend gives up connecting after 5 s (`internal/trace/store.go`).
 - Spare database: `gosu` hung on node s2 on 17/12, before Postgres began. `k8s/postgres-standby.yaml` starts as user 70, so `gosu` is not used; a copy that failed no longer starts an empty database.
 - Lyrics: the three refusals of Google were a Vietnamese song asked for in Vietnamese; such a song is not sent out any more (`mostlyIn`).
-- Not in code: one of the eight Cloudflare tunnel connections crawls at about 125 KB/s (the slow song). Nothing here is deployed yet.
+- Not in code: one of the eight Cloudflare tunnel connections crawls at about 125 KB/s (the slow song).
+
+## [2026-12-27] deploy | the fixes above are live, the spare database is not working yet
+- Live: backend `sha256:5ad3cd2d...` (tag `tracefix-2221afb`, before it `k8s-pre-tracefix`), `db-adapter` with the login check, tunnel pod recreated. 120 reads of songs through the tunnel: 1 below 220 KB/s (before: 17 of 127).
+- `db-adapter` now prefers the node of Postgres: from s2 a query took 175 ms, beside Postgres 0.3 ms.
+- Spare database: the copy is made and Postgres starts, but it never connects to the primary. Cause, also of the hung `gosu`: on s2 AppArmor denies signals between processes of one container (`apparmor="DENIED" operation="signal" profile="cri-containerd.apparmor.d" peer="cri-containerd.apparmor.d//&unconfined"`). Needs a decision of the owner: `appArmorProfile: Unconfined` for this container, or a repaired profile on s2.
