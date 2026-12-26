@@ -54,24 +54,31 @@ spec:
             - bash
             - -c
             - |
+              set -e  # a copy that failed must not start: on an empty folder the image makes a new, empty database
               echo "Waiting for primary..."
-              until pg_isready -h postgres -U cozyroom; do sleep 2; done
+              until pg_isready -h "$POSTGRES_SERVICE_HOST" -U cozyroom; do sleep 2; done
               echo "Primary ready. Running pg_basebackup..."
               rm -rf /var/lib/postgresql/data/*
               PGPASSWORD=replpass pg_basebackup \
-                -h postgres \
+                -h "$POSTGRES_SERVICE_HOST" \
                 -U replicator \
                 -D /var/lib/postgresql/data \
                 -P \
                 -R \
                 --wal-method=stream
+              chown -R 70:70 /var/lib/postgresql/data
               echo "Basebackup done."
           volumeMounts:
             - name: pgdata-standby
               mountPath: /var/lib/postgresql/data
       containers:
         - name: postgres
-          image: postgres:16-alpine
+          image: 100.88.197.64:5000/cozyroom-postgres-pgvector:16-alpine
+          # Starts as postgres (70), not as root: as root the image changes user with gosu, and on 17/12 gosu hung
+          # in that step on this node and burned one CPU for nine days without ever starting Postgres.
+          securityContext:
+            runAsUser: 70
+            runAsGroup: 70
           env:
             - name: POSTGRES_DB
               value: cozyroom

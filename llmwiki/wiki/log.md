@@ -2122,3 +2122,9 @@
 - Causes of failures taken away: Last.fm not connected (401 on every song) is 204; the language of a song is told by its letters, then remembered, and not knowing is no failure (502); a book or film whose file is gone is 404, a broken book 422 (500/503); a YouTube video without a picture is 404 (503).
 - Frontend: "vẫn chưa bọc selected hết kìa" was the mended line in a tab opened before the mend. The room asks for a new version every 5 minutes and when the tab is looked at again, never while a song plays (FE-M04).
 - Theo dấu: the locked page has a heading (FE-A40 found none); titles for three failures without a road.
+
+## [2026-12-26] fix | what the tab Theo dấu found: a mute PgBouncer, a spare database that never started
+- Books and pictures that waited 60 s: one of the two `db-adapter` pods lost the name of `postgres` on 22/12 and let every login wait, while its open port kept it "ready". `k8s/db-adapter.yaml` uses the address of the Service and the readiness check logs in for real; the backend gives up connecting after 5 s (`internal/trace/store.go`).
+- Spare database: `gosu` hung on node s2 on 17/12, before Postgres began. `k8s/postgres-standby.yaml` starts as user 70, so `gosu` is not used; a copy that failed no longer starts an empty database.
+- Lyrics: the three refusals of Google were a Vietnamese song asked for in Vietnamese; such a song is not sent out any more (`mostlyIn`).
+- Not in code: one of the eight Cloudflare tunnel connections crawls at about 125 KB/s (the slow song). Nothing here is deployed yet.

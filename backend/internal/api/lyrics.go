@@ -754,6 +754,9 @@ func translateLines(lines []string, targetLang string) ([]string, error) {
 	if len(lines) == 0 {
 		return nil, nil
 	}
+	if mostlyIn(targetLang, lines) {
+		return lines, nil
+	}
 	text := strings.Join(lines, "\n")
 	apiURL := "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
 		url.QueryEscape(targetLang) + "&dt=t&q=" + url.QueryEscape(text)
