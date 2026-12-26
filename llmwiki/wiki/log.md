@@ -2044,3 +2044,8 @@
 - Nền: `scripts/gallery/styles-art.py` rồi `styles-shot.mjs`. Thẻ: 17 kiểu trong `doors.mjs`. Phòng: 12 mẫu tường và 2 mẫu sàn mới ở cuối danh sách trong `room-art/look.h`; phòng cũ không đổi.
 - FE-A36: sách không bay ra nữa mà một quyển có thật trên tủ nghiêng 30 độ rồi giữ nguyên; quyển đỏ trên ghế đôn mở ra tại chỗ. Mỗi phòng xếp sách một kiểu nên máy vẽ chỉ chỗ (`room-art/books.sh` → `hub/shelf.gen.ts`).
 - Tên trên thẻ ở điện thoại dính sát ảnh (hở 0 đến 2 px) ở mọi giao diện kiểu trưng bày: `HomePage.css` thêm 4 px. Thẻ không có dòng phụ trên máy tính thì bỏ khoảng trống của dòng đó.
+
+## 2026-12-26 — fix — Ảnh xem trước của giao diện mới bị gán nhầm tên
+
+- Chủ nhà: "sao steam punk lại trắng hếu thế". 11 trong 17 giao diện mới mang ảnh của giao diện khác. `thumbs.mjs` dùng lại một cửa sổ cho nhiều giao diện, cookie `home_look` của giao diện trước thắng `localStorage`.
+- Nay xoá cookie trước mỗi ảnh và dừng nếu trang không mặc đúng giao diện. FE-A24 (tĩnh): hai giao diện chung một ảnh là fail, trượt trên bản cũ. Chụp lại cả 138.

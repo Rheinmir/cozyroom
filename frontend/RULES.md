@@ -366,7 +366,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-A24 — Phòng trưng bày giao diện: lướt theo kệ, tìm là thấy
 - **Vì sao:** Hơn một trăm giao diện mà xếp một danh sách thì không ai chọn nổi. Chủ nhà muốn lướt theo chủ đề cho sướng, và gõ là ra.
 - **Đo / ngưỡng:** Mỗi giao diện đứng đúng một lần trên một kệ, có ảnh chụp thật của nó; nút tên kệ đưa tới đúng kệ; gõ không dấu vẫn ra ("phu si" ra Fuji), gõ sai thì có lời gợi ý; bấm là đổi ngay, tải lại trang vẫn còn; tải hỏng thì giữ giao diện cũ và nói rõ (fail). CSS của bộ sưu tập chỉ tải khi được chọn, không nằm trong gói chính.
-- **Thêm giao diện:** một dòng trong `scripts/gallery/specs.mjs`, chạy `scenes.py`, `build.mjs`, `looks-list.mjs`, `vite build`, `thumbs.mjs`; căn phòng: một dòng trong `scripts/room-art/rooms.mjs`, chạy `rooms.sh <key>` rồi `books.sh`. Bìa trong ảnh chụp là hình tự vẽ, không dùng bìa đĩa của nhà. Cảnh nền lấy từ Fragma UI (MIT): `LICENSE-fragma-ui.txt` phải nằm cạnh ảnh.
+- **Thêm giao diện:** một dòng trong `scripts/gallery/specs.mjs`, chạy `scenes.py`, `build.mjs`, `looks-list.mjs`, `vite build`, `thumbs.mjs`; căn phòng: một dòng trong `scripts/room-art/rooms.mjs`, chạy `rooms.sh <key>` rồi `books.sh`. Bìa trong ảnh chụp là hình tự vẽ, không dùng bìa đĩa của nhà. Cảnh nền lấy từ Fragma UI (MIT): `LICENSE-fragma-ui.txt` phải nằm cạnh ảnh. Hai giao diện mang chung một ảnh xem trước (fail).
 - **Kiểm:** [máy] `fe-static.mjs` (đủ tệp), `fe-ui-check.mjs`, `gate.sh` (địa chỉ `/looks/`).
 - **Baseline:** 0 lỗi. Đạt.
 
