@@ -1,7 +1,7 @@
 // The outline of each thing in the room, for the light around it when its card is pointed at (FE-A33). All pictures share one layout, so one set fits every look.
 // room.cpp says which thing is where (TAG), this draws the line around it:   things.sh   -> src/pages/hub/things.gen.ts
 import fs from 'node:fs'
-const [, , from, moved, to, disc] = process.argv, raw = fs.readFileSync(from), n = raw.readInt32LE(0), at = raw.subarray(4), then = fs.readFileSync(moved).subarray(4)
+const [, , from, moved, to] = process.argv, raw = fs.readFileSync(from), n = raw.readInt32LE(0), at = raw.subarray(4), then = fs.readFileSync(moved).subarray(4)
 const KEYS = 'music films books comics github arxiv news top notes forms ai system nook1 nook2 nook3 window1 window2 window3 desk1 desk2 desk3 cabinet1 cabinet2 cabinet3'.split(' ')
 // what is seen through the window, and the cloth of the screen: part of their thing, and a place of its own for the views of a sound (moods.py)
 const PART = { 25: 5, 26: 2 }
@@ -30,5 +30,5 @@ const outline = (at, i) => {
 }
 // `end`: around the thing as its last frame shows it (acts.py), where that is no longer the same line
 const out = KEYS.flatMap((key, i) => { const a = outline(at, i); if (!a) return []; const b = outline(then, i); let far = 0; for (let k = 0; k < at.length; k++) far += +((at[k] === i + 1) !== (then[k] === i + 1)); return [[key, i < 12 && far > n * n * 2e-5 ? { ...a, end: b.d } : a]] })
-fs.writeFileSync(to, `// Made by scripts/room-art/things.sh. Do not edit.\n/** The things of the room in thousandths of the picture: the box around each, its outline, and the outline when it has moved (hub/Acts.tsx). A corner's own functions by their key, then what is left over in each corner for the cards its owner adds. */\nexport const THINGS: Record<string, { box: number[]; d: string; end?: string }> = {\n${out.map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join('\n')}\n}\n/** The picture on the record of the gramophone: a circle of radius 1 laid down where it lies, as a matrix. */\nexport const DISC = 'matrix(${fs.readFileSync(disc, 'utf8').trim().split(' ').join(' ')})'\n`)
+fs.writeFileSync(to, `// Made by scripts/room-art/things.sh. Do not edit.\n/** The things of the room in thousandths of the picture: the box around each, its outline, and the outline when it has moved (hub/Acts.tsx). A corner's own functions by their key, then what is left over in each corner for the cards its owner adds. */\nexport const THINGS: Record<string, { box: number[]; d: string; end?: string }> = {\n${out.map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join('\n')}\n}\n`)
 console.log(out.length, 'things', fs.statSync(to).size, 'bytes')

@@ -14,7 +14,7 @@ export const FRAMES = {
   ai: [16, 340, 756, 184, 124, 105],
   system: [14, 980, 546, 150, 194, 90],
   cat: [14, 1034, 482, 156, 98, 130],
-  music: [12, 294, 504, 122, 150, 95],
+  music: [12, 292, 530, 146, 174, 95],
 } as const
 export const GAP = 2
 /** The two notes in tune.webp: where each begins, its width and height. */

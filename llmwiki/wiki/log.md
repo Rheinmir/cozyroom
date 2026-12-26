@@ -2132,3 +2132,8 @@
 
 ## [2026-12-26] perf | the check round runs in three browsers beside each other
 - 68 checks waited for 8 page slots of one browser while the machine was idle: 498 s. `--part i/3` splits them: 258 s for the same checks. FE-P13 and FE-A33 measure time and run alone after them (63 s).
+
+## [2026-12-27] fix | the old gramophone is back, the cover lies only on its small label, in the light of the room
+- Owner: "cái máy vinyl bản mới hình đĩa to mà trong lạc quẻ thế, cái cũ đẹp bao nhiêu, tôi chỉ muốn chèn cái ảnh bìa vào tâm nhỏ đó thôi mà trồi áp hiệu ứng vô như render ánh sáng trong game thôi". All 145 rooms, their icons and frames are those of before (dbeea52), byte for byte.
+- Fault: a small wish was answered by drawing the thing anew. Stopped at the build: `scripts/room-art/rooms.lock` keeps the print of every room the owner liked, `fe-static.mjs` (FE-A30) refuses another one without the owner's words. Proved with the room of yesterday: FAIL, with the old one: PASS.
+- `disc.sh` draws the label once white and once black in every look; the page multiplies the cover by the light and lays the haze over it, the horn stays in front (`disc.gen.ts`). The cover turns, the light does not. About three minutes for all 145.

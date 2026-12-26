@@ -4,6 +4,7 @@
 /* the gramophone, as long as a song plays. It never ends, so it moves in steps (FE-P10). One step is one frame. */
 .act-horn { animation: act-breathe 2.75s steps(11) infinite alternate; }
 @keyframes act-breathe { to { transform: translateX(var(--to)); } }
+.act-label { isolation: isolate; } .act-light { mix-blend-mode: multiply; } .act-haze { mix-blend-mode: screen; }   /* the cover, times the light, plus the haze */
 .act-turn { animation: act-turn 5s steps(100) infinite paused; }
 [data-disc=on] .act-turn { animation-play-state: running; }
 @keyframes act-turn { to { transform: rotate(360deg); } }

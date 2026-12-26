@@ -4,9 +4,9 @@ import type { DoorKey } from '../../shell/rooms'
 import { trackArt } from '../../api'
 import { roomActs, roomFace, type Theme } from '../../theme'
 import { useThemeName } from '../../ui'
+import { DISC, LIGHT, SEEN } from './disc.gen'
 import { BOOK, FRAMES, GAP, TUNE } from './frames.gen'
 import { useWeather } from './Moods'
-import { DISC } from './things.gen'
 import './Acts.css'
 
 /* What each thing of the room does when it is used (FE-A36): the thing itself moves. Nothing is drawn here. Every picture comes from
@@ -42,14 +42,16 @@ const Thing = ({ k, theme, on, onEnd }: { k: DoorKey; theme: Theme; on: boolean;
   return <g data-act={k}>{FILMS[k].map(n => <Film key={theme + n} name={n} theme={theme} on={on} onEnd={end} />)}</g>
 }
 
-/** The record on the gramophone: the cover of the song lies on it as the renderer laid the record down, and it turns. A hole is left for the pin. Without a cover the room itself is on it. */
+/** The label of the record: the cover of the song lies on it and turns. The light of the room stays where it is, worked out by the renderer for this very spot (scripts/room-art/disc.sh): first what it does to a colour, then what lies over it. Without a cover the room itself is on it. */
 const Disc = ({ theme, turns }: { theme: Theme; turns: boolean }) => {
-  const { track } = usePlayer(), art = track ? trackArt(track, 200) : '', [lost, setLost] = useState('')
+  const { track } = usePlayer(), art = track ? trackArt(track, 200) : '', [lost, setLost] = useState(''), [x, y, w, h, gap] = LIGHT
   if (!track) return null
+  const light = (at: number, kind: string) => <svg className={kind} x={x / K} y={y / K} width={w / K} height={h / K} viewBox={`${at} 0 ${w} ${h}`}><image href={roomActs(theme, 'disc')} /></svg>
   return (
-    <g data-disc={turns ? 'on' : 'off'} transform={DISC} clipPath="url(#disc)">
-      <clipPath id="disc"><path clipRule="evenodd" d="M-.97 0A.97 .97 0 1 1 .97 0A.97 .97 0 1 1 -.97 0ZM-.07 0A.07 .07 0 1 1 .07 0A.07 .07 0 1 1 -.07 0Z" /></clipPath>
-      <image className="act-turn" href={art && lost !== art ? art : roomFace(theme)} x={-1} y={-1} width={2} height={2} preserveAspectRatio="xMidYMid slice" onError={() => setLost(art)} />
+    <g data-disc={turns ? 'on' : 'off'} className="act-label" clipPath="url(#label)">
+      <clipPath id="label"><path d={SEEN} /></clipPath>
+      <g transform={DISC}><image className="act-turn" href={art && lost !== art ? art : roomFace(theme)} x={-1} y={-1} width={2} height={2} preserveAspectRatio="xMidYMid slice" onError={() => setLost(art)} /></g>
+      {light(0, 'act-light')}{light(w + gap, 'act-haze')}
     </g>
   )
 }
@@ -60,7 +62,7 @@ const Gramophone = ({ theme }: { theme: Theme }) => {
   return (
     <g data-act="music">
       <svg {...place('music', theme)}><image className="act-horn" data-film="music" href={roomActs(theme, 'music')} style={{ '--to': `${(1 - many) * (w + GAP)}px` } as CSSProperties} /></svg>
-      <g transform="translate(280 446) rotate(-31)">{[0, 1, 0].map((n, i) => { const [x, nw, nh] = TUNE[n], s = [.8, .72, .62][i] / K
+      <g transform="translate(288 474) rotate(-31)">{[0, 1, 0].map((n, i) => { const [x, nw, nh] = TUNE[n], s = [.8, .72, .62][i] / K
         return <g key={i} className="act-drift" style={{ '--i': i } as CSSProperties}><g transform={`rotate(31) scale(${s})`}><svg x={-nw / 2} y={-nh / 2} width={nw} height={nh} viewBox={`${x} 0 ${nw} ${nh}`}><image href={roomActs(theme, 'tune')} /></svg></g></g> })}</g>
     </g>
   )

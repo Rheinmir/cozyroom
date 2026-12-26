@@ -14,6 +14,7 @@
 // FE-S06  no coloured stripe along one edge of a row, a card or the chosen item
 // FE-A24  every look of the gallery has its css, its scene and its photograph; every look stands on a shelf; the licence of the scenes is there
 // FE-P12  nginx.conf compresses JS and CSS
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -153,9 +154,12 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
   // 26/12/2026: the photograph was right on the server, and the old one was still shown for a day: a file drawn anew needs a new address
   for (const f of code) if (!/\.check\.ts$/.test(f)) for (const m of texts.get(f).matchAll(/[`'"]\/looks\/[^`'"\n]*[`'"]/g)) if (!m[0].includes('?v=')) bad(`${f}:${lineAt(texts.get(f), m.index)} ${m[0]}: an address without the print of the file, use lookShot, roomPic, roomActs or roomFace of theme.ts`)
   for (const k of [...old, ...keys]) if (!has(`public/looks/room/${k}.webp`)) fails.push(`FE-A30 ${k} has no room of its own: a line in scripts/room-art/rooms.mjs, then scripts/room-art/rooms.sh ${k}`)
+  // 27/12/2026, "cái cũ đẹp bao nhiêu, tôi chỉ muốn chèn cái ảnh bìa vào tâm nhỏ đó thôi": a cover on the record was asked for, and the gramophone was drawn anew in all 145 houses
+  const liked = new Map([...read(at('scripts/room-art/rooms.lock')).matchAll(/^([0-9a-f]{16}) ([\w-]+)/gm)].map(m => [m[2], m[1]]))
+  for (const k of [...old, ...keys]) if (has(`public/looks/room/${k}.webp`)) { const p = crypto.createHash('sha256').update(fs.readFileSync(at(`public/looks/room/${k}.webp`))).digest('hex').slice(0, 16); if (liked.get(k) !== p) fails.push(`FE-A30 ${k}: ${liked.has(k) ? 'the picture of the room is not the one the owner liked. Asked for one thing? Then change that thing alone; the owner asked for another house? Then' : 'a new look:'} write it in scripts/room-art/rooms.lock (${p} ${k})`) }
   const frames = fs.readFileSync(path.join(ROOT, 'src/pages/hub/frames.gen.ts'), 'utf8')
   const films = [...frames.matchAll(/^ {2}(\w+): \[/gm)].map(m => m[1])
-  for (const k of [...old, ...keys]) { const gone = [...films, 'tune'].filter(n => !has(`public/looks/acts/${k}/${n}.webp`)); if (gone.length || !frames.includes(`'${k}': [`)) fails.push(`FE-A36 ${k}: no frames of ${gone.join(', ') || 'its book'}: run scripts/room-art/acts.sh ${k}`) }
+  for (const k of [...old, ...keys]) { const gone = [...films, 'tune', 'disc'].filter(n => !has(`public/looks/acts/${k}/${n}.webp`)); if (gone.length || !frames.includes(`'${k}': [`)) fails.push(`FE-A36 ${k}: no frames of ${gone.join(', ') || 'its book'}: run scripts/room-art/acts.sh ${k}`) }
   const views = [...read(at('src/pages/hub/moods.gen.ts')).matchAll(/^ {2}'([\w-]+)': \[/gm)].map(m => m[1])
   for (const k of [...old, ...keys]) { const gone = views.filter(n => !has(`public/looks/moods/${k}/${n}.webp`)); if (gone.length) fails.push(`FE-A39 ${k}: no view of ${gone.join(', ')}: run scripts/room-art/moods.sh ${k}`) }
   // 26/12/2026, "dùng asset khác lạc quẻ": the things of the room and what is seen in its window move as frames of the room itself, nothing is drawn over it by hand
