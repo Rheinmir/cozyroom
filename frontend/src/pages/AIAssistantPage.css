@@ -92,7 +92,6 @@
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
   background: none; font-size: 22px; line-height: 1; cursor: pointer; transition: transform var(--dur-fast) var(--ease-out);
 }
-.as-react-btn:active { transform: scale(.9); }
 .as-react-btn.is-on { background: var(--c-surface-3); }
 
 /* song card from a tool action */

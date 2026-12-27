@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { useGlide } from './motion'
 import { Icon, type IconName } from './Icon'
 import './Segmented.css'
 
@@ -15,8 +17,10 @@ export type SegmentedProps<T extends string> = {
 
 /** One-of-N switch (language VI · EN, Now Playing panels). Buttons ≥ 44 px. */
 export function Segmented<T extends string>({ options, value, onChange, label, iconOnly, className }: SegmentedProps<T>) {
+  const row = useRef<HTMLDivElement>(null)
+  useGlide(row, value)
   return (
-    <div role="group" aria-label={label} className={className ? `ui-seg ${className}` : 'ui-seg'}>
+    <div ref={row} role="group" aria-label={label} className={className ? `ui-seg ${className}` : 'ui-seg'}>
       {options.map(o => (
         <button
           key={o.value} type="button" className="ui-seg-btn" aria-pressed={o.value === value}

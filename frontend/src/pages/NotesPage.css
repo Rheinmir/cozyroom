@@ -98,7 +98,6 @@
   flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 0 12px 12px; border: 0; border-radius: var(--r-m);
   background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.nt-card:active { transform: scale(.985); }
 .nt-card-title { font-size: var(--fs-title); font-weight: var(--fw-semibold); line-height: var(--lh-snug); overflow-wrap: anywhere; }
 .nt-card-text {
   color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); white-space: pre-line; overflow-wrap: anywhere;

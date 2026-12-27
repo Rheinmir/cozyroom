@@ -1,7 +1,9 @@
+import { useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '../ui'
 import { ROUTES } from '../routes'
+import { useGlide } from '../ui/motion'
 import './TabBar.css'
 
 export type TabKey = 'home' | 'library' | 'tracks' | 'search'
@@ -27,9 +29,10 @@ export function tabFor(pathname: string): TabKey {
 export function TabBar({ onSearchAgain }: { onSearchAgain: () => void }) {
   const { t } = useTranslation()
   const { pathname, search } = useLocation()
-  const current = tabFor(pathname)
+  const current = tabFor(pathname), row = useRef<HTMLElement>(null)
+  useGlide(row, current, '.app-tab-ic')
   return (
-    <nav className="app-tabs" aria-label={t('shell.tabs_label')}>
+    <nav ref={row} className="app-tabs" aria-label={t('shell.tabs_label')}>
       {TABS.map(tab => {
         const on = tab.key === current
         return (

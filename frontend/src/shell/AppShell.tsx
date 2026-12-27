@@ -1,10 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useLocation, useNavigationType } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlayer } from '../PlayerContext'
 import { useScrollRestoration } from '../useScrollRestoration'
 import { ROUTES, isRoute } from '../routes'
 import { IconButton, Sheet, useCoverAccent } from '../ui'
+import { flyHome, openedFrom, placeOf } from '../ui/motion'
 import NowPlaying from '../nowplaying/NowPlaying'
 import { NpQueue } from '../nowplaying/NpQueue'
 import { RoomBar, RoomTabs } from './RoomBar'
@@ -22,6 +23,19 @@ import './AppShell.css'
 
 const NAME = document.title   // index.html
 
+const COVERED = [ROUTES.album, ROUTES.artist, ROUTES.playlists]
+/** Where the page now open lies from the one before (styles/motion.css moves it in from there), and which one that was. */
+function useWay(pathname: string, place: string) {
+  const pop = useNavigationType() === 'POP', ref = useRef<{ path: string; place: string; from: string; way?: string }>({ path: pathname, place, from: '' })
+  if (ref.current.place !== place) {
+    const from = ref.current.path, a = roomFor(from), b = roomFor(pathname), at = (p: string) => b?.pages.findIndex(x => isRoute(p, x.to)) ?? -1
+    const i = a === b ? at(from) : -1, j = at(pathname)
+    const way = openedFrom(place) || pop && COVERED.some(r => isRoute(from, r)) ? 'cover' : i >= 0 && j >= 0 ? (j > i ? 'next' : 'prev') : pop ? 'out' : undefined
+    ref.current = { path: pathname, from: ref.current.place, place, way }
+  }
+  return ref.current
+}
+
 /**
  * The app frame. Pages render as `children` inside `<main class="app-main">`, the ONE scroll container
  * (scroll restoration and BackButton use it). Phone (< 900 px): content + bottom dock = [search field on
@@ -37,8 +51,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null)
   useScrollRestoration(mainRef)
   const { track, isPlaying, npoOpen, queueOpen, setQueueOpen, playbackError, setPlaybackError } = usePlayer()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation(), place = placeOf(pathname, search)
   useEffect(() => { noteVisit(pathname) }, [pathname])
+  const { way, from } = useWay(pathname, place)
+  useLayoutEffect(() => from ? flyHome(from) : undefined, [from, place])
   // the tab says what is playing (FE-A38); between two songs it waits a moment before it says the name of the app again
   const song = isPlaying && track ? [track.title, track.artist_name].filter(Boolean).join(' · ') : ''
   useEffect(() => {
@@ -59,7 +75,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const phoneTabs = !desktop && room && room.pages.length > 1 && room.pages.some(p => isRoute(pathname, p.to))
 
   return (
-    <div className="app-shell" data-mini={mini ? '' : undefined} data-search={onSearch ? '' : undefined} data-home={atHome ? '' : undefined} data-bar={track ? '' : undefined} data-dock={tabs ? 'tabs' : beside ? 'bubble' : undefined} data-bubble={atHome || beside ? undefined : 'over'}>
+    <div className="app-shell" data-way={way} data-mini={mini ? '' : undefined} data-search={onSearch ? '' : undefined} data-home={atHome ? '' : undefined} data-bar={track ? '' : undefined} data-dock={tabs ? 'tabs' : beside ? 'bubble' : undefined} data-bubble={atHome || beside ? undefined : 'over'}>
       {desktop && !atHome && <RoomBar room={room} />}
       <main className="app-main" ref={mainRef}>{phoneTabs && <RoomTabs room={room} />}{children}</main>
       {/* mounted per layout (not just hidden) so a hidden lazy cover never waits forever */}

@@ -14,7 +14,7 @@
   transition: transform .35s cubic-bezier(.3, 1.8, .5, 1), color .3s cubic-bezier(.3, 1.2, .5, 1);
 }
 .fav-star:hover { transform: scale(1.2); }
-.fav-star--active { color: var(--c-accent); transform: scale(1.12); }
+.fav-star--active { color: var(--c-accent); }
 .fav-sep { width: 1px; height: 10px; background: var(--c-line-2); }
 .fav-arrow { background: none; font-size: 9px; transition: color .15s; }
 .fav-arrow:hover { color: var(--c-ink); }

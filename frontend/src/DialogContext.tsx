@@ -1,8 +1,9 @@
-import { createContext, useContext, useState, useCallback, useEffect, useId, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Button } from './ui'
 import { setAppInert } from './ui/Sheet'
+import { depart } from './ui/motion'
 import './DialogContext.css'
 
 type ConfirmOptions = {
@@ -116,7 +117,8 @@ export function DialogProvider({ children }: { children: ReactNode }) {
 
 function DialogPanel({ pending, onDone }: { pending: Pending; onDone: (v: boolean | string | null) => void }) {
   const { t } = useTranslation()
-  const panel = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => { const s = scrim.current, p = panel.current; return () => depart(s, p) }, [])
   const first = useRef<HTMLElement | null>(null)
   const done = useRef(onDone)
   done.current = onDone
@@ -157,7 +159,7 @@ function DialogPanel({ pending, onDone }: { pending: Pending; onDone: (v: boolea
 
   return createPortal(
     <>
-      <div className="dlg-scrim" onClick={cancel} aria-hidden="true" />
+      <div ref={scrim} className="dlg-scrim" onClick={cancel} aria-hidden="true" />
       <div
         ref={panel} className="dlg" role={isPrompt ? 'dialog' : 'alertdialog'} aria-modal="true" data-dialog=""
         aria-labelledby={title ? titleId : msgId} aria-describedby={title && message ? msgId : undefined}

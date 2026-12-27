@@ -13,7 +13,12 @@
 .dg-q { margin: 2px 0 0; color: var(--c-ink-2); }
 .dg-body { display: grid; gap: var(--sp-8); margin-top: var(--sp-5); }
 .dg-pic { min-width: 0; margin-top: var(--sp-5); container-type: inline-size; }
-@media (min-width: 1500px) { .dg-body[data-drawn]:not([data-two]) { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-10, 48px); } .dg-body:not([data-two]) .dg-about { margin-top: 72px; } }
+/* on a wide screen the words stand beside the whole page, from the title down. They scroll by themselves and fade at the ends, so no line is needed; the last ones clear the bubble of the room */
+@media (min-width: 1500px) {
+  .dg:has(> .dg-body[data-drawn]:not([data-two])) { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) 320px; column-gap: var(--sp-10, 48px); }
+  .dg:has(> .dg-body[data-drawn]:not([data-two])) > .ui-ph { margin-bottom: calc(var(--sp-2) * -1); } .dg-body[data-drawn]:not([data-two]) { display: contents; } .dg-body[data-drawn]:not([data-two]) .dg-sheet { grid-row: 3; margin-top: var(--sp-5); }
+  .dg-body[data-drawn]:not([data-two]) .dg-about { grid-area: 1 / 2 / -1; position: sticky; top: 0; align-self: start; max-height: var(--room, 60dvh); margin: -8px -8px 0; padding: 16px 8px 112px; overflow-y: auto; overscroll-behavior: contain; mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 40px), transparent); }
+}
 /* two at a time: side by side, one over the other on a screen that stands upright */
 @media (min-width: 1200px) { .dg-body[data-two] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8) var(--sp-10, 48px); } .dg-body[data-two] .dg-about { grid-column: 1 / -1; } }
 @media (max-width: 899px) { .dg-body[data-two] .dg-sheet + .dg-sheet { display: none; } }

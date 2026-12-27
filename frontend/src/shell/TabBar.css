@@ -16,4 +16,3 @@
 .app-tab-label { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-micro); font-weight: var(--fw-semibold); line-height: 1.25; letter-spacing: .01em; }
 .app-tab[aria-current="page"] { color: var(--c-ink); }
 .app-tab[aria-current="page"] .app-tab-ic { background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 6px 16px -8px var(--c-accent); }
-.app-tab:active .app-tab-ic { transform: scale(.94); }

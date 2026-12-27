@@ -1,4 +1,4 @@
-import { Suspense, useState, type ReactNode } from 'react'
+import { Suspense, useState, type CSSProperties, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useDialogs } from '../DialogContext'
@@ -61,10 +61,10 @@ function Hours({ hours, w }: { hours: Hour[]; w: Words }) {
   return (
     <figure className="tr-hours">
       <figcaption><span><i className="tr-key" />{t('trace.used')}</span><span><i className="tr-key tr-key--bad" />{t('trace.broken')}</span><span className="tr-note u-num">{note}</span></figcaption>
-      <div className="tr-cols" aria-hidden="true" onPointerLeave={() => setOn(null)}>
+      <div className="tr-cols" aria-hidden="true" data-asked={on !== null || undefined} onPointerLeave={() => setOn(null)}>
         {hours.map((x, i) => (
           <div key={x.t} className="tr-col" data-on={i === on || undefined} onPointerEnter={() => setOn(i)} onPointerDown={() => setOn(i)}>
-            <i className="tr-bar" style={{ height: x.n ? `max(2px, ${x.n / top * 100}%)` : 0 }} />
+            <i className="tr-bar" style={{ height: x.n ? `max(2px, ${x.n / top * 100}%)` : 0, '--i': i } as CSSProperties} />
             <span className="tr-dot">{x.bad > 0 && <i style={{ width: `${5 + 7 * Math.sqrt(x.bad / worst)}px` }} />}</span>
           </div>
         ))}

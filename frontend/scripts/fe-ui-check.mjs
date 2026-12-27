@@ -1919,6 +1919,67 @@ const CHECKS = {
       return bad
     })))).flat(),
   },
+  // 27/12/2026: "Làm ba phần đó trước" = the way pages change, the answer to a press, the charts
+  'FE-A50 pages, covers, tabs and panels move from where they were to where they go, once, and leave nothing behind; with less motion asked for nothing flies': {
+    bug: { js: "{ const a = Element.prototype.animate; Element.prototype.animate = function (...x) { const r = a.apply(this, x); if (/fx-/.test(this.className)) r.pause(); return r } }" },
+    run: async bug => (await Promise.all([DESKTOP, PHONE, { ...DESKTOP, reducedMotion: 'reduce' }].map(device => withPage('/music/albums', { device, bug, wait: '[data-album-tile]' }, async p => {
+      const calm = !!device.reducedMotion, bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px${calm ? ', less motion' : ''}: ${what}`) }
+      await p.evaluate(() => { window.met = []; new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (/fx-/.test(n.className)) window.met.push(n.className) }).observe(document.body, { childList: true, subtree: true }) })
+      const met = async (what, cls) => { await p.waitForTimeout(750); const { got, left } = await p.evaluate(() => { const got = window.met.join(' '); window.met = []; return { got, left: [...document.querySelectorAll('[class*=fx-], [data-gliding]')].map(e => e.className) } }); no(got.includes(cls) === !calm, `${what}: ${calm ? 'it moves all the same' : 'nothing moves'}`); no(!left.length, `${what}: "${left[0]}" stays on the page`) }
+      const seen = sel => p.locator(sel).first().evaluate(e => getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().width > 40)
+      const tile = p.locator('[data-album-tile]').nth(2), href = await tile.getAttribute('href'); await tile.click(); await p.locator('.mu-hero-title').waitFor()
+      await met('into an album', 'fx-fly'); no(await seen('.mu-hero-cover'), 'the cover of the album is not there after its flight')
+      await p.goBack(); await p.locator('[data-album-tile]').first().waitFor(); await met('back to the list', 'fx-fly'); no(await seen(`a[href="${href}"] .ui-cover`), 'the card has lost its cover')
+      const row = device === PHONE ? '.app-tabs' : '.room-tabs', on = device === PHONE ? '[aria-current=page] .app-tab-ic' : '[aria-current=page]'; await p.locator(device === PHONE ? '[data-tab=tracks]' : '.room-tab[href="/music/tracks"]').click(); await p.locator('[data-track-row]').first().waitFor()
+      await met('to another tab', 'fx-mark'); no(await p.locator(`${row} ${on}`).evaluate(e => { const c = getComputedStyle(e); return !/, 0\)$/.test(c.backgroundColor) || c.backgroundImage !== 'none' }), 'the chosen tab is not painted after the slide')
+      await p.locator('[data-row-more]').first().click(); await p.locator('[data-sheet]').waitFor(); await p.keyboard.press('Escape'); await p.waitForTimeout(30); no(!await p.locator('[data-sheet]').count(), 'a closed menu is still open while it leaves'); await met('a menu that closes', 'fx-gone')
+      no(!await p.evaluate(() => document.querySelector('.app-main').scrollLeft || document.documentElement.scrollWidth > innerWidth), 'the page is pushed sideways')
+      return bad
+    })))).flat(),
+  },
+  'FE-A51 a press is felt: what is pressed dips and springs back; the heart bursts only when the song is really liked; a song of the queue is dragged or moved by keys and the one playing plays on; a sideways swipe over the mini player changes the song': {
+    bug: { css: '.npq-grip{pointer-events:none!important}' },
+    run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/music/tracks', { device, bug, player: true }, async p => {
+      const bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px: ${what}`) }, touch = device === PHONE, cdp = await p.context().newCDPSession(p)
+      const size = sel => p.locator(sel).first().evaluate(e => +(getComputedStyle(e).scale.replace('none', '1')))
+      const pp = touch ? '.mini-pp' : '.pbar-pp', at = await p.locator(pp).boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2, finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+      if (touch) await finger('touchStart', x, y); else { await p.mouse.move(x, y); await p.mouse.down() } await p.waitForTimeout(260); const deep = await size(pp); no(deep < .97 && deep > .8, `play does not dip under the finger (${deep})`)
+      if (touch) await finger('touchEnd'); else await p.mouse.up(); await p.waitForTimeout(700); no(await size(pp) === 1, 'play stays small after the press')
+      // the heart: first with the family's own list, which asks for a password; then one of this device
+      await p.evaluate(() => { window.drops = 0; new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.className === 'fx-burst') window.drops++ }).observe(document.body, { childList: true }) })
+      if (touch) { await p.locator('.mini-open').tap(); await p.locator('.npo').waitFor(); await p.waitForTimeout(700) } const heart = p.locator(touch ? '.npo-fav' : '.fav-star')
+      await heart.click(); await p.waitForTimeout(200); no(await p.evaluate(() => window.drops) === 1, 'a song is liked and the heart does not burst'); await p.waitForTimeout(700); no(!await p.locator('.fx-burst').count(), 'the drops stay on the page')
+      await heart.click(); await p.waitForTimeout(200); no(await p.evaluate(() => window.drops) === 1, 'the heart bursts for a song that is taken off')
+      if (!touch) { await p.route(/\/api\/v1\/playlists$/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify([{ id: 'fv', name: 'Favorites', track_ids: [] }]) })); await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/playlist/i.test(k)) localStorage.removeItem(k) }); await p.reload(); await heart.waitFor(); await p.waitForTimeout(600); await p.evaluate(() => { window.drops = 0; new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.className === 'fx-burst') window.drops++ }).observe(document.body, { childList: true }) })
+        await heart.click(); await p.locator('.mu-pw input, [data-dialog] input').first().waitFor(); no(!await p.evaluate(() => window.drops), 'the heart bursts while the password is still asked for'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.locator('.pbar-open').click(); await p.locator('.npo').waitFor(); await p.waitForTimeout(700) }
+      // the queue
+      if (touch) { await p.locator('.npo-seg .ui-seg-btn').nth(2).tap(); await p.waitForTimeout(400) }
+      const rows = () => p.locator('.npq-item .ui-row-title').allInnerTexts(), was = await rows(), now = await p.locator('.npo-t').innerText(), g = await p.locator('.npq-grip').first().boundingBox(), gx = g.x + 22, gy = g.y + 22; no(g.width >= 43.5 && g.height >= 43.5, 'the handle is smaller than 44 px')
+      if (touch) { await finger('touchStart', gx, gy); for (let i = 1; i < 9; i++) await finger('touchMove', gx, gy + i * 16); await finger('touchEnd') } else { await p.mouse.move(gx, gy); await p.mouse.down(); await p.mouse.move(gx, gy + 128, { steps: 8 }); await p.mouse.up() } await p.waitForTimeout(500)
+      const after = await rows(); no(after[2] === was[0] && after[0] === was[1] && after.length === was.length, `dragged two places down, the queue is ${after.join(' | ')}`); no(await p.locator('.npo-t').innerText() === now, 'dragging a song changes the one that plays')
+      no(await p.evaluate(() => [...document.querySelectorAll('.npq-item')].every(e => !e.style.transform && !e.hasAttribute('data-held'))), 'a row stays lifted'); await p.locator('.npq-grip').first().focus(); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150); no((await rows())[1] === after[0], 'the arrow keys do not move a song')
+      if (touch) { const next = (await rows())[0]; await p.locator('.npo-close').tap(); await p.locator('.npo').waitFor({ state: 'detached' }); await p.waitForTimeout(300); const m = await p.locator('.mini-open').boundingBox(), my = m.y + 24, mx = m.x + m.width - 20, swipe = async far => { await finger('touchStart', mx, my); for (let i = 1; i < 9; i++) await finger('touchMove', mx - far * i / 8, my); await finger('touchEnd'); await p.waitForTimeout(500) }
+        await swipe(24); no(await p.locator('.mini-title').innerText() === now, 'a small slip of the finger changes the song'); await swipe(150); no(await p.locator('.mini-title').innerText() === next, `a swipe does not bring the next song but "${await p.locator('.mini-title').innerText()}"`); no(!await p.locator('.npo').count(), 'a swipe opens Now Playing') }
+      return bad
+    })))).flat(),
+  },
+  'FE-A52 a chart draws itself when it comes into sight, points out one thing at a time, says that today is not over, and its headline number is one number': {
+    bug: { css: '.recharts-bar-rectangle{opacity:1!important}.viz-fig .u-sr{display:none!important}' },
+    run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/', { device, bug, wait: '.app-main' }, async p => {
+      const bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px: ${what}`) }, day = k => { const d = new Date(Date.now() - k * 864e5); return `${d.getFullYear()}-${pad(d.getMonth() + 1).slice(-2)}-${pad(d.getDate()).slice(-2)}` }
+      const daily = Array.from({ length: 30 }, (_, i) => ({ date: day(29 - i), plays: i === 20 ? 1240 : 20 + i * 3 }))
+      await p.route(/\/stats\/plays/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ top: TRACKS.slice(0, 10).map((x, i) => ({ id: x.id, title: x.title, artist_name: x.artist_name, album_title: x.album_title, cover_url: '', plays: 90 - i * 7 })), daily }) }))
+      await p.goto(BASE + '/music/stats'); if (bug?.css) await p.addStyleTag({ content: bug.css }); await p.locator('.viz-bar').first().waitFor(); await p.waitForTimeout(300)
+      const chart = p.locator('.viz-card .recharts-surface'); if (device === PHONE) { no(!await chart.count(), 'the chart below was drawn before anybody could see it'); await p.locator('#ms-daily').scrollIntoViewIfNeeded(); await p.evaluate(() => document.querySelector('.app-main').scrollBy(0, 400)) } await chart.first().waitFor(); await p.waitForTimeout(1300)
+      const bars = await p.evaluate(() => [...document.querySelectorAll('.recharts-bar-rectangle path')].map(e => ({ h: Math.round(e.getBoundingClientRect().height), fill: e.getAttribute('fill') }))); no(bars.length === 30 && bars.every(b => b.h > 0), `${bars.filter(b => b.h > 0).length} of 30 days are drawn`)
+      no(/^url/.test(bars.at(-1)?.fill) && !/^url/.test(bars[3]?.fill), 'today looks like a day that is over'); no(/chưa hết ngày/.test(await p.locator('.viz-card', { has: p.locator('#ms-daily') }).innerText()), 'nothing says what the striped bar is')
+      const said = (await p.locator('.recharts-label-list text').allTextContents()).filter(Boolean); no(said.length === 1 && said[0] === '1.240', `the numbers over the bars: ${said.join(', ')}`)
+      const total = new Intl.NumberFormat('vi').format(daily.reduce((n, d) => n + d.plays, 0)); no(await p.locator('.ms-hero-n .u-sr').evaluate(e => getComputedStyle(e).display === 'none' ? '' : e.textContent) === total, 'the headline number is not read out as one number')
+      const r = await chart.first().boundingBox(); if (device === PHONE) await p.touchscreen.tap(r.x + r.width * .5, r.y + r.height * .6); else await p.mouse.move(r.x + r.width * .5, r.y + r.height * .6); await p.waitForTimeout(500)
+      const { dim, lit } = await p.evaluate(() => ({ dim: [...document.querySelectorAll('.recharts-bar-rectangle')].filter(e => +getComputedStyle(e).opacity < .6 && !e.querySelector('.recharts-active-bar')).length, lit: [...document.querySelectorAll('.recharts-active-bar')].filter(e => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > .9 }).length })); no(dim >= 29 && lit === 1, `one day is pointed at: ${lit} stand out, ${dim} step back`)
+      return bad
+    })))).flat(),
+  },
   'FE-A49 a block of the diagrams is examined and entered: looking takes the owner password and only reads, never says well when it could not look; the shell takes the password of AGs; a person and the world outside have neither': {
     bug: { js: "{ const f = window.fetch; window.fetch = (u, o) => f(u, o).then(async r => /trace.health/.test(u) && r.ok ? new Response(JSON.stringify({ ...await r.json(), ok: true }), { headers: { 'content-type': 'application/json' } }) : r) }" },
     run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
@@ -1939,7 +2000,7 @@ const CHECKS = {
     })))).flat(),
   },
   'FE-A44 the diagrams, one at a time over the whole width: the way in is strong, the other lines say their words when a block is asked; a block stays lit from picture to picture and tells whom it calls; no name is cut, no box or word over another; the rules are a text in their own tab': {
-    bug: { css: '.dg-parts button[aria-pressed="true"]{background:none!important}.dg-box{width:40px!important}.dg-works{display:none!important}' },
+    bug: { css: '.dg-parts button[aria-pressed="true"]{background:none!important}.dg-box{width:40px!important}.dg-about{max-height:none!important}' },
     run: async bug => (await Promise.all([DESKTOP, { viewport: { width: 1994, height: 1083 } }, PHONE, { viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true }, { viewport: { width: 768, height: 1024 } }].map(device => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
       const W = device.viewport.width, bad = [], tab = async n => { await p.locator('.dg-tabs button').nth(n).click(); await p.waitForTimeout(250) }
       const over = () => p.evaluate(() => { const o = [], box = [...document.querySelectorAll('.dg-box')], hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
@@ -1952,6 +2013,10 @@ const CHECKS = {
       // what the house can do: a press lights its way and nothing else, tells the blocks, and the picture is in sight
       if (await p.locator('.dg-box[aria-pressed="true"]').count()) await p.locator('.dg-box[aria-pressed="true"]').click()
       const works = p.locator('.dg-works[data-all] button'); if (await works.count() < 28) bad.push(`${await works.count()} functions are listed`); else { await works.filter({ hasText: 'Phim' }).click(); await p.waitForTimeout(250); const lit = await p.locator('.dg-map path[data-on]').count(), near = await p.locator('.dg-box:not([data-far])').count(); if (lit !== 6 || near !== 7) bad.push(`films light ${lit} lines and ${near} blocks, expected 6 and 7`); if (!await p.evaluate(() => document.querySelector('.dg-map').getBoundingClientRect().bottom > 120)) bad.push('the way of a function lights up out of sight'); bad.push(...(await over()).map(x => `a function: ${x}`)); await p.locator('.dg-about .ui-btn--ghost').click(); if (await works.count() < 28) bad.push('there is no way back to the functions') }
+      if (W >= 1500) {   // the words beside the picture scroll by themselves: the page and the picture stay, and they begin beside the title
+        const at = () => p.evaluate(() => [document.querySelector('.dg-map').getBoundingClientRect().top, document.querySelector('.dg-about').scrollTop, document.querySelector('.dg-about').getBoundingClientRect().top - document.querySelector('.dg h1').getBoundingClientRect().top].map(Math.round)), a = await at()
+        await works.first().hover(); await p.mouse.wheel(0, 300); await p.waitForTimeout(250); const b = await at(); if (b[0] !== a[0] || b[1] <= a[1]) bad.push(`a turn of the wheel over the words moved the picture ${a[0] - b[0]} px and the words ${b[1] - a[1]} px`); if (a[2] > 24) bad.push(`the words begin ${a[2]} px under the title`)
+      }
       // which machine: written on the blocks. Two at a time: side by side, a step that is pointed at lights its one line; a phone keeps to one
       const chips = p.locator('.dg-bar .ui-chip'); await chips.last().click(); await p.waitForTimeout(150); if (await p.locator('.dg-box small').count() !== await p.locator('.dg-box').count()) bad.push('a block does not say its machine'); bad.push(...(await over()).map(x => `with machines: ${x}`))
       if (W >= 900) {

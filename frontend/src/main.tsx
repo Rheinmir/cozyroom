@@ -19,6 +19,8 @@ import './styles/miami-retro.css'
 import './styles/chill-minimal.css'
 import './styles/movements.css'
 import './styles/navy-line.css'
+import './styles/motion.css'
+import { feelPresses } from './ui/motion'
 import './i18n/i18n'
 import { start } from './trace/send'
 
@@ -40,6 +42,7 @@ const root = document.documentElement
 addEventListener('pointerdown', () => root.setAttribute('data-mouse', ''), true)
 addEventListener('keydown', e => { if (/^(Tab|Arrow|Home|End)/.test(e.key)) root.removeAttribute('data-mouse') }, true)
 
+feelPresses()
 meetHouse()   // what another app of the house put on since the last visit (FE-A32)
 wearIcon()
 

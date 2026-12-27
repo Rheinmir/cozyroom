@@ -2207,3 +2207,10 @@
 - `/system/diagrams`: a block is examined (`trace/health.go`, owner password, only reads) and entered (`agents/block.go`, login of AGs, closes itself after half an hour without a key). FE-A49; `diagrams.check.ts` holds both tables against `model.ts`.
 - `/system/diagrams`: `works.ts` lists the 30 functions of the house and the lines each one uses; a press lights its way. `diagrams.check.ts` fails when a page, a card or an address of the music server belongs to no function. New blocks: Agents, AGs. The film was made again.
 - `/notes/colors?xem=anh`: up to eight photos, the garment is cut out (by itself on an even ground, else with a stroke), pieces are laid together and dyed, a pattern is reduced to at most four flat blocks. No photo leaves the device. White clothes on a white wall and dark ones on dark things need strokes or fail. FE-A46.
+
+## [2026-12-27] feat | Pages, presses and charts move
+- Owner: "Làm ba phần đó trước", after nine component libraries were looked at (ideas only, nothing installed).
+- `src/ui/motion.ts` + `styles/motion.css`: a page comes from where it lies, a cover flies between its card and its page, the mark of the chosen tab slides in the paint of the look, a menu grows out of its button, a closed panel is closed at once and only its picture leaves. FE-A50.
+- One listener makes every button and card dip under the finger (the separate `:active` scales are gone); the heart bursts when the song is really liked; songs of the queue are dragged or moved with the arrow keys (`moveInQueue`); a sideways swipe over the mini player changes the song. FE-A51.
+- `ui/chart.tsx`: a chart draws itself when it is seen, one thing at a time is pointed out, plays per day are bars with today striped, only the busiest day says its number. Same kit in Thống kê AI, Xu hướng and Theo dấu. FE-A52.
+- Owner, the same evening: "sao cuộn xuống lại cuộn hết, chỉ cuộn thanh bên cạnh thôi chứ", "giữ nguyên frontend, không chia divider", and the empty corner above the words is taken. `/system/diagrams` from 1500 px: the words beside the picture begin at the title and scroll by themselves, the picture stays. FE-A44.

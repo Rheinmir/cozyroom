@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { BarChart, Bar, Cell, LabelList, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { fetchPlayStats, fetchLastfmStatus, backfillLastfmPlayCounts, fetchLastfmBackfillStatus, fetchMusicInsight } from '../api'
 import type { LastfmBackfillStatus } from '../api'
 import { Button, Cover, EmptyState, PageHeader, Skeleton } from '../ui'
-import { AXIS, ChartCard, GRID, TIP_LINE } from '../ui/chart'
+import { AXIS, BAR, ChartCard, Figure, GRID, TIP, Unfinished } from '../ui/chart'
 import { langOf, useNames } from '../music/text'
 import { useDesktop } from '../shell/useDesktop'
 import './MusicStatsPage.css'
@@ -58,6 +58,8 @@ export default function MusicStatsPage() {
   const daily = stats?.daily ?? []
   const topTrack = top[0]
   const totalRecent = daily.reduce((s, d) => s + d.plays, 0)
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  const peak = daily.reduce((m, d, i) => (d.plays > (daily[m]?.plays ?? 0) ? i : m), 0), running = daily.some(d => d.date.slice(0, 10) === today)
   const maxPlays = Math.max(1, ...top.map(x => x.plays))
 
   const sync = (
@@ -89,7 +91,7 @@ export default function MusicStatsPage() {
             {/* the one headline number */}
             <div className="ms-hero">
               <span className="ui-eyebrow">{t('mstats.plays_30d')}</span>
-              <span className="ms-hero-n">{nf.format(totalRecent)}</span>
+              <span className="ms-hero-n"><Figure>{nf.format(totalRecent)}</Figure></span>
             </div>
             {/* the #1 song, told as a fact rather than buried in the chart */}
             {topTrack && (
@@ -110,14 +112,14 @@ export default function MusicStatsPage() {
             : insight ? <blockquote className="ms-insight">{insight}</blockquote> : null}
 
           <div className="viz-grid ms-grid">
-            <ChartCard title={t('mstats.top10')} span={6} id="ms-top10">
+            <ChartCard title={t('mstats.top10')} span={6} id="ms-top10" lazy={460}>
               <ol className="viz-bars">
                 {top.slice(0, 10).map((x, i) => (
                   <li key={x.id} className="viz-bar">
                     <span className="viz-bar-n">{i + 1}</span>
                     <span className="viz-bar-txt">
                       <span className="viz-bar-name"><span lang={langOf(x.title)}>{names.title(x.title)}</span> <small>· {names.artist(x.artist_name)}</small></span>
-                      <span className="viz-bar-track" aria-hidden="true"><i className="viz-bar-fill" style={{ '--w': `${(x.plays / maxPlays) * 100}%` } as React.CSSProperties} /></span>
+                      <span className="viz-bar-track" aria-hidden="true"><i className="viz-bar-fill" style={{ '--w': `${(x.plays / maxPlays) * 100}%`, '--i': i } as React.CSSProperties} /></span>
                     </span>
                     <span className="viz-bar-v" aria-label={t('mstats.plays_n', { n: x.plays })}>{nf.format(x.plays)}</span>
                   </li>
@@ -125,15 +127,20 @@ export default function MusicStatsPage() {
               </ol>
             </ChartCard>
 
-            <ChartCard title={t('mstats.daily')} sub={t('mstats.daily_sub')} span={6} id="ms-daily">
-              <ResponsiveContainer width="100%" height={desktop ? 380 : 240}>
-                <LineChart data={daily} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+            <ChartCard title={t('mstats.daily')} sub={running ? `${t('mstats.daily_sub')}. ${t('mstats.daily_now')}` : t('mstats.daily_sub')} span={6} id="ms-daily" lazy={desktop ? 420 : 240}>
+              <ResponsiveContainer width="100%" height={desktop ? 420 : 240}>
+                <BarChart data={daily} barCategoryGap="18%" margin={{ top: 22, right: 8, left: -12, bottom: 0 }}>
+                  <defs><Unfinished id="ms-today" /></defs>
                   <CartesianGrid {...GRID} />
                   <XAxis dataKey="date" {...AXIS} tickFormatter={dayLabel} interval="preserveStartEnd" minTickGap={24} />
                   <YAxis {...AXIS} allowDecimals={false} width={44} />
-                  <Tooltip {...TIP_LINE} labelFormatter={l => dayLabel(String(l))} formatter={v => [t('mstats.plays_n', { n: Number(v) }), '']} separator="" />
-                  <Line type="monotone" dataKey="plays" stroke="var(--viz-1)" strokeWidth={2} dot={false} activeDot={{ r: 5, stroke: 'var(--c-surface-1)', strokeWidth: 2 }} />
-                </LineChart>
+                  <Tooltip {...TIP} labelFormatter={l => dayLabel(String(l))} formatter={v => [t('mstats.plays_n', { n: Number(v) }), '']} separator="" />
+                  <Bar dataKey="plays" fill="var(--viz-1)" radius={[4, 4, 0, 0]} {...BAR}>
+                    {daily.map(d => <Cell key={d.date} fill={d.date.slice(0, 10) === today ? 'url(#ms-today)' : 'var(--viz-1)'} />)}
+                    {/* only the busiest day says its number */}
+                    <LabelList position="top" fill="var(--c-ink)" fontSize={13} fontWeight={700} valueAccessor={(_e: unknown, i: number) => (i === peak && daily[i] ? nf.format(daily[i].plays) : '')} />
+                  </Bar>
+                </BarChart>
               </ResponsiveContainer>
             </ChartCard>
           </div>

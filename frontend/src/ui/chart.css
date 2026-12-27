@@ -61,6 +61,14 @@
 .viz-bar-name small { color: var(--c-ink-2); font-size: var(--fs-caption); font-weight: var(--fw-regular); }
 .viz-bar-track { display: block; height: 8px; border-radius: 4px; background: var(--c-surface-2); overflow: hidden; }
 .viz-bar-fill { display: block; height: 100%; width: var(--w, 0%); min-width: 4px; border-radius: 4px; background: var(--viz-1); }
+.viz-bar-fill { transform-origin: 0 50%; animation: viz-grow 620ms calc(var(--i, 0) * 45ms) var(--ease-spring) backwards; }
+@keyframes viz-grow { from { transform: scaleX(0); } }
+/* pointed at: that one stays, the others step back */
+.viz-bar, .viz-card .recharts-bar-rectangle { transition: opacity var(--dur-base); }
+@media (hover: hover) { .viz-bars:has(.viz-bar:hover) .viz-bar:not(:hover) { opacity: .42; } }
+.viz-card .recharts-surface:has(.recharts-active-bar) .recharts-bar-rectangle:not(:has(.recharts-active-bar)) { opacity: .32; }
+.viz-fig i { display: inline-block; font-style: normal; animation: viz-digit 520ms calc(var(--i) * 40ms) var(--ease-spring) backwards; }
+@keyframes viz-digit { from { opacity: 0; transform: translateY(.42em); } }
 .viz-bar-v { color: var(--c-ink); font-size: var(--fs-small); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 
 /* bento grid of chart cards: one column on the phone, 12 columns on desktop */

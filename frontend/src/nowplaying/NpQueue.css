@@ -6,6 +6,15 @@
 }
 .npq-h:first-child { margin-top: 4px; }
 .npq-list { display: flex; flex-direction: column; }
+.npq-item { position: relative; display: flex; align-items: center; transition: transform var(--dur-base) var(--ease-out); }
+.npq-item > .ui-row { flex: 1; min-width: 0; }
+.npq-item[data-held] { z-index: 1; transition: none; border-radius: var(--r-m); background: var(--c-surface-2); box-shadow: var(--sh-2); }
+.ui-tone .npq-item[data-held] { background: color-mix(in srgb, var(--cc-fg) 14%, var(--cc-bg)); }
+/* the handle: a finger on it moves the song, never the list */
+.npq-grip { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border-radius: 50%; color: inherit; opacity: .6; cursor: grab; touch-action: none; }
+.npq-grip:active { cursor: grabbing; }
+.npq-grip:is(:hover, :focus-visible), [data-held] > .npq-grip { opacity: 1; }
+.npq-grip .ui-icon { width: 20px; height: 20px; }
 .npq-empty { margin: 8px 0; font-size: var(--fs-small); line-height: var(--lh-body); color: var(--c-ink-2); }
 .npq-past {
   align-self: flex-start; min-height: var(--tap); padding: 0 14px; margin: 0 0 2px -2px; border: 0; border-radius: var(--r-pill);

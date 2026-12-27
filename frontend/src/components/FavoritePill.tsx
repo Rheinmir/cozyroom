@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FAVORITES, usePlaylistActions, usePlaylists } from '../music/playlists'
 import { PlaylistPicker } from '../music/PlaylistPicker'
 import { Icon, Sheet } from '../ui'
+import { burst, pop } from '../ui/motion'
 import './FavoritePill.css'
 
 // Re-exported for older imports; the store lives in music/playlists.
@@ -26,7 +27,15 @@ export default function FavoritePill({ trackId, variant = 'pill', className }: F
   const act = usePlaylistActions()
   const [from, setFrom] = useState<HTMLElement | null>(null)   // the arrow, while the picker is open
   const isStarred = all.some(l => l.name === FAVORITES && l.track_ids.includes(trackId))
-  const star = (e: React.MouseEvent) => { e.stopPropagation(); act.toggleFavorite(all, trackId) }
+  // the heart answers when the song is really in, not when it is asked for: a password may come first (FE-A51)
+  const sign = useRef<Element | null>(null)
+  useLayoutEffect(() => {
+    const heart = sign.current?.querySelector('svg') ?? null
+    sign.current = null
+    pop(heart)
+    if (isStarred) burst(heart)
+  }, [isStarred])
+  const star = (e: React.MouseEvent) => { e.stopPropagation(); sign.current = e.currentTarget; act.toggleFavorite(all, trackId) }
   const starLabel = isStarred ? t('playlist.remove_star') : t('playlist.add_star')
 
   if (variant === 'heart') {

@@ -29,7 +29,6 @@
 /* album tile: text never taller than 9 + 40 (2 lines) + 18, so the windowed grid knows every row's height */
 .mu-alb { display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-m); -webkit-tap-highlight-color: transparent; }
 .mu-alb .ui-cover { border-radius: var(--r-m); transition: transform var(--dur-base) var(--ease-out); }
-.mu-alb:active .ui-cover { transform: scale(.97); }
 .mu-alb-txt { margin-top: 9px; height: 58px; display: flex; flex-direction: column; min-width: 0; }
 .mu-alb-t {
   max-height: 40px; flex: none; font-size: var(--fs-body); font-weight: var(--fw-semibold); line-height: 1.32; letter-spacing: -.005em;

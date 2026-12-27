@@ -46,13 +46,13 @@ export const TIP_LINE = { ...TIP, cursor: { stroke: 'var(--viz-axis)', strokeWid
  * mount only then: opening a dashboard of 9 charts no longer renders all of them in one long task
  * (FE-P02), and per-item requests (sparklines) go out only for what is about to be seen.
  */
-export function useNear<T extends Element>(ref: RefObject<T>, enabled = true) {
+export function useNear<T extends Element>(ref: RefObject<T>, enabled = true, margin = '400px 0px') {
   const [near, setNear] = useState(!enabled)
   useEffect(() => {
     if (near) return
     const el = ref.current
     if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return }
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setNear(true); io.disconnect() } }, { rootMargin: '400px 0px' })
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setNear(true); io.disconnect() } }, { rootMargin: margin })
     io.observe(el)
     return () => io.disconnect()
   }, [near, ref])
@@ -72,7 +72,8 @@ export function ChartCard({ title, sub, span, actions, children, className, id, 
   lazy?: number
 }) {
   const ref = useRef<HTMLElement>(null)
-  const near = useNear(ref, !!lazy)
+  // drawn when it comes into sight, not before: a chart that draws itself unseen has nothing to show
+  const near = useNear(ref, !!lazy, '0px 0px -60px')
   const cls = ['viz-card', span && `viz-span-${span}`, className].filter(Boolean).join(' ')
   return (
     <section className={cls} aria-labelledby={id} ref={ref}>
@@ -83,6 +84,33 @@ export function ChartCard({ title, sub, span, actions, children, className, id, 
       {sub && <p className="viz-card-sub">{sub}</p>}
       {near ? children : <div style={{ height: lazy }} aria-hidden="true" />}
     </section>
+  )
+}
+
+/** A chart draws itself once, when it is first seen, quickly; what is pointed at stays, the rest steps back (chart.css). */
+export const BAR = { isAnimationActive: 'auto', animationDuration: 620, animationEasing: 'ease-out', activeBar: true } as const
+export const LINE = { isAnimationActive: 'auto', animationDuration: 900, animationEasing: 'ease-out', activeDot: { r: 5, stroke: 'var(--c-surface-1)', strokeWidth: 2 } } as const
+/** The ground under the only line of a chart: its own colour, fading down to nothing. Use: fill={shade(id)} next to <Shade id/>. */
+export const shade = (id: string) => `url(#shade-${id})`
+export const Shade = ({ id, color = 'var(--viz-1)' }: { id: string; color?: string }) => (
+  <linearGradient id={`shade-${id}`} x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stopColor={color} stopOpacity={.34} /><stop offset="1" stopColor={color} stopOpacity={.02} />
+  </linearGradient>
+)
+/** Slanting lines = not finished yet (today). */
+export const Unfinished = ({ id, color = 'var(--viz-1)' }: { id: string; color?: string }) => (
+  <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill={color} opacity={.28} /><rect width="3" height="6" fill={color} />
+  </pattern>
+)
+
+/** A headline number whose digits come up one after the other. Read out and copied as one number. */
+export function Figure({ children }: { children: string }) {
+  return (
+    <span className="viz-fig" key={children}>
+      <span className="u-sr">{children}</span>
+      <span aria-hidden="true">{[...children].map((c, i) => <i key={i} style={{ '--i': i } as CSSProperties}>{c}</i>)}</span>
+    </span>
   )
 }
 

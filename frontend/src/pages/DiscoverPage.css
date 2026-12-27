@@ -31,7 +31,6 @@
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(90% 140% at 0% 0%, var(--cc-g1), transparent 65%), radial-gradient(70% 120% at 100% 100%, var(--cc-g2), transparent 70%);
 }
-.dc-hero-card:active { transform: scale(.98); }
 .dc-hero-cover { border-radius: var(--r-m); box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .6); }
 .dc-hero-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .dc-hero-t {

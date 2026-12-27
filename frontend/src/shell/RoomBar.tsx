@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../ui'
 import { ROUTES } from '../routes'
+import { useGlide } from '../ui/motion'
 import { saysItself, type Room } from './rooms'
 import { SearchField } from './SearchField'
 import './RoomBar.css'
@@ -19,6 +20,7 @@ export function RoomTabs({ room }: { room: Room }) {
     const row = ref.current, on = row?.querySelector<HTMLElement>('[aria-current="page"]')
     if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2
   }, [pathname])
+  useGlide(ref, pathname)
   return (
     <nav className="room-tabs" aria-label={t('rooms.pages_of', { room: t(room.label) })} ref={ref}>
       {room.pages.map(p => <NavLink key={p.to} to={p.to} end={END.has(p.to)} className="room-tab">{t(p.label)}</NavLink>)}

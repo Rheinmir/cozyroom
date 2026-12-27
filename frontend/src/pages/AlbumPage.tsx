@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +10,7 @@ import { useDesktop } from '../shell/useDesktop'
 import { TrackTitle, langOf, mmss, shuffled, useNames, useTotal } from '../music/text'
 import { useTrackMenu } from '../music/TrackMenu'
 import { Hero } from '../music/Hero'
+import { openedFrom, placeOf } from '../ui/motion'
 import type { Track } from '../types'
 
 // Album: a header in the album's own colour (cover tone, capped per theme so text stays AA; designed tile
@@ -24,6 +26,7 @@ export default function AlbumPage() {
   const menu = useTrackMenu()
   const { data: tracks = [], isLoading, refetch: refetchTracks } = useQuery({ queryKey: ['tracks', id], queryFn: () => fetchTracks(id), staleTime: 5 * 60_000 })
   const { data: album, isError, error, refetch } = useQuery({ queryKey: ['album', id], queryFn: () => fetchAlbum(id), staleTime: 5 * 60_000 })
+  const card = useMemo(() => openedFrom(placeOf(paths.album(id)))?.src, [id])   // the picture of the card just pressed stands in
   const tone = useCoverTone(album?.cover_url ? id : null, id)
 
   if (isError && !tracks.length) {
@@ -46,8 +49,8 @@ export default function AlbumPage() {
             <span lang={langOf(album.artist_name)}>{names.artist(album.artist_name)}</span><Icon name="chevron-right" />
           </Link>
         ) : undefined}
-        cover={album
-          ? <Cover src={album.cover_url} seed={id} label={title} size={desktop ? 232 : 122} depth eager className="mu-hero-cover" />
+        cover={album || card
+          ? <Cover src={album ? album.cover_url : card} under={card} seed={id} label={title} size={desktop ? 232 : 122} depth eager className="mu-hero-cover" />
           : <Skeleton shape="block" className="mu-hero-cover" />}
         title={album ? title : null} titleLang={langOf(title)} meta={album ? meta : ''}
         actions={<>

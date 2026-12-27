@@ -42,7 +42,6 @@ div.sh-tile-hit { cursor: default; }
 .sh-tile-cover .ui-cover { width: 100%; aspect-ratio: 3 / 4; border-radius: inherit; }
 .sh-grid--wide .sh-tile-cover .ui-cover, .sh-wide .sh-tile-cover .ui-cover { aspect-ratio: 16 / 9; }
 .sh-grid--wide .ui-cover-glyph, .sh-wide .ui-cover-glyph { font-size: 30cqi; bottom: 5cqi; }
-.sh-tile-hit:active .sh-tile-cover { transform: scale(.97); }
 .sh-tile-cover--blur img { filter: blur(18px) saturate(.7); transform: scale(1.2); }
 .sh-tile-txt { display: flex; flex-direction: column; height: 58px; margin-top: 8px; min-width: 0; }
 .sh-tile-t {

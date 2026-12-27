@@ -11,7 +11,6 @@
 .room-bubble[data-side="l"] { left: calc(12px + var(--safe-l)); }
 .room-bubble[data-side="r"] { right: calc(12px + var(--safe-r)); }
 .room-bubble img { display: block; width: 92%; height: 92%; margin: 4%; pointer-events: none; }
-.room-bubble:active { scale: .95; }
 .room-bubble[data-held] { scale: 1.08; cursor: grabbing; }
 @media (hover: hover) { .room-bubble:hover { scale: 1.08; } }
 

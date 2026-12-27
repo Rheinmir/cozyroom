@@ -73,7 +73,6 @@
   --hub-text: calc(var(--name) * 1.3 + 13px); position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0;
   overflow: hidden; padding: 0 8px 5px; border-radius: var(--r-m); box-shadow: inset 0 0 0 1px var(--c-tile-ring); -webkit-tap-highlight-color: transparent;
 }
-.home-tile:active { transform: scale(.98); }
 .home-tile:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; z-index: 2; }
 .hub-crest { display: none; }   /* the carved themes show it (worlds.css) */
 .hub-art { position: absolute; inset: 0 0 var(--hub-text); z-index: -1; overflow: hidden; pointer-events: none; }

@@ -5,7 +5,6 @@
   color: var(--c-ink); background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-fast) var(--ease-out);
 }
-.ui-btn:active { transform: scale(.96); }
 .ui-btn:disabled { cursor: default; opacity: .55; transform: none; }
 .ui-btn .ui-icon { width: 20px; height: 20px; }
 .ui-btn-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -21,7 +20,6 @@
   color: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast);
 }
-.ui-icon-btn:active { transform: scale(.92); }
 .ui-icon-btn:disabled { cursor: default; opacity: .45; transform: none; }
 .ui-icon-btn--md { width: 44px; height: 44px; }
 .ui-icon-btn--md .ui-icon { width: 24px; height: 24px; }
@@ -33,3 +31,4 @@
 .ui-icon-btn--solid { background: var(--c-ink); color: var(--c-bg); box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .55); }
 .ui-icon-btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 16%, transparent); }
 @media (hover: hover) { .ui-icon-btn--plain:hover { background: color-mix(in srgb, currentColor 8%, transparent); } }
+.ui-icon-hold { display: grid; place-items: center; }

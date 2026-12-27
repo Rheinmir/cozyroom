@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon, type IconName } from './Icon'
+import { depart } from './motion'
 import './Sheet.css'
 
 // While any sheet is open the app behind it is inert: no focus, no clicks, no screen-reader reading.
@@ -43,7 +44,7 @@ export function Sheet({ open, ...rest }: SheetProps) {
 }
 
 function SheetOpen({ onClose, label, header, cancelLabel, anchor, popWidth = 320, side, children, className }: Omit<SheetProps, 'open'>) {
-  const panel = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
   const [pop] = useState(() => !!anchor && matchMedia('(min-width: 900px)').matches)
@@ -57,9 +58,12 @@ function SheetOpen({ onClose, label, header, cancelLabel, anchor, popWidth = 320
     const top = below ? a.bottom + 6 : Math.max(8, a.top - 6 - h)
     const left = Math.max(8, Math.min(innerWidth - w - 8, a.right - w))
     // what arrives later (a list from the server) makes it scroll, not run off the screen; above its button it grows upwards, not over the button
-    if (!below && a.top - 14 >= h) setPos({ left, width: w, top: 'auto', bottom: innerHeight - a.top + 6, maxHeight: a.top - 14 })
-    else setPos({ left, width: w, top, maxHeight: innerHeight - top - 8 })
+    const transformOrigin = `${a.left + a.width / 2 - left}px ${below ? '0' : '100%'}`   // it grows out of its button
+    if (!below && a.top - 14 >= h) setPos({ transformOrigin, left, width: w, top: 'auto', bottom: innerHeight - a.top + 6, maxHeight: a.top - 14 })
+    else setPos({ transformOrigin, left, width: w, top, maxHeight: innerHeight - top - 8 })
   }, [pop, anchor, popWidth])
+
+  useLayoutEffect(() => { const s = scrim.current, p = panel.current; return () => depart(s, p) }, [])
 
   useEffect(() => {
     const opener = (anchor ?? document.activeElement) as HTMLElement | null
@@ -87,7 +91,7 @@ function SheetOpen({ onClose, label, header, cancelLabel, anchor, popWidth = 320
 
   return createPortal(
     <>
-      <div className={pop || side ? 'ui-scrim ui-scrim--clear' : 'ui-scrim'} onClick={onClose} aria-hidden="true" />
+      <div ref={scrim} className={pop || side ? 'ui-scrim ui-scrim--clear' : 'ui-scrim'} onClick={onClose} aria-hidden="true" />
       <div
         ref={panel} role="dialog" aria-modal="true" aria-label={label} data-sheet=""
         className={['ui-sheet', pop && 'ui-sheet--pop', side && 'ui-sheet--side', className].filter(Boolean).join(' ')} style={pop ? pos : undefined}

@@ -1,6 +1,8 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { IconButton, Skeleton, coverToneStyle, type CoverTone } from '../ui'
+import { fly, leaving, openedFrom, placeOf } from '../ui/motion'
 import './Hero.css'
 
 /**
@@ -21,9 +23,15 @@ export function Hero({ tone, onBack, chip, cover, title, titleLang, meta, action
   label: string
   round?: boolean
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(), { pathname, search } = useLocation(), place = placeOf(pathname, search), box = useRef<HTMLElement>(null)
+  // the cover comes from the card that was pressed, and goes back to it (FE-A50)
+  useLayoutEffect(() => {
+    const mine = () => box.current?.querySelector<HTMLElement>('.mu-hero-cover'), card = openedFrom(place), to = mine(), at = box.current
+    if (card && to) fly(card, to)
+    return () => leaving(place, at?.querySelector<HTMLElement>('.mu-hero-cover'))
+  }, [place])
   return (
-    <section className={round ? 'mu-hero mu-hero--round ui-tone' : 'mu-hero ui-tone'} style={coverToneStyle(tone) as CSSProperties} aria-label={label}>
+    <section ref={box} className={round ? 'mu-hero mu-hero--round ui-tone' : 'mu-hero ui-tone'} style={coverToneStyle(tone) as CSSProperties} aria-label={label}>
       <div className="mu-hero-top">
         <IconButton icon="chevron-left" label={t('ui.back')} variant="soft" onClick={onBack} />
         {chip}

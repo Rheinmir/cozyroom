@@ -122,7 +122,8 @@
     "insight_loading": "Đang tạo nhận xét…",
     "top10": "Top 10 bài nghe nhiều nhất",
     "daily": "Lượt nghe theo ngày",
-    "daily_sub": "30 ngày gần nhất"
+    "daily_sub": "30 ngày gần nhất",
+    "daily_now": "Cột sọc là hôm nay, chưa hết ngày."
   },
   "aistats": {
     "view": "Xem",
@@ -560,7 +561,8 @@
     "q_played": "Đã phát · {{count}} bài",
     "q_more": "Hiện thêm {{count}} bài (còn {{left}})",
     "q_play_label": "Phát ngay: {{title}}",
-    "q_current_label": "Đang phát: {{title}}"
+    "q_current_label": "Đang phát: {{title}}",
+    "q_move": "Đổi chỗ {{title}}: kéo, hoặc dùng mũi tên lên xuống"
   },
   "music": {
     "untitled": "Bài chưa có tên",

@@ -26,6 +26,8 @@ type PlayerCtx = {
   play:          (t: Track, queue?: Track[]) => void
   playFromQueue: (idx: number) => void
   /** Put a track right after the current one in the queue ("Phát tiếp theo"); plays it if nothing is loaded. */
+  /** Move a song of the queue to another place; the one playing keeps playing. */
+  moveInQueue:   (from: number, to: number) => void
   playNext:      (t: Track) => void
   toggle:        () => void
   seek:          (s: number) => void
@@ -805,6 +807,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     setQueue(nextQ)
   }, [play])
 
+  const moveInQueue = useCallback((from: number, to: number) => {
+    const q = [...queueRef.current], on = q[idxRef.current]
+    if (from === to || !q[from] || !q[to]) return
+    q.splice(to, 0, ...q.splice(from, 1))
+    queueRef.current = q
+    const idx = q.indexOf(on)
+    if (idx >= 0) { idxRef.current = idx; setQueueIdx(idx) }
+    setQueue(q)
+  }, [])
+
   const toggle = () => {
     const active = getActive()
     if (isPlaying) { songGone(); active.pause(); setPlaying(false) }
@@ -927,7 +939,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={{
       track, queue, queueIdx, isPlaying, progress, duration,
       repeat, shuffleMode, quality,
-      play, playFromQueue, playNext, toggle, seek, prev, next,
+      play, playFromQueue, playNext, moveInQueue, toggle, seek, prev, next,
       setRepeat, setShuffleMode: handleSetShuffleMode, setQuality,
       playbackError, setPlaybackError,
       queueOpen, setQueueOpen,

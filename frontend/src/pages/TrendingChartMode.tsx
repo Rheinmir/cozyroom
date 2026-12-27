@@ -12,7 +12,7 @@ import {
 } from 'recharts'
 import type { TrendingRepo, StarPoint } from '../api'
 import { Button } from '../ui'
-import { AXIS, ChartCard, GRID, GRID_V, TICK, TIP, TIP_LINE, VIZ, VizLegend } from '../ui/chart'
+import { AXIS, BAR, ChartCard, GRID, GRID_V, LINE, TICK, TIP, TIP_LINE, VIZ, VizLegend } from '../ui/chart'
 import type { OnFilter } from './TrendingPage'
 
 const OTHER = 'var(--c-ink-3)'   // not rated yet
@@ -149,7 +149,7 @@ function ChartBar({ repos, onFilter }: { repos: TrendingRepo[]; onFilter: OnFilt
           <XAxis type="number" {...AXIS} tickFormatter={fmtK} />
           <YAxis type="category" dataKey="name" {...AXIS} tick={{ ...TICK, fill: 'var(--c-ink)' }} width={ch(160, 118)} interval={0} />
           <Tooltip {...TIP} formatter={(v: any) => [`+${fmtK(Number(v))}`, t('charts.star_delta')]} />
-          <Bar dataKey="delta" radius={[0, 4, 4, 0]} style={{ cursor: 'pointer' }}
+          <Bar {...BAR} dataKey="delta" radius={[0, 4, 4, 0]} style={{ cursor: 'pointer' }}
             onClick={(d: any) => {
               const found = repos.filter(r => r.name === d.fullName)
               if (found.length) onFilter(d.fullName, found)
@@ -282,7 +282,7 @@ function ChartHistogram({ repos, onFilter }: { repos: TrendingRepo[]; onFilter: 
         <XAxis dataKey="name" {...AXIS} tick={{ ...TICK, fill: 'var(--c-ink)' }} interval={0} />
         <YAxis {...AXIS} allowDecimals={false} width={40} />
         <Tooltip {...TIP} formatter={(v: any) => [t('trending.n_repos', { n: Number(v) }), '']} separator="" />
-        <Bar dataKey="count" radius={[4, 4, 0, 0]} style={{ cursor: 'pointer' }}
+        <Bar {...BAR} dataKey="count" radius={[4, 4, 0, 0]} style={{ cursor: 'pointer' }}
           onClick={(d: any) => {
             const found = repos.filter(d.filter)
             onFilter(`${t('charts.impact_dist')} ${d.name}`, found)
@@ -324,6 +324,9 @@ function ChartLines({ top, history, loading, onFilter }: { top: TrendingRepo[]; 
     })
     return row
   })
+  // A few stars taken back at the start must not open a whole band below zero.
+  const gains = data.flatMap(row => top.map(r => row[r.name] as number | undefined).filter((v): v is number => v != null))
+  const floor = Math.min(...gains) > -0.02 * Math.max(...gains) ? 0 : 'auto'
   // Top-5 repos: one categorical slot each, in a fixed order (by star gain of the day).
   return (
     <>
@@ -331,10 +334,10 @@ function ChartLines({ top, history, loading, onFilter }: { top: TrendingRepo[]; 
         <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
           <CartesianGrid {...GRID} />
           <XAxis dataKey="date" {...AXIS} tickFormatter={(d: string) => `${+d.slice(8, 10)}/${+d.slice(5, 7)}`} minTickGap={20} />
-          <YAxis {...AXIS} tickFormatter={fmtK} width={56} />
+          <YAxis {...AXIS} domain={[floor, 'auto']} allowDataOverflow tickFormatter={fmtK} width={56} />
           <Tooltip {...TIP_LINE} formatter={(v: any, name: any) => [t('charts.stars_gain', { n: fmtK(Number(v)) }), String(name).split('/')[1] ?? name]} />
           {top.map((r, i) => (
-            <Line key={r.id} type="monotone" dataKey={r.name}
+            <Line {...LINE} key={r.id} type="monotone" dataKey={r.name}
               stroke={VIZ[i]} strokeWidth={2} dot={false} connectNulls
               activeDot={{ r: 5, stroke: 'var(--c-surface-1)', strokeWidth: 2, style: { cursor: 'pointer' }, onClick: () => onFilter(r.name, [r]) } as any}
             />
@@ -371,7 +374,7 @@ function ChartSlope({ repos, history, loading, onFilter }: { repos: TrendingRepo
         <XAxis type="number" {...AXIS} tickFormatter={fmtK} />
         <YAxis type="category" dataKey="name" {...AXIS} tick={{ ...TICK, fill: 'var(--c-ink)' }} width={ch(140, 118)} interval={0} />
         <Tooltip {...TIP} formatter={(v: any) => [`+${fmtK(Number(v))}`, t('charts.net_growth')]} />
-        <Bar dataKey="delta" radius={[0, 4, 4, 0]} style={{ cursor: 'pointer' }}
+        <Bar {...BAR} dataKey="delta" radius={[0, 4, 4, 0]} style={{ cursor: 'pointer' }}
           onClick={(d: any) => {
             const found = repos.filter(r => r.name === d.fullName)
             if (found.length) onFilter(d.fullName, found)

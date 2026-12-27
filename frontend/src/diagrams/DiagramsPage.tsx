@@ -27,7 +27,15 @@ const useWords = () => { const { t, i18n } = useTranslation(); return { d: (k: s
 export default function DiagramsPage() {
   const { d, en } = useWords(), [on, setOn] = useState<string | null>(null), [work, setWork] = useState<Work | null>(null), see = useRef<HTMLDivElement>(null), [step, setStep] = useState<Line | null>(null), [params, setParams] = useSearchParams()
   const s: Tab = TABS.find(x => x === params.get('xem')) ?? 'block', drawn = s !== 'film' && s !== 'rules', mate = drawn ? DRAWN.find(x => x === params.get('canh') && x !== s) : undefined, home = params.get('may') === '1'
-  const pick = (id: string | null) => { setOn(id); setWork(null) }, walk = (w: Work | null) => { setOn(null); setWork(w); if (w) see.current?.scrollIntoView({ block: 'nearest' }) }, lit = mate && step ? [step] : work ? linesOf(work) : null
+  const beside = useRef<HTMLElement>(null), left = useRef(0), keep = () => { if (!on && !work) left.current = beside.current?.scrollTop ?? 0 }   // the list is found again where it was left
+  useLayoutEffect(() => { beside.current?.scrollTo(0, on || work ? 0 : left.current) }, [on, work])
+  useLayoutEffect(() => {   // what stands beside the picture is as tall as the room left on the screen: it scrolls by itself, the picture stays
+    const el = beside.current, page = el?.closest('.app-main'); if (!el || !page) return
+    const fit = () => el.style.setProperty('--room', `${Math.max(240, page.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 56)}px`), o = new ResizeObserver(fit)
+    o.observe(page); page.addEventListener('scroll', fit, { passive: true }); page.addEventListener('animationend', fit)
+    return () => { o.disconnect(); page.removeEventListener('scroll', fit); page.removeEventListener('animationend', fit) }
+  }, [drawn, mate])
+  const pick = (id: string | null) => { keep(); setOn(id); setWork(null) }, walk = (w: Work | null) => { keep(); setOn(null); setWork(w); if (w) see.current?.scrollIntoView({ block: 'nearest' }) }, lit = mate && step ? [step] : work ? linesOf(work) : null
   const go = (next: { xem?: Tab; canh?: string; may?: boolean }) => {
     const xem = next.xem ?? s, canh = next.canh ?? (mate === xem ? s : params.get('canh') ?? ''), may = next.may ?? home   // the tab of the picture beside: the two change places
     setStep(null); setParams({ ...(xem !== 'block' ? { xem } : {}), ...(canh && canh !== xem ? { canh } : {}), ...(may ? { may: '1' } : {}) }, { replace: true })
@@ -49,7 +57,7 @@ export default function DiagramsPage() {
       </div>
       <div className="dg-body" data-drawn={drawn || undefined} data-two={!!mate || undefined}>
         {sheet(s)}{mate && sheet(mate)}
-        {drawn && <aside className="dg-about" aria-live="polite">{on ? <About p={part(on)} pick={pick} walk={walk} /> : work ? <Way w={work} pick={pick} walk={walk} /> : <><p>{d(mate ? 'press_two' : 'press')}</p>{(s === 'block' || mate === 'block') && <ul className="dg-key"><li data-way><i aria-hidden="true" />{d('way')}</li><li><i aria-hidden="true" />{d('aside')}</li></ul>}<Works walk={walk} /></>}</aside>}
+        {drawn && <aside ref={beside} className="dg-about" aria-live="polite">{on ? <About p={part(on)} pick={pick} walk={walk} /> : work ? <Way w={work} pick={pick} walk={walk} /> : <><p>{d(mate ? 'press_two' : 'press')}</p>{(s === 'block' || mate === 'block') && <ul className="dg-key"><li data-way><i aria-hidden="true" />{d('way')}</li><li><i aria-hidden="true" />{d('aside')}</li></ul>}<Works walk={walk} /></>}</aside>}
       </div>
     </div>
   )

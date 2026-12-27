@@ -1,5 +1,6 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useLayoutEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
+import { pop } from './motion'
 import './Button.css'
 
 type Native = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>
@@ -42,10 +43,13 @@ export type IconButtonProps = Omit<Native, 'aria-label'> & {
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { icon, label, size = 'md', variant = 'plain', pressed, className, type = 'button', ...rest }, ref,
 ) {
+  // the sign changed under the finger (play, pause): the new one grows into its place
+  const sign = useRef<HTMLSpanElement>(null), was = useRef(icon)
+  useLayoutEffect(() => { if (was.current !== icon) { was.current = icon; pop(sign.current?.firstElementChild) } }, [icon])
   const cls = ['ui-icon-btn', `ui-icon-btn--${size}`, `ui-icon-btn--${variant}`, className].filter(Boolean).join(' ')
   return (
     <button ref={ref} type={type} className={cls} aria-label={label} aria-pressed={pressed} title={label} {...rest}>
-      <Icon name={icon} />
+      <span ref={sign} className="ui-icon-hold"><Icon name={icon} /></span>
     </button>
   )
 })

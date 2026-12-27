@@ -2,12 +2,12 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDialogs } from '../DialogContext'
 import {
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
+  AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { API } from '../endpoints'
 import { Button, Chip, EmptyState, Icon, IconButton, PageHeader, Segmented, Skeleton } from '../ui'
-import { AXIS, ChartCard, GRID, GRID_V, TICK, TIP, TIP_LINE, VizLegend, vizAt } from '../ui/chart'
+import { AXIS, BAR, ChartCard, Figure, GRID, GRID_V, LINE, Shade, shade, TICK, TIP, TIP_LINE, VizLegend, vizAt } from '../ui/chart'
 import { useDesktop } from '../shell/useDesktop'
 import './AIStatsPage.css'
 
@@ -52,7 +52,7 @@ const when = (s: string) => (s || '').slice(0, 16).replace('T', ' ')
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="aist-tile">
-      <span className="aist-tile-v">{value}</span>
+      <span className="aist-tile-v"><Figure>{value}</Figure></span>
       <span className="aist-tile-l">{label}</span>
     </div>
   )
@@ -539,8 +539,8 @@ export default function AIStatsPage() {
               <XAxis dataKey="date" {...AXIS} interval="preserveStartEnd" minTickGap={16} />
               <YAxis {...AXIS} allowDecimals={false} width={40} />
               <Tooltip {...TIP} />
-              <Bar dataKey="success" stackId="a" fill="var(--viz-ok)" name={t('aistats.ok_s')} />
-              <Bar dataKey="failed"  stackId="a" fill="var(--viz-bad)" name={t('aistats.failed_s')} radius={[4, 4, 0, 0]} />
+              <Bar {...BAR} dataKey="success" stackId="a" fill="var(--viz-ok)" name={t('aistats.ok_s')} />
+              <Bar {...BAR} dataKey="failed"  stackId="a" fill="var(--viz-bad)" name={t('aistats.failed_s')} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
           <VizLegend items={[{ name: t('aistats.ok_s'), color: 'var(--viz-ok)' }, { name: t('aistats.failed_s'), color: 'var(--viz-bad)' }]} /></>}
@@ -554,8 +554,8 @@ export default function AIStatsPage() {
               <XAxis dataKey="date" {...AXIS} interval="preserveStartEnd" minTickGap={16} />
               <YAxis {...AXIS} tickFormatter={fmtNum} width={56} />
               <Tooltip {...TIP_LINE} formatter={(v) => fmtNum(v as number)} />
-              <Line type="monotone" dataKey="tokens_in"  stroke="var(--viz-1)" dot={false} name={t('aistats.tok_in')} strokeWidth={2} />
-              <Line type="monotone" dataKey="tokens_out" stroke="var(--viz-2)" dot={false} name={t('aistats.tok_out')} strokeWidth={2} />
+              <Line {...LINE} type="monotone" dataKey="tokens_in"  stroke="var(--viz-1)" dot={false} name={t('aistats.tok_in')} strokeWidth={2} />
+              <Line {...LINE} type="monotone" dataKey="tokens_out" stroke="var(--viz-2)" dot={false} name={t('aistats.tok_out')} strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
           <VizLegend items={[{ name: t('aistats.tok_in'), color: 'var(--viz-1)' }, { name: t('aistats.tok_out'), color: 'var(--viz-2)' }]} /></>}
@@ -571,7 +571,7 @@ export default function AIStatsPage() {
                 <YAxis {...AXIS} tickFormatter={fmtNum} width={56} />
                 <Tooltip {...TIP} formatter={(val, name) => [fmtNum(Number(val)), modelLabel(String(name))]} />
                 {dailyModelModels.map(m => (
-                  <Bar key={m} dataKey={m} stackId="tok" fill={modelColor(m)} name={m} stroke="var(--c-surface-1)" strokeWidth={1} />
+                  <Bar {...BAR} key={m} dataKey={m} stackId="tok" fill={modelColor(m)} name={m} stroke="var(--c-surface-1)" strokeWidth={1} />
                 ))}
               </BarChart>
             </ResponsiveContainer>
@@ -587,7 +587,7 @@ export default function AIStatsPage() {
                 <XAxis dataKey="date" {...AXIS} interval="preserveStartEnd" minTickGap={16} />
                 <YAxis {...AXIS} tickFormatter={v => `$${(v as number).toFixed(3)}`} width={56} />
                 <Tooltip {...TIP_LINE} formatter={(val) => [`$${Number(val).toFixed(4)}`, t('aistats.cost')]} />
-                <Line type="monotone" dataKey="cost" stroke="var(--c-ink)" strokeWidth={2} dot={false} name="cost" />
+                <Line {...LINE} type="monotone" dataKey="cost" stroke="var(--c-ink)" strokeWidth={2} dot={false} name="cost" />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -602,8 +602,8 @@ export default function AIStatsPage() {
                 <XAxis type="number" {...AXIS} tickFormatter={v => `$${v}`} />
                 <YAxis type="category" dataKey="model" {...AXIS} tick={{ ...TICK, fill: 'var(--c-ink)' }} width={110} />
                 <Tooltip {...TIP} formatter={(val, name) => [`$${Number(val).toFixed(4)}/1M`, name === 'input' ? t('aistats.input') : t('aistats.output')]} />
-                <Bar dataKey="input"  name="input"  fill="var(--viz-1)" radius={[0, 4, 4, 0]} barSize={10} />
-                <Bar dataKey="output" name="output" fill="var(--viz-2)" radius={[0, 4, 4, 0]} barSize={10} />
+                <Bar {...BAR} dataKey="input"  name="input"  fill="var(--viz-1)" radius={[0, 4, 4, 0]} barSize={10} />
+                <Bar {...BAR} dataKey="output" name="output" fill="var(--viz-2)" radius={[0, 4, 4, 0]} barSize={10} />
               </BarChart>
             </ResponsiveContainer>
             <VizLegend items={[{ name: t('aistats.input'), color: 'var(--viz-1)' }, { name: t('aistats.output'), color: 'var(--viz-2)' }]} />
@@ -614,13 +614,14 @@ export default function AIStatsPage() {
         {dailyMs.length > 0 && (
           <ChartCard lazy={260} id="aist-c-ms" title={t('aistats.c_resp')} span={6}>
             <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={dailyMs} margin={{ top: 4, right: 8, left: -4, bottom: 0 }}>
+              <AreaChart data={dailyMs} margin={{ top: 4, right: 8, left: -4, bottom: 0 }}>
+              <defs><Shade id="ms" /></defs>
                 <CartesianGrid {...GRID} />
                 <XAxis dataKey="date" {...AXIS} interval="preserveStartEnd" minTickGap={16} />
                 <YAxis {...AXIS} tickFormatter={v => fmtMs(v)} width={48} />
                 <Tooltip {...TIP_LINE} formatter={(v) => [fmtMs(v as number), '']} separator="" />
-                <Line type="monotone" dataKey="ms" stroke="var(--viz-1)" dot={false} strokeWidth={2} />
-              </LineChart>
+                <Area {...LINE} type="monotone" dataKey="ms" stroke="var(--viz-1)" fill={shade('ms')} dot={false} strokeWidth={2} />
+              </AreaChart>
             </ResponsiveContainer>
           </ChartCard>
         )}
@@ -633,7 +634,7 @@ export default function AIStatsPage() {
               <XAxis dataKey="hour" {...AXIS} tickFormatter={h => `${h}h`} minTickGap={8} />
               <YAxis {...AXIS} allowDecimals={false} width={40} />
               <Tooltip {...TIP} labelFormatter={h => `${h}:00`} formatter={v => [v, t('aistats.messages')]} />
-              <Bar dataKey="count" fill="var(--viz-1)" radius={[4, 4, 0, 0]} />
+              <Bar {...BAR} dataKey="count" fill="var(--viz-1)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -647,7 +648,7 @@ export default function AIStatsPage() {
                 <XAxis type="number" {...AXIS} allowDecimals={false} />
                 <YAxis type="category" dataKey="name" {...AXIS} tick={{ ...TICK, fill: 'var(--c-ink)' }} width={120} interval={0} />
                 <Tooltip {...TIP} formatter={v => [v, t('aistats.times')]} />
-                <Bar dataKey="count" fill="var(--viz-1)" radius={[0, 4, 4, 0]} />
+                <Bar {...BAR} dataKey="count" fill="var(--viz-1)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -687,7 +688,7 @@ export default function AIStatsPage() {
                 <XAxis type="number" {...AXIS} allowDecimals={false} />
                 <YAxis type="category" dataKey="name" {...AXIS} tick={{ ...TICK, fill: 'var(--c-ink)' }} width={110} interval={0} />
                 <Tooltip {...TIP} formatter={v => [v, t('aistats.times')]} />
-                <Bar dataKey="count" fill="var(--viz-bad)" radius={[0, 4, 4, 0]} />
+                <Bar {...BAR} dataKey="count" fill="var(--viz-bad)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>

@@ -490,7 +490,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-A44 — Sơ đồ: bốn hình, một bộ khối
 - **Vì sao:** Chủ nhà, 27/12/2026: "cabinet thêm thẻ show block diagram, sequence diagram, deployment diagram, video và tiêu chí viết từng sơ đồ, sự liên quan của chúng tới nhau, ví dụ sequence diagram chỉ được viết các thành phần có xuất hiện trong block diagram".
 - **Cách làm:** `src/diagrams/model.ts` là chỗ duy nhất ghi khối, đường nối, trình tự, máy; bốn hình ở `/system/diagrams` đều vẽ từ đó. Thêm hay bớt một dịch vụ trong `k8s/` thì sửa `model.ts` và chữ `dia.*`, rồi làm lại phim: `scripts/diagrams-film/film.mjs`.
-- **Đo / ngưỡng:** Mỗi lần một sơ đồ, rộng hết màn hình, hoặc hai sơ đồ cạnh nhau, không bao giờ ba: khối ở máy nào thì ghi ngay trên khối (fail); đường chính đậm và có chữ, đường phụ mảnh và chỉ nói khi hỏi tới khối của nó, chữ không đè chữ (fail). `rules.ts` là luật của từng sơ đồ, trang hiện đúng danh sách đó thành một bài md ở tab Luật; chủ nhà sửa bài đó ngay tại chỗ, chữ được dịch vụ biểu mẫu giữ (`forms/texts.go`), chữ cũ còn 20 bản, máy khác sửa trước thì không đè (fail); phép kiểm của máy vẫn theo `rules.ts`; phim giải thích căn nhà, không đọc luật (fail). Mọi chức năng có tên trong `works.ts`: trang hay thẻ mới, địa chỉ mới của máy chủ mà không thuộc chức năng nào là fail; bấm một chức năng thì đúng đường đi của nó sáng (fail). Trình tự và phim chỉ dùng khối đã có trong sơ đồ khối, mũi tên chỉ đi trên đường đã có; triển khai đủ mọi khối, số bản khớp `k8s/*.yaml`; phim làm từ đúng bản đang có, dưới 2 phút, có phụ đề; không địa chỉ, không mật khẩu (fail). Khối đã bấm vẫn sáng khi sang sơ đồ khác; chỉ vào một bước của trình tự thì đúng một đường sáng trong sơ đồ khối đặt cạnh (fail). `scripts/diagrams-drift.mjs` so sơ đồ với thứ đang chạy, chỉ đọc, mỗi chỗ lệch một dòng; điều chủ nhà bảo bỏ qua ghi vào `left-out.json`.
+- **Đo / ngưỡng:** Mỗi lần một sơ đồ, rộng hết màn hình, hoặc hai sơ đồ cạnh nhau, không bao giờ ba: khối ở máy nào thì ghi ngay trên khối (fail); đường chính đậm và có chữ, đường phụ mảnh và chỉ nói khi hỏi tới khối của nó, chữ không đè chữ (fail). `rules.ts` là luật của từng sơ đồ, trang hiện đúng danh sách đó thành một bài md ở tab Luật; chủ nhà sửa bài đó ngay tại chỗ, chữ được dịch vụ biểu mẫu giữ (`forms/texts.go`), chữ cũ còn 20 bản, máy khác sửa trước thì không đè (fail); phép kiểm của máy vẫn theo `rules.ts`; phim giải thích căn nhà, không đọc luật (fail). Mọi chức năng có tên trong `works.ts`: trang hay thẻ mới, địa chỉ mới của máy chủ mà không thuộc chức năng nào là fail; bấm một chức năng thì đúng đường đi của nó sáng (fail). Trình tự và phim chỉ dùng khối đã có trong sơ đồ khối, mũi tên chỉ đi trên đường đã có; triển khai đủ mọi khối, số bản khớp `k8s/*.yaml`; phim làm từ đúng bản đang có, dưới 2 phút, có phụ đề; không địa chỉ, không mật khẩu (fail). Khối đã bấm vẫn sáng khi sang sơ đồ khác; chỉ vào một bước của trình tự thì đúng một đường sáng trong sơ đồ khối đặt cạnh (fail). Từ 1500 px, cột chữ đứng cạnh bắt đầu ngang tiêu đề và cuộn một mình, sơ đồ đứng yên, không vạch ngăn (fail). `scripts/diagrams-drift.mjs` so sơ đồ với thứ đang chạy, chỉ đọc, mỗi chỗ lệch một dòng; điều chủ nhà bảo bỏ qua ghi vào `left-out.json`.
 - **Kiểm:** [máy] `diagrams.check.ts`, FE-A44, FE-A47.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -520,6 +520,27 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Cách làm:** Khám là `trace/health.go`: chỉ đọc, không nhận chữ gõ vào, cần mật khẩu chủ nhà. Shell là `agents/block.go`: làm được mọi thứ trong khối, cần mật khẩu AGs, tự đóng sau 30 phút không gõ. Thêm khối vào `model.ts` thì thêm vào cả hai bảng đó.
 - **Đo / ngưỡng:** Không xem được thì không được nói "khoẻ" (fail). Khối chết nói đúng tên phần chết (fail). Hai bảng trong Go khớp `model.ts` từng khối, từng số bản (fail). Người dùng và trang bên ngoài không có nút (fail).
 - **Kiểm:** [máy] FE-A49; `diagrams.check.ts`; `trace/health_test.go`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A50 — Trang, bìa, tab và bảng đi từ chỗ cũ tới chỗ mới
+- **Vì sao:** Chủ nhà, 27/12/2026: "Làm ba phần đó trước" (chuyển cảnh, phản hồi khi bấm, biểu đồ), sau khi xem chín bộ linh kiện có chuyển động. Đổi trang mà không thấy đi từ đâu tới đâu thì người dùng phải tự tìm lại chỗ mình đang đứng.
+- **Cách làm:** Một file `src/ui/motion.ts` và một file `styles/motion.css`, tự viết, không cài thư viện. Trang bên phải vào từ bên phải, trang bên trái vào từ bên trái. Bìa bay từ thẻ vào trang của nó và bay về. Dấu chọn trượt tới tab mới bằng đúng nét vẽ của giao diện đang mặc. Menu nở ra từ nút của nó. Bảng đóng ngay, chỉ hình của nó đi ra.
+- **Đo / ngưỡng:** Chạy một lần rồi hết, không để lại gì trên trang (fail). Bảng đang đi ra không còn là bảng mở (fail). Máy đặt "giảm chuyển động" thì không gì bay (fail). Trang không bị đẩy ngang (fail). Dài nhất 0,46 giây.
+- **Kiểm:** [máy] FE-A50, máy tính và điện thoại.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A51 — Bấm, kéo, vuốt đều có phản hồi
+- **Vì sao:** Như FE-A50. Trên điện thoại không có hover, nên ngón tay chỉ biết đã bấm trúng nhờ món đồ lún xuống.
+- **Cách làm:** Một người nghe chung cho mọi nút và thẻ (`feelPresses`), không file nào tự viết `:active { transform: scale() }` nữa. Đồ nhỏ lún sâu hơn đồ to, cùng khoảng vài px. Hàng chờ đổi chỗ được bằng tay nắm hoặc mũi tên; vuốt ngang thanh nhạc nhỏ để đổi bài.
+- **Đo / ngưỡng:** Nút lún rồi trở lại đúng cỡ (fail). Tim chỉ nở khi bài thật sự đã vào Yêu thích, không nở lúc còn hỏi mật khẩu (fail). Kéo bài không đổi bài đang phát (fail). Trượt tay một chút không đổi bài (fail). Tay nắm ≥ 44 px (fail).
+- **Kiểm:** [máy] FE-A51, chuột và ngón tay.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A52 — Biểu đồ tự vẽ khi được nhìn thấy, chỉ một thứ mỗi lúc
+- **Vì sao:** Như FE-A50. Ngày hôm nay chưa hết mà vẽ như ngày đã xong thì trông như nhà bỗng ít nghe nhạc.
+- **Cách làm:** Dùng `BAR`, `LINE`, `Shade`, `Unfinished`, `Figure` trong `src/ui/chart.tsx`. Chỉ vào một cột thì các cột khác lùi lại. Chỉ ngày cao nhất ghi số. Cột sọc = chưa hết ngày, có câu nói rõ.
+- **Đo / ngưỡng:** Biểu đồ nằm dưới chỉ vẽ khi cuộn tới (fail). Đủ cột, đúng một số ghi trên cột (fail). Số lớn đọc ra và chép ra là một số (fail). Không phát sáng, không 3D, không cắt trục.
+- **Kiểm:** [máy] FE-A52.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)
@@ -762,6 +783,9 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A46 | Từ một tấm ảnh ra bộ phối, bằng luật | máy (check.ts, ui-check) | đạt |
 | FE-A48 | Agents: khách chỉ thấy trợ lý nhạc | máy (check.ts, ui-check, go) | đạt |
 | FE-A49 | Khối nào cũng khám được, vào được | máy (ui-check, check.ts, go) | đạt |
+| FE-A50 | Trang, bìa, tab và bảng đi từ chỗ cũ tới chỗ mới | máy | đạt |
+| FE-A51 | Bấm, kéo, vuốt đều có phản hồi | máy | đạt |
+| FE-A52 | Biểu đồ tự vẽ khi được nhìn thấy | máy | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

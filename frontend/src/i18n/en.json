@@ -122,7 +122,8 @@
     "insight_loading": "Writing a note…",
     "top10": "Top 10 most played",
     "daily": "Plays per day",
-    "daily_sub": "Last 30 days"
+    "daily_sub": "Last 30 days",
+    "daily_now": "The striped bar is today, not over yet."
   },
   "aistats": {
     "view": "View",
@@ -560,7 +561,8 @@
     "q_played": "Played · {{count}} songs",
     "q_more": "Show {{count}} more ({{left}} left)",
     "q_play_label": "Play now: {{title}}",
-    "q_current_label": "Now playing: {{title}}"
+    "q_current_label": "Now playing: {{title}}",
+    "q_move": "Move {{title}}: drag, or use the up and down arrows"
   },
   "music": {
     "untitled": "Untitled song",
