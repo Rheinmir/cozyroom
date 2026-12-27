@@ -1631,7 +1631,7 @@ const CHECKS = {
         }
         if (!await ball.evaluate(e => e === document.activeElement)) bad.push('closed with Esc, the bubble has not got the focus back')
         await p.evaluate(() => { document.cookie = 'home_look=wuxia; path=/'; dispatchEvent(new Event('focus')) }); await p.waitForFunction(() => document.documentElement.dataset.theme === 'wuxia')
-        await p.waitForTimeout(50); const face = await ball.locator('img').evaluate(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0]); if (!face[0].includes('/wuxia.webp?v=') || !face[1]) bad.push(`the look changed, the face is ${face}`)
+        await p.waitForFunction(() => { const i = document.querySelector('.room-bubble img'); return i?.getAttribute('src').includes('/wuxia.webp') && i.complete && i.naturalWidth > 0 }, null, { timeout: 5000 }).catch(() => {}); const face = await ball.locator('img').evaluate(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0]); if (!face[0].includes('/wuxia.webp?v=') || !face[1]) bad.push(`the look changed, the face is ${face}`)
         await go(p, '/'); await p.locator('.room-spot').first().waitFor(); if (await ball.count()) bad.push('a bubble on Trang chủ')
         return bad.map(b => at + b)
       }))
