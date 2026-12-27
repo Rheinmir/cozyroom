@@ -115,7 +115,7 @@ function SettingRow({ icon, title, hint, children }: { icon: IconName; title: st
 }
 
 /** Brings corner `at` to the middle of what its sheet leaves free: beside it on a wide screen, above it elsewhere. */
-function useCloser(at: number) {
+function useCloser(at: number, cards: number) {   // `cards`: one's own come after the sheet is open and make it higher
   const pic = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const el = pic.current
@@ -131,11 +131,8 @@ function useCloser(at: number) {
     }
     move()
     addEventListener('resize', move)
-    // one's own cards come after the sheet is open and make it higher
-    const sheet = document.querySelector('.corner-sheet'), grows = new ResizeObserver(move)
-    if (sheet) grows.observe(sheet)
-    return () => { removeEventListener('resize', move); grows.disconnect() }
-  }, [at])
+    return () => removeEventListener('resize', move)
+  }, [at, cards])
   return pic
 }
 
@@ -157,8 +154,8 @@ export default function HomePage() {
   const { state, key: visit } = useLocation()
   const navigate = useNavigate()
   const at = PLACES.findIndex(p => p.key === params.get('goc')), corner = PLACES[at]
-  const room = useCloser(at)
   const { data: links = [] } = useQuery(linksQuery)
+  const room = useCloser(at, links.length)
   const { data: broken = 0 } = useQuery(dotQuery)   // new troubles, on the owner's devices only: a still dot on the System card and its corner (FE-A43)
   const [changing, setChanging] = useState(false), [edit, setEdit] = useState<{ link?: LinkCard; wears: string } | null>(null)
   const mouse = useCorner(!!corner || sheet !== ''), shown = corner ?? PLACES.find(p => p.key === mouse.on)

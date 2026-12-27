@@ -2176,6 +2176,6 @@
 - `nginx.conf`: the subtitles of the guide film go out as `text/vtt`.
 
 ## [2026-12-27] fix | a corner with many cards on a phone
-- With the fourth card in Desk, the cards an owner adds covered the corner they belong to: the room was moved into place before those cards had come. `HomePage.tsx` now follows the height of the sheet (`ResizeObserver`), and seven cards or more stand three in a row (FE-A29). A window as narrow as that shows its name without the three dots.
+- With the fourth card in Desk, the cards an owner adds covered the corner they belong to: the room was moved into place before those cards had come. `HomePage.tsx` now moves the room again when those cards come, and seven cards or more stand three in a row (FE-A29). A window as narrow as that shows its name without the three dots.
 - The row of filters on `/notes/colors` leaves room for the light around a button (FE-S07).
 - The check that opens every door waits for the page instead of a fixed 300 ms.

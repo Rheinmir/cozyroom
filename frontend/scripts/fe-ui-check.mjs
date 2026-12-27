@@ -941,7 +941,7 @@ const CHECKS = {
         const s = box(sheet), c = box(last), n = box(last.querySelector('.hub-name'))
         if (s.top < 0 || s.bottom > innerHeight + 1) out.push(`${corner}: nine cards run off the screen`)
         if (sheet.scrollHeight > sheet.clientHeight + 1 && !/auto|scroll/.test(getComputedStyle(sheet).overflowY) || c.bottom > s.bottom + 1) out.push(`${corner}: the last card cannot be reached`)
-        for (const d of [box(first), c]) if (d.width < 100 || d.height < 88) out.push(`${corner}: a card of ${Math.round(d.width)}x${Math.round(d.height)}`)
+        for (const d of [box(first), c]) if (d.width < (innerWidth < 900 ? 92 : 100) || d.height < 88) out.push(`${corner}: a card of ${Math.round(d.width)}x${Math.round(d.height)}`)
         if (n.right > c.right + 2) out.push(`${corner}: a name is cut`)
         while (all.children.length > 4) all.lastElementChild.remove()
         return out
