@@ -1965,9 +1965,9 @@ const CHECKS = {
         const out = [], root = document.documentElement
         for (const t of looks) {
           document.querySelectorAll('link[href*="/looks/"]').forEach(l => l.remove())
-          const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `/looks/${t}.css`
-          const ok = await new Promise(r => { l.onload = () => r(1); l.onerror = () => r(0); document.head.append(l) }), at = `${innerWidth} px ${t}: `
-          if (!ok) { out.push(at + 'no css'); continue }
+          let l; const bring = () => new Promise(r => { l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `/looks/${t}.css`; l.onload = () => r([...l.sheet?.cssRules ?? []].some(x => x.selectorText?.includes(t))); l.onerror = () => { l.remove(); r(0) }; document.head.append(l) })
+          const ok = await bring() || await bring(), at = `${innerWidth} px ${t}: `
+          if (!ok) { out.push(at + 'no css'); continue }   // a file that is not there comes back as the start page, which is no css either
           root.dataset.theme = t; await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
           const css = [...l.sheet.cssRules].map(r => r.cssText).join(' '), scene = css.match(/url\("?([^")]+\.webp)/)?.[1]
           if (scene && !await new Promise(r => { const i = new Image(); i.onload = () => r(1); i.onerror = () => r(0); i.src = scene })) out.push(at + `${scene} does not load`)
