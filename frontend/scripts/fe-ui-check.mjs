@@ -348,7 +348,7 @@ const pixelsAt = (p, buf, pts) => p.evaluate(async ([b64, pts]) => {
 const STILL = bug => ({ ...bug, css: FREEZE + (bug.css ?? ''), js: "HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException('autoplay blocked', 'NotAllowedError')) };" + (bug.js ?? '') })
 const OPENER = { phone: '.mini-open', desktop: '.pbar-open' }
 // rooms whose only (or first) page is titled with the room's own name
-const TWINS = ['/video', '/read/books', '/read/comics', '/notes', '/ai']
+const TWINS = ['/video', '/read/books', '/read/comics', '/notes']
 const devName = d => d === PHONE ? 'phone' : 'desktop'
 const openNpo = async (p, device) => {
   const o = p.locator(OPENER[devName(device)])
