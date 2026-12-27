@@ -494,6 +494,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] `diagrams.check.ts`, FE-A44.
 - **Baseline:** 0 lỗi. Đạt.
 
+### FE-A45 — Bảng màu: cả quyển từ điển, tìm được, thử được, chép được
+- **Vì sao:** Chủ nhà, 27/12/2026: "thêm mục tài liệu, bảng màu và full bảng màu của sanzo wada giùm tui được không để hỗ trợ chọn màu khi dev test hoặc phối đồ hoặc nhiều ứng dụng khác".
+- **Cách làm:** `src/colors/book.json` giữ đủ 159 màu và 348 bộ phối theo đúng số trong sách; trang ở `/notes/colors`. Tìm theo tên, số bộ, họ màu, hay một mã màu có sẵn (ra màu gần nhất). Không tự đặt thêm màu hay bộ nào.
+- **Đo / ngưỡng:** Thiếu hay sai một bộ là fail. Bấm vào màu là chép đúng mã đang chọn (fail). Mỗi bộ xem được trên áo quần, trên màn hình, và nói cặp nào đọc rõ chữ (≥ 4,5). Chữ không bị cắt, nút ≥ 44 px trên điện thoại.
+- **Kiểm:** [máy] `book.check.ts`, FE-A45.
+- **Baseline:** 0 lỗi. Đạt.
+
 ## 4b. Biểu mẫu (B)
 
 ### FE-B01 — Ba kiểu soạn là ba cách nhìn cùng một biểu mẫu
@@ -730,6 +737,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A42 | căn phòng nguyên vẹn ở mọi giao diện | máy (ui-check) | đạt |
 | FE-A43 | Theo dấu: biết hỏng ở đâu, không báo tốt khi chưa biết | máy (ui-check) | đạt |
 | FE-A44 | Sơ đồ: bốn hình, một bộ khối | máy (check.ts, ui-check) | đạt |
+| FE-A45 | Bảng màu: cả quyển, tìm được, chép được | máy (check.ts, ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

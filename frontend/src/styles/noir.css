@@ -10,7 +10,7 @@
 :root[data-theme="noir"] .hub-comics { background: var(--hub-comics); color: var(--hub-comics-ink); }
 :root[data-theme="noir"] .hub-notes { background: var(--hub-notes); color: var(--hub-notes-ink); }
 :root[data-theme="noir"] .hub-ai { background: var(--hub-ai); color: var(--hub-ai-ink); }
-:root[data-theme="noir"] :is(.door-github, .door-arxiv, .door-top, .door-forms, .door-diagrams, .door-more) { background: var(--c-surface-2); color: var(--c-ink); }
+:root[data-theme="noir"] :is(.door-github, .door-arxiv, .door-top, .door-forms, .door-diagrams, .door-colors, .door-more) { background: var(--c-surface-2); color: var(--c-ink); }
 :root[data-theme="noir"] .hub-system { background: var(--c-surface-1); }
 @media (hover: hover) { :root[data-theme="noir"] .home-tile:hover .hub-cover { translate: 0 -6px; } }
 @media (min-width: 900px) {

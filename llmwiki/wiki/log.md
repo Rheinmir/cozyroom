@@ -2167,3 +2167,10 @@
 - Owner, with a picture: "ủa hình như vòng selected không liên quan gì luôn này".
 - Leaves grow by chance and hide what stands behind them, so a plant has eleven shapes over the 146 rooms; the outlines were drawn once, from a room nobody wears. Now `things.sh` asks every look and `things.gen.ts` keeps one line per shape (`SHAPES`, `SHAPE_OF`); `hub/things.ts` gives the page those of the look that is worn. `fe-static` stops a look without outlines.
 - The toolbox opens and two rolled drawings come up when the card Sơ đồ is pointed at (`act("diagrams")`, FE-A36); the paint box on the shelf shows its cards (`act("colors")`, for the card that comes next). The sign of Cabinet hangs a little further from the edge: with two cards it ran off a phone.
+
+## [2026-12-27] feat | Bảng màu: the whole book of Sanzo Wada, for choosing colours
+- Owner: "thêm mục tài liệu, bảng màu và full bảng màu của sanzo wada giùm tui được không để hỗ trợ chọn màu khi dev test hoặc phối đồ hoặc nhiều ứng dụng khác".
+- `/notes/colors`, a card in Desk (its thing is the paint box on the shelf). `frontend/src/colors/book.json` holds the 348 combinations and 159 colours of "A Dictionary of Color Combinations", from the MIT data set of Matt DesLauriers; one ink value of 106 there is written as 100.
+- `book.ts` answers: which combinations hold these colours, which colours go with one, which colour of the book is nearest to a HEX. The address keeps the choice (`xem`, `mau`, `bo`), so a link opens the same thing. Copy as HEX, RGB, CMYK, CSS or JSON.
+- `book.check.ts` and FE-A45 stop a release when a combination or a colour is missing or the copied text is not what is shown.
+- `nginx.conf`: the subtitles of the guide film go out as `text/vtt`.

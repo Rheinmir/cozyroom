@@ -1605,7 +1605,7 @@ const CHECKS = {
   'FE-A37 the bubble: on every page but Trang chủ, its face is the room in the look that is worn; two presses lead to any card; it can be dragged, stays where it was left and covers no button in its own place': {
     bug: { css: '.room-bubble{visibility:hidden}.rp-item{pointer-events:none}' },
     run: async bug => {
-      const DOORS = ['music', 'films', 'books', 'comics', 'news', 'github', 'arxiv', 'top', 'notes', 'forms', 'ai', 'system', 'diagrams']
+      const DOORS = ['music', 'films', 'books', 'comics', 'news', 'github', 'arxiv', 'top', 'notes', 'forms', 'ai', 'system', 'diagrams', 'colors']
       const go = (p, to) => p.evaluate(to => { history.pushState({ key: 'x' }, '', to); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }, to)
       const links = p => p.route('**/forms/links', r => r.fulfill({ json: [{ id: 'x', place: 'desk', name: 'AGs', url: 'https://a.example.com/', pic: '', fit: 'icon', tone: '#dbd4e9' }] }))
       const small = { ...PHONE, viewport: { width: 375, height: 667 } }
@@ -1622,7 +1622,7 @@ const CHECKS = {
               if (s.top < 0 || s.bottom > innerHeight || s.left < 0 || s.right > innerWidth) out.push('the panel runs off the screen')
               if (innerWidth >= 900 && s.bottom > b.top) out.push('the panel lies over its bubble')
               for (const i of document.querySelectorAll('.rp-item')) { const r = i.getBoundingClientRect(), n = i.lastElementChild; if (r.height < 44 || r.width < 44) out.push(`${n.textContent}: too small for a finger`); if (n.scrollHeight > n.clientHeight + 3) out.push(`${n.textContent}: its name is cut`) }
-              if (document.querySelectorAll('.rp-item').length !== 14) out.push(`${document.querySelectorAll('.rp-item').length} cards, 14 expected`)
+              if (document.querySelectorAll('.rp-item').length !== 15) out.push(`${document.querySelectorAll('.rp-item').length} cards, 15 expected`)
               for (const i of document.querySelectorAll('.rp-item image')) if (!i.getAttribute('href').split('?')[0].endsWith('/looks/room/dune.webp')) out.push('a card is not cut out of the room that is worn')
               return out }))
           }
@@ -1814,6 +1814,23 @@ const CHECKS = {
       }), 6)).flat())]
     },
   },
+  'FE-A45 the colour dictionary: all of it is there, it is found by number, family and code, a press copies the code that is chosen, and no word of it is cut': {
+    bug: { css: '.cl-one .ui-seg{width:120px}.cl-one .ui-seg-btn{flex:1 1 0!important;min-width:0!important}.cl-one .ui-seg-btn span{overflow:hidden!important}.cl-grid li:nth-child(n+300){display:none}' },
+    run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/notes/colors?bo=264', { device, bug, wait: '.cl-one' }, async p => {
+      const bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px: ${what}`) }, n = () => p.locator('.cl-grid:not(.cl-grid--few) li:visible').count()
+      await p.evaluate(() => { window.took = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async s => { window.took = s } }, configurable: true }) })
+      await p.locator('.cl-one .ui-seg-btn').nth(2).click(); await p.locator('.cl-rows button').first().click(); await p.waitForTimeout(80)
+      no(await p.evaluate(() => window.took) === 'C0 M35 Y15 K0', `the code of the first colour was copied as "${await p.evaluate(() => window.took)}"`)
+      for (const x of await p.evaluate(() => { const o = []; for (const e of document.querySelectorAll('.cl-one .ui-seg-btn span, .cl-bar .ui-seg-btn span, .cl-rows b, .cl-grid span')) if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth) o.push(`"${e.textContent}" is cut`); for (const e of document.querySelectorAll('.cl-one button:not(.cl-grid button)')) { const r = e.getBoundingClientRect(); if (r.height < 43.5) o.push(`"${e.textContent}" is ${r.height} px high`) } if (document.documentElement.scrollWidth > innerWidth) o.push('the page can be pushed sideways'); return o.slice(0, 5) })) no(false, x)
+      if (device === PHONE) { await p.keyboard.press('Escape'); await p.locator('.cl-one').waitFor({ state: 'detached' }) }
+      no(await n() === 348, `${await n()} combinations, 348 expected`)
+      const field = p.locator('.cl-find input[type=search]'); await field.fill('264'); await p.waitForTimeout(150); no(await n() === 1, 'a combination is not found by its number')
+      await field.fill(''); await p.locator('.cl-chips .ui-chip').nth(0).click(); await p.locator('.cl-chips .ui-chip', { has: p.locator('[data-f=blue]') }).click(); await p.locator('.cl-chips .ui-chip', { has: p.locator('[data-f=brown]') }).click(); await p.waitForTimeout(150); const two = await n(); no(two > 0 && two < 60, `${two} pairs of blue and brown`)
+      await p.locator('.cl-bar .ui-seg-btn').nth(1).click(); await p.locator('.cl-chips [aria-pressed=true]').first().click(); for (const e of await p.locator('.cl-chips [aria-pressed=true]').all()) await e.click(); await p.waitForTimeout(150); no(await n() === 159, `${await n()} colours, 159 expected`)
+      await field.fill('#e31f26'); await p.waitForTimeout(150); no(await p.locator('.cl-grid li span').first().innerText() === 'Spectrum Red', 'the nearest colour does not come first')
+      return bad
+    })))).flat(),
+  },
   'FE-A44 the diagrams: a block that is pressed lights up in all three pictures and is told about; no name is cut, no box over another, every criterion met, the film and its text are there': {
     bug: { css: '.dg-parts button[aria-pressed="true"]{background:none!important}.dg-box{width:40px!important}' },
     run: async bug => (await Promise.all([DESKTOP, PHONE, { viewport: { width: 768, height: 1024 } }].map(device => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
@@ -1998,7 +2015,7 @@ const CHECKS = {
   // 24/12/2026: in Windows Aero the round "Chat" stood in a square of its own cut-off light
   'FE-S07 the light around a button is not cut off by the row or column it stands in, in every look': {
     bug: { css: '.room-tabs{margin:0!important;padding:0!important}' },
-    run: async bug => (await Promise.all(['/ai', '/ai/stats', '/music/search?q=bai', '/explore/trending', '/notes', '/notes/forms/f0', '/system/tools', '/system/trace', '/system/diagrams'].flatMap(route => [PHONE, DESKTOP].map(device => withPage(route, { device, bug: STILL(bug), wait: 'main, .app-main' }, p => p.evaluate(async ([looks, route]) => {
+    run: async bug => (await Promise.all(['/ai', '/ai/stats', '/music/search?q=bai', '/explore/trending', '/notes', '/notes/forms/f0', '/system/tools', '/system/trace', '/system/diagrams', '/notes/colors', '/notes/colors?xem=mau&mau=17'].flatMap(route => [PHONE, DESKTOP].map(device => withPage(route, { device, bug: STILL(bug), wait: 'main, .app-main' }, p => p.evaluate(async ([looks, route]) => {
       const out = new Set
       for (const t of looks) {
         document.documentElement.dataset.theme = t; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))

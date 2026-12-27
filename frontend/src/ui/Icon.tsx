@@ -88,6 +88,7 @@ const GLYPHS = {
   // forms: what a sheet is made of (t-<kind of question>)
   grip: g(<><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></>, true),
   copy: g(<><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" /></>),
+  palette: g(<><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 1.7-2-.4-1.500.5-2.700 2-2.700h2.300c1.500 0 2.500-1 2.500-2.700C20.500 7.500 16.700 3.500 12 3.500z" /><path d="M7.800 12h.01M9.500 8h.01M14 7.300h.01M17 10.300h.01" strokeWidth="2.600" /></>),
   link: g(<><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>),
   eye: g(<><path d="M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.6" /></>),
   print: g(<><path d="M7 9V4.5h10V9" /><rect x="4" y="9" width="16" height="7.5" rx="1.5" /><path d="M7.5 14h9v5.5h-9z" /></>),

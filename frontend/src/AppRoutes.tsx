@@ -42,6 +42,7 @@ const AIAssistantPage = lazyPage(() => import('./pages/AIAssistantPage'))
 const AIStatsPage = lazyPage(() => import('./pages/AIStatsPage'))
 const MusicStatsPage = lazyPage(() => import('./pages/MusicStatsPage'))
 const ToolsPage = lazyPage(() => import('./pages/ToolsPage'))
+const ColorsPage = lazyPage(() => import('./colors/ColorsPage'))
 const DiagramsPage = lazyPage(() => import('./diagrams/DiagramsPage'))
 const TracePage = lazyPage(() => import('./trace/TracePage'))
 
@@ -111,6 +112,7 @@ export default function AppRoutes() {
           <Route path={ROUTES.tools}       element={<ToolsPage />} />
           <Route path={ROUTES.trace}       element={<TracePage />} />
           <Route path={ROUTES.diagrams}    element={<DiagramsPage />} />
+          <Route path={ROUTES.colors}      element={<ColorsPage />} />
           {LEGACY_REDIRECTS.map(([from, to]) => <Route key={from} path={from} element={<LegacyRedirect to={to} />} />)}
         </Routes>
         </Suspense>

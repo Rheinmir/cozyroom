@@ -41,6 +41,7 @@ export const ROOMS: Room[] = [
   { key: 'notes',  base: ROUTES.notes,    label: 'shell.notes', titled: true,  line: 'rooms.notes_line', pages: [
     { to: ROUTES.notes, icon: 'notes', label: 'rooms.notes_quick' },
     { to: ROUTES.forms, icon: 't-one', label: 'forms.title' },
+    { to: ROUTES.colors, icon: 'palette', label: 'mau.title' },
   ] },
   { key: 'ai',     base: ROUTES.ai,       label: 'shell.ai', titled: true,     line: 'rooms.ai_line', pages: [
     { to: ROUTES.ai,      icon: 'ai',    label: 'rooms.ai_chat' },
@@ -58,7 +59,7 @@ export const ROOMS: Room[] = [
  * A new function is one more card in the corner it belongs to; Trang chủ does not grow (FE-A26).
  * `wears`: the class of the look's plate the card takes (every look colours those by name); no two cards of a corner wear the same.
  */
-export type DoorKey = Exclude<RoomKey, 'paper'> | 'news' | 'github' | 'arxiv' | 'top' | 'forms' | 'diagrams'
+export type DoorKey = Exclude<RoomKey, 'paper'> | 'news' | 'github' | 'arxiv' | 'top' | 'forms' | 'diagrams' | 'colors'
 export type Door = { key: DoorKey; to: string; label: string; wears: string; line?: string }
 export type Place = { key: 'nook' | 'window' | 'desk' | 'cabinet'; label: string; hint: string; doors: Door[] }
 export const PLACES: Place[] = [
@@ -77,6 +78,7 @@ export const PLACES: Place[] = [
   { key: 'desk', label: 'places.desk', hint: 'places.desk_hint', doors: [
     { key: 'notes', to: ROUTES.notes, label: 'shell.notes', wears: 'hub-notes' },
     { key: 'forms', to: ROUTES.forms, label: 'rooms.forms_plate', wears: 'hub-books' },
+    { key: 'colors', to: ROUTES.colors, label: 'rooms.mau_plate', wears: 'hub-films' },
     { key: 'ai',    to: ROUTES.ai,    label: 'rooms.ai_plate', wears: 'hub-ai' },
   ] },
   { key: 'cabinet', label: 'places.cabinet', hint: 'places.cabinet_hint', doors: [

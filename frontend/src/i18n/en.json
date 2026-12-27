@@ -1558,7 +1558,7 @@
     "view": "View",
     "sets": "{{n}} combinations",
     "colors": "{{n}} colours",
-    "find": "Colour name, number or code",
+    "find": "Name, number or code",
     "own": "Choose a colour you have",
     "filter": "Filter",
     "of": "{{n}} colours",

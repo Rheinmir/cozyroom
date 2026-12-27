@@ -15,7 +15,7 @@ import './Acts.css'
 type Name = keyof typeof FRAMES
 const FILMS: Record<DoorKey, readonly Name[]> = {
   music: ['music'], films: ['films'], books: ['books'], comics: ['comics'], github: ['github', 'github2'], arxiv: ['arxiv'],
-  news: ['news'], top: ['top'], notes: ['notes'], forms: ['forms'], ai: ['ai'], system: ['system', 'cat'], diagrams: ['diagrams'],
+  news: ['news'], top: ['top'], notes: ['notes'], forms: ['forms'], ai: ['ai'], system: ['system', 'cat'], diagrams: ['diagrams'], colors: ['colors'],
 }
 const HOLD = 900   // ms its last pose is kept when it is not pointed at
 const K = 1.28   // a room is 1280 points wide, 1000 here
