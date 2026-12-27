@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The scenes of the styles of graphic design (Art Nouveau … Mid-century), all drawn here, nothing taken from anywhere.
   python3 styles-art.py DIR [slug …]     writes DIR/<slug>.svg, and DIR/<slug>.png for the two that are modelled; styles-shot.mjs turns the svg into png, scenes.py takes them over"""
-import math, random, sys
+import json, math, random, sys
 from multiprocessing import Pool
 from pathlib import Path
 from PIL import Image
@@ -344,7 +344,18 @@ def studiomono():
             '<filter id="sb" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="16"/></filter></defs>' + rect(0, 0, W, H, 'url(#sg)')
             + '<g filter="url(#sb)" opacity=".85">' + pane(620) + pane(905) + pane(1690) + '</g>')
 
-DRAWN = {g.__name__: g for g in (artnouveau, destijl, memphis, psychedelic, vaporwave, steampunk, grunge, papercut, glitch, antidesign, isometric, ukiyoe, brutalism, bauhaus, midcentury, onitsuka, studiomono, peachrust, tealnavy, oatcharcoal, skyelectric)}
+def wada():
+    # a page of the dictionary: every plate is one combination of the book, its colours one on top of the other; the middle and the corner of the greeting stay paper
+    book = json.loads((Path(__file__).parent / 'wada.json').read_text()); w, gap, out = 222, 30, 64
+    cols = [(-out, 150, (208, 315, 263)), (w + gap - out, 250, (264, 140, 254)), (W + out - 2 * w - gap, 150, (343, 227, 284)), (W + out - w, -250, (166, 330, 309, 270, 127))]
+    o = rect(0, 0, W, H, '#faf6ec')
+    for x, y, ks in cols:
+        for i, k in enumerate(ks):
+            c = [q[1] for q in book[str(k)]]; h = 306 / len(c)
+            for j, q in enumerate(c): o += rect(x, y + i * (306 + gap) + j * h, w, h + (.6 if j < len(c) - 1 else 0), q)
+    return o
+
+DRAWN = {g.__name__: g for g in (artnouveau, destijl, memphis, psychedelic, vaporwave, steampunk, grunge, papercut, glitch, antidesign, isometric, ukiyoe, brutalism, bauhaus, midcentury, onitsuka, studiomono, wada, peachrust, tealnavy, oatcharcoal, skyelectric)}
 if __name__ == '__main__':
     out, only = sys.argv[1], sys.argv[2:]; Path(out).mkdir(parents=True, exist_ok=True)
     for k, g in DRAWN.items():

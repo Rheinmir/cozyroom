@@ -1,6 +1,7 @@
 // What a door of Trang chủ is made of. Each function gives the css of one kind; S is the selector of the look, p its tuned colours.
 // Rules every kind keeps: the picture stays inside, the words stand on --plate, nothing moves, the focus ring stays whole
 // (no mask or clip on the door itself), decorations never take a click.
+import fs from 'node:fs'
 const T = 'S .home-tile', ART = 'S .home-tile:not(.hub-paper) .hub-art'
 const drop = 'filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .28));'
 /** The cards with a picture of their own in Studio Mono. */
@@ -11,6 +12,12 @@ const over = css => `${T}::after { content: ""; position: absolute; z-index: 1; 
 /** A little drawing as a background; COL stands for its colour. */
 const svg = (d, w, h, c) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'>${d.replaceAll('COL', c).replaceAll('"', "'")}</svg>`)}")`
 const barEdge = (css, h) => `S { --bar-edge: ${css}; --bar-edge-h: ${h}px; }`
+
+const WADA = JSON.parse(fs.readFileSync(new URL('./wada.json', import.meta.url), 'utf8'))
+/** One combination of the dictionary as it stands on its page: equal bands, one on top of the other. */
+const stack = n => { const c = WADA[n]; return `linear-gradient(${c.map(([, h], i) => `${h} ${+(i * 100 / c.length).toFixed(2)}% ${+((i + 1) * 100 / c.length).toFixed(2)}%`).join(', ')})` }
+/** Which combination each card carries, by its number in the book. */
+const PLATES = { music: 264, films: 309, books: 343, comics: 284, github: 140, arxiv: 330, top: 325, notes: 254, forms: 227, ai: 175, system: 263, news: 264 }
 
 export const KINDS = {
   panel: p => `${T} { box-shadow: 0 0 0 1px var(--c-line-2), 0 16px 26px -16px rgba(0, 0, 0, .55); }`,
@@ -352,6 +359,16 @@ S .home-top { background: none; }
 S .home-custom, S .room-sign { background: #fff; box-shadow: 0 0 0 1px rgba(20, 20, 24, .08), 0 10px 20px -14px rgba(20, 20, 24, .4); }
 S .room-sign { border-radius: 14px; }
 S .app-shell[data-home]::after { opacity: 0; }`,
+
+  // a plate of the dictionary: the picture lies on its combination, one colour on top of the other, and the name stands on the paper under it
+  swatch: () => `S { --frame-in: 16px; --paper-top: 14px; --fine: inset 0 0 0 1px rgba(36, 40, 40, .1); --bar-edge: none; --bar-edge-h: 0px; --wada: ${stack(266)}; }
+@media (max-width: 899px) { S { --frame-in: 11px; } }
+${Object.entries(PLATES).map(([k, n]) => `S .door-${k} { --wada: ${stack(n)}; }`).join('\n')}
+${T} { background: var(--wada) 0 0 / 100% calc(100% - var(--hub-text) - 16px) no-repeat, #fffdf7; box-shadow: 0 1px 2px rgba(52, 46, 36, .18), 0 16px 26px -18px rgba(52, 46, 36, .5); }
+S .home-tile.hub-paper { background: var(--wada) 0 0 / 100% 12px no-repeat, #fffdf7; padding-top: 24px; }
+${ART} { inset: var(--frame-in) var(--frame-in) calc(var(--hub-text) + 16px + var(--frame-in)); border-radius: 1px; box-shadow: 0 0 0 4px #fffdf7; }
+/* the plates of the scene keep their printed colours */
+S .app-shell[data-home]::after { content: none; }`,
 
   // a printed blend: the strong colour comes down from the top and is gone where the words begin; a little grain, as on paper
   blend: p => `S { --g: ${p.g[0]}, ${p.g[1]} 26%, ${p.g[2]} 54%, ${p.g[3]}; --grain: url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0 0 0 -.36'/></filter><rect width='140' height='140' filter='url(#n)' opacity='.3'/></svg>")}"); --frame-in: 13px; --paper-top: 12px; }

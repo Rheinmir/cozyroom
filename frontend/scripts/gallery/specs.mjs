@@ -122,6 +122,8 @@ export const SPECS = [
   // drawn by hand after the Japanese sports posters of the sixties; no mark of the maker
   { k: 'studiomono', n: 'Studio Mono', c: 'design', w: 'studio đơn sắc trắng đen xám ảnh sản phẩm nhôm kính mờ gốm tối giản kiểu công nghiệp braun dieter rams product photography monochrome minimal industrial white black grey', s: 'style-studiomono', m: 'light', bg: '#fcfcfc', a: '#202020', b: '#9a9a9e', door: 'studio', f: 'sys', r: 16, x: .5 },
   { k: 'onitsuka', n: 'Onitsuka Tiger', c: 'design', w: 'hổ cọp vằn giày thể thao nhật bản vàng đen chạy bộ đường chạy mexico tiger stripes sneakers japan running track yellow', s: 'style-onitsuka', m: 'light', bg: '#f8c41c', a: '#b3201a', b: '#17130f', door: 'tiger', f: 'sys', r: 14, x: .02, plate: '#fff8e6', caps: 1 },
+  // the combinations are numbers of the book (wada.json): 264 leads, and every door carries one of its own
+  { k: 'wada', n: 'Sanzo Wada', c: 'design', w: 'từ điển phối màu nhật bản bảng màu ô màu hồng đỏ cam xanh lơ lục nhạt sanzo wada dictionary of color combinations swatch palette showa taisho japan plate', s: 'style-wada', m: 'light', bg: '#faf6ec', a: '#0093a5', b: '#dd4027', door: 'swatch', f: 'news', r: 3, x: .9 },
 
   // ── Chuyển màu ── four blends, each by how it should feel; the colours are the owner's pick (26/12/2026), --g runs from the strong end to the pale one
   { k: 'peachrust', n: 'Peach Rust', c: 'blend', w: 'chuyển màu ấm áp đào san hô gỉ sắt cam đỏ kem warm gradient coral cream orange red', s: 'style-peachrust', m: 'light', bg: '#fff1e2', a: '#a83218', b: '#ff7b6b', door: 'blend', f: 'news', r: 16, x: .5, g: ['#c13b1e', '#ff7b6b', '#ffc6a8', '#fff1e2'] },

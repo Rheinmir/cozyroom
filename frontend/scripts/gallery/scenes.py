@@ -22,7 +22,8 @@ def one(row):
     big = Image.open(os.path.join(sys.argv[1], s + '.png')).convert('RGB'); a = big.resize((400, 225), Image.LANCZOS)
     y, x = field(line, 'y'), field(line, 'x', .5)
     f = os.path.join(OUT, s + '.webp')
-    for size, q in (((1920, 1080), 74), ((1920, 1080), 52), ((1600, 900), 46)):
+    big.resize((1920, 1080), Image.LANCZOS).save(f, lossless=True, quality=100, method=6)   # flat colour stays sharp and is smaller this way
+    for size, q in (((1920, 1080), 74), ((1920, 1080), 52), ((1600, 900), 46)) if os.path.getsize(f) > 24_000 else ():
         big.resize(size, Image.LANCZOS).save(f, quality=q, method=6)
         if os.path.getsize(f) <= 130_000: break
     top = int((y or 0) * 225); phone = 400 * 393 / 852 * 9 / 16; left = int((400 - phone) * x)

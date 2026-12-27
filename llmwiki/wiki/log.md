@@ -2151,3 +2151,8 @@
 - Cause 3, the files: with a cover picture in front (FLAC, MP3) and with every WAV, a browser reads 5 MB before the first sound: 21 s at 250 KB/s, 0.5 s without. `backend/internal/api/sound.go` leaves the picture out on the way and sends WAV as FLAC. Written and tested, NOT live: it needs one restart of the music server.
 - `GET /api/playlists` asks the store twice instead of 40 times (same restart).
 - The watch: a switch in Theo dau, off by default, off by itself after an hour. `frontend/src/trace/listen.ts` writes it down, `trace/listen.go` keeps the newest 40, `Listen.tsx` draws the sound, the breaks with their cause, and what lay ready.
+
+## [2026-12-27] feat | Sanzo Wada, a look made of his dictionary of colour combinations
+- Owner: "phần freestyle của hôm nay là dựng theme dựa trên từ điển phối màu của Sanzo Wada".
+- `frontend/scripts/gallery/wada.json` holds the combinations used, by their number in the book (values from mattdesl/dictionary-of-colour-combinations, MIT). The scene is pages of the book, every card of Trang chủ lies on a combination of its own (`doors.mjs`, kind `swatch`), and the wall of the room is combination 264 from ceiling to skirting (`look.h`, wall `swatch`).
+- `scenes.py` keeps a scene of flat colour lossless when that is smaller: sharp edges, 4 KB.

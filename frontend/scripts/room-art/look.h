@@ -10,14 +10,14 @@ static F Kf(const char*n,F d){auto i=KV.find(n);return i==KV.end()?d:atof(i->sec
 static vector<V> Kl(const char*n){vector<V> r;auto i=KV.find(n);if(i==KV.end())return r;stringstream s(i->second);string q;while(s>>q)r.push_back(hexs(q));return r;}
 static int Ke(const char*n,vector<const char*> names){auto i=KV.find(n);if(i!=KV.end())for(size_t k=0;k<names.size();k++)if(i->second==names[k])return k;return 0;}
 static void readLook(const char*path){ifstream f(path);string l;while(getline(f,l)){auto p=l.find(' ');if(p!=string::npos)KV[l.substr(0,p)]=l.substr(p+1);}LOOK=true;}
-enum{W_PLAIN,W_STRIPE,W_DAMASK,W_PANEL,W_TILE,W_BRICK,W_SHOJI,W_DECO,W_GRID,W_BOARD,W_BLOCK,W_DOTS,W_LOG,W_WAVE,W_NOUVEAU,W_CONFETTI,W_SWIRL,W_CONCRETE,W_PLATES,W_SCRAWL,W_SLICE,W_CUBES,W_SHAPES,W_ATOMIC,W_SCALES,W_LAYERS,W_TIGER,W_BLEND};
+enum{W_PLAIN,W_STRIPE,W_DAMASK,W_PANEL,W_TILE,W_BRICK,W_SHOJI,W_DECO,W_GRID,W_BOARD,W_BLOCK,W_DOTS,W_LOG,W_WAVE,W_NOUVEAU,W_CONFETTI,W_SWIRL,W_CONCRETE,W_PLATES,W_SCRAWL,W_SLICE,W_CUBES,W_SHAPES,W_ATOMIC,W_SCALES,W_LAYERS,W_TIGER,W_BLEND,W_SWATCH};
 enum{F_PLANK,F_HERRING,F_CHECK,F_TILE,F_TATAMI,F_GRID,F_SMOOTH,F_MARBLE,F_TERRAZZO,F_CUBES};
 enum{O_VILLAGE,O_CITY,O_SEA,O_SNOW,O_FOREST,O_MOUNTAIN,O_DESERT,O_SPACE,O_GRID,O_PALMS,O_HILLS,O_PLAIN,O_SAVANNA,O_BRIDGE,O_WHITE,O_GARDEN};
 enum{S_BULBS,S_LANTERNS,S_NEON,S_NONE,S_FLAGS,S_GARLAND};
 static int WP=0,FP=0,OUT=0,STR=0;static vector<V> blocks;static V wall2,neon,neon2,winc,s0,s1,hill1,hill2,disc;static bool stars=false,cloud=false,hasDisc=false;
 static thread_local V EM;   // light a pattern gives off by itself (neon lines, lit windows)
 static void setLook(V wall,V wallDark){
- WP=Ke("wallpat",{"plain","stripe","damask","panel","tile","brick","shoji","deco","grid","board","block","dots","log","wave","nouveau","confetti","swirl","concrete","plates","scrawl","slice","cubes","shapes","atomic","scales","layers","tiger","blend"});FP=Ke("floorpat",{"plank","herring","check","tile","tatami","grid","smooth","marble","terrazzo","cubes"});
+ WP=Ke("wallpat",{"plain","stripe","damask","panel","tile","brick","shoji","deco","grid","board","block","dots","log","wave","nouveau","confetti","swirl","concrete","plates","scrawl","slice","cubes","shapes","atomic","scales","layers","tiger","blend","swatch"});FP=Ke("floorpat",{"plank","herring","check","tile","tatami","grid","smooth","marble","terrazzo","cubes"});
  OUT=Ke("out",{"village","city","sea","snow","forest","mountain","desert","space","grid","palms","hills","plain","savanna","bridge","white","garden"});STR=Ke("string",{"bulbs","lanterns","neon","none","flags","garland"});
  blocks=Kl("blocks");wall2=K("wall2",wallDark*.8f);neon=K("neon",hex(0x35d6ff));neon2=K("neon2",neon);winc=K("win",hex(0xffc765));s0=K("sky0",hex(0xfdeccb));s1=K("sky1",hex(0x7cc3dc));hill1=K("hill1",hex(0x9cc4b4));hill2=K("hill2",hex(0x7fae72));disc=K("disc",hex(0xfff3cf));hasDisc=KV.count("disc");stars=KV.count("stars");cloud=KV.count("cloud");(void)wall;}
 static F edge(F x,F w){x=fr(x);return min(x,1-x)<w?1.f:0.f;}
@@ -58,6 +58,8 @@ static V wallPattern(V c,F q,F z){F U=z-1.34f;switch(WP){
  case W_TIGER:{F k=.40f;for(int j=-1;j<2;j++){int r=floorf(U/k)+j;F w=1.25f,s=q/w+hsh(r,1,71);int a=floorf(s);F x=(fr(s)-.5f)*2,L=.62f+.34f*hsh(a,r,72);F y=U-(r+.5f)*k-.055f*sinf(q*2.6f+r*1.7f)-.05f*(hsh(a,r,73)-.5f);F t=x/L;if(fabsf(t)<1&&fabsf(y)<.105f*(1-t)*sqrtf(1+t)*.78f)return wall2;}return c;}
  // the whole wall is one soft blend, blocks from the skirting to the ceiling
  case W_BLEND:{auto&l=blocks;int n=l.size();if(n<2)return c;F t=clampf((U+.30f*sinf(q*.62f+.7f))/3.9f,0,.9999f)*(n-1);int i=t;return mix(l[i],l[i+1],sst(0,1,t-i));}
+ // the wall is one plate of a colour dictionary: its colours in even bands, blocks from the ceiling down
+ case W_SWATCH:{auto&l=blocks;int n=l.size();if(!n)return c;return l[n-1-min(n-1,max(0,(int)(U/3.9f*n)))];}
  case W_LAYERS:{auto&l=blocks;int n=l.size();for(int i=0;i<n;i++){F h=.42f+i*.50f+.17f*sinf(q*(1.5f-.11f*i)+i*1.9f)+.07f*sinf(q*3.6f+i);if(U<h)return l[i];if(U<h+.085f)return (i+1<n?l[i+1]:c)*(.62f+.38f*sst(0,.085f,U-h));}return c;}
  }return c;}
 static V floorPattern(V c1,V c2,V w){switch(FP){

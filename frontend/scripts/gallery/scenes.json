@@ -1234,6 +1234,19 @@
 "#fffdef"
 ]
 },
+"wada": {
+"ground": "#faf6ec",
+"greet": [
+"#faf6ec",
+"#faf6ec",
+"#faf6ec",
+"#faf6ec"
+],
+"all": [
+"#29474e",
+"#fbf8ee"
+]
+},
 "peachrust": {
 "ground": "#bb3b1e",
 "greet": [

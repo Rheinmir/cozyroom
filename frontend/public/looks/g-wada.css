@@ -1,0 +1,60 @@
+/* Sanzo Wada: made by scripts/gallery/build.mjs from one line of specs.mjs; change it there. The scene is ours (scripts/gallery/styles-art.py). */
+:root[data-theme="g-wada"][data-theme] {
+  --font-sans: var(--font-system); --font-title: "Newsreader Sign", var(--font-serif); --title-scale: 1.08; --title-track: 0;
+  --r-xs: 1px; --r-s: 2px; --r-m: 2px; --r-l: 3px; --r-xl: 4px; --r-pill: 3px; --door-r: 3px;
+  --c-bg: #faf6ec; --c-surface-1: #fdfcf9; --c-surface-2: #f8e8dd; --c-surface-3: #f6ddd1;
+  --c-ink: #291d1b; --c-ink-2: #4b403d; --c-ink-3: #6a605c;
+  --c-line: rgba(41,29,27,0.15); --c-line-2: rgba(41,29,27,0.3); --c-line-3: rgba(41,29,27,0.52);
+  --c-accent: #006774; --c-on-accent: #ffffff; --c-danger: #b01f1f; --c-on-danger: #ffffff;
+  --c-scrim: rgba(41,29,27,0.5); --c-glass: rgba(250,246,236,0.95); --c-tile-ring: rgba(41,29,27,0.24); --c-gloss: rgba(255, 255, 255, 0.22);
+  --c-skel: #f8e8dd; --c-skel-2: #f6ddd1;
+  --sh-1: 0 1px 2px rgba(41,29,27,0.18); --sh-2: 0 2px 6px rgba(41,29,27,0.16), 0 20px 44px -14px rgba(41,29,27,0.46);
+  --amb-wash: linear-gradient(rgba(250,246,236,0.08), rgba(250,246,236,0.2)); --cc-sh: rgba(41,29,27,0.32);
+  --hub-screen: #b1331f; --hub-screen-2: #006774; --hub-shelf: #9b2d1b;
+  --plate: #fdfcf9; color-scheme: light;
+  --frame: none; --orn: none; --crest: none; --fine: inset 0 0 0 1px var(--c-line-2); --bar-edge: linear-gradient(var(--c-line-2), var(--c-line-2)); --bar-edge-h: 1px; --frame-in: 10px;
+}
+@media (max-width: 899px) { :root[data-theme="g-wada"][data-theme] { --frame-in: 6px; } }
+:root[data-theme="g-wada"][data-theme] .home-tile::after, :root[data-theme="g-wada"][data-theme] .home-tile::before, :root[data-theme="g-wada"][data-theme] .home::before { content: none; }
+:root[data-theme="g-wada"][data-theme] .hub-crest { display: none; }
+:root[data-theme="g-wada"][data-theme] :is(.ui-sheet:not(.ui-sheet--pop), .dlg) { border: 0; border-image: none; border-radius: var(--r-xl); box-shadow: var(--sh-2), var(--fine); }
+:root[data-theme="g-wada"][data-theme] .home-tile { border-radius: var(--door-r); background: var(--plate); }
+:root[data-theme="g-wada"][data-theme] .home-tile:not(.hub-paper) .hub-art { border-radius: max(0px, var(--door-r) - var(--frame-in)); }
+:root[data-theme="g-wada"][data-theme] .home-tile.hub-paper { padding-left: 16px; padding-right: 16px; }
+:root[data-theme="g-wada"][data-theme] .home-tile.hub-paper .hub-name { border-bottom: 1px solid currentColor; font: 700 clamp(18px, 1.6vw, 30px)/1.3 var(--font-title); letter-spacing: -.02em; white-space: nowrap; }
+:root[data-theme="g-wada"][data-theme] :is(.room-tab[aria-current="page"], .ui-chip[aria-pressed="true"], .ui-seg-btn[aria-pressed="true"]) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (max-width: 899px) { :root[data-theme="g-wada"][data-theme] .home-tile.hub-paper { padding-left: 12px; padding-right: 12px; } :root[data-theme="g-wada"][data-theme] .home-tile.hub-paper .hub-name { font-size: min(13.4px, 3.3vw); letter-spacing: -.03em; }
+  :root[data-theme="g-wada"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 15px; white-space: nowrap; }
+  :root[data-theme="g-wada"][data-theme] .home-tile:not(.hub-music, .hub-paper) { padding-left: 9px; padding-right: 9px; } :root[data-theme="g-wada"][data-theme] .home-tile:not(.hub-music, .hub-paper) .hub-name { font-size: 13.5px; } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1) { :root[data-theme="g-wada"][data-theme] .home-tile.hub-paper .hub-name { font-size: clamp(20px, 2.6vw, 38px); } }
+/* the scene: whole on Trang chủ, a breath of it behind the other pages */
+:root[data-theme="g-wada"][data-theme] .app-shell::before { background: linear-gradient(rgba(250,246,236,0.88), rgba(250,246,236,0.91)), url(/looks/style-wada.webp) center / cover no-repeat; }
+:root[data-theme="g-wada"][data-theme] .app-shell[data-home]::before { background: url(/looks/style-wada.webp) 90% 0 / cover no-repeat, #faf6ec; }
+@media (min-width: 900px) { :root[data-theme="g-wada"][data-theme] .app-shell[data-home]::before { background: url(/looks/style-wada.webp) center / cover no-repeat, #faf6ec; } }
+:root[data-theme="g-wada"][data-theme] .home-custom { background: #f8e8dd; }
+/* the doors: swatch */
+:root[data-theme="g-wada"][data-theme] { --frame-in: 16px; --paper-top: 14px; --fine: inset 0 0 0 1px rgba(36, 40, 40, .1); --bar-edge: none; --bar-edge-h: 0px; --wada: linear-gradient(#e31f26 0% 25%, #ebd3a2 25% 50%, #8fa071 50% 75%, #00978d 75% 100%); }
+@media (max-width: 899px) { :root[data-theme="g-wada"][data-theme] { --frame-in: 11px; } }
+:root[data-theme="g-wada"][data-theme] .door-music { --wada: linear-gradient(#f8b6ba 0% 25%, #dd4027 25% 50%, #b7c2a9 50% 75%, #0093a5 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-films { --wada: linear-gradient(#f3a257 0% 25%, #f68c50 25% 50%, #40456a 50% 75%, #064f6e 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-books { --wada: linear-gradient(#ae5224 0% 25%, #ebd3a2 25% 50%, #635a3a 50% 75%, #064f6e 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-comics { --wada: linear-gradient(#e2625e 0% 25%, #ffdd00 25% 50%, #00b49b 50% 75%, #004f46 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-github { --wada: linear-gradient(#f3a257 0% 33.33%, #007190 33.33% 66.67%, #34454c 66.67% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-arxiv { --wada: linear-gradient(#c1c494 0% 25%, #bce4e5 25% 50%, #97acc8 50% 75%, #099197 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-top { --wada: linear-gradient(#da525d 0% 25%, #fbe6a0 25% 50%, #e2b540 50% 75%, #112f2c 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-notes { --wada: linear-gradient(#f8b6ba 0% 25%, #f5ecc2 25% 50%, #837e31 50% 75%, #ca92a8 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-forms { --wada: linear-gradient(#f9c1ce 0% 33.33%, #a5c8d1 33.33% 66.67%, #0093a5 66.67% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-ai { --wada: linear-gradient(#eeb480 0% 33.33%, #c1c494 33.33% 66.67%, #6450a1 66.67% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-system { --wada: linear-gradient(#ae5224 0% 25%, #eeb480 25% 50%, #b5decc 50% 75%, #34454c 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-news { --wada: linear-gradient(#f8b6ba 0% 25%, #dd4027 25% 50%, #b7c2a9 50% 75%, #0093a5 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .home-tile { background: var(--wada) 0 0 / 100% calc(100% - var(--hub-text) - 16px) no-repeat, #fffdf7; box-shadow: 0 1px 2px rgba(52, 46, 36, .18), 0 16px 26px -18px rgba(52, 46, 36, .5); }
+:root[data-theme="g-wada"][data-theme] .home-tile.hub-paper { background: var(--wada) 0 0 / 100% 12px no-repeat, #fffdf7; padding-top: 24px; }
+:root[data-theme="g-wada"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: var(--frame-in) var(--frame-in) calc(var(--hub-text) + 16px + var(--frame-in)); border-radius: 1px; box-shadow: 0 0 0 4px #fffdf7; }
+/* the plates of the scene keep their printed colours */
+:root[data-theme="g-wada"][data-theme] .app-shell[data-home]::after { content: none; }
+:root[data-theme="g-wada"][data-theme] .np { --paper-bg: #fdfcf9; --paper-ink: #291d1b; --np-ink-2: #4b403d; --np-line: rgba(41,29,27,0.32); --np-mark: #006774; }
+:root[data-theme="g-wada"][data-theme] .npo-bg::after { background: linear-gradient(rgba(255, 255, 255, .12), transparent 40%, rgba(255, 255, 255, .2)); }
+:root[data-theme="g-wada"][data-theme] .npl-line.is-on .npl-o { text-shadow: none; }
+:root[data-theme="g-wada"][data-theme] .rl-page { --rl-ok: #245016; --rl-caution: #5a4200; --rl-warn: #7a3304; }
+:root[data-theme="g-wada"][data-theme] { --viz-1: #2064bd; --viz-2: #b0480c; --viz-3: #00715e; --viz-4: #805a00; --viz-5: #b02a64; --viz-6: #2a701b; --viz-7: #6246d6; --viz-8: #b63133;
+  --viz-o1: #0e3d7e; --viz-o2: #1757ac; --viz-o3: #2370cd; --viz-o4: #338ced; --viz-heat: #2370cd; --viz-ok: #2f7d1f; }

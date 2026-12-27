@@ -133,6 +133,7 @@ export const BOOK: Record<string, readonly [number, number]> = {
   'g-vaporwave': [574, 249],
   'g-velour': [590, 244],
   'g-vinyl': [551, 266],
+  'g-wada': [590, 244],
   'g-warpdrive': [592, 242],
   'g-wintercabin': [584, 246],
   'g-zipper': [556, 263],
