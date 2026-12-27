@@ -2,15 +2,22 @@
 /* One picture at a time, as wide as the screen: what is told about it stands beside it, or under it where the screen is narrow. */
 .dg.tr > * { max-width: none; }
 .dg .ui-ph-sub { max-width: 68ch; }
-.dg-tabs { width: fit-content; max-width: 100%; margin-top: var(--sp-5); }
+.dg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); margin-top: var(--sp-5); }
+.dg-tabs { width: fit-content; max-width: 100%; }
+.dg-with { display: none; align-items: center; gap: var(--sp-2); color: var(--c-ink-2); font-size: var(--fs-small); }
+@media (min-width: 900px) { .dg-with { display: flex; } }
 .dg-tabs .ui-seg-btn { flex: 1 0 auto; padding-inline: clamp(6.5px, 1.2vw, 18px); } .dg-tabs .ui-seg-btn span { overflow: visible; }
-.dg .dg-sheet { margin-top: var(--sp-6); }
+.dg .dg-sheet { min-width: 0; margin: 0; }
 .dg h2 { font: 700 var(--fs-h2, 28px)/1.25 var(--font-title); }
 .dg h2 small { display: inline-block; margin-left: var(--sp-3); font-family: var(--font-sans); font-weight: var(--fw-regular); }
 .dg-q { margin: 2px 0 0; color: var(--c-ink-2); }
 .dg-body { display: grid; gap: var(--sp-8); margin-top: var(--sp-5); }
-.dg-pic { min-width: 0; }
-@media (min-width: 1500px) { .dg-body[data-drawn] { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-10, 48px); } }
+.dg-pic { min-width: 0; margin-top: var(--sp-5); container-type: inline-size; }
+@media (min-width: 1500px) { .dg-body[data-drawn]:not([data-two]) { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-10, 48px); } .dg-body:not([data-two]) .dg-about { margin-top: 72px; } }
+/* two at a time: side by side, one over the other on a screen that stands upright */
+@media (min-width: 1200px) { .dg-body[data-two] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8) var(--sp-10, 48px); } .dg-body[data-two] .dg-about { grid-column: 1 / -1; } }
+@media (max-width: 899px) { .dg-body[data-two] .dg-sheet + .dg-sheet { display: none; } }
+@media (min-width: 900px) { [data-two] .dg-calls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* the rules, as a text */
 .dg-rules { max-width: 1200px; columns: 2 420px; column-gap: var(--sp-10, 48px); line-height: var(--lh-loose); }
@@ -29,12 +36,15 @@
 .dg-box[data-far] { opacity: .45; }
 .dg-box .ui-icon { width: 24px; height: 24px; color: var(--c-ink-2); }
 .dg-box b { font-size: clamp(13px, .82vw, 17px); line-height: 1.2; text-wrap: balance; }
+.dg-box small { margin: 0; color: var(--c-ink-2); font-size: 12px; font-weight: var(--fw-regular); line-height: 1.2; } .dg .tr-heads small { margin: 0; color: var(--c-ink-2); font-weight: var(--fw-regular); }
+:is(.dg-box, .tr-heads button)[aria-pressed="true"] small { color: inherit !important; }
 @media (max-width: 899px) { .dg-box { gap: 3px; } .dg-box .ui-icon { width: 20px; height: 20px; } }
 :is(.dg-box, .dg-parts button, .dg .tr-heads button)[aria-pressed="true"], :is(.dg-box, .dg-parts button, .dg .tr-heads button)[aria-pressed="true"] :is(.ui-icon, small) { background: var(--c-accent); color: var(--c-on-accent); }
 @media (hover: hover) { :is(.dg-box, .dg-parts button, .dg .tr-heads button)[aria-pressed="false"]:hover { background: var(--c-surface-3); } }
 /* words stand beside their line, never on it; only a line that turns twice carries them on itself */
 .dg-word { position: absolute; width: max-content; max-width: calc(var(--gap) - 8px); color: var(--c-ink); font-size: 13px; line-height: 1.2; text-align: center; text-wrap: balance; transform: translate(-50%, calc(-100% - 8px)); pointer-events: none; }
 .dg-word[data-side="beside"] { max-width: 120px; transform: translate(calc(-100% - 10px), -50%); }
+.dg-word[data-side="after"] { max-width: 120px; transform: translate(10px, -50%); }
 .dg-word[data-side="on"] { max-width: none; padding: 2px 6px; border-radius: var(--r-s); background: var(--c-bg); transform: translate(-50%, -50%); }
 
 /* the block that is asked */
@@ -79,7 +89,7 @@
 .dg-wire [data-left] i::after { bottom: auto; top: 0; transform: rotate(225deg); }
 .dg-wire [data-on] { color: var(--c-ink); font-weight: var(--fw-semibold); } .dg-wire [data-on] i, .dg-wire [data-on] i::after { background-color: var(--c-accent); border-color: var(--c-accent); }
 .dg-wire [data-on] i::after { background: none; }
-@media (min-width: 1000px) {
+@container (min-width: 1000px) {
   .dg-house { grid-template: "you w1 main w2 side" auto ". w3 w3 w3 w3" auto ". net net net net" auto / 190px 118px minmax(0, 1fr) 118px 210px; }
   .dg-machine[data-at="you"] { grid-area: you; align-self: center; } .dg-machine[data-at="main"] { grid-area: main; } .dg-machine[data-at="side"] { grid-area: side; align-self: center; } .dg-machine[data-at="net"] { grid-area: net; display: flex; align-items: center; gap: var(--sp-8); } .dg-machine[data-at="net"] h3 { margin: 0; } .dg-machine[data-at="net"] .dg-parts { flex: 1; }
   .dg-wire[data-at="you"] { grid-area: w1; } .dg-wire[data-at="side"] { grid-area: w2; } .dg-wire[data-at="net"] { grid-area: w3; grid-auto-flow: column; justify-content: space-evenly; }

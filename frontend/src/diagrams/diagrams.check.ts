@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { MODEL, type Model } from './model.ts'
 import { judge } from './rules.ts'
+import { compare, open } from '../../scripts/diagrams-drift.mjs'
 
 const here = import.meta.dirname, faults: string[] = [], texts = ['vi', 'en'].map(l => [l, JSON.parse(fs.readFileSync(path.join(here, `../i18n/${l}.json`), 'utf8')).dia as Record<string, string>] as const)
 for (const [l, words] of texts) for (const r of judge(MODEL, k => !!words?.[k])) {
@@ -49,6 +50,12 @@ const bites: [string, (m: Model) => void][] = [
   ['film/same', m => m.links.pop()],
 ]
 for (const [want, change] of bites) if (!broken(change).includes(want)) faults.push(`the rule ${want} does not notice a fault`)
+
+// the comparison with the house: the same house gives nothing, each kind of change gives its one line, what was left out stays away until it changes
+const house = () => ({ apps: new Map(MODEL.parts.flatMap(p => Object.entries(p.runs ?? {}).map(([k, n]) => [k, { n, at: [p.home] }]))), lines: [] as [string, string][] }), said = (change: (h: ReturnType<typeof house>) => void) => { const h = house(); change(h); return compare(h).map((x: { sign: string; what: string }) => `${x.sign} ${x.what}`).join() }
+const seen: [string, (h: ReturnType<typeof house>) => void][] = [['', () => {}], ['+ embed', h => h.apps.set('embed', { n: 1, at: ['main'] })], ['- forms', h => h.apps.delete('forms')], ['~ frontend copies', h => { h.apps.get('frontend')!.n = 2 }], ['~ trace machine', h => { h.apps.get('trace')!.at = ['side'] }], ['', h => { h.apps.get('cloudflared')!.at = ['side'] }], ['+ line forms > tunnel', h => h.lines.push(['forms', 'cloudflared'])], ['~ line web-forms direction', h => h.lines.push(['forms', 'frontend'])]]
+for (const [want, change] of seen) if (said(change) !== want) faults.push(`the comparison says "${said(change)}", expected "${want}"`)
+const off = [{ sign: '+', what: 'embed', now: 'switched off' }], left = [{ line: '+ embed (switched off)' }]; if (open(off, left).length || !open([{ ...off[0], now: '1 running' }], left).length) faults.push('what was left out is asked again, or never comes back')
 
 if (faults.length) { console.error('diagrams.check: FAIL\n  ' + faults.join('\n  ')); process.exit(1) }
 console.log(`diagrams.check: PASS (${MODEL.parts.length} parts, ${MODEL.links.length} lines, ${MODEL.scenes.length} scenes, ${bites.length} faults planted and found)`)

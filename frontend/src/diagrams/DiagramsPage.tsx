@@ -13,26 +13,41 @@ import './diagrams.css'
 
 const SHEETS: Sheet[] = ['block', 'sequence', 'deploy', 'film'], TABS = [...SHEETS, 'rules'] as const
 type Tab = (typeof TABS)[number]
+const DRAWN = ['block', 'sequence', 'deploy'] as const
+/** A step of the sequence that is pointed at: its line lights up in the block diagram beside it. */
+type Line = [from: string, to: string] | null
 const EN: Partial<Record<Tab, string>> = { block: 'Block diagram', sequence: 'Sequence diagram', deploy: 'Deployment diagram' }   // the names people know them by, beside the Vietnamese ones
 type Pick = { on: string | null; pick: (id: string | null) => void }
 const useWords = () => { const { t, i18n } = useTranslation(); return { d: (k: string, o: Record<string, unknown> = {}) => t(`dia.${k}`, o), has: (k: string) => i18n.exists(`dia.${k}`), en: i18n.language === 'en' } }
 
-/** /system/diagrams: pictures of the house, one at a time so each has the whole screen, beside it the block that was pressed; then a film that explains them, and the rules they keep. All of it comes from model.ts. */
+/** /system/diagrams: pictures of the house, one over the whole screen or two side by side, never three: which machine a block stands on is written on the blocks themselves instead.
+ *  Beside or under them the block that was pressed; then a film that explains them, and the rules they keep. All of it comes from model.ts. The address keeps what is open: xem, canh (the one beside), may (machines). */
 export default function DiagramsPage() {
-  const { d, en } = useWords(), [on, pick] = useState<string | null>(null), [params, setParams] = useSearchParams()
-  const s: Tab = TABS.find(x => x === params.get('xem')) ?? 'block', drawn = s !== 'film' && s !== 'rules'
+  const { d, en } = useWords(), [on, pick] = useState<string | null>(null), [step, setStep] = useState<Line>(null), [params, setParams] = useSearchParams()
+  const s: Tab = TABS.find(x => x === params.get('xem')) ?? 'block', drawn = s !== 'film' && s !== 'rules', mate = drawn ? DRAWN.find(x => x === params.get('canh') && x !== s) : undefined, home = params.get('may') === '1'
+  const go = (next: { xem?: Tab; canh?: string; may?: boolean }) => {
+    const xem = next.xem ?? s, canh = next.canh ?? (mate === xem ? s : params.get('canh') ?? ''), may = next.may ?? home   // the tab of the picture beside: the two change places
+    setStep(null); setParams({ ...(xem !== 'block' ? { xem } : {}), ...(canh && canh !== xem ? { canh } : {}), ...(may ? { may: '1' } : {}) }, { replace: true })
+  }
+  const sheet = (x: Tab) => (
+    <section key={x} aria-labelledby={`dg-h-${x}`} className="dg-sheet" data-is={x}>
+      <h2 id={`dg-h-${x}`}>{d(x)}{!en && EN[x] && <small lang="en">{EN[x]}</small>}</h2>
+      <p className="dg-q">{d(`${x}_q`)}</p>
+      <div className="dg-pic">{x === 'block' ? <Blocks on={on} pick={pick} home={home} step={mate ? step : null} /> : x === 'sequence' ? <Sequence on={on} pick={pick} home={home} point={setStep} /> : x === 'deploy' ? <Machines on={on} pick={pick} /> : x === 'film' ? <Film /> : <Rules />}</div>
+    </section>
+  )
   return (
     <div className="dg tr">
       <PageHeader title={d('title')} sub={d('lead')} />
-      <Segmented className="dg-tabs" label={d('title')} value={s} onChange={v => setParams(v === 'block' ? {} : { xem: v }, { replace: true })} options={TABS.map(value => ({ value, label: d(`t_${value}`) }))} />
-      <section key={s} aria-labelledby="dg-h" className="dg-sheet">
-        <h2 id="dg-h">{d(s)}{!en && EN[s] && <small lang="en">{EN[s]}</small>}</h2>
-        <p className="dg-q">{d(`${s}_q`)}</p>
-        <div className="dg-body" data-drawn={drawn || undefined}>
-          <div className="dg-pic">{s === 'block' ? <Blocks on={on} pick={pick} /> : s === 'sequence' ? <Sequence on={on} pick={pick} /> : s === 'deploy' ? <Machines on={on} pick={pick} /> : s === 'film' ? <Film /> : <Rules />}</div>
-          {drawn && <aside className="dg-about" aria-live="polite">{on ? <About p={part(on)} pick={pick} /> : <><p>{d('press')}</p>{s === 'block' && <ul className="dg-key"><li data-way><i aria-hidden="true" />{d('way')}</li><li><i aria-hidden="true" />{d('aside')}</li></ul>}</>}</aside>}
-        </div>
-      </section>
+      <div className="dg-bar">
+        <Segmented className="dg-tabs" label={d('title')} value={s} onChange={xem => go({ xem })} options={TABS.map(value => ({ value, label: d(`t_${value}`) }))} />
+        {drawn && <div className="dg-with" role="group" aria-label={d('beside')}><span aria-hidden="true">{d('beside')}</span>{DRAWN.filter(x => x !== s).map(x => <Chip key={x} pressed={x === mate} onClick={() => go({ canh: x === mate ? '' : x })}>{d(`t_${x}`)}</Chip>)}</div>}
+        {(s === 'block' || s === 'sequence' || mate) && <Chip pressed={home} onClick={() => go({ may: !home })}>{d('machines')}</Chip>}
+      </div>
+      <div className="dg-body" data-drawn={drawn || undefined} data-two={!!mate || undefined}>
+        {sheet(s)}{mate && sheet(mate)}
+        {drawn && <aside className="dg-about" aria-live="polite">{on ? <About p={part(on)} pick={pick} /> : <><p>{d(mate ? 'press_two' : 'press')}</p>{(s === 'block' || mate === 'block') && <ul className="dg-key"><li data-way><i aria-hidden="true" />{d('way')}</li><li><i aria-hidden="true" />{d('aside')}</li></ul>}</>}</aside>}
+      </div>
     </div>
   )
 }
@@ -45,24 +60,24 @@ function Rules() {
 }
 
 // ── the block diagram: the way in is drawn strong, the rest is thin and says its words for the block that is asked ──
-function Blocks({ on, pick }: Pick) {
-  const { d } = useWords(), at = useRef<HTMLDivElement>(null), [[wide, high], setSize] = useState([0, 0]), [near, setNear] = useState<string | null>(null), id = useId(), ask = on ?? near
+function Blocks({ on, pick, home, step }: Pick & { home: boolean; step: Line }) {
+  const { d } = useWords(), at = useRef<HTMLDivElement>(null), [[wide, high], setSize] = useState([0, 0]), [near, setNear] = useState<string | null>(null), id = useId(), ask = step ? null : on ?? near, asked = !!ask || !!step
   useLayoutEffect(() => {
-    const el = at.current!, see = () => setSize([el.clientWidth, innerHeight - (innerWidth >= 1500 ? 380 : 480)])
+    const el = at.current!, see = () => setSize([el.clientWidth, innerHeight - (innerWidth >= 1500 ? 340 : 440)])
     see(); const o = new ResizeObserver(see); o.observe(el); addEventListener('resize', see); return () => { o.disconnect(); removeEventListener('resize', see) }
   }, [])
-  const l = layout(Math.max(300, wide), Math.min(620, high)), mine = (x: { a: string; b: string }) => x.a === ask || x.b === ask, kin = new Set(l.lines.filter(mine).flatMap(x => [x.a, x.b]))
+  const l = layout(Math.max(300, wide), Math.min(620, high)), mine = (x: { a: string; b: string }) => step ? step.includes(x.a) && step.includes(x.b) : x.a === ask || x.b === ask, kin = new Set(l.lines.filter(mine).flatMap(x => [x.a, x.b]))
   return (
-    <div className="dg-map" ref={at} data-asked={!!ask || undefined} style={{ height: l.h, '--gap': `${l.gap}px` } as CSSProperties} onPointerLeave={() => setNear(null)}>
+    <div className="dg-map" ref={at} data-asked={asked || undefined} style={{ height: l.h, '--gap': `${l.gap}px` } as CSSProperties} onPointerLeave={() => setNear(null)}>
       {wide > 0 && <>
         <svg width={l.w} height={l.h} aria-hidden="true">
           <defs>{['', '-way', '-on'].map(k => <marker key={k} id={id + k} className={`dg-tip${k}`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth={k ? 10 : 8} markerHeight={k ? 10 : 8} markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9" /></marker>)}</defs>
           {[...l.lines].sort((x, y) => Number(mine(x)) - Number(mine(y))).map(x => <path key={x.a + x.b} d={road(x.pts)} data-way={x.way || undefined} data-on={mine(x) || undefined} markerEnd={`url(#${id}${mine(x) ? '-on' : x.way ? '-way' : ''})`} />)}
         </svg>
-        {l.words && l.lines.filter(x => ask ? mine(x) : x.way).map(x => <span key={x.a + x.b} className="dg-word" aria-hidden="true" data-side={x.side} style={{ left: x.mid[0], top: x.mid[1] }}>{d(`l_${x.a}_${x.b}`)}</span>)}
+        {l.words && l.lines.filter(x => asked ? mine(x) : x.way).map(x => <span key={x.a + x.b} className="dg-word" aria-hidden="true" data-side={x.side} style={{ left: x.mid[0], top: x.mid[1] }}>{d(`l_${x.a}_${x.b}`)}</span>)}
         {PARTS.map(q => (
-          <button key={q.id} type="button" className="dg-box" style={l.box(q)} aria-pressed={q.id === on} data-far={!!ask && q.id !== ask && !kin.has(q.id) || undefined} onPointerEnter={e => { if (e.pointerType === 'mouse') setNear(q.id) }} onClick={() => pick(q.id === on ? null : q.id)}>
-            <Icon name={q.icon} /><b>{d(`p_${q.id}`)}</b>
+          <button key={q.id} type="button" className="dg-box" style={l.box(q)} aria-pressed={q.id === on} data-far={asked && q.id !== ask && !kin.has(q.id) || undefined} onPointerEnter={e => { if (e.pointerType === 'mouse') setNear(q.id) }} onClick={() => pick(q.id === on ? null : q.id)}>
+            {!home && <Icon name={q.icon} />}<b>{d(`p_${q.id}`)}</b>{home && <small>{d(`m_${q.home}`)}</small>}
           </button>
         ))}
       </>}
@@ -90,18 +105,18 @@ function About({ p, pick }: { p: Part; pick: Pick['pick'] }) {
 }
 
 // ── the sequence diagram ──
-function Sequence({ on, pick }: Pick) {
+function Sequence({ on, pick, home, point }: Pick & { home: boolean; point: (l: Line) => void }) {
   const { d } = useWords(), [id, setId] = useState(SCENES[0].id), s = SCENES.find(x => x.id === id)!, lanes = lanesOf(s), n = lanes.length
   return (
     <>
       <div className="dg-pick" role="group" aria-label={d('sequence')}>{SCENES.map(x => <Chip key={x.id} pressed={x.id === id} onClick={() => setId(x.id)}>{d(`sc_${x.id}`)}</Chip>)}</div>
       <div className="tr-talk" style={{ '--n': n } as CSSProperties}>
-        <div className="tr-heads">{lanes.map(p => <button key={p.id} type="button" aria-label={d(`p_${p.id}`)} aria-pressed={p.id === on} data-on={p.id === on || undefined} onClick={() => pick(p.id === on ? null : p.id)}><Icon name={p.icon} />{d(`q_${p.id}`)}</button>)}</div>
+        <div className="tr-heads">{lanes.map(p => <button key={p.id} type="button" aria-label={d(`p_${p.id}`)} aria-pressed={p.id === on} data-on={p.id === on || undefined} onClick={() => pick(p.id === on ? null : p.id)}>{!home && <Icon name={p.icon} />}{d(`q_${p.id}`)}{home && <small>{d(`m_${p.home}`)}</small>}</button>)}</div>
         <div className="tr-body"><div className="tr-lanes" aria-hidden="true">{lanes.map((p, i) => <i key={p.id} data-on={p.id === on || undefined} style={{ '--i': i } as CSSProperties} />)}</div>
-        <ol>{s.steps.map(([x, y], i) => {
+        <ol onPointerLeave={() => point(null)}>{s.steps.map(([x, y], i) => {
           const a = lanes.findIndex(p => p.id === x), b = lanes.findIndex(p => p.id === y), lo = Math.min(a, b), hi = Math.max(a, b), back = isBack(LINKS, x, y)
           return (
-            <li key={i} className="tr-step" data-right={lo >= n / 2 || undefined} style={{ '--lo': lo, '--hi': hi } as CSSProperties}>
+            <li key={i} className="tr-step" onPointerEnter={e => { if (e.pointerType === 'mouse') point([x, y]) }} data-right={lo >= n / 2 || undefined} style={{ '--lo': lo, '--hi': hi } as CSSProperties}>
               <small className="tr-at u-num">{i + 1}</small>
               <span className="tr-say"><b>{d(`s_${s.id}_${i + 1}`)}</b><span className="tr-hear">{d('carries', { from: d(`p_${x}`), to: d(`p_${y}`), what: back ? d('answer') : '' })}</span></span>
               <span className="tr-arrows" aria-hidden="true"><i data-left={b < a || undefined} data-back={back || undefined} /></span>

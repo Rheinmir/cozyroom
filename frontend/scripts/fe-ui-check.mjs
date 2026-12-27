@@ -1843,6 +1843,17 @@ const CHECKS = {
         return o })
       bad.push(...await over()); const quiet = await p.locator('.dg-word').count(); if (quiet > 8) bad.push(`${quiet} lines speak before anything is asked`)
       for (let i = 0, n = await p.locator('.dg-box').count(); i < n; i++) { await p.locator('.dg-box').nth(i).click(); bad.push(...await over()); if (!await p.locator('.dg-map path[data-on]').count() || !await p.locator('.dg-calls button').count()) bad.push(`block ${i}: nothing lights up, or nothing is told`) }
+      // which machine: written on the blocks. Two at a time: side by side, a step that is pointed at lights its one line; a phone keeps to one
+      const chips = p.locator('.dg-bar .ui-chip'); await chips.last().click(); await p.waitForTimeout(150); if (await p.locator('.dg-box small').count() !== await p.locator('.dg-box').count()) bad.push('a block does not say its machine'); bad.push(...(await over()).map(x => `with machines: ${x}`))
+      if (W >= 900) {
+        await p.locator('.dg-with .ui-chip').first().click(); await p.waitForTimeout(400); if (await p.locator('.dg-box[aria-pressed="true"]').count()) await p.locator('.dg-box[aria-pressed="true"]').click()
+        bad.push(...(await over()).filter(x => !x.startsWith('the picture is')).map(x => `beside: ${x}`)); const R = await p.locator('.dg-sheet').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.width] })); if (R.length !== 2 || R[0][1] > R[1][0] || Math.abs(R[0][2] - R[1][2]) > 1) bad.push('the two pictures do not stand side by side')
+        if (new Set(await p.locator('.tr-heads small').allTextContents()).size < 2) bad.push('the sequence does not say the machines')
+        await p.locator('.tr-step').nth(3).hover(); await p.waitForTimeout(150); const n = await p.locator('.dg-map path[data-on]').count(); if (n !== 1) bad.push(`a step that is pointed at lights ${n} lines, expected 1`)
+        await p.mouse.move(5, 5); await p.waitForTimeout(100); await p.locator('.dg-with .ui-chip').first().click()
+      } else if (await p.locator('.dg-with').isVisible()) bad.push('a narrow screen offers two pictures')
+      await chips.last().click()
+      if (await p.locator('.dg-box[aria-pressed="true"]').count()) await p.locator('.dg-box[aria-pressed="true"]').click()
       await p.locator('.dg-box').nth(3).click(); await p.waitForTimeout(200)
       const lit = (on, off) => p.evaluate(([on, off]) => { const bg = s => { const e = document.querySelector(s); return e && getComputedStyle(e).backgroundColor }; return !!bg(on) && bg(on) !== bg(off) }, [on, off]), wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.dg-tabs')].some(e => e.getBoundingClientRect().right > innerWidth))
       if (!await lit('.dg-box[aria-pressed="true"]', '.dg-box[aria-pressed="false"]')) bad.push('the pressed block is not lit'); if (await wide()) bad.push('the page can be pushed sideways')

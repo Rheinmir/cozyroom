@@ -1558,7 +1558,14 @@
     "rules": "Rules for the diagrams",
     "rules_q": "What must each diagram keep to stay right and agree with the others?",
     "t_rules": "Rules",
-    "r_film_tells": "It explains how the house works and does not read the rules out."
+    "r_film_tells": "It explains how the house works and does not read the rules out.",
+    "beside": "Put beside",
+    "machines": "Name the machine",
+    "press_two": "Press a block, it lights up in both pictures. Point at a step of the sequence, its line lights up in the block diagram.",
+    "m_you": "your device",
+    "m_main": "main machine",
+    "m_side": "second machine",
+    "m_net": "internet"
   },
   "mau": {
     "title": "Colours",

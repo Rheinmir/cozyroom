@@ -1558,7 +1558,14 @@
     "rules": "Luật vẽ sơ đồ",
     "rules_q": "Mỗi sơ đồ phải giữ những gì để còn đúng, và khớp với nhau?",
     "t_rules": "Luật",
-    "r_film_tells": "Giải thích căn nhà chạy thế nào, không đọc luật."
+    "r_film_tells": "Giải thích căn nhà chạy thế nào, không đọc luật.",
+    "beside": "Đặt cạnh",
+    "machines": "Ghi tên máy",
+    "press_two": "Bấm một khối, nó sáng ở cả hai hình. Chỉ vào một bước trong trình tự, đường của nó sáng lên trong sơ đồ khối.",
+    "m_you": "thiết bị của bạn",
+    "m_main": "máy chính",
+    "m_side": "máy phụ",
+    "m_net": "internet"
   },
   "mau": {
     "title": "Bảng màu",

@@ -2186,3 +2186,8 @@
 - The middle row (you to the store) is drawn strong with its words; the other lines are thin and say their words for the block that is pointed at or pressed. The spare store moved to the end of that row, so no line goes round the right side any more (`draw.ts`).
 - The rules are one markdown text made from `rules.ts`. The film was made again: it follows a song through the house and reads no rule out; `diagrams.check.ts` reads its text and stops a release when it does. FE-A44 asks every block for words over words.
 - The music server was restarted at 18:27 after ten quiet minutes, with the owner's leave: the new image that sends sound sooner is running.
+
+## [2026-12-27] feat | Sơ đồ: two pictures side by side, the machine written on the blocks, and a short comparison with what runs
+- Owner: "khi tui muốn compare và xem nhiều sơ đồ song song thì sao, nhiều nhất là 2 cái 1 lúc, đôi khi phải biết block này ở máy nào" and "flow check để update bộ này, truyền đủ ngắn mà vẫn đủ để biết phần nào thiếu, phần nào bỏ".
+- `?canh=` puts one picture beside another (one over the other on an upright screen, not on a phone); `?may=1` writes the machine on each block. A step of the sequence that is pointed at lights its line in the block diagram.
+- `frontend/scripts/diagrams-drift.mjs` reads the cluster and says one line per difference (`+` runs but is not drawn, `-` drawn but does not run, `~` one fact differs) and a print; the same print means nothing new. What the owner leaves out goes into `src/diagrams/left-out.json`. It runs by hand: no timer was set.
