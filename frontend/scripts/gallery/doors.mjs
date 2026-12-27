@@ -11,7 +11,8 @@ const DOORS = ['music', 'paper', 'films', 'books', 'comics', 'notes', 'ai', 'sys
 const over = css => `${T}::after { content: ""; position: absolute; z-index: 1; border: 0; border-image: none; pointer-events: none; ${css} }`
 /** A little drawing as a background; COL stands for its colour. */
 const svg = (d, w, h, c) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'>${d.replaceAll('COL', c).replaceAll('"', "'")}</svg>`)}")`
-const barEdge = (css, h) => `S { --bar-edge: ${css}; --bar-edge-h: ${h}px; }`
+// one short piece in another colour reads as a loading bar that got stuck: an edge is one line or one pattern, end to end
+const barEdge = (css, h) => { if (/^linear-gradient\(90deg, [^,]+ 0 \d+px/.test(css)) throw Error(`bar edge: a short dash at one end: ${css}`); return `S { --bar-edge: ${css}; --bar-edge-h: ${h}px; }` }
 
 const WADA = JSON.parse(fs.readFileSync(new URL('./wada.json', import.meta.url), 'utf8'))
 /** One combination of the dictionary as it stands on its page: equal bands, one on top of the other. */
@@ -73,8 +74,7 @@ ${barEdge(`radial-gradient(circle, ${p.pal[0]} 2.6px, transparent 3.2px) 0 0 / 8
   // an instrument: a fine line, bright corners, words from the left
   console: p => `${T} { align-items: flex-start; text-align: left; box-shadow: inset 0 0 0 1px var(--c-line-2); }
 S { --fine: inset 0 0 0 1px var(--c-line-3); }
-${over(`inset: 0; background: ${['0 0', '100% 0', '0 100%', '100% 100%'].flatMap(at => [`linear-gradient(var(--c-accent), var(--c-accent)) ${at} / 18px 2px no-repeat`, `linear-gradient(var(--c-accent), var(--c-accent)) ${at} / 2px 18px no-repeat`]).join(', ')};`)}
-${barEdge('linear-gradient(90deg, var(--c-accent) 0 64px, var(--c-line-2) 64px)', 2)}`,
+${over(`inset: 0; background: ${['0 0', '100% 0', '0 100%', '100% 100%'].flatMap(at => [`linear-gradient(var(--c-accent), var(--c-accent)) ${at} / 18px 2px no-repeat`, `linear-gradient(var(--c-accent), var(--c-accent)) ${at} / 2px 18px no-repeat`]).join(', ')};`)}`,
 
   pixel: p => `S { --px: var(--c-accent); --frame-in: 6px; --fine: inset 0 0 0 3px var(--c-line-3); }
 ${T} { margin: 5px; box-shadow: 0 -5px 0 var(--px), 0 5px 0 var(--px), -5px 0 0 var(--px), 5px 0 0 var(--px); }

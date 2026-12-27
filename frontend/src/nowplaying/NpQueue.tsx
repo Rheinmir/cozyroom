@@ -35,26 +35,29 @@ function useDrag(move: (from: number, to: number) => void) {
       to = now
       rows.forEach((r, i) => { if (i !== from) r.style.transform = i > from && i <= to ? `translateY(${-H}px)` : i < from && i >= to ? `translateY(${H}px)` : '' })
     }
+    // the song that plays may end while the finger holds: the list is another one then, so everything is put back and nothing moves
+    const other = () => !row.isConnected || list.children[from] !== row
     // near the edge the list moves on under the finger
     const tick = () => {
+      if (other()) { off(); return done() }
       if (scroller && box) { const up = box.top + 56 - y, down = y - box.bottom + 56; if (up > 0 || down > 0) { scroller.scrollTop += up > 0 ? -up / 6 : down / 6; lay() } }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     const onMove = (m: globalThis.PointerEvent) => { y = m.clientY; lay() }
+    const off = () => { cancelAnimationFrame(raf); grip.removeEventListener('pointermove', onMove); grip.removeEventListener('pointerup', end); grip.removeEventListener('pointercancel', end) }
+    const done = (goal = from) => {
+      for (const r of rows) { r.style.transition = 'none'; r.style.transform = '' }
+      row.removeAttribute('data-held')
+      if (goal !== from && !other()) flushSync(() => move(first + from, first + goal))
+      requestAnimationFrame(() => { for (const r of rows) r.style.transition = '' })
+      live.current = false
+    }
     const end = (u: globalThis.PointerEvent) => {
-      cancelAnimationFrame(raf)
-      grip.removeEventListener('pointermove', onMove); grip.removeEventListener('pointerup', end); grip.removeEventListener('pointercancel', end)
+      off()
       const goal = u.type === 'pointerup' ? to : from
       const settle = row.animate([{ transform: row.style.transform || 'none' }, { transform: `translateY(${(goal - from) * H}px)` }], { duration: still() ? 1 : 220, easing: GLIDE })
-      const done = () => {
-        for (const r of rows) { r.style.transition = 'none'; r.style.transform = '' }
-        row.removeAttribute('data-held')
-        if (goal !== from) flushSync(() => move(first + from, first + goal))
-        requestAnimationFrame(() => { for (const r of rows) r.style.transition = '' })
-        live.current = false
-      }
-      settle.finished.then(done, done)
+      settle.finished.then(() => done(goal), () => done(goal))
     }
     grip.addEventListener('pointermove', onMove); grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end)
   }, [move])
