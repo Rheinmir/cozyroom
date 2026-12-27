@@ -30,6 +30,17 @@ func languageByLetters(text string) string {
 	return ""
 }
 
+// mostlyIn: the letters of more than half of the lines say they are in lang already.
+func mostlyIn(lang string, lines []string) bool {
+	n := 0
+	for _, l := range lines {
+		if languageByLetters(l) == lang {
+			n++
+		}
+	}
+	return n*2 > len(lines)
+}
+
 type detected struct {
 	Lang       string  `json:"lang"`
 	Confidence float64 `json:"confidence"`

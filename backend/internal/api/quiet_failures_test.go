@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -46,6 +47,36 @@ func TestBookFailure(t *testing.T) {
 		bookFailure(w, c.err)
 		if w.Code != c.code {
 			t.Errorf("%v: %d, want %d", c.err, w.Code, c.code)
+		}
+	}
+}
+
+type refuses struct{ asked int }
+
+func (f *refuses) RoundTrip(*http.Request) (*http.Response, error) {
+	f.asked++
+	return nil, errors.New("429")
+}
+
+// 26/12: three taps on "translate" for a Vietnamese song asked Google for Vietnamese, and Google refused.
+func TestTranslateOnlyForeignLines(t *testing.T) {
+	old, out := http.DefaultTransport, &refuses{}
+	http.DefaultTransport = out
+	defer func() { http.DefaultTransport = old }()
+
+	home := []string{"作词 : Ai Đó", "Trời hôm nay đẹp lắm", "Mình cùng đi dạo phố nhé", "Oh yeah"}
+	home = append(home, "Gió thổi qua hàng cây")
+	got, err := translateLines(home, "vi")
+	if err != nil || out.asked != 0 || !slices.Equal(got, home) {
+		t.Errorf("a song in the wanted language: %v, %v, asked outside %d times", got, err, out.asked)
+	}
+	for lang, lines := range map[string][]string{
+		"vi": {"The sky is clear today", "Let us walk through town", "Cảm ơn"}, // one line of three
+		"en": {"Trời hôm nay đẹp lắm"},
+	} {
+		out.asked = 0
+		if translateLines(lines, lang); out.asked != 1 {
+			t.Errorf("%s %v: asked outside %d times, want 1", lang, lines, out.asked)
 		}
 	}
 }

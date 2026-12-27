@@ -20,6 +20,9 @@ func OpenStore(url string) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
+	if c.ConnectTimeout == 0 {
+		c.ConnectTimeout = 5 * time.Second // connecting takes a few ms; a pooler that cannot reach the database holds the login for 60 s
+	}
 	c.Tracer = store{}
 	return stdlib.OpenDB(*c), nil
 }

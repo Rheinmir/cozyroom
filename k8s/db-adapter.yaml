@@ -17,6 +17,9 @@ spec:
       labels:
         app: db-adapter
     spec:
+      # The first process of the pod then clears away what the readiness check leaves behind; PgBouncer does not. Without it
+      # one dead `timeout` stayed every 10 s, and after 12 hours the 64 MB were full (both pods, 27/12 12:35).
+      shareProcessNamespace: true
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -26,13 +29,15 @@ spec:
                     operator: NotIn
                     values:
                       - rhein-e2144g-p630-16-256
-        podAntiAffinity:
+        # Beside Postgres: from the other node every query took 175 ms instead of 0.3 ms (27/12), and without
+        # the node of Postgres a PgBouncer elsewhere has nothing to talk to.
+        podAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               podAffinityTerm:
                 labelSelector:
                   matchLabels:
-                    app: db-adapter
+                    app: postgres
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: pgbouncer
@@ -41,7 +46,9 @@ spec:
             - containerPort: 5432
           env:
             - name: DATABASES_HOST
-              value: "postgres.cozyroom-k8s.svc.cluster.local"
+              # The address of the Service postgres, filled in by Kubernetes. Not its DNS name: on 22/12 PgBouncer
+              # lost the name in one pod and never found it again, so about every second new connection waited 60 s.
+              value: "$(POSTGRES_SERVICE_HOST)"
             - name: DATABASES_PORT
               value: "5432"
             - name: DATABASES_DBNAME
@@ -77,11 +84,17 @@ spec:
               value: "0"
             - name: PGBOUNCER_LISTEN_PORT
               value: "5432"
+          # Logs in like the backend does ("R" = let in). An open port says nothing: a PgBouncer that cannot
+          # reach Postgres keeps its port open and lets every login wait.
           readinessProbe:
-            tcpSocket:
-              port: 5432
+            exec:
+              command:
+                - sh
+                - -c
+                - printf '\0\0\0\051\0\003\0\0user\0cozyroom\0database\0cozyroom\0\0' | timeout 4 nc 127.0.0.1 5432 | head -c 1 | grep -q R
             initialDelaySeconds: 5
-            periodSeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             tcpSocket:
               port: 5432
