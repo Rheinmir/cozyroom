@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:04.684
+Thẻ Sơ đồ nằm ở góc Cabinet. Nó cho bạn thấy căn nhà này chạy thế nào.
+
+00:00:05.514 --> 00:00:09.953
+Bắt đầu từ sơ đồ khối. Mỗi ô là một phần của nhà, có tên và một việc riêng.
+
+00:00:10.033 --> 00:00:13.046
+Bạn đi qua đường hầm để vào nhà, rồi tới trang cozyroom.
+
+00:00:13.126 --> 00:00:17.980
+Trang hỏi máy chủ nhạc. Máy chủ nhạc tìm bài trong kho dữ liệu, rồi mở tệp trên ổ đĩa.
+
+00:00:18.060 --> 00:00:22.271
+Đường nối ghi rõ nó mang gì. Không có đường, nghĩa là hai ô không nói với nhau.
+
+00:00:22.351 --> 00:00:26.456
+Tiêu chí ở đây: thứ gì đang chạy đều phải có mặt, và không ô nào đứng một mình.
+
+00:00:27.286 --> 00:00:31.232
+Giờ lấy đúng những ô ấy, xếp thành một hàng. Đây là sơ đồ trình tự.
+
+00:00:31.312 --> 00:00:35.564
+Nó kể một việc, đọc từ trên xuống. Bạn bấm phát, câu hỏi đi dần tới kho.
+
+00:00:35.644 --> 00:00:39.130
+Câu trả lời đi về bằng nét đứt, cho tới khi bạn nghe thấy tiếng.
+
+00:00:39.210 --> 00:00:45.028
+Luật quan trọng nhất: chỉ dùng ô và đường đã có trong sơ đồ khối. Cần ô mới thì vẽ vào sơ đồ khối trước.
+
+00:00:45.858 --> 00:00:49.167
+Sơ đồ triển khai vẫn là những ô ấy, lần này xếp theo máy.
+
+00:00:49.247 --> 00:00:54.076
+Trang cozyroom chạy ba bản ở máy chính. Kho dự phòng và máy lấy trang đứng ở máy phụ.
+
+00:00:54.156 --> 00:00:57.653
+Ô nào cũng có đúng một chỗ, và số bản phải đúng với bản đang chạy.
+
+00:00:58.483 --> 00:01:04.881
+Nhớ thứ tự: khối trước, rồi trình tự, rồi triển khai. Sơ đồ khối đổi thì mấy hình kia phải đổi theo, kể cả phim này.
+
+00:01:04.961 --> 00:01:08.118
+Bây giờ bạn thử bấm một ô. Nó sáng lên ở cả ba hình.

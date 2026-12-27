@@ -2,7 +2,7 @@
 // room.cpp says which thing is where (TAG), this draws the line around it:   things.sh   -> src/pages/hub/things.gen.ts
 import fs from 'node:fs'
 const [, , from, moved, to] = process.argv, raw = fs.readFileSync(from), n = raw.readInt32LE(0), at = raw.subarray(4), then = fs.readFileSync(moved).subarray(4)
-const KEYS = 'music films books comics github arxiv news top notes forms ai system nook1 nook2 nook3 window1 window2 window3 desk1 desk2 desk3 cabinet1 cabinet2 cabinet3'.split(' ')
+const KEYS = 'music films books comics github arxiv news top notes forms ai system nook1 nook2 nook3 window1 window2 window3 desk1 desk2 desk3 diagrams cabinet2 cabinet3'.split(' ')
 // what is seen through the window, and the cloth of the screen: part of their thing, and a place of its own for the views of a sound (moods.py)
 const PART = { 25: 5, 26: 2 }
 const blur = (f, r) => { for (const [dx, dy] of [[1, 0], [0, 1]]) { const g = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let s = 0, c = 0; for (let k = -r; k <= r; k++) { const X = x + dx * k, Y = y + dy * k; if (X >= 0 && Y >= 0 && X < n && Y < n) { s += f[Y * n + X]; c++ } } g[y * n + x] = s / c } f = g } return f }

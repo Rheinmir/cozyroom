@@ -1,0 +1,80 @@
+/* Sơ đồ (/system/diagrams). Prefix dg-. One sheet like Theo dấu, whose sequence drawing it shares (tr-talk). The block that was pressed is the only strong colour. */
+.dg.tr > .dg-nav, .dg .ui-ph-sub { max-width: 1440px; }
+.dg .ui-ph-sub { max-width: 68ch; font-size: var(--fs-title); line-height: var(--lh-loose); }
+.dg-nav { display: grid; gap: var(--sp-1) var(--sp-8); margin-top: var(--sp-6); }
+.dg-nav button { display: grid; align-content: start; min-height: 44px; padding: var(--sp-2) 0; border: 0; background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; }
+.dg-nav b { text-decoration: underline; text-decoration-color: var(--c-line-3); text-underline-offset: .3em; }
+@media (hover: hover) { .dg-nav button:hover b { text-decoration-color: currentColor; } }
+@media (min-width: 600px) { .dg-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .dg-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.dg .dg-sheet { margin-top: var(--sp-12, 64px); scroll-margin-top: 80px; }
+.dg h2 { font: 700 var(--fs-h2, 28px)/1.25 var(--font-title); }
+.dg h2 small { display: inline-block; margin-left: var(--sp-3); font-family: var(--font-sans); font-weight: var(--fw-regular); }
+.dg-body { display: grid; gap: var(--sp-6); margin-top: var(--sp-4); }
+.dg-pic { min-width: 0; }
+
+/* what makes it right */
+.dg-rules li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--sp-3); padding: 5px 0; color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-snug); }
+.dg-rules .ui-icon { width: 18px; height: 18px; color: var(--c-ink-3); }
+.dg-rules [data-bad] :is(.ui-icon, small) { color: var(--c-danger); }
+.dg-rules { display: grid; gap: var(--sp-5) var(--sp-8); }
+.dg-rules h3 { margin: 0 0 var(--sp-1); }
+@media (min-width: 900px) { .dg-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dg-rules > :only-child { grid-column: 1 / -1; } .dg-rules > :only-child ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-8); } }
+
+/* the blocks */
+.dg-map { position: relative; }
+.dg-map > svg { position: absolute; inset: 0; overflow: visible; }
+.dg-map > svg > path { fill: none; stroke: var(--c-ink-3); stroke-width: 1.5; }
+.dg-map > svg > path[data-off] { stroke: var(--c-line-2); } .dg-map > svg > path[data-on] { stroke: var(--c-accent); stroke-width: 2.5; }
+.dg-tip path, .dg-tip-on path { fill: none; stroke: var(--c-ink-3); stroke-width: 1.8; } .dg-tip-on path { stroke: var(--c-accent); stroke-width: 2.4; }
+.dg-box { position: absolute; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 4px 6px; border: 0; border-radius: var(--r-m); background: var(--c-surface-2); color: var(--c-ink); font: inherit; text-align: center; cursor: pointer; }
+.dg-box .ui-icon { width: 20px; height: 20px; color: var(--c-ink-2); }
+.dg-box b { font-size: var(--fs-small); line-height: 1.2; text-wrap: balance; }
+.dg-map:not([data-words]) .dg-box b { font-size: 13px; }
+:is(.dg-box, .dg-parts button)[aria-pressed="true"], :is(.dg-box, .dg-parts button)[aria-pressed="true"] :is(.ui-icon, small) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (hover: hover) { :is(.dg-box, .dg-parts button)[aria-pressed="false"]:hover { background: var(--c-surface-3); } }
+.dg-word { position: absolute; max-width: 84px; padding: 1px 4px; border-radius: var(--r-s); background: var(--c-bg); color: var(--c-ink-2); font-size: 12px; line-height: 1.2; text-align: center; transform: translate(-50%, -50%); pointer-events: none; }
+.dg-word[data-on] { color: var(--c-ink); font-weight: var(--fw-semibold); }
+
+.dg-about { min-height: 76px; margin-top: var(--sp-4); color: var(--c-ink-2); }
+.dg-about h3 { margin: 0; color: var(--c-ink); font-size: var(--fs-lead); }
+.dg-about p { margin: var(--sp-1) 0 0; }
+.dg-about dl { display: grid; gap: var(--sp-3) var(--sp-8); margin: var(--sp-3) 0 0; font-size: var(--fs-small); }
+.dg-about dt { color: var(--c-ink); font-weight: var(--fw-semibold); } .dg-about dd { margin: 2px 0 0; }
+@media (min-width: 900px) { .dg-about dl { grid-template-columns: 2fr 1fr 1fr; } }
+
+/* the sequence: only what the trace page does not have */
+.dg-pick { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-5); }
+.dg .tr-heads span[data-on] { color: var(--c-accent); }
+.dg .tr-lanes i[data-on] { width: 3px; margin-left: -1px; background: var(--c-accent); }
+@media (min-width: 900px) { .dg .tr-talk { max-width: 1040px; margin-left: 32px; } .dg.tr .tr-at { left: -32px; } }
+
+/* the machines */
+.dg-house { display: grid; gap: var(--sp-3); }
+.dg-machine { padding: var(--sp-4); border-radius: var(--r-l); box-shadow: inset 0 0 0 1.5px var(--c-line-2); background: var(--c-bg); }
+.dg-machine h3 { margin: 0 0 var(--sp-3); }
+.dg-machine h3 small { font-weight: var(--fw-regular); }
+.dg-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--sp-2); }
+.dg-parts button { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 var(--sp-2); align-items: center; min-height: 52px; padding: 6px 10px; border: 0; border-radius: var(--r-m); background: var(--c-surface-2); color: var(--c-ink); font: inherit; font-size: var(--fs-small); line-height: 1.25; text-align: left; cursor: pointer; }
+.dg-parts .ui-icon { width: 18px; height: 18px; color: var(--c-ink-2); } .dg-parts small { grid-column: 2; }
+.dg .dg-wire { display: grid; gap: var(--sp-1); align-content: center; justify-content: center; font-size: var(--fs-small); color: var(--c-ink-2); }
+.dg-wire li { display: flex; align-items: center; gap: var(--sp-2); }
+.dg-wire i { position: relative; flex: none; width: 1.5px; height: 24px; margin: 0 6px; background: var(--c-ink-3); }
+.dg-wire i::after { content: ""; position: absolute; left: -3px; bottom: 0; width: 6px; height: 6px; border: solid var(--c-ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.dg-wire [data-left] i::after { bottom: auto; top: 0; transform: rotate(225deg); }
+.dg-wire [data-on] { color: var(--c-ink); font-weight: var(--fw-semibold); } .dg-wire [data-on] i, .dg-wire [data-on] i::after { background-color: var(--c-accent); border-color: var(--c-accent); }
+.dg-wire [data-on] i::after { background: none; }
+@media (min-width: 1000px) {
+  .dg-house { grid-template: "you w1 main w2 side" auto ". w3 w3 w3 w3" auto ". net net net net" auto / 190px 118px minmax(0, 1fr) 118px 210px; }
+  .dg-machine[data-at="you"] { grid-area: you; align-self: center; } .dg-machine[data-at="main"] { grid-area: main; } .dg-machine[data-at="side"] { grid-area: side; align-self: center; } .dg-machine[data-at="net"] { grid-area: net; display: flex; align-items: center; gap: var(--sp-8); } .dg-machine[data-at="net"] h3 { margin: 0; } .dg-machine[data-at="net"] .dg-parts { flex: 1; }
+  .dg-wire[data-at="you"] { grid-area: w1; } .dg-wire[data-at="side"] { grid-area: w2; } .dg-wire[data-at="net"] { grid-area: w3; grid-auto-flow: column; justify-content: space-evenly; }
+  .dg-wire:not([data-at="net"]) { justify-content: stretch; gap: var(--sp-4) !important; }
+  .dg-wire:not([data-at="net"]) li { flex-direction: column-reverse; gap: 6px; text-align: center; }
+  .dg-wire:not([data-at="net"]) i { width: 100%; height: 1.5px; margin: 0; }
+  .dg-wire:not([data-at="net"]) i::after { left: auto; right: 0; bottom: -3px; transform: rotate(-45deg); }
+  .dg-wire:not([data-at="net"]) [data-left] i::after { right: auto; left: 0; top: auto; transform: rotate(135deg); }
+  .dg-machine[data-at="main"] .dg-parts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+
+.dg-film { display: block; width: 100%; max-width: 1040px; height: auto; border-radius: var(--r-l); background: #000; }

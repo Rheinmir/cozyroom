@@ -508,7 +508,8 @@ svg('o-icons',768,96,''.join(f'<g transform="translate({i*96} 0)"><rect x="6" y=
 IC2=(('#2b3038','#14171c','<path d="M24 72V54H34V72ZM40 72V44H50V72ZM56 72V34H66V72Z" fill="#fff"/><path d="M25 42L42 30L52 34L70 18" fill="none" stroke="#ffd34d" stroke-width="5"/>'),
 ('#b3322c','#7d1d18','<path d="M30 20H58L68 30V76H30Z" fill="#fff"/><path d="M37 38H61M37 48H61M37 58H61M37 68H52" stroke="#b3322c" stroke-width="4.500"/>'),
 ('#2f6fc0','#1c4a88','<path d="M20 74V56H37V74ZM40 74V44H57V74ZM60 74V60H77V74Z" fill="#fff"/><path d="M48.500 14L52.500 24L63 25L55 31.500L57.500 42L48.500 36L39.500 42L42 31.500L34 25L44.500 24Z" fill="#ffd34d"/>'),
-('#15877f','#0b5751','<path d="M27 24H69V76H27Z" fill="#fff"/><path d="M39 19H57V29H39Z" fill="#ffd34d"/><path d="M47 42H62M47 54H62M47 66H62" stroke="#15877f" stroke-width="4.500"/><path d="M33 42L36 45L41 38M33 54L36 57L41 50M33 66L36 69L41 62" fill="none" stroke="#15877f" stroke-width="3.500"/>'))
+('#15877f','#0b5751','<path d="M27 24H69V76H27Z" fill="#fff"/><path d="M39 19H57V29H39Z" fill="#ffd34d"/><path d="M47 42H62M47 54H62M47 66H62" stroke="#15877f" stroke-width="4.500"/><path d="M33 42L36 45L41 38M33 54L36 57L41 50M33 66L36 69L41 62" fill="none" stroke="#15877f" stroke-width="3.500"/>'),
+('#23598f','#143a62','<path d="M35 36H61M35 36V64H61M48 36V50" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 26H40V46H20ZM56 54H76V74H56Z" fill="#fff"/><path d="M56 26H76V46H56Z" fill="#ffd34d"/>'))
 svg('o-icons2',768,96,''.join(f'<g transform="translate({i*96} 0)"><rect x="6" y="9" width="84" height="84" rx="22" fill="{d}"/><rect x="6" y="5" width="84" height="84" rx="22" fill="{c}"/>{g}</g>' for i,(c,d,g) in enumerate(IC2)))
 # ── end desktops ──
 # ── Golden Gate: the steel of the bridge for a frame, the bridge in the morning fog for a backdrop ──

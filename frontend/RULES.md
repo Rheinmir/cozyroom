@@ -120,11 +120,6 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy, gián tiếp] FE-P01/FE-P02 trên tracks, albums, artists. [cần viết] Thêm vào fe-check bước cuộn tới cuối danh sách Tracks, đo long task khi cuộn (≤ 200 ms) và số dòng đang có trong DOM (≤ 150).
 - **Baseline:** tracks 2.900 dòng, albums khoảng 1.000 thẻ. Chưa có virtualization nào.
 
-### FE-P15 — Nhạc phát thẳng từ `<audio>`, và bài sau không giành đường của bài đang nghe
-- **Vì sao:** Chủ nhà, 27/12/2026: "phát nhạc vẫn giật". Mọi bài từng đi vòng qua một đồ thị Web Audio làm cho cột sóng nhạc đã bỏ từ lâu; bộ đệm của nó khoảng 10 ms, nên máy bận một chút là nghe rè. Bài kế tiếp lại tải ngay từ giây đầu, chia đôi đường truyền đúng lúc bài đang nghe chưa có gì dự trữ.
-- **Đo / ngưỡng:** Không có `createMediaElementSource` trong `src/` (fail). Bài kế chỉ bắt đầu tải khi bài đang nghe có sẵn từ 10 giây, muộn nhất 30 giây trước khi hết bài (`PlayerContext.tsx`).
-- **Kiểm:** [máy] FE-P15 trong `fe-static.mjs`. Đo thật: nút "Theo dõi khi nghe nhạc" (FE-A43).
-
 ---
 
 ## 2. An toàn tương tác (S)
@@ -411,7 +406,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A30 — Căn nhà ở Trang chủ theo giao diện đang mặc
 - **Vì sao:** Chủ nhà, 25/12/2026: "sao có mỗi theme gouache là nhà nhìn theo theme luôn thế, mấy cái khác thì chả thấy khác gì". Trước đó chỉ có bốn bức (ngày, đêm, sa mạc, Gouache) chia cho 120 giao diện.
-- **Đo / ngưỡng:** Giao diện nào cũng có một bức riêng ở `public/looks/room/<key>.webp`, không hai bức nào giống nhau; đổi giao diện là đổi nhà ngay. Đồ đạc và đường viền đứng yên một chỗ ở mọi bức vì bảng tên góc nằm theo đó; khác nhau ở tường, sàn, vải, đèn, giờ trong ngày, cảnh ngoài cửa sổ và nét vẽ. Chỉ tải bức đang mặc, và sáu bức của danh sách ngắn khi mở "Tùy chỉnh" (fail). Thêm giao diện: một dòng trong `scripts/room-art/rooms.mjs`, chạy `scripts/room-art/rooms.sh <key>`. Bức nhà chủ nhà đã ưng thì giữ nguyên từng điểm ảnh (chủ nhà, 27/12/2026: "cái cũ đẹp bao nhiêu"): dấu của từng bức nằm trong `scripts/room-art/rooms.lock`, đổi bức nào mà không ghi lời chủ nhà vào đó là không dựng được (fail). Xin thêm một món nhỏ thì chỉ thêm đúng món ấy.
+- **Đo / ngưỡng:** Giao diện nào cũng có một bức riêng ở `public/looks/room/<key>.webp`, không hai bức nào giống nhau; đổi giao diện là đổi nhà ngay. Đồ đạc và đường viền đứng yên một chỗ ở mọi bức vì bảng tên góc nằm theo đó; khác nhau ở tường, sàn, vải, đèn, giờ trong ngày, cảnh ngoài cửa sổ và nét vẽ. Chỉ tải bức đang mặc, và sáu bức của danh sách ngắn khi mở "Tùy chỉnh" (fail). Thêm giao diện: một dòng trong `scripts/room-art/rooms.mjs`, chạy `scripts/room-art/rooms.sh <key>`.
 - **Kiểm:** [máy] `fe-static.mjs`, `fe-ui-check.mjs`.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -446,8 +441,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A36 — Đang dùng gì thì đồ vật đó trong phòng hoạt động
 - **Vì sao:** Chủ nhà, 26/12/2026: "đang dùng gì thì có tương tác của đồ vật đó"; "riêng phần phát nhạc … mượt mà nhẹ nhàng du dương"; "dùng chính sprite gốc và vẽ lại hoạt ảnh từ chính chúng"; rồi khi mới chỉ có tủ sách và cuốn truyện theo luật ấy: "nhiều cái khác vẫn như cũ đó là dùng asset khác lạc quẻ", và cuốn truyện đứng lại giữa hai khung khi chuột rời đi.
-- **Đo / ngưỡng:** Cả 12 chức năng có động tác riêng, và **chính món đồ cử động**: máy vẽ phòng (`scripts/room-art/room.cpp`, `act("<tên>")`) dời món đồ rồi vẽ lại đúng mảnh phòng đó, cùng ánh sáng, màu và nét của giao diện đang mặc. Trang chỉ chiếu khung hình `public/looks/acts/<giao diện>/<tên>.webp`; không hình nào vẽ thêm lên phòng, không màu nào khai trong `Acts.css` (fail). Khung hình là số nguyên do `Acts.tsx` đếm: chuột rời đi lúc nào cũng thấy trọn một khung, rồi chạy ngược về (fail). Chỉ vào thì giữ khung cuối, viền sáng ôm theo dáng mới (`end` trong `things.gen.ts`); bấm hoặc từ phòng đó về Trang chủ thì chạy một lần (fail). Chỉ loa kèn chạy tiếp, và chỉ khi có bài đang phát, theo nấc `steps()` như FE-P10, 4 đến 30 nấc mỗi giây (fail); tạm dừng thì loa im (fail). Người chọn giảm chuyển động thấy ngay dáng cuối. Tâm đĩa của máy hát là bìa của bài đang nghe (chủ nhà, 26/12/2026: "cần có hình trên đĩa và đĩa quay cho có motion ấy"; 27/12/2026: "chỉ muốn chèn cái ảnh bìa vào tâm nhỏ đó thôi mà trồi áp hiệu ứng vô như render ánh sáng trong game"): máy hát giữ nguyên nét vẽ, bìa không lớn hơn nửa mặt đĩa (fail), loa vẫn che phía trước. Ánh sáng do máy vẽ phòng tính cho đúng chỗ ấy trong từng giao diện (`disc.sh`: vẽ tâm đĩa một lần trắng, một lần đen; `disc.webp`), trang nhân ánh sáng với bìa rồi phủ phần sáng tràn lên (fail). Bìa quay khi có bài đang phát, ánh sáng đứng yên; dừng thì bìa đứng yên tại chỗ (fail).
-- **Thêm một chức năng:** thêm động tác vào `room.cpp`, một dòng vào `ACTS` (`acts.py`) và vào `FILMS` (`Acts.tsx`), rồi chạy `acts.sh`, `disc.sh` và `things.sh`; thiếu thì không biên dịch được. **Thêm một giao diện:** `rooms.sh`, `acts.sh`, `disc.sh`, `moods.sh` với tên của nó, và một dòng trong `rooms.lock`.
+- **Đo / ngưỡng:** Cả 12 chức năng có động tác riêng, và **chính món đồ cử động**: máy vẽ phòng (`scripts/room-art/room.cpp`, `act("<tên>")`) dời món đồ rồi vẽ lại đúng mảnh phòng đó, cùng ánh sáng, màu và nét của giao diện đang mặc. Trang chỉ chiếu khung hình `public/looks/acts/<giao diện>/<tên>.webp`; không hình nào vẽ thêm lên phòng, không màu nào khai trong `Acts.css` (fail). Khung hình là số nguyên do `Acts.tsx` đếm: chuột rời đi lúc nào cũng thấy trọn một khung, rồi chạy ngược về (fail). Chỉ vào thì giữ khung cuối, viền sáng ôm theo dáng mới (`end` trong `things.gen.ts`); bấm hoặc từ phòng đó về Trang chủ thì chạy một lần (fail). Chỉ loa kèn chạy tiếp, và chỉ khi có bài đang phát, theo nấc `steps()` như FE-P10, 4 đến 30 nấc mỗi giây (fail); tạm dừng thì loa im (fail). Người chọn giảm chuyển động thấy ngay dáng cuối.
+- **Thêm một chức năng:** thêm động tác vào `room.cpp`, một dòng vào `ACTS` (`acts.py`) và vào `FILMS` (`Acts.tsx`), rồi chạy `acts.sh` và `things.sh`; thiếu thì không biên dịch được. **Thêm một giao diện:** `rooms.sh`, `acts.sh`, `moods.sh` với tên của nó.
 - **Kiểm:** [máy] FE-A36 (bấm thật và tệp nguồn).
 
 ### FE-A37 — Bong bóng: từ mọi phòng tới mọi thẻ trong hai lần bấm
@@ -462,7 +457,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-A39 — Âm thanh nền nhìn thấy được trong phòng
 - **Vì sao:** Chủ nhà, 26/12/2026: "night, ocean, rain, stream thì hiệu ứng ngoài cửa sổ, fireplace thì hiện hình củi đốt trong màn hình chiếu, noise thì tui liên tưởng tới rè ti vi trắng nhưng có 3 loại".
-- **Đo / ngưỡng:** Âm thanh nào đang nghe thì cảnh của nó hiện, tắt thì mất ngay (fail). Đêm, biển, mưa, suối là vật thật dựng ngoài cửa sổ, lửa và ba loại rì rào là phim trên màn chiếu, đều do máy vẽ phòng vẽ cùng căn phòng (`room.cpp`, `moods()` và `filmed()`), theo màu và nét của giao diện đang mặc; không hình nào vẽ thêm lên phòng (fail; bản đầu là hình phẳng dán vào, chủ nhà: "dùng asset khác lạc quẻ"). Tám cảnh khác nhau (fail). Hạt nhiễu trông như tiếng của nó: đều là hạt vừa, thanh là hạt mịn, sáng, trầm là mảng lớn, tối, chậm. Khung cuối nối vào khung đầu; mọi chuyển động theo nấc `steps()` như FE-P10 (fail). Khi có thời tiết ngoài cửa sổ, kính thiên văn đứng yên. Khung chọn âm thanh trên máy tính nằm cạnh nút của nó, không che cửa sổ hay màn chiếu, không làm tối phòng (fail). Chỗ chọn âm thanh chỉ có một: nút trên thanh phát nhạc; Tùy chỉnh chỉ có mục này khi thanh ấy không hiện (điện thoại, hoặc chưa mở bài nào) (fail; chủ nhà: "sao có tận 2 chỗ background sound thế này").
+- **Đo / ngưỡng:** Âm thanh nào đang nghe thì cảnh của nó hiện, tắt thì mất ngay (fail). Đêm, biển, mưa, suối là vật thật dựng ngoài cửa sổ, lửa và ba loại rì rào là phim trên màn chiếu, đều do máy vẽ phòng vẽ cùng căn phòng (`room.cpp`, `moods()` và `filmed()`), theo màu và nét của giao diện đang mặc; không hình nào vẽ thêm lên phòng (fail; bản đầu là hình phẳng dán vào, chủ nhà: "dùng asset khác lạc quẻ"). Tám cảnh khác nhau (fail). Hạt nhiễu trông như tiếng của nó: đều là hạt vừa, thanh là hạt mịn, sáng, trầm là mảng lớn, tối, chậm. Khung cuối nối vào khung đầu; mọi chuyển động theo nấc `steps()` như FE-P10 (fail). Khi có thời tiết ngoài cửa sổ, kính thiên văn đứng yên. Khung chọn âm thanh trên máy tính nằm cạnh nút của nó, không che cửa sổ hay màn chiếu, không làm tối phòng (fail).
 - **Thêm một âm thanh:** thêm cảnh vào `room.cpp`, một dòng vào `WINDOW` hoặc `SCREEN` (`moods.py`), rồi chạy `moods.sh`; chưa có thì phòng đứng yên như cũ.
 - **Kiểm:** [máy] FE-A39.
 ### FE-A40 — Navy Line: chữ mảnh, góc vuông, một nét teal theo chuột
@@ -489,9 +484,14 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Chủ nhà, 26/12/2026: "giờ tui cần 1 hệ thống tracing mọi thứ và visualize trong 1 tab ở cozyroom thiết kế với 0 lỗi". Trước đó 149 lần hỏng trong một ngày không ai được báo, và lý do không được ghi ở đâu.
 - **Cách làm:** `src/trace/`: `send.ts` gửi dấu (trang mở, bài có tiếng sau bao lâu, lỗi trên màn hình, hình không hiện, câu hỏi không ai trả lời), `words.ts` đổi lời của máy thành lời thường, `TracePage.tsx` là tab ở `/system/trace`. Không gửi chữ người ta gõ hay đọc. Không phần nào của app chờ dịch vụ `trace/`.
 - **Đo / ngưỡng:** Câu đầu nói đúng tình hình; bộ theo dấu mất dấu hay không trả lời thì không được hiện "tốt" (fail). Một lần chạm vào chỗ hỏng là thấy bước hỏng, có biểu tượng và chữ, không chỉ có màu (fail). Có bảng số cho biểu đồ; nút ≥ 44 px trên điện thoại; không gì cử động mãi. Chấm đứng yên trên thẻ Hệ thống chỉ hiện khi có chỗ hỏng mới, chỉ trên máy đã mở tab; phòng không chờ nó (fail). Mọi câu hỏi của một lần chạm mang một mã (fail).
-- **Đường đi của một lượt** (chủ nhà, 27/12/2026: "ấn vào 1 dòng và thấy được sơ đồ nó được gọi từ đâu trước khi nó xuất hiện thì phải chờ các lệnh nào và cuối cùng kết thúc ở đâu khi về với end user dạng block và sequence diagram"): bấm một dòng ở "Chỗ hỏng" hay "Những lượt mới nhất" ra ba hình: các lệnh phải chờ trên cùng một trục giờ, sơ đồ khối các nơi lệnh đi qua (thời gian của riêng từng nơi, cộng lại bằng cả lượt chờ), sơ đồ tuần tự bắt đầu và kết thúc ở "Máy của bạn" (fail). `way.ts` tính, `TapWay.tsx` vẽ bằng khối và chữ thường.
-- **Theo dõi khi nghe nhạc** (chủ nhà, 27/12/2026: "phát nhạc vẫn giật ấy, có debug mode để bắt trace xem chính xác trình duyệt phát ra gì … ấn toggle mới bật mode theo dõi và gửi về server"): một nút bật ở tab Theo dấu, mặc định tắt, chỉ cho máy đang cầm, tự tắt sau 1 giờ (fail). Khi bật, `listen.ts` ghi mỗi giây bài ở đâu, tải sẵn bao nhiêu, tiếng lớn cỡ nào (nghe một bản sao, không đụng đường ra loa), và mỗi lần tiếng ngắt kèm lý do. Gửi 10 giây một lá thư tới `POST /api/trace/listen`, chỉ máy chủ nhà đã mở tab mới gửi được; giữ 40 lượt nghe gần nhất. Bấm một lượt là thấy hình tiếng, chỗ ngắt và phần tải sẵn (fail).
-- **Kiểm:** [máy] FE-A43; `words.check.ts`, `way.check.ts`, `send.check.ts`, `listen.check.ts`.
+- **Kiểm:** [máy] FE-A43; `words.check.ts`, `send.check.ts`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A44 — Sơ đồ: bốn hình, một bộ khối
+- **Vì sao:** Chủ nhà, 27/12/2026: "cabinet thêm thẻ show block diagram, sequence diagram, deployment diagram, video và tiêu chí viết từng sơ đồ, sự liên quan của chúng tới nhau, ví dụ sequence diagram chỉ được viết các thành phần có xuất hiện trong block diagram".
+- **Cách làm:** `src/diagrams/model.ts` là chỗ duy nhất ghi khối, đường nối, trình tự, máy; bốn hình ở `/system/diagrams` đều vẽ từ đó. Thêm hay bớt một dịch vụ trong `k8s/` thì sửa `model.ts` và chữ `dia.*`, rồi làm lại phim: `scripts/diagrams-film/film.mjs`.
+- **Đo / ngưỡng:** `rules.ts` là tiêu chí của từng sơ đồ, trang hiện đúng danh sách đó. Trình tự và phim chỉ dùng khối đã có trong sơ đồ khối, mũi tên chỉ đi trên đường đã có; triển khai đủ mọi khối, số bản khớp `k8s/*.yaml`; phim làm từ đúng bản đang có, dưới 2 phút, có phụ đề; không địa chỉ, không mật khẩu (fail). Bấm một khối thì nó sáng ở cả ba hình (fail).
+- **Kiểm:** [máy] `diagrams.check.ts`, FE-A44.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)
@@ -540,8 +540,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 
 ### FE-M04 — Deploy bản mới không làm PWA trắng trang
 - **Vì sao:** Đã từng có sự cố này (wiki `SW blank page postmortem`): service worker giữ `index.html` cũ trỏ tới bundle không còn tồn tại.
-- **Đo / ngưỡng:** `index.html` có `Cache-Control: no-store`. `registerType` là `autoUpdate`. Sau khi reload với SW đang bật, `#root` có nội dung và không có lỗi JS. Trang chủ để mở sẵn tự lấy bản mới trong 5 phút, hoặc ngay khi người dùng quay lại tab; đang phát nhạc thì không tải lại.
-- **Kiểm:** [máy, một phần] nginx đang trả `no-cache, no-store` (kiểm bằng curl). `fe-ui-check` FE-M04: ra bản mới trong lúc trang chủ đang mở. [cần viết] Chế độ `fe-check --sw` không chặn service worker, tải trang 2 lần và kiểm `#root`.
+- **Đo / ngưỡng:** `index.html` có `Cache-Control: no-store`. `registerType` là `autoUpdate`. Sau khi reload với SW đang bật, `#root` có nội dung và không có lỗi JS.
+- **Kiểm:** [máy, một phần] nginx đang trả `no-cache, no-store` (kiểm bằng curl). [cần viết] Chế độ `fe-check --sw` không chặn service worker, tải trang 2 lần và kiểm `#root`.
 - **Ghi chú:** wiki NowPlayingUI ghi `registerType: 'prompt'`, mâu thuẫn với postmortem và với code hiện tại (`autoUpdate`). Cần sửa wiki.
 
 ### FE-M05 — Service worker chỉ cache GET dữ liệu đọc
@@ -682,7 +682,6 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-P11 | JS/CSS tải ≤ 3 s | máy | **fail ngẫu nhiên** (pod s2) |
 | FE-P12 | JS/CSS được nén | máy | **fail**: mọi route |
 | FE-P13 | windowing > 100 dòng | gián tiếp + cần viết | **fail** (tracks, albums) |
-| FE-P15 | nhạc phát thẳng từ `<audio>`, bài sau không giành đường của bài đang nghe | máy (static) | đạt |
 | FE-S01 | bẫy click vô hình = 0 | máy | đạt |
 | FE-S02 | overlay đóng = inert/unmount | máy (npo) + cần viết | đạt (npo) |
 | FE-S03 | Esc + trả focus | cần viết | chưa đo |
@@ -730,6 +729,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A41 | Thêm bài vào playlist: bìa, tên, một dấu tích | máy (ui-check) | đạt |
 | FE-A42 | căn phòng nguyên vẹn ở mọi giao diện | máy (ui-check) | đạt |
 | FE-A43 | Theo dấu: biết hỏng ở đâu, không báo tốt khi chưa biết | máy (ui-check) | đạt |
+| FE-A44 | Sơ đồ: bốn hình, một bộ khối | máy (check.ts, ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

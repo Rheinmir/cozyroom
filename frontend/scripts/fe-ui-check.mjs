@@ -1605,7 +1605,7 @@ const CHECKS = {
   'FE-A37 the bubble: on every page but Trang chủ, its face is the room in the look that is worn; two presses lead to any card; it can be dragged, stays where it was left and covers no button in its own place': {
     bug: { css: '.room-bubble{visibility:hidden}.rp-item{pointer-events:none}' },
     run: async bug => {
-      const DOORS = ['music', 'films', 'books', 'comics', 'news', 'github', 'arxiv', 'top', 'notes', 'forms', 'ai', 'system']
+      const DOORS = ['music', 'films', 'books', 'comics', 'news', 'github', 'arxiv', 'top', 'notes', 'forms', 'ai', 'system', 'diagrams']
       const go = (p, to) => p.evaluate(to => { history.pushState({ key: 'x' }, '', to); dispatchEvent(new PopStateEvent('popstate', { state: { key: 'x' } })) }, to)
       const links = p => p.route('**/forms/links', r => r.fulfill({ json: [{ id: 'x', place: 'desk', name: 'AGs', url: 'https://a.example.com/', pic: '', fit: 'icon', tone: '#dbd4e9' }] }))
       const small = { ...PHONE, viewport: { width: 375, height: 667 } }
@@ -1622,7 +1622,7 @@ const CHECKS = {
               if (s.top < 0 || s.bottom > innerHeight || s.left < 0 || s.right > innerWidth) out.push('the panel runs off the screen')
               if (innerWidth >= 900 && s.bottom > b.top) out.push('the panel lies over its bubble')
               for (const i of document.querySelectorAll('.rp-item')) { const r = i.getBoundingClientRect(), n = i.lastElementChild; if (r.height < 44 || r.width < 44) out.push(`${n.textContent}: too small for a finger`); if (n.scrollHeight > n.clientHeight + 3) out.push(`${n.textContent}: its name is cut`) }
-              if (document.querySelectorAll('.rp-item').length !== 13) out.push(`${document.querySelectorAll('.rp-item').length} cards, 13 expected`)
+              if (document.querySelectorAll('.rp-item').length !== 14) out.push(`${document.querySelectorAll('.rp-item').length} cards, 14 expected`)
               for (const i of document.querySelectorAll('.rp-item image')) if (!i.getAttribute('href').split('?')[0].endsWith('/looks/room/dune.webp')) out.push('a card is not cut out of the room that is worn')
               return out }))
           }
@@ -1814,6 +1814,21 @@ const CHECKS = {
       }), 6)).flat())]
     },
   },
+  'FE-A44 the diagrams: a block that is pressed lights up in all three pictures and is told about; no name is cut, no box over another, every criterion met, the film and its text are there': {
+    bug: { css: '.dg-parts button[aria-pressed="true"]{background:none!important}.dg-box{width:40px!important}' },
+    run: async bug => (await Promise.all([DESKTOP, PHONE, { viewport: { width: 768, height: 1024 } }].map(device => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
+      const at = `${device.viewport.width} px: `; await p.locator('.dg-box').nth(3).click(); await p.waitForTimeout(250)
+      return (await p.evaluate(async () => { const o = [], bg = e => getComputedStyle(e).backgroundColor, box = [...document.querySelectorAll('.dg-box')], R = box.map(e => e.getBoundingClientRect())
+        const lit = [document.querySelector('.dg-box[aria-pressed="true"]'), document.querySelector('.dg-parts [aria-pressed="true"]')], off = document.querySelector('.dg-box[aria-pressed="false"]')
+        if (lit.some(e => !e || bg(e) === bg(off)) || !document.querySelector('.tr-heads [data-on]') || !document.querySelector('.dg-map path[data-on]')) o.push('the pressed block is not lit in all three pictures')
+        if (!document.querySelector('.dg-about dl')) o.push('nothing is told about the pressed block')
+        box.forEach((e, i) => { if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) o.push(`${e.textContent}: its name is cut`); if (Math.min(R[i].width, R[i].height) < 44) o.push(`${e.textContent}: too small for a finger`); R.slice(i + 1).forEach((b, j) => { if (R[i].left < b.right && b.left < R[i].right && R[i].top < b.bottom && b.top < R[i].bottom) o.push(`${e.textContent} lies over ${box[i + 1 + j].textContent}`) }) })
+        if (document.documentElement.scrollWidth > innerWidth) o.push('the page can be pushed sideways')
+        if (document.querySelector('.dg-rules [data-bad]') || document.querySelectorAll('.dg-rules li').length < 15) o.push('a criterion is broken or missing')
+        const v = document.querySelector('.dg-film'); for (const u of [v.querySelector('source').src, v.querySelector('track').src, v.poster]) { const r = await fetch(u, { method: 'HEAD' }); if (!r.ok || /html/.test(r.headers.get('content-type') ?? '')) o.push(`${new URL(u).pathname} is not there`) }
+        return o })).map(x => at + x)
+    })))).flat(),
+  },
   'FE-A41 adding a song to a playlist: a cover, the name on one line and one mark; what is on this device says so; one field finds a list or names a new one, and the new one has the song in it': {
     bug: { css: '.plp-t b{white-space:normal!important}' },
     run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/music/tracks', { device, bug, player: true, wait: '.ui-row' }, async p => {
@@ -1983,7 +1998,7 @@ const CHECKS = {
   // 24/12/2026: in Windows Aero the round "Chat" stood in a square of its own cut-off light
   'FE-S07 the light around a button is not cut off by the row or column it stands in, in every look': {
     bug: { css: '.room-tabs{margin:0!important;padding:0!important}' },
-    run: async bug => (await Promise.all(['/ai', '/ai/stats', '/music/search?q=bai', '/explore/trending', '/notes', '/notes/forms/f0', '/system/tools', '/system/trace'].flatMap(route => [PHONE, DESKTOP].map(device => withPage(route, { device, bug: STILL(bug), wait: 'main, .app-main' }, p => p.evaluate(async ([looks, route]) => {
+    run: async bug => (await Promise.all(['/ai', '/ai/stats', '/music/search?q=bai', '/explore/trending', '/notes', '/notes/forms/f0', '/system/tools', '/system/trace', '/system/diagrams'].flatMap(route => [PHONE, DESKTOP].map(device => withPage(route, { device, bug: STILL(bug), wait: 'main, .app-main' }, p => p.evaluate(async ([looks, route]) => {
       const out = new Set
       for (const t of looks) {
         document.documentElement.dataset.theme = t; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))

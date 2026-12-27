@@ -24,6 +24,7 @@ import notesPic from './hub/notes.svg'
 import formsPic from './hub/forms.svg'
 import aiPic from './hub/ai.svg'
 import systemPic from './hub/system.svg'
+import diagramsPic from './hub/diagrams.svg'
 import paperPic from './hub/paper.svg'
 import githubPic from './hub/github.svg'
 import arxivPic from './hub/arxiv.svg'
@@ -92,6 +93,7 @@ function useDoors(): Record<DoorKey, { line?: string; art: ReactNode }> {
     forms: { art: <Pic src={formsPic} /> },
     ai: { art: <Pic src={aiPic} /> },
     system: { art: <Pic src={systemPic} /> },
+    diagrams: { art: <Pic src={diagramsPic} /> },
   }
 }
 

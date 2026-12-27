@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:04.684
+The Diagrams card is in the Cabinet corner. It shows how this house works.
+
+00:00:05.514 --> 00:00:09.953
+Start with the block diagram. Each box is a part of the house, with a name and one job.
+
+00:00:10.033 --> 00:00:13.046
+You come in through the tunnel and reach the cozyroom page.
+
+00:00:13.126 --> 00:00:17.980
+The page asks the music server. It finds the song in the data store and opens the file on the disk.
+
+00:00:18.060 --> 00:00:22.271
+Each line says what it carries. No line means the two boxes do not talk.
+
+00:00:22.351 --> 00:00:26.456
+What makes it right: everything that runs is there, and no box stands alone.
+
+00:00:27.286 --> 00:00:31.232
+Now take those same boxes and put them in a row. This is the sequence diagram.
+
+00:00:31.312 --> 00:00:35.564
+It tells one thing, from the top down. You press play, and the question travels to the store.
+
+00:00:35.644 --> 00:00:39.130
+The answers come back as dashed lines, until you hear the sound.
+
+00:00:39.210 --> 00:00:45.028
+The main rule: use only boxes and lines the block diagram has. A new box goes into the block diagram first.
+
+00:00:45.858 --> 00:00:49.167
+The deployment diagram has the same boxes again, this time sorted by machine.
+
+00:00:49.247 --> 00:00:54.076
+Three copies of the cozyroom page run on the main machine. The spare store and the page fetcher stand on the second one.
+
+00:00:54.156 --> 00:00:57.653
+Every box has exactly one place, and the number of copies matches what runs.
+
+00:00:58.483 --> 00:01:04.881
+Remember the order: block, then sequence, then deployment. When the block diagram changes the others must follow, and so must this film.
+
+00:01:04.961 --> 00:01:08.118
+Now press a box. It lights up in all three pictures.

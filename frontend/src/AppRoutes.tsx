@@ -42,6 +42,7 @@ const AIAssistantPage = lazyPage(() => import('./pages/AIAssistantPage'))
 const AIStatsPage = lazyPage(() => import('./pages/AIStatsPage'))
 const MusicStatsPage = lazyPage(() => import('./pages/MusicStatsPage'))
 const ToolsPage = lazyPage(() => import('./pages/ToolsPage'))
+const DiagramsPage = lazyPage(() => import('./diagrams/DiagramsPage'))
 const TracePage = lazyPage(() => import('./trace/TracePage'))
 
 // Old URL -> new URL: keeps :id params, ?query, #hash and router state (e.g. the AI prompt).
@@ -109,6 +110,7 @@ export default function AppRoutes() {
           <Route path={ROUTES.musicStats} element={<MusicStatsPage />} />
           <Route path={ROUTES.tools}       element={<ToolsPage />} />
           <Route path={ROUTES.trace}       element={<TracePage />} />
+          <Route path={ROUTES.diagrams}    element={<DiagramsPage />} />
           {LEGACY_REDIRECTS.map(([from, to]) => <Route key={from} path={from} element={<LegacyRedirect to={to} />} />)}
         </Routes>
         </Suspense>

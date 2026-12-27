@@ -2156,3 +2156,9 @@
 - Owner: "phần freestyle của hôm nay là dựng theme dựa trên từ điển phối màu của Sanzo Wada".
 - `frontend/scripts/gallery/wada.json` holds the combinations used, by their number in the book (values from mattdesl/dictionary-of-colour-combinations, MIT). The scene is pages of the book, every card of Trang chủ lies on a combination of its own (`doors.mjs`, kind `swatch`), and the wall of the room is combination 264 from ceiling to skirting (`look.h`, wall `swatch`).
 - `scenes.py` keeps a scene of flat colour lossless when that is smaller: sharp edges, 4 KB.
+
+## [2026-12-27] feat | Sơ đồ: block, sequence, deployment diagram and a film, from one list of blocks
+- Owner: "cabinet thêm thẻ show block diagram, sequence diagram, deployment diagram, video và tiêu chí viết từng sơ đồ, sự liên quan của chúng tới nhau, ví dụ sequence diagram chỉ được viết các thành phần có xuất hiện trong block diagram và video hướng dẫn luôn".
+- `/system/diagrams`, a card in Cabinet (its thing is the toolbox). `frontend/src/diagrams/model.ts` is the only place where blocks, lines, sequences and machines are written; the three diagrams and the film are drawn from it, `rules.ts` holds what makes each right and what ties it to the block diagram, and the page shows that list.
+- `diagrams.check.ts` stops a release when a sequence uses a block or a line the block diagram has not, when `k8s/*.yaml` runs something that is in no picture or in another number, or when the film was made from an older picture. FE-A44 looks at the page.
+- The film: `scripts/diagrams-film/film.mjs` (`voice`, `look`, `make`), 70 s, Vietnamese voice made on this machine, text in both languages.

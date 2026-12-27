@@ -91,8 +91,8 @@
 :root[data-theme="macos"] :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) { --hub-status: 0px; --lamp: 4.2px; --gap: 14px; }
 :root[data-theme="macos"] :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) .hub-name { padding: 0 6px 0 58px; text-align: left; }
 :root[data-theme="gnome"] .home-tile:not(.hub-music) { --ic: clamp(30px, 2.5vw, 44px); }
-:root[data-theme="gnome"] :is(.door-github, .door-arxiv, .door-top, .door-forms) .hub-crest { background-image: url(./worlds/o-icons2.svg); }
-:root[data-theme="gnome"] .door-github { --at: 0%; } :root[data-theme="gnome"] .door-arxiv { --at: 14.286%; } :root[data-theme="gnome"] .door-top { --at: 28.571%; } :root[data-theme="gnome"] .door-forms { --at: 42.857%; }
+:root[data-theme="gnome"] :is(.door-github, .door-arxiv, .door-top, .door-forms, .door-diagrams) .hub-crest { background-image: url(./worlds/o-icons2.svg); }
+:root[data-theme="gnome"] .door-github { --at: 0%; } :root[data-theme="gnome"] .door-arxiv { --at: 14.286%; } :root[data-theme="gnome"] .door-top { --at: 28.571%; } :root[data-theme="gnome"] .door-forms { --at: 42.857%; } :root[data-theme="gnome"] .door-diagrams { --at: 57.143%; }
 @media (max-width: 899px) {
   :root[data-theme="macos"] .place-nook .home-tile { --hub-status: 0px; }
 }

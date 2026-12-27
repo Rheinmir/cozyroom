@@ -108,8 +108,8 @@
 :root[data-theme="flatdesign"] .hub-music { --plate: #2c3e8f; } :root[data-theme="flatdesign"] .hub-films { --plate: #b03a2e; } :root[data-theme="flatdesign"] .hub-books { --plate: #11766a; } :root[data-theme="flatdesign"] .hub-comics { --plate: #a8480c; }
 :root[data-theme="flatdesign"] .hub-notes { --plate: #7d3c98; } :root[data-theme="flatdesign"] .hub-ai { --plate: #1f6fa8; } :root[data-theme="flatdesign"] .hub-system { --plate: #34495e; }
 :root[data-theme="flatdesign"] .home-tile.hub-paper { --plate: #f5c93b; --paper-bg: #f5c93b; --paper-ink: #1f2430; --c-ink-2: #2c2f38; --c-hover: #1f2430; color: #1f2430; }
-:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art { container-type: size; }
-:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art .hub-pic { inset: 50% auto auto 50%; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); translate: -50% -50%; border-radius: 50%; }
+:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-forms, .door-diagrams, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art { container-type: size; }
+:root[data-theme="flatdesign"] :is(.door-comics, .door-notes, .door-forms, .door-diagrams, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art .hub-pic { inset: 50% auto auto 50%; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); translate: -50% -50%; border-radius: 50%; }
 :root[data-theme="flatdesign"] .hub-shelf { border-bottom-color: #0b5a50; }
 
 /* ── Claymorphism ── puffy pieces of play-dough */
@@ -298,7 +298,7 @@
 :root[data-theme="modernism"] .home-tile:is(.hub-books, .hub-notes) { --plate: var(--mo-yellow); --c-ink-2: #2b2b2b; }
 :root[data-theme="modernism"] .home-tile.hub-paper { --paper-bg: #fff; --paper-ink: #111; }
 /* our own drawings in two inks: black on the plane's colour */
-:root[data-theme="modernism"] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art { background: var(--mo-art, var(--plate)); }
+:root[data-theme="modernism"] :is(.door-comics, .door-notes, .door-forms, .door-diagrams, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art { background: var(--mo-art, var(--plate)); }
 :root[data-theme="modernism"] .door-ai { --mo-art: var(--mo-red); } :root[data-theme="modernism"] .door-system { --mo-art: #fff; } :root[data-theme="modernism"] .door-comics { --mo-art: #7f9be6; }
 :root[data-theme="modernism"] .home-tile:not(.hub-paper) .hub-pic { filter: grayscale(1) contrast(1.35) brightness(1.25); mix-blend-mode: multiply; }
 :root[data-theme="modernism"] .hub-shelf { border-bottom: 9px solid #111; background: #fff; }
@@ -326,8 +326,8 @@
 :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) { --st: 10px; }
 :root[data-theme="windowsaero"] :is(.place-window, .place-desk, .place-cabinet, .bloom .place) .home-tile:not(.hub-paper) .hub-art { bottom: 8px; }
 :root[data-theme="aqua"] :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) .hub-name { padding: 0 2px 0 67px; font-size: clamp(13px, 1vw, 20px); letter-spacing: -.02em; text-align: left; }
-:root[data-theme="youtube"] :is(.door-github, .door-arxiv, .door-top, .door-forms) .hub-crest { background-image: url(./worlds/o-icons2.svg); }
-:root[data-theme="youtube"] .door-github { --at: 0%; } :root[data-theme="youtube"] .door-arxiv { --at: 14.286%; } :root[data-theme="youtube"] .door-top { --at: 28.571%; } :root[data-theme="youtube"] .door-forms { --at: 42.857%; }
+:root[data-theme="youtube"] :is(.door-github, .door-arxiv, .door-top, .door-forms, .door-diagrams) .hub-crest { background-image: url(./worlds/o-icons2.svg); }
+:root[data-theme="youtube"] .door-github { --at: 0%; } :root[data-theme="youtube"] .door-arxiv { --at: 14.286%; } :root[data-theme="youtube"] .door-top { --at: 28.571%; } :root[data-theme="youtube"] .door-forms { --at: 42.857%; } :root[data-theme="youtube"] .door-diagrams { --at: 57.143%; }
 @media (max-width: 899px) {
   :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) .place-nook .home-tile { --st: 8px; }
   :root:is([data-theme="skeuomorphism"], [data-theme="aqua"], [data-theme="windowsaero"]) :is(.place-window, .place-desk, .place-cabinet) .home-tile:not(.hub-paper) { --st: 7px; }
