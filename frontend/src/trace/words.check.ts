@@ -31,6 +31,7 @@ for (const [lang, all] of Object.entries({ vi, en })) {
   for (const k of WHYS) need(`w_${k}`)
   for (const k of ['job', 'late', 'restarted', 'down', 'shut', 'front', 'crash', 'image', 'nothing', 'lastfm', 'missing', 'song', 'song_slow', 'slow', 'unsaved', 'panic', 'base']) need(`x_${k}`)
   for (const k of ['page', 'play', 'crash', 'image', 'nothing', 'store', 'out', 'job', 'inside', 'door', 'music', 'front']) need(`s_${k}`)
+  for (const k of ['net', 'busy', 'song', 'other', 'start', 'silent']) need(`l_${k}`)
   for (const k of ['get', 'send', 'read', 'write', 'connect', 'begin', 'end', 'store', 'out', 'inside', 'job']) need(`d_${k}`)
 }
 console.log(`trace words: ${n} checks PASS`)

@@ -466,13 +466,36 @@ func (h *handlers) stream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// WAV: a browser reads 5 MB of any WAV before it plays (sound.go). The same sound as FLAC starts at once and is a quarter
+	// smaller, so the copy is made first (about a second) and kept; if that fails the file goes out as it is.
+	if strings.EqualFold(filepath.Ext(filePath), ".wav") {
+		cachedPath, ok := transcode.Cached(id, "lossless-clean", "flac")
+		if !ok {
+			ctx, stop := context.WithTimeout(context.WithoutCancel(r.Context()), 20*time.Second)
+			err := transcode.EncodeAndCache(ctx, io.Discard, id, "lossless-clean", "flac", func(ctx context.Context, out io.Writer) error {
+				return transcode.ToCleanFLAC(ctx, filePath, out)
+			})
+			stop()
+			if err != nil {
+				log.Printf("wav as flac %s: %v (client=%s attempt=%s)", id, err, clientID, attemptID)
+			}
+			cachedPath, ok = transcode.Cached(id, "lossless-clean", "flac")
+		}
+		if ok {
+			w.Header().Set("X-Quality", "lossless")
+			w.Header().Set("Cache-Control", "public, max-age=3600")
+			http.ServeFile(w, r, cachedPath)
+			return
+		}
+	}
+
 	// Default: serve file with Range support (lossless passthrough)
 	// Cache-Control: public lets CF edge cache the file after first play —
 	// subsequent plays are served from CF datacenter near the user, not tunneled home.
 	metrics.StreamsTotal.WithLabelValues("lossless").Inc()
 	w.Header().Set("X-Quality", "lossless")
 	w.Header().Set("Cache-Control", "public, max-age=3600")
-	http.ServeFile(w, r, filePath)
+	serveSong(w, r, filePath)
 }
 
 func (h *handlers) smartQueue(w http.ResponseWriter, r *http.Request) {

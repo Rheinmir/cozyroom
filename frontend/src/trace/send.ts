@@ -89,7 +89,9 @@ export function crashed(e: unknown, file = '') {
   if (worth(x, file)) tell({ do: 'crash', on: location.pathname, bad: true, why: `${x.name ?? 'Error'}: ${x.message ?? ''}` })
 }
 
-function device(): string {
+/** The key of the still dot (api.ts): there only where the owner has opened the tab. */
+export const traceKey = () => { try { return localStorage.getItem('cozyroom_trace_key') ?? '' } catch { return '' } }
+export function deviceId(): string {
   try {
     let d = localStorage.getItem('cozyroom_dev') ?? ''
     if (!/^[0-9a-f]{8}$/.test(d)) localStorage.setItem('cozyroom_dev', d = hex(4))
@@ -101,7 +103,7 @@ export function start() {
   if (on || navigator.webdriver) return   // a machine that checks the app is not a person using it
   on = true
   try {
-    const dev = device(), plain = window.fetch.bind(window)
+    const dev = deviceId(), plain = window.fetch.bind(window)
     tapped()
     addEventListener('pointerdown', () => tapped(), true)
     addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') tapped() }, true)

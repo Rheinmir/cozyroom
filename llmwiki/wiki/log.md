@@ -2143,3 +2143,11 @@
 - `src/trace/way.ts` pairs the marks of one tap (door, music server, store, outside) into commands, `TapWay.tsx` draws them. Only the page changed: the marks were there already. The newest taps stand open in the main column now.
 - Fixed on the way: the mark of an opened page is told when its frame is there, the old list took it for the beginning.
 - Seen with it: `GET /api/playlists` asks the store 40 times, once for every playlist.
+
+## [2026-12-27] fix + feat | why the music stuttered, and a watch that shows it
+- Owner: "phát nhạc vẫn giật ấy, có debug mode để bắt trace xem chính xác trình duyệt phát ra gì từ cozyroom từ phiên client được không ... ấn toggle mới bật mode theo dõi và gửi về server".
+- Cause 1, the line: three of the eight connections of the tunnel lost 6 % of their packets, and `cubic` falls to 0.05-0.13 MB/s on them; a lossless song needs more than 0.1. Now `bbr` (k8s/cloudflared.yaml): 20 of 20 downloads at 1.4-2.8 MB/s, live since 15:09.
+- Cause 2, the player: every song ran through a Web Audio graph for an equalizer that is gone (10 ms of reserve). Taken out. The next song loads only when the one heard has 10 s ready. FE-P15.
+- Cause 3, the files: with a cover picture in front (FLAC, MP3) and with every WAV, a browser reads 5 MB before the first sound: 21 s at 250 KB/s, 0.5 s without. `backend/internal/api/sound.go` leaves the picture out on the way and sends WAV as FLAC. Written and tested, NOT live: it needs one restart of the music server.
+- `GET /api/playlists` asks the store twice instead of 40 times (same restart).
+- The watch: a switch in Theo dau, off by default, off by itself after an hour. `frontend/src/trace/listen.ts` writes it down, `trace/listen.go` keeps the newest 40, `Listen.tsx` draws the sound, the breaks with their cause, and what lay ready.

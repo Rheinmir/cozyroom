@@ -7,6 +7,7 @@ import { getOfflineObjectURL } from './offlineStore'
 import pkg from '../package.json'
 import { API, MEDIA } from './endpoints'
 import { songAsked, songFailed, songGone, songId, songSounds } from './trace/send'
+import { ears, reserve } from './trace/listen'
 
 export type RepeatMode  = 'off' | 'one' | 'all'
 export type ShuffleMode = 'off' | 'shuffle' | 'smart'
@@ -57,6 +58,7 @@ const Ctx = createContext<PlayerCtx>({} as PlayerCtx)
 
 const STORAGE_KEY = 'hs-player'
 const PRELOAD_LOOK_AHEAD_S = 30  // Spotify-standard look-ahead window
+const RESERVE_S = 10             // seconds of the song now heard that must lie ready before the next one may load
 
 type SavedState = {
   track: Track | null
@@ -157,7 +159,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   // ── Dual-Audio objects ────────────────────────────────────────────────
   const audioA = useRef(new Audio())
   const audioB = useRef(new Audio())
-  const audioYT = useRef(new Audio()) // Dedicated element for YouTube streams to bypass Web Audio API CORS
+  const audioYT = useRef(new Audio()) // Dedicated element for YouTube streams
   const activeSlot = useRef<'A' | 'B'>('A')
 
   /** Return the currently active Audio element. */
@@ -301,51 +303,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('beforeunload', handler)
   }, [getActive])
 
-  // ── Web Audio API — created once on first user-initiated play ─────
-  // Both audioA and audioB get their own MediaElementSource routed through
-  // the same AnalyserNode → destination. Whichever is playing produces sound;
-  // the paused/standby one contributes silence — no disconnect needed.
-  //
-  // Skipped entirely on iOS: once createMediaElementSource() is called on an
-  // <audio> element, its output is routed through the Web Audio graph for the
-  // rest of that element's life — there is no way to hand it back to the
-  // element's native output later. iOS suspends AudioContext on backgrounding,
-  // which would silence playback even though Media Session (see below) is set
-  // up correctly and would otherwise let audio keep playing with lock-screen
-  // controls. No visualizer on iOS is the trade-off for reliable background
-  // playback there; every other platform is unaffected.
-  const audioCtxRef = useRef<AudioContext | null>(null)
-
-  const initAudioCtx = useCallback(() => {
-    if (isIOS()) return
-    if (audioCtxRef.current) { audioCtxRef.current.resume(); return }
-    try {
-      const ctx = new AudioContext()
-      ctx.resume().catch(() => {})  // iOS: context may start suspended
-      const an  = ctx.createAnalyser()
-      an.fftSize = 256
-      an.smoothingTimeConstant = 0.8
-
-      // Connect all audio elements to the same analyser → destination
-      const srcA = ctx.createMediaElementSource(audioA.current)
-      srcA.connect(an)
-
-      const srcB = ctx.createMediaElementSource(audioB.current)
-      srcB.connect(an)
-
-      // YouTube tracks play on their own element (same-origin /media/youtube): feed it to the analyser too,
-      // otherwise the equalizer stays silent for them.
-      const srcY = ctx.createMediaElementSource(audioYT.current)
-      srcY.connect(an)
-
-      an.connect(ctx.destination)
-      audioCtxRef.current = ctx
-    } catch (e) { console.warn('AudioContext init failed', e) }
-  }, [])
-
-  useEffect(() => {
-    return () => { audioCtxRef.current?.close() }
-  }, [])
+  // The songs sound straight from their <audio> elements. They used to run through a Web Audio graph for an equalizer that is
+  // long gone; its output buffer holds ~10 ms, so any busy moment of the computer was heard as a crack (FE-P15, 27/12/2026).
 
   // Browsers/OS can silently reclaim a backgrounded tab's audio decoder to
   // free memory, then restart playback from scratch once the tab is visible
@@ -430,7 +389,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const startTrack = useCallback((t: Track, idx: number) => {
     setPlaybackError(null)
-    initAudioCtx()
     const q = qualityRef.current
     // Fresh correlation ID for this real playback attempt — reused unchanged
     // by any network retry / quality fallback that follows for this track.
@@ -522,7 +480,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     // Preloaded track: metadata already loaded on standby — loadedmetadata won't fire again
     const d = getActive().duration
     if (isFinite(d) && d > 0) setDuration(d)
-  }, [initAudioCtx, getActive, getStandby])
+  }, [getActive, getStandby])
 
   // ── Audio event listeners — attached to BOTH elements ────────────────
   // Handlers check activeSlot to only act on the currently active element.
@@ -776,13 +734,20 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
   }, [startTrack])
 
-  // ── Preload trigger: immediate on track change ───────────────────────
+  useEffect(() => ears([audioA.current, audioB.current, audioYT.current], getActive, () => trackRef.current), [getActive])
+
+  // ── Preload the next song ────────────────────────────────────────────
+  // Not in the first moments: two songs loading at once share one line, and the one that is heard runs dry (FE-P15).
+  // The next one starts once this one has a reserve, at the latest 30 s before its end.
   useEffect(() => {
-    if (!track) return
+    if (!track || duration <= 0) return
+    if (duration - progress > PRELOAD_LOOK_AHEAD_S && reserve(getActive()) < RESERVE_S) return
+
     const next = peekNextTrack()
     if (!next) return
-    if (preloadedTrackId.current === next.track.id) return
+    if (preloadedTrackId.current === next.track.id) return // already preloaded
     if (preloadPendingId.current === next.track.id) return // already loading, waiting on canplay
+
     const standby = getStandby()
     const q = qualityRef.current
     const targetId = next.track.id
@@ -798,29 +763,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       // buffered the track it thinks it did.
       if (preloadPendingId.current === targetId) preloadedTrackId.current = targetId
     }, { once: true })
-  }, [track, peekNextTrack, getStandby])
-
-  // ── Preload trigger: 30s look-ahead fallback ──────────────────────────
-  useEffect(() => {
-    if (!track || duration <= 0) return
-    if (duration - progress > PRELOAD_LOOK_AHEAD_S) return
-
-    const next = peekNextTrack()
-    if (!next) return
-    if (preloadedTrackId.current === next.track.id) return // already preloaded
-    if (preloadPendingId.current === next.track.id) return // already loading, waiting on canplay
-
-    const standby = getStandby()
-    const q = qualityRef.current
-    const targetId = next.track.id
-    preloadPendingId.current = targetId
-    standby.src = streamUrl(targetId, resolveQuality(targetId, q))
-    standby.preload = 'auto'
-    standby.load()
-    standby.addEventListener('canplay', () => {
-      if (preloadPendingId.current === targetId) preloadedTrackId.current = targetId
-    }, { once: true })
-  }, [progress, duration, track, peekNextTrack, getStandby])
+  }, [progress, duration, track, peekNextTrack, getActive, getStandby])
 
   const play = useCallback((t: Track, newQueue?: Track[]) => {
     if (newQueue) {
@@ -865,19 +808,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const toggle = () => {
     const active = getActive()
     if (isPlaying) { songGone(); active.pause(); setPlaying(false) }
-    else           { initAudioCtx(); active.play().catch(console.error); setPlaying(true) }
+    else           { active.play().catch(console.error); setPlaying(true) }
   }
 
   const seek = (s: number) => { getActive().currentTime = s; setProgress(s) }
-
-  // First gesture anywhere in the app = the user gesture browsers want before audio may run: it builds the AudioContext
-  // graph (initAudioCtx is idempotent and a no-op on iOS, which must keep plain audio for background playback).
-  // It starts no song: music plays when somebody presses play (FE-A28).
-  useEffect(() => {
-    window.addEventListener('pointerdown', initAudioCtx, { capture: true, once: true })
-    window.addEventListener('keydown', initAudioCtx, { capture: true, once: true })
-    return () => { window.removeEventListener('pointerdown', initAudioCtx, true); window.removeEventListener('keydown', initAudioCtx, true) }
-  }, [initAudioCtx])
 
   const prev = () => {
     const active = getActive()

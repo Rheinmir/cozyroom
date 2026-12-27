@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -52,42 +53,33 @@ func (h *PlaylistHandlers) listPlaylists(w http.ResponseWriter, r *http.Request)
 		playlists = append(playlists, p)
 	}
 
-	// Fetch track IDs for each playlist
-	for i, p := range playlists {
-		tRows, err := h.db.Query("SELECT track_id FROM playlist_tracks WHERE playlist_id = $1 ORDER BY position ASC", p.ID)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
+	// every song of every playlist in one question, not two for each playlist
+	at := map[string]int{}
+	for i := range playlists {
+		playlists[i].CoverIDs = []string{}
+		at[playlists[i].ID] = i
+	}
+	tRows, err := h.db.Query(`SELECT pt.playlist_id, pt.track_id, COALESCE(t.album_id, '')
+		FROM playlist_tracks pt LEFT JOIN tracks t ON t.id = pt.track_id
+		ORDER BY pt.playlist_id, pt.position`)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	defer tRows.Close()
+	for tRows.Next() {
+		var pid, tid, aid string
+		if err := tRows.Scan(&pid, &tid, &aid); err != nil {
+			continue
 		}
-		for tRows.Next() {
-			var tid string
-			if err := tRows.Scan(&tid); err == nil {
-				playlists[i].TrackIDs = append(playlists[i].TrackIDs, tid)
-			}
+		i, ok := at[pid]
+		if !ok {
+			continue
 		}
-		tRows.Close()
-
-		cRows, err := h.db.Query(
-			`SELECT id FROM (
-			   SELECT al.id, MIN(pt.position) AS first_pos
-			   FROM playlist_tracks pt
-			   JOIN tracks t ON t.id = pt.track_id
-			   JOIN albums al ON al.id = t.album_id
-			   WHERE pt.playlist_id = $1
-			   GROUP BY al.id
-			   ORDER BY first_pos ASC LIMIT 4
-			 ) sub`, p.ID)
-		if err == nil {
-			for cRows.Next() {
-				var aid string
-				if cRows.Scan(&aid) == nil {
-					playlists[i].CoverIDs = append(playlists[i].CoverIDs, aid)
-				}
-			}
-			cRows.Close()
-		}
-		if playlists[i].CoverIDs == nil {
-			playlists[i].CoverIDs = []string{}
+		p := &playlists[i]
+		p.TrackIDs = append(p.TrackIDs, tid)
+		if aid != "" && len(p.CoverIDs) < 4 && !slices.Contains(p.CoverIDs, aid) {
+			p.CoverIDs = append(p.CoverIDs, aid)
 		}
 	}
 

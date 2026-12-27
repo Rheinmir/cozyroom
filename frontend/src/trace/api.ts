@@ -1,5 +1,6 @@
 // Talks to the trace service (trace/, /api/trace). Everything but the still dot needs the owner password typed in this tab.
 import { API } from '../endpoints'
+import type { Heard, Whole } from './heard'
 import type { Mark, Trouble } from './words'
 
 export type Place = { at: string; now: 'ok' | 'was' | 'bad'; n: number; bad: number; last?: number }
@@ -44,3 +45,6 @@ export async function newTroubles(): Promise<number> {
   return ask('/dot', { 'X-Trace-Key': key }).then(r => r.json()).then((x: { new?: number }) => x.new ?? 0, () => 0)
 }
 export const dotQuery = { queryKey: ['trace', 'dot'], queryFn: newTroubles, staleTime: 60_000, refetchInterval: 5 * 60_000 }
+
+export const loadHeard = (pw: string) => ask('/listen', { 'X-Owner-Password': pw }).then(r => r.json()) as Promise<Heard[]>
+export const loadHeardOne = (pw: string, id: string) => ask(`/listen/${id}`, { 'X-Owner-Password': pw }).then(r => r.json()) as Promise<Whole>

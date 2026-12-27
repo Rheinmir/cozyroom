@@ -120,6 +120,11 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy, gián tiếp] FE-P01/FE-P02 trên tracks, albums, artists. [cần viết] Thêm vào fe-check bước cuộn tới cuối danh sách Tracks, đo long task khi cuộn (≤ 200 ms) và số dòng đang có trong DOM (≤ 150).
 - **Baseline:** tracks 2.900 dòng, albums khoảng 1.000 thẻ. Chưa có virtualization nào.
 
+### FE-P15 — Nhạc phát thẳng từ `<audio>`, và bài sau không giành đường của bài đang nghe
+- **Vì sao:** Chủ nhà, 27/12/2026: "phát nhạc vẫn giật". Mọi bài từng đi vòng qua một đồ thị Web Audio làm cho cột sóng nhạc đã bỏ từ lâu; bộ đệm của nó khoảng 10 ms, nên máy bận một chút là nghe rè. Bài kế tiếp lại tải ngay từ giây đầu, chia đôi đường truyền đúng lúc bài đang nghe chưa có gì dự trữ.
+- **Đo / ngưỡng:** Không có `createMediaElementSource` trong `src/` (fail). Bài kế chỉ bắt đầu tải khi bài đang nghe có sẵn từ 10 giây, muộn nhất 30 giây trước khi hết bài (`PlayerContext.tsx`).
+- **Kiểm:** [máy] FE-P15 trong `fe-static.mjs`. Đo thật: nút "Theo dõi khi nghe nhạc" (FE-A43).
+
 ---
 
 ## 2. An toàn tương tác (S)
@@ -485,7 +490,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Cách làm:** `src/trace/`: `send.ts` gửi dấu (trang mở, bài có tiếng sau bao lâu, lỗi trên màn hình, hình không hiện, câu hỏi không ai trả lời), `words.ts` đổi lời của máy thành lời thường, `TracePage.tsx` là tab ở `/system/trace`. Không gửi chữ người ta gõ hay đọc. Không phần nào của app chờ dịch vụ `trace/`.
 - **Đo / ngưỡng:** Câu đầu nói đúng tình hình; bộ theo dấu mất dấu hay không trả lời thì không được hiện "tốt" (fail). Một lần chạm vào chỗ hỏng là thấy bước hỏng, có biểu tượng và chữ, không chỉ có màu (fail). Có bảng số cho biểu đồ; nút ≥ 44 px trên điện thoại; không gì cử động mãi. Chấm đứng yên trên thẻ Hệ thống chỉ hiện khi có chỗ hỏng mới, chỉ trên máy đã mở tab; phòng không chờ nó (fail). Mọi câu hỏi của một lần chạm mang một mã (fail).
 - **Đường đi của một lượt** (chủ nhà, 27/12/2026: "ấn vào 1 dòng và thấy được sơ đồ nó được gọi từ đâu trước khi nó xuất hiện thì phải chờ các lệnh nào và cuối cùng kết thúc ở đâu khi về với end user dạng block và sequence diagram"): bấm một dòng ở "Chỗ hỏng" hay "Những lượt mới nhất" ra ba hình: các lệnh phải chờ trên cùng một trục giờ, sơ đồ khối các nơi lệnh đi qua (thời gian của riêng từng nơi, cộng lại bằng cả lượt chờ), sơ đồ tuần tự bắt đầu và kết thúc ở "Máy của bạn" (fail). `way.ts` tính, `TapWay.tsx` vẽ bằng khối và chữ thường.
-- **Kiểm:** [máy] FE-A43; `words.check.ts`, `way.check.ts`, `send.check.ts`.
+- **Theo dõi khi nghe nhạc** (chủ nhà, 27/12/2026: "phát nhạc vẫn giật ấy, có debug mode để bắt trace xem chính xác trình duyệt phát ra gì … ấn toggle mới bật mode theo dõi và gửi về server"): một nút bật ở tab Theo dấu, mặc định tắt, chỉ cho máy đang cầm, tự tắt sau 1 giờ (fail). Khi bật, `listen.ts` ghi mỗi giây bài ở đâu, tải sẵn bao nhiêu, tiếng lớn cỡ nào (nghe một bản sao, không đụng đường ra loa), và mỗi lần tiếng ngắt kèm lý do. Gửi 10 giây một lá thư tới `POST /api/trace/listen`, chỉ máy chủ nhà đã mở tab mới gửi được; giữ 40 lượt nghe gần nhất. Bấm một lượt là thấy hình tiếng, chỗ ngắt và phần tải sẵn (fail).
+- **Kiểm:** [máy] FE-A43; `words.check.ts`, `way.check.ts`, `send.check.ts`, `listen.check.ts`.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)
@@ -676,6 +682,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-P11 | JS/CSS tải ≤ 3 s | máy | **fail ngẫu nhiên** (pod s2) |
 | FE-P12 | JS/CSS được nén | máy | **fail**: mọi route |
 | FE-P13 | windowing > 100 dòng | gián tiếp + cần viết | **fail** (tracks, albums) |
+| FE-P15 | nhạc phát thẳng từ `<audio>`, bài sau không giành đường của bài đang nghe | máy (static) | đạt |
 | FE-S01 | bẫy click vô hình = 0 | máy | đạt |
 | FE-S02 | overlay đóng = inert/unmount | máy (npo) + cần viết | đạt (npo) |
 | FE-S03 | Esc + trả focus | cần viết | chưa đo |

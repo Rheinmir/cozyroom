@@ -16,6 +16,7 @@ import (
 
 type server struct {
 	keep   *Keep
+	listen *Listen
 	watch  *Watch
 	parts  func() ([]Part, int64)
 	owner  *lock
@@ -25,7 +26,7 @@ type server struct {
 }
 
 func newServer(k *Keep, w *Watch, parts func() ([]Part, int64), password string) *server {
-	s := &server{keep: k, watch: w, parts: parts,
+	s := &server{keep: k, listen: openListen(k.dir), watch: w, parts: parts,
 		owner: &lock{password: password, delay: 500 * time.Millisecond, wrong: newLimiter(10, 60, time.Minute)},
 		tell:  newLimiter(60, 1500, time.Minute), peek: newLimiter(60, 1500, time.Minute)}
 	if b, err := os.ReadFile(filepath.Join(k.dir, "seen.json")); err == nil {
@@ -47,6 +48,11 @@ func (s *server) dotKey() string {
 	h := hmac.New(sha256.New, []byte(s.owner.password))
 	h.Write([]byte("trace dot"))
 	return hex.EncodeToString(h.Sum(nil)[:16])
+}
+
+// known: the owner opened the tab on this device once.
+func (s *server) known(r *http.Request) bool {
+	return s.owner.password != "" && hmac.Equal([]byte(r.Header.Get("X-Trace-Key")), []byte(s.dotKey()))
 }
 
 type place struct {
@@ -234,7 +240,7 @@ func (s *server) routes() http.Handler {
 			w.WriteHeader(429)
 			return
 		}
-		if s.owner.password == "" || !hmac.Equal([]byte(r.Header.Get("X-Trace-Key")), []byte(s.dotKey())) {
+		if !s.known(r) {
 			no(w, 401, "owner")
 			return
 		}
@@ -250,6 +256,23 @@ func (s *server) routes() http.Handler {
 			n++
 		}
 		say(w, 200, map[string]int{"new": n})
+	})
+	m.HandleFunc("POST /api/trace/listen", func(w http.ResponseWriter, r *http.Request) {
+		if !s.tell.take(clientKey(r)) {
+			w.WriteHeader(429)
+			return
+		}
+		if !s.known(r) {
+			no(w, 401, "owner")
+			return
+		}
+		var in letterIn
+		kind, _ := deviceOf(r.UserAgent())
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&in) != nil || !s.listen.Add(in, kind, s.keep.now()) {
+			w.WriteHeader(400)
+			return
+		}
+		w.WriteHeader(204)
 	})
 	mine := func(pattern string, h http.HandlerFunc) {
 		m.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
@@ -304,6 +327,15 @@ func (s *server) routes() http.Handler {
 			return
 		}
 		say(w, 200, l)
+	})
+	mine("GET /api/trace/listen", func(w http.ResponseWriter, r *http.Request) { say(w, 200, s.listen.List()) })
+	mine("GET /api/trace/listen/{id}", func(w http.ResponseWriter, r *http.Request) {
+		v, ok := s.listen.One(r.PathValue("id"))
+		if !ok {
+			no(w, 404, "gone")
+			return
+		}
+		say(w, 200, v)
 	})
 	mine("POST /api/trace/issues/{id}", func(w http.ResponseWriter, r *http.Request) {
 		var in struct{ State string }

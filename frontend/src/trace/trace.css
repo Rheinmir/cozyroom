@@ -68,6 +68,24 @@
 .tr-none, .tr-when { margin: var(--sp-2) 0; color: var(--c-ink-2); font-size: var(--fs-small); }
 .tr-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
 
+/* the watch over the music (Listen.tsx) */
+.tr-switch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-4); align-items: center; min-height: 44px; cursor: pointer; }
+.tr-switch small { margin-top: var(--sp-1); }
+.tr-switch input { appearance: none; position: relative; width: 52px; height: 32px; margin: 6px 0; border: 2px solid var(--c-ink-3); border-radius: 16px; background: none; cursor: pointer; }
+.tr-switch input::before { content: ""; position: absolute; top: 50%; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--c-ink-3); transform: translateY(-50%); transition: transform var(--dur-fast); }
+.tr-switch input:checked { border-color: var(--c-ink); background: var(--c-ink); }
+.tr-switch input:checked::before { background: var(--c-bg); transform: translate(20px, -50%); }
+.tr-sound figure { margin: 0; }
+.tr-sound figcaption { display: flex; flex-wrap: wrap; gap: 2px var(--sp-5); color: var(--c-ink-2); font-size: var(--fs-small); }
+.tr-sound figcaption span { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.tr-wave { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 156px; margin-top: var(--sp-3); touch-action: pan-y; }
+.tr-wave > div { display: grid; grid-template-rows: 100px 44px; gap: 12px; min-width: 0; padding-right: min(1px, 20%); }
+.tr-wave span { display: grid; align-items: center; } .tr-wave span + span { align-items: end; background: var(--c-surface-2); }
+.tr-wave i { border-radius: 1px; background: var(--c-ink-3); }
+.tr-wave [data-on] i { background: var(--c-ink); } .tr-wave [data-cut] span:first-child i { background: var(--c-danger); }
+.tr-names { display: flex; margin-top: var(--sp-1); color: var(--c-ink-2); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+.tr-names span { min-width: 0; padding-right: 8px; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
+
 /* the way of one tap (TapWay.tsx): what was waited for, where one command went, who said what */
 .tr .tr-way section { margin-top: var(--sp-6); }
 .tr h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-body); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }

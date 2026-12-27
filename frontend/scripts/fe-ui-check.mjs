@@ -84,6 +84,8 @@ const API = [
   [/^\/forms\/mine\/\w+$/, () => FORM],
   [/^\/trace\/now$/, () => traceNow()],
   [/^\/trace\/run\/\w+$/, () => traceRun],
+  [/^\/trace\/listen$/, () => heardAll],
+  [/^\/trace\/listen\/\w+$/, u => heardOne(u.pathname.split('/').pop())],
   [/^\/forms\/f\/\w+$/, u => ({ ...FORM, look: u.pathname.split('/').pop().replace('_', '-') })],
   [/^\/forms\/print\/\w+$/, u => ({ form: { ...FORM, look: u.pathname.split('/').pop().split('__')[0].replace('_', '-') }, mode: u.pathname.split('__')[1] })],
 ]
@@ -98,6 +100,10 @@ const traceRun = [
   { t: FROM + 100, id: RUN, at: 'out', do: 'translate.googleapis.com', on: 'GET /api/playlists', ms: 540 },
   { t: FROM + 22, id: RUN, at: 'door', do: 'GET /api/forms/links', ms: 3, code: 200 }, ...['stats', 'videos', 'notes', 'albums', 'tracks'].map((x, i) => ({ t: FROM + 25 + i, id: RUN, at: 'door', do: `GET /api/${x}`, ms: 4 + i, code: 304 })),
 ]
+// three times of listening: one with breaks, one without, one where nothing sounded
+const heardAll = [{ id: 'aaaaaaaaaaaaaaa1', t: FROM, secs: 200, cuts: 2, lost: 5400, songs: 2, kind: 'Windows' }, { id: 'aaaaaaaaaaaaaaa2', t: FROM - 9e5, secs: 40, cuts: 0, lost: 0, songs: 1, kind: 'iPhone' }, { id: 'aaaaaaaaaaaaaaa3', t: FROM - 18e5, secs: 12, cuts: 0, lost: 0, songs: 0 }]
+const heardOne = id => ({ heard: heardAll.find(h => h.id === id), look: 'tron', rows: Array.from({ length: 200 }, (_, i) => [i, i < 120 ? i : i - 120, i > 60 && i < 70 ? 0 : 14, 4, 0, 40 + i % 50]),
+  notes: [{ s: 0, do: 'song', on: 'a1b2c3d4e5f60718', say: 'Đêm mưa' }, { s: 64, do: 'cut', n: 4600, on: 'net' }, { s: 120, do: 'song', on: 'a1b2c3d4e5f60719', say: 'Một bài khác có cái tên dài hơn bình thường rất nhiều' }, { s: 150, do: 'cut', n: 800, on: 'busy' }] })
 const traceNow = (more = {}) => ({
   now: Date.now(), day: '', have: ['2026-12-26', '2026-12-25'], sight: 'ok', since: FROM, full: false, wait: 1400, songs: 144, key: 'k', newest: [{ id: RUN, t: FROM, do: 'page', on: '/read/books', ms: 300, bad: true, kind: 'iPhone' }], parts: [],
   places: ['me', 'door', 'music', 'store', 'out', 'job'].map(at => ({ at, now: at === 'store' ? 'bad' : 'ok', n: 90, bad: at === 'store' ? 27 : 0, last: FROM })),
@@ -1860,7 +1866,12 @@ const CHECKS = {
         if (more?.sight === 'lost') { no(/^Mất dấu/i.test(say) && !(await p.locator('.tr-places').innerText()).includes('tốt'), `it sees nothing and says "${say}"`); return bad }
         if (more) { no(/đang tốt/i.test(say), `a quiet house is called "${say}"`); return bad }
         no(/Kho dữ liệu đang hỏng/i.test(say), `the store is broken, the page says "${say}"`)
-        await p.locator('.tr-row button').first().click(); await p.locator('.tr-step').first().waitFor()
+        // 27/12/2026: "có theme debug mode để bắt trace xem chính xác trình duyệt phát ra gì … ấn toggle mới bật mode theo dõi và gửi về server"
+        const sw = p.locator('.tr-listen [role="switch"]'), until = () => p.evaluate(() => Number(localStorage.getItem('cozyroom_listen')) - Date.now())
+        no(!await sw.isChecked(), 'the watch over the music is on by itself'); await sw.click(); const left = await until(); no(await sw.isChecked() && left > 3e6 && left <= 3.6e6, `the watch was switched on for ${Math.round(left / 60000)} minutes`); await sw.click(); no(!await sw.isChecked() && await until() < 0, 'the watch does not go off')
+        const times = p.locator('.tr-listen .tr-row > button'); await times.first().waitFor(); no(/ngắt 2 lần/.test(await times.nth(0).innerText()) && /không ngắt/.test(await times.nth(1).innerText()) && /không ra tiếng/.test(await times.nth(2).innerText()), `the times of listening say: ${(await times.allInnerTexts()).join(' / ')}`)
+        await times.first().click(); await p.locator('.tr-wave').waitFor(); no(await p.locator('.tr-wave [data-cut]').count() === 2 && /mạng đưa tới không kịp, trong "Đêm mưa" ở 1:04/.test(await p.locator('.tr-sound ol').innerText()), 'the breaks are not shown with their cause and place'); await times.first().click()
+        await p.locator('section[aria-labelledby="tr-bad"] .tr-row button').first().click(); await p.locator('.tr-step').first().waitFor()
         const cause = p.locator('.tr-step[data-cause]'); no(await cause.count() === 1, 'the broken step has no mark of its own')
         no(await cause.locator('.ui-icon[aria-label]').isVisible() && await cause.locator('b').isVisible() && /chờ quá lâu/.test(await cause.innerText()), 'the broken step is told by its colour alone')
         // 27/12/2026: "ấn vào 1 dòng và thấy được sơ đồ nó được gọi từ đâu … phải chờ các lệnh nào và cuối cùng kết thúc ở đâu khi về với end user dạng block và sequence diagram"
@@ -1868,7 +1879,7 @@ const CHECKS = {
         const one = await way(); no(one.asks > 1 && one.boxes === 'me>door>music>store', `the way of the broken command: ${one.asks} commands, ${one.boxes}`); no(one.heads && !one.off, 'the arrows do not go from place to place'); no(one.said.length === 5 && /500/.test(one.said[4]), `it does not end on the device: ${one.said.join(' / ')}`)
         await p.locator('.tr-asks button', { hasText: '/api/playlists' }).first().click(); const two = await way()
         no(two.boxes === 'me>door>music>store>out' && two.said.some(s => /30 lần/.test(s)) && /Về tới máy bạn/.test(two.said.at(-1)) && !two.off, `another command was pressed: ${two.boxes}, ${two.said.join(' / ')}`)
-        await p.locator('.tr-more summary').first().click(); no(await p.locator('.tr table tbody tr').count() === 24, 'the day has no table')
+        await p.locator('.tr-hours summary').click(); no(await p.locator('.tr-hours table tbody tr').count() === 24, 'the day has no table')
         for (const x of await p.evaluate(phone => { const out = []
           if (document.documentElement.scrollWidth > innerWidth) out.push('the page is wider than the screen')
           for (const e of document.querySelectorAll('.tr button, .tr summary')) { const q = e.getBoundingClientRect(); if (phone && q.width && q.height < 43.5) out.push(`"${e.textContent.slice(0, 20)}" is ${Math.round(q.height)} px high`) }

@@ -11,6 +11,7 @@
 // FE-P10  an animation that never ends moves in steps(), so it redraws a few times a second, not 60
 // FE-A20  a dialog is placed by ui/Sheet.css only (the middle of the window); a page never moves its own
 // FE-A16  every issue of Nhật Báo in public/bao can be opened: files there, newest first, a lead photo, links to the source
+// FE-P15  songs sound straight from their <audio>: no Web Audio graph in between
 // FE-S06  no coloured stripe along one edge of a row, a card or the chosen item
 // FE-A24  every look of the gallery has its css, its scene and its photograph; every look stands on a shelf; the licence of the scenes is there
 // FE-P12  nginx.conf compresses JS and CSS
@@ -120,6 +121,9 @@ for (const [k, rule, why] of [['hardcoded', 'FE-I04', 'hard-coded text (use t())
   }
   cap += Object.values(limits[k] ?? {}).reduce((a, b) => a + b, 0)
 }
+
+// ── FE-P15 ── (createMediaElementSource takes the sound of the element away for good; its 10 ms of reserve crack whenever the computer is busy)
+for (const f of code) { const s = texts.get(f), at = s.indexOf('createMediaElementSource('); if (at >= 0) fails.push(`FE-P15 ${f}:${lineAt(s, at)} the song is led through a Web Audio graph. Listen to a copy (captureStream, trace/listen.ts) instead`) }
 
 // ── FE-S06 ── (a chosen item says so with its whole surface; a stripe down one side of a rounded box is the mark of a template)
 {

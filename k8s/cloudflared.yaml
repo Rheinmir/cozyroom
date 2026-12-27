@@ -56,6 +56,19 @@ spec:
                   matchLabels:
                     app: cloudflared
                 topologyKey: kubernetes.io/hostname
+      # Three of the eight lines to the edge lost 6 % of their packets; cubic, the usual sending rule, falls to 0.1 MB/s on such a
+      # line, bbr keeps its speed (27/12/2026: 20 of 20 downloads at 1.4-2.8 MB/s, before every second one at 0.1).
+      # The host loads the module: /etc/modules-load.d/cozyroom-bbr.conf holds "tcp_bbr". Without it the pod starts all the same.
+      initContainers:
+        - name: steady-sending
+          image: nginx:alpine
+          command: [sh, -c, "echo bbr > /proc/sys/net/ipv4/tcp_congestion_control || true; cat /proc/sys/net/ipv4/tcp_congestion_control"]
+          securityContext:
+            privileged: true
+          resources:
+            limits:
+              cpu: 100m
+              memory: 32Mi
       containers:
         - name: proxy
           image: nginx:alpine

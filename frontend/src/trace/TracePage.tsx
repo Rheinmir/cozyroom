@@ -8,6 +8,7 @@ import { checkOwner } from '../ownerAuth'
 import { lazyPage } from '../staleChunk'
 import { Button, EmptyState, Icon, IconButton, Skeleton, SkeletonRows } from '../ui'
 import { type TraceError, loadNow, settle, type Hour, type Now } from './api'
+import { Listen } from './Listen'
 import { TapWay } from './TapWay'
 import { reasonOf, stepOf, titleOf, type Say, type Trouble } from './words'
 import './trace.css'
@@ -159,6 +160,8 @@ export default function TracePage() {
 
       <div className="tr-two">
       <div>
+      {!v.day && <Listen pw={pw} w={w} />}
+
       <section aria-labelledby="tr-bad">
         <h2 id="tr-bad">{t('trace.troubles')}</h2>
         {v.issues.length ? <ul className="tr-list">{v.issues.map(x => <Row key={x.id} x={x} day={v.day} now={v.now} w={w}>{close(x)}</Row>)}</ul> : <p className="tr-none">{t('trace.no_troubles')}</p>}
