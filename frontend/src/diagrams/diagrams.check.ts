@@ -13,6 +13,11 @@ for (const [l, words] of texts) for (const r of judge(MODEL, k => !!words?.[k]))
 // what is private is asked of the words as well
 for (const [l, words] of texts) for (const [k, v] of Object.entries(words)) if (/\b\d{1,3}(\.\d{1,3}){3}\b|https?:/.test(v)) faults.push(`${l} ${k}: an address on a public page`)
 
+// 27/12/2026: "video mục tiêu là giải thích, bạn đem cả luật vào đọc làm gì thế": the film explains, the rules stand in their own tab
+const RULEY = { vi: /\bluật\b|tiêu chí|phải có mặt|chỉ được dùng/i, en: /\brules?\b|criteri|makes it right/i }
+for (const l of ['vi', 'en'] as const) for (const s of fs.readFileSync(path.join(here, `../../public/diagrams/film.${l}.vtt`), 'utf8').split(/\n+/)) if (RULEY[l].test(s)) faults.push(`the film reads a rule out: ${s}`)
+for (const [l, s] of [['vi', 'Luật quan trọng nhất: chỉ dùng ô đã có'], ['en', 'What makes it right: everything is there']] as const) if (!RULEY[l].test(s)) faults.push(`a rule read out in ${l} is not noticed`)
+
 // what runs: every app of k8s/*.yaml stands in the block diagram with its number of copies, and nothing stands there that does not exist
 const K8S = path.join(here, '../../../k8s'), OFF = { 'postgres-monitor': 'its work is done by postgres-failover', headlamp: 'a tool for whoever repairs the machine', 'postgres-migrate': 'ran once' } as Record<string, string>
 const NOT_WRITTEN = ['postgres-failover']   // runs, but its file is not in k8s/ yet

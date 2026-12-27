@@ -2179,3 +2179,10 @@
 - With the fourth card in Desk, the cards an owner adds covered the corner they belong to: the room was moved into place before those cards had come. `HomePage.tsx` now moves the room again when those cards come, and seven cards or more stand three in a row (FE-A29). A window as narrow as that shows its name without the three dots.
 - The row of filters on `/notes/colors` leaves room for the light around a button (FE-S07).
 - The check that opens every door waits for the page instead of a fixed 300 ms.
+
+## [2026-12-27] feat | Sơ đồ: one picture at a time, a strong way in, the rules in their own tab
+- Owner: "như hiện tại thì diagram vẫn khó nhìn quá, lưu ý là bố cục thôi" and "video mục tiêu là giải thích, bạn đem cả luật vào đọc làm gì, luật thì ghi dạng md ở 1 tab nào đó trong trang".
+- `/system/diagrams` has tabs (`?xem=`): Khối, Trình tự, Triển khai, Video, Luật. Each picture takes the whole width; beside it stands the block that was pressed, whom it calls and who calls it.
+- The middle row (you to the store) is drawn strong with its words; the other lines are thin and say their words for the block that is pointed at or pressed. The spare store moved to the end of that row, so no line goes round the right side any more (`draw.ts`).
+- The rules are one markdown text made from `rules.ts`. The film was made again: it follows a song through the house and reads no rule out; `diagrams.check.ts` reads its text and stops a release when it does. FE-A44 asks every block for words over words.
+- The music server was restarted at 18:27 after ten quiet minutes, with the owner's leave: the new image that sends sound sooner is running.

@@ -1,54 +1,68 @@
 /* Sơ đồ (/system/diagrams). Prefix dg-. One sheet like Theo dấu, whose sequence drawing it shares (tr-talk). The block that was pressed is the only strong colour. */
-.dg.tr > .dg-nav, .dg .ui-ph-sub { max-width: 1440px; }
-.dg .ui-ph-sub { max-width: 68ch; font-size: var(--fs-title); line-height: var(--lh-loose); }
-.dg-nav { display: grid; gap: var(--sp-1) var(--sp-8); margin-top: var(--sp-6); }
-.dg-nav button { display: grid; align-content: start; min-height: 44px; padding: var(--sp-2) 0; border: 0; background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; }
-.dg-nav b { text-decoration: underline; text-decoration-color: var(--c-line-3); text-underline-offset: .3em; }
-@media (hover: hover) { .dg-nav button:hover b { text-decoration-color: currentColor; } }
-@media (min-width: 600px) { .dg-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .dg-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-
-.dg .dg-sheet { margin-top: var(--sp-12, 64px); scroll-margin-top: 80px; }
+/* One picture at a time, as wide as the screen: what is told about it stands beside it, or under it where the screen is narrow. */
+.dg.tr > * { max-width: none; }
+.dg .ui-ph-sub { max-width: 68ch; }
+.dg-tabs { width: fit-content; max-width: 100%; margin-top: var(--sp-5); }
+.dg-tabs .ui-seg-btn { flex: 1 0 auto; padding-inline: clamp(6.5px, 1.2vw, 18px); } .dg-tabs .ui-seg-btn span { overflow: visible; }
+.dg .dg-sheet { margin-top: var(--sp-6); }
 .dg h2 { font: 700 var(--fs-h2, 28px)/1.25 var(--font-title); }
 .dg h2 small { display: inline-block; margin-left: var(--sp-3); font-family: var(--font-sans); font-weight: var(--fw-regular); }
-.dg-body { display: grid; gap: var(--sp-6); margin-top: var(--sp-4); }
+.dg-q { margin: 2px 0 0; color: var(--c-ink-2); }
+.dg-body { display: grid; gap: var(--sp-8); margin-top: var(--sp-5); }
 .dg-pic { min-width: 0; }
+@media (min-width: 1500px) { .dg-body[data-drawn] { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-10, 48px); } }
 
-/* what makes it right */
-.dg-rules li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--sp-3); padding: 5px 0; color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-snug); }
-.dg-rules .ui-icon { width: 18px; height: 18px; color: var(--c-ink-3); }
-.dg-rules [data-bad] :is(.ui-icon, small) { color: var(--c-danger); }
-.dg-rules { display: grid; gap: var(--sp-5) var(--sp-8); }
-.dg-rules h3 { margin: 0 0 var(--sp-1); }
-@media (min-width: 900px) { .dg-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dg-rules > :only-child { grid-column: 1 / -1; } .dg-rules > :only-child ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-8); } }
+/* the rules, as a text */
+.dg-rules { max-width: 1200px; columns: 2 420px; column-gap: var(--sp-10, 48px); line-height: var(--lh-loose); }
+.dg .dg-rules h3 { margin: var(--sp-8) 0 var(--sp-2); font: 700 var(--fs-lead)/1.3 var(--font-title); break-after: avoid; } .dg .dg-rules h3:first-child { margin-top: 0; }
+.dg .dg-rules h4 { break-after: avoid; margin: var(--sp-4) 0 var(--sp-1); font-size: var(--fs-body); font-weight: var(--fw-semibold); }
+.dg .dg-rules ul { padding-left: 1.2em; list-style: disc; break-inside: avoid; } .dg-rules li { padding: 3px 0; }
 
 /* the blocks */
 .dg-map { position: relative; }
 .dg-map > svg { position: absolute; inset: 0; overflow: visible; }
-.dg-map > svg > path { fill: none; stroke: var(--c-ink-3); stroke-width: 1.5; }
-.dg-map > svg > path[data-off] { stroke: var(--c-line-2); } .dg-map > svg > path[data-on] { stroke: var(--c-accent); stroke-width: 2.5; }
-.dg-tip path, .dg-tip-on path { fill: none; stroke: var(--c-ink-3); stroke-width: 1.8; } .dg-tip-on path { stroke: var(--c-accent); stroke-width: 2.4; }
-.dg-box { position: absolute; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 4px 6px; border: 0; border-radius: var(--r-m); background: var(--c-surface-2); color: var(--c-ink); font: inherit; text-align: center; cursor: pointer; }
-.dg-box .ui-icon { width: 20px; height: 20px; color: var(--c-ink-2); }
-.dg-box b { font-size: var(--fs-small); line-height: 1.2; text-wrap: balance; }
-.dg-map:not([data-words]) .dg-box b { font-size: 13px; }
-:is(.dg-box, .dg-parts button)[aria-pressed="true"], :is(.dg-box, .dg-parts button)[aria-pressed="true"] :is(.ui-icon, small) { background: var(--c-accent); color: var(--c-on-accent); }
-@media (hover: hover) { :is(.dg-box, .dg-parts button)[aria-pressed="false"]:hover { background: var(--c-surface-3); } }
-.dg-word { position: absolute; max-width: 84px; padding: 1px 4px; border-radius: var(--r-s); background: var(--c-bg); color: var(--c-ink-2); font-size: 12px; line-height: 1.2; text-align: center; transform: translate(-50%, -50%); pointer-events: none; }
-.dg-word[data-on] { color: var(--c-ink); font-weight: var(--fw-semibold); }
+.dg-map > svg > path { fill: none; stroke: var(--c-ink-3); stroke-width: 1.25; opacity: .75; transition: opacity var(--dur-fast); }
+.dg-map > svg > path[data-way] { stroke: var(--c-ink); stroke-width: 3; opacity: 1; }
+.dg-map[data-asked] > svg > path { opacity: .22; } .dg-map > svg > path[data-on] { stroke: var(--c-accent); stroke-width: 3; opacity: 1 !important; }
+.dg-map marker path { fill: none; stroke: var(--c-ink-3); stroke-width: 1.8; } .dg-map .dg-tip-way path { stroke: var(--c-ink); stroke-width: 2.6; } .dg-map .dg-tip-on path { stroke: var(--c-accent); stroke-width: 2.6; }
+.dg-box { position: absolute; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 4px 6px; border: 0; border-radius: var(--r-m); background: var(--c-surface-2); color: var(--c-ink); font: inherit; text-align: center; cursor: pointer; transition: opacity var(--dur-fast); }
+.dg-box[data-far] { opacity: .45; }
+.dg-box .ui-icon { width: 24px; height: 24px; color: var(--c-ink-2); }
+.dg-box b { font-size: clamp(13px, .82vw, 17px); line-height: 1.2; text-wrap: balance; }
+@media (max-width: 899px) { .dg-box { gap: 3px; } .dg-box .ui-icon { width: 20px; height: 20px; } }
+:is(.dg-box, .dg-parts button, .dg .tr-heads button)[aria-pressed="true"], :is(.dg-box, .dg-parts button, .dg .tr-heads button)[aria-pressed="true"] :is(.ui-icon, small) { background: var(--c-accent); color: var(--c-on-accent); }
+@media (hover: hover) { :is(.dg-box, .dg-parts button, .dg .tr-heads button)[aria-pressed="false"]:hover { background: var(--c-surface-3); } }
+/* words stand beside their line, never on it; only a line that turns twice carries them on itself */
+.dg-word { position: absolute; width: max-content; max-width: calc(var(--gap) - 8px); color: var(--c-ink); font-size: 13px; line-height: 1.2; text-align: center; text-wrap: balance; transform: translate(-50%, calc(-100% - 8px)); pointer-events: none; }
+.dg-word[data-side="beside"] { max-width: 120px; transform: translate(calc(-100% - 10px), -50%); }
+.dg-word[data-side="on"] { max-width: none; padding: 2px 6px; border-radius: var(--r-s); background: var(--c-bg); transform: translate(-50%, -50%); }
 
-.dg-about { min-height: 76px; margin-top: var(--sp-4); color: var(--c-ink-2); }
-.dg-about h3 { margin: 0; color: var(--c-ink); font-size: var(--fs-lead); }
-.dg-about p { margin: var(--sp-1) 0 0; }
-.dg-about dl { display: grid; gap: var(--sp-3) var(--sp-8); margin: var(--sp-3) 0 0; font-size: var(--fs-small); }
-.dg-about dt { color: var(--c-ink); font-weight: var(--fw-semibold); } .dg-about dd { margin: 2px 0 0; }
-@media (min-width: 900px) { .dg-about dl { grid-template-columns: 2fr 1fr 1fr; } }
+/* the block that is asked */
+.dg-about { min-width: 0; color: var(--c-ink-2); }
+.dg-about h3 { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--c-ink); font-size: var(--fs-lead); }
+.dg-about h3 .ui-icon { width: 22px; height: 22px; }
+.dg-about p { margin: var(--sp-1) 0 0; line-height: var(--lh-snug); }
+.dg-calls { display: grid; gap: var(--sp-4) var(--sp-8); margin-top: var(--sp-4); }
+@media (min-width: 700px) and (max-width: 1499px) { .dg-calls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dg-about :is(h4, dt) { margin: 0; color: var(--c-ink); font-size: var(--fs-small); font-weight: var(--fw-semibold); }
+.dg-calls button { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 var(--sp-3); align-items: center; width: calc(100% + 16px); min-height: 48px; margin: 0 -8px; padding: 6px 8px; border: 0; border-radius: var(--r-m); background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-small); line-height: 1.3; text-align: left; cursor: pointer; }
+.dg-calls .ui-icon { grid-row: 1 / 3; width: 20px; height: 20px; color: var(--c-ink-2); } .dg-calls b { font-weight: var(--fw-semibold); } .dg-calls small { grid-column: 2; margin: 0; color: var(--c-ink-2); }
+@media (hover: hover) { .dg-calls button:hover { background: var(--c-surface-2); } }
+.dg-about dl { display: grid; gap: var(--sp-3); margin: var(--sp-4) 0 0; font-size: var(--fs-small); } .dg-about dd { margin: 2px 0 0; }
+.dg-key { display: grid; gap: var(--sp-2); margin-top: var(--sp-4) !important; font-size: var(--fs-small); line-height: var(--lh-snug); }
+.dg-key li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--sp-3); align-items: center; } .dg-key i { height: 1.25px; background: var(--c-ink-3); } .dg-key [data-way] i { height: 3px; background: var(--c-ink); }
 
 /* the sequence: only what the trace page does not have */
 .dg-pick { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-5); }
-.dg .tr-heads span[data-on] { color: var(--c-accent); }
 .dg .tr-lanes i[data-on] { width: 3px; margin-left: -1px; background: var(--c-accent); }
-@media (min-width: 900px) { .dg .tr-talk { max-width: 1040px; margin-left: 32px; } .dg.tr .tr-at { left: -32px; } }
+.dg .tr-heads { position: sticky; top: 0; z-index: 1; gap: 0 var(--sp-2); padding-bottom: var(--sp-3); }
+.dg .tr-heads button { display: grid; place-content: center; justify-items: center; gap: 4px; min-width: 0; min-height: 60px; padding: 4px 2px; border: 0; border-radius: var(--r-m); background: var(--c-surface-2); color: var(--c-ink); font: inherit; font-size: var(--fs-caption); font-weight: var(--fw-semibold); line-height: 1.2; text-align: center; cursor: pointer; }
+.dg .tr-heads .ui-icon { width: 20px; height: 20px; color: var(--c-ink-2); }
+@media (min-width: 900px) {
+  .dg .tr-talk { margin-left: 36px; } .dg.tr .tr-at { left: -36px; }
+  .dg .tr-heads button { min-height: 72px; font-size: var(--fs-small); }
+  .dg .tr-step b { font-size: var(--fs-body); }
+}
 
 /* the machines */
 .dg-house { display: grid; gap: var(--sp-3); }
@@ -77,4 +91,4 @@
   .dg-machine[data-at="main"] .dg-parts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
 
-.dg-film { display: block; width: 100%; max-width: 1040px; height: auto; border-radius: var(--r-l); background: #000; }
+.dg-film { display: block; width: 100%; height: auto; max-height: calc(100dvh - 320px); border-radius: var(--r-l); background: #000; }

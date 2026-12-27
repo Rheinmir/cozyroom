@@ -490,7 +490,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-A44 — Sơ đồ: bốn hình, một bộ khối
 - **Vì sao:** Chủ nhà, 27/12/2026: "cabinet thêm thẻ show block diagram, sequence diagram, deployment diagram, video và tiêu chí viết từng sơ đồ, sự liên quan của chúng tới nhau, ví dụ sequence diagram chỉ được viết các thành phần có xuất hiện trong block diagram".
 - **Cách làm:** `src/diagrams/model.ts` là chỗ duy nhất ghi khối, đường nối, trình tự, máy; bốn hình ở `/system/diagrams` đều vẽ từ đó. Thêm hay bớt một dịch vụ trong `k8s/` thì sửa `model.ts` và chữ `dia.*`, rồi làm lại phim: `scripts/diagrams-film/film.mjs`.
-- **Đo / ngưỡng:** `rules.ts` là tiêu chí của từng sơ đồ, trang hiện đúng danh sách đó. Trình tự và phim chỉ dùng khối đã có trong sơ đồ khối, mũi tên chỉ đi trên đường đã có; triển khai đủ mọi khối, số bản khớp `k8s/*.yaml`; phim làm từ đúng bản đang có, dưới 2 phút, có phụ đề; không địa chỉ, không mật khẩu (fail). Bấm một khối thì nó sáng ở cả ba hình (fail).
+- **Đo / ngưỡng:** Mỗi lần một sơ đồ, rộng hết màn hình; đường chính đậm và có chữ, đường phụ mảnh và chỉ nói khi hỏi tới khối của nó, chữ không đè chữ (fail). `rules.ts` là luật của từng sơ đồ, trang hiện đúng danh sách đó thành một bài md ở tab Luật; phim giải thích căn nhà, không đọc luật (fail). Trình tự và phim chỉ dùng khối đã có trong sơ đồ khối, mũi tên chỉ đi trên đường đã có; triển khai đủ mọi khối, số bản khớp `k8s/*.yaml`; phim làm từ đúng bản đang có, dưới 2 phút, có phụ đề; không địa chỉ, không mật khẩu (fail). Khối đã bấm vẫn sáng khi sang sơ đồ khác (fail).
 - **Kiểm:** [máy] `diagrams.check.ts`, FE-A44.
 - **Baseline:** 0 lỗi. Đạt.
 

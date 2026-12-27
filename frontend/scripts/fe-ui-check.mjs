@@ -1831,19 +1831,26 @@ const CHECKS = {
       return bad
     })))).flat(),
   },
-  'FE-A44 the diagrams: a block that is pressed lights up in all three pictures and is told about; no name is cut, no box over another, every criterion met, the film and its text are there': {
+  // 27/12/2026: "diagram vẫn khó nhìn": twenty lines, all as strong, each with its words, in a little more than half of the screen
+  'FE-A44 the diagrams, one at a time over the whole width: the way in is strong, the other lines say their words when a block is asked; a block stays lit from picture to picture and tells whom it calls; no name is cut, no box or word over another; the rules are a text in their own tab': {
     bug: { css: '.dg-parts button[aria-pressed="true"]{background:none!important}.dg-box{width:40px!important}' },
-    run: async bug => (await Promise.all([DESKTOP, PHONE, { viewport: { width: 768, height: 1024 } }].map(device => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
-      const at = `${device.viewport.width} px: `; await p.locator('.dg-box').nth(3).click(); await p.waitForTimeout(250)
-      return (await p.evaluate(async () => { const o = [], bg = e => getComputedStyle(e).backgroundColor, box = [...document.querySelectorAll('.dg-box')], R = box.map(e => e.getBoundingClientRect())
-        const lit = [document.querySelector('.dg-box[aria-pressed="true"]'), document.querySelector('.dg-parts [aria-pressed="true"]')], off = document.querySelector('.dg-box[aria-pressed="false"]')
-        if (lit.some(e => !e || bg(e) === bg(off)) || !document.querySelector('.tr-heads [data-on]') || !document.querySelector('.dg-map path[data-on]')) o.push('the pressed block is not lit in all three pictures')
-        if (!document.querySelector('.dg-about dl')) o.push('nothing is told about the pressed block')
-        box.forEach((e, i) => { if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) o.push(`${e.textContent}: its name is cut`); if (Math.min(R[i].width, R[i].height) < 44) o.push(`${e.textContent}: too small for a finger`); R.slice(i + 1).forEach((b, j) => { if (R[i].left < b.right && b.left < R[i].right && R[i].top < b.bottom && b.top < R[i].bottom) o.push(`${e.textContent} lies over ${box[i + 1 + j].textContent}`) }) })
-        if (document.documentElement.scrollWidth > innerWidth) o.push('the page can be pushed sideways')
-        if (document.querySelector('.dg-rules [data-bad]') || document.querySelectorAll('.dg-rules li').length < 15) o.push('a criterion is broken or missing')
-        const v = document.querySelector('.dg-film'); for (const u of [v.querySelector('source').src, v.querySelector('track').src, v.poster]) { const r = await fetch(u, { method: 'HEAD' }); if (!r.ok || /html/.test(r.headers.get('content-type') ?? '')) o.push(`${new URL(u).pathname} is not there`) }
-        return o })).map(x => at + x)
+    run: async bug => (await Promise.all([DESKTOP, { viewport: { width: 1994, height: 1083 } }, PHONE, { viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true }, { viewport: { width: 768, height: 1024 } }].map(device => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
+      const W = device.viewport.width, bad = [], tab = async n => { await p.locator('.dg-tabs button').nth(n).click(); await p.waitForTimeout(250) }
+      const over = () => p.evaluate(() => { const o = [], box = [...document.querySelectorAll('.dg-box')], hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
+        const flat = [...box, ...document.querySelectorAll('.dg-word')].map(e => [e.textContent, e.getBoundingClientRect()]); flat.forEach(([n, a], i) => flat.slice(i + 1).forEach(([m, b]) => { if (hit(a, b)) o.push(`${n} lies over ${m}`) }))
+        for (const e of box) { const r = e.getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) o.push(`${e.textContent}: its name is cut`); if (Math.min(r.width, r.height) < 44) o.push(`${e.textContent}: too small for a finger`) }
+        const m = document.querySelector('.dg-map').getBoundingClientRect(), side = innerWidth >= 1500 ? 420 : 0; if (m.width < innerWidth - side - 100) o.push(`the picture is ${Math.round(m.width)} px wide on a screen of ${innerWidth}`)
+        return o })
+      bad.push(...await over()); const quiet = await p.locator('.dg-word').count(); if (quiet > 8) bad.push(`${quiet} lines speak before anything is asked`)
+      for (let i = 0, n = await p.locator('.dg-box').count(); i < n; i++) { await p.locator('.dg-box').nth(i).click(); bad.push(...await over()); if (!await p.locator('.dg-map path[data-on]').count() || !await p.locator('.dg-calls button').count()) bad.push(`block ${i}: nothing lights up, or nothing is told`) }
+      await p.locator('.dg-box').nth(3).click(); await p.waitForTimeout(200)
+      const lit = (on, off) => p.evaluate(([on, off]) => { const bg = s => { const e = document.querySelector(s); return e && getComputedStyle(e).backgroundColor }; return !!bg(on) && bg(on) !== bg(off) }, [on, off]), wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.dg-tabs')].some(e => e.getBoundingClientRect().right > innerWidth))
+      if (!await lit('.dg-box[aria-pressed="true"]', '.dg-box[aria-pressed="false"]')) bad.push('the pressed block is not lit'); if (await wide()) bad.push('the page can be pushed sideways')
+      await tab(1); if (!await lit('.tr-heads [aria-pressed="true"]', '.tr-heads [aria-pressed="false"]') || !await p.locator('.dg-calls').count()) bad.push('the sequence forgets the pressed block'); if (await wide()) bad.push('the sequence can be pushed sideways')
+      await tab(2); if (!await lit('.dg-parts [aria-pressed="true"]', '.dg-parts [aria-pressed="false"]')) bad.push('the machines forget the pressed block'); if (await wide()) bad.push('the machines can be pushed sideways')
+      await tab(3); bad.push(...await p.evaluate(async () => { const o = [], v = document.querySelector('.dg-film'); for (const u of [v.querySelector('source').src, v.querySelector('track').src, v.poster]) { const r = await fetch(u, { method: 'HEAD' }); if (!r.ok || /html/.test(r.headers.get('content-type') ?? '')) o.push(`${new URL(u).pathname} is not there`) } if (document.querySelector('.dg-rules')) o.push('rules stand beside the film'); return o }))
+      await tab(4); if (await p.locator('.dg-rules li').count() < 15) bad.push('rules are missing from their tab'); if (await wide()) bad.push('the rules can be pushed sideways')
+      return [...new Set(bad)].map(x => `${W} px: ${x}`)
     })))).flat(),
   },
   'FE-A41 adding a song to a playlist: a cover, the name on one line and one mark; what is on this device says so; one field finds a list or names a new one, and the new one has the song in it': {

@@ -1,94 +1,87 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import ReactMarkdown from 'react-markdown'
+import { useSearchParams } from 'react-router-dom'
 import { usePlayer } from '../PlayerContext'
-import { Chip, Icon, PageHeader } from '../ui'
+import { Chip, Icon, PageHeader, Segmented } from '../ui'
 import { FILM_MADE } from './film.gen'
 import { LINKS, MODEL, PARTS, SCENES, copies, isBack, lanesOf, part, wires, type Part, type Spot } from './model'
 import { layout, road } from './draw'
-import { judge, type Rule, type Sheet } from './rules'
+import { judge, type Sheet } from './rules'
 import '../trace/trace.css'
 import './diagrams.css'
 
-const SHEETS: Sheet[] = ['block', 'sequence', 'deploy', 'film']
-const EN: Partial<Record<Sheet, string>> = { block: 'Block diagram', sequence: 'Sequence diagram', deploy: 'Deployment diagram' }   // the names people know them by, beside the Vietnamese ones
+const SHEETS: Sheet[] = ['block', 'sequence', 'deploy', 'film'], TABS = [...SHEETS, 'rules'] as const
+type Tab = (typeof TABS)[number]
+const EN: Partial<Record<Tab, string>> = { block: 'Block diagram', sequence: 'Sequence diagram', deploy: 'Deployment diagram' }   // the names people know them by, beside the Vietnamese ones
 type Pick = { on: string | null; pick: (id: string | null) => void }
 const useWords = () => { const { t, i18n } = useTranslation(); return { d: (k: string, o: Record<string, unknown> = {}) => t(`dia.${k}`, o), has: (k: string) => i18n.exists(`dia.${k}`), en: i18n.language === 'en' } }
 
-/** /system/diagrams: four pictures of the house, what makes each one right, and what ties them together. All of them come from model.ts. */
+/** /system/diagrams: pictures of the house, one at a time so each has the whole screen, beside it the block that was pressed; then a film that explains them, and the rules they keep. All of it comes from model.ts. */
 export default function DiagramsPage() {
-  const { d, has, en } = useWords(), [on, pick] = useState<string | null>(null), rules = judge(MODEL, has)
-  const jump = (s: Sheet) => document.getElementById(`dg-${s}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  const body = { block: <Blocks on={on} pick={pick} />, sequence: <Sequence on={on} pick={pick} />, deploy: <Machines on={on} pick={pick} />, film: <Film /> }
+  const { d, en } = useWords(), [on, pick] = useState<string | null>(null), [params, setParams] = useSearchParams()
+  const s: Tab = TABS.find(x => x === params.get('xem')) ?? 'block', drawn = s !== 'film' && s !== 'rules'
   return (
     <div className="dg tr">
       <PageHeader title={d('title')} sub={d('lead')} />
-      <nav className="dg-nav" aria-label={d('title')}>
-        {SHEETS.map(s => <button key={s} type="button" onClick={() => jump(s)}><b>{d(s)}</b><small>{d(`${s}_q`)}</small></button>)}
-      </nav>
-      {SHEETS.map(s => (
-        <section key={s} id={`dg-${s}`} aria-labelledby={`dg-h-${s}`} className="dg-sheet">
-          <h2 id={`dg-h-${s}`}>{d(s)}{!en && EN[s] && <small lang="en">{EN[s]}</small>}</h2>
-          <div className="dg-body">
-            <div className="dg-pic">{body[s]}</div>
-            <div className="dg-rules">
-              <Rules title={d('criteria')} list={rules.filter(r => r.sheet === s && !r.from)} />
-              {rules.some(r => r.sheet === s && r.from) && <Rules title={d('from_block')} list={rules.filter(r => r.sheet === s && r.from)} />}
-            </div>
-          </div>
-        </section>
-      ))}
+      <Segmented className="dg-tabs" label={d('title')} value={s} onChange={v => setParams(v === 'block' ? {} : { xem: v }, { replace: true })} options={TABS.map(value => ({ value, label: d(`t_${value}`) }))} />
+      <section key={s} aria-labelledby="dg-h" className="dg-sheet">
+        <h2 id="dg-h">{d(s)}{!en && EN[s] && <small lang="en">{EN[s]}</small>}</h2>
+        <p className="dg-q">{d(`${s}_q`)}</p>
+        <div className="dg-body" data-drawn={drawn || undefined}>
+          <div className="dg-pic">{s === 'block' ? <Blocks on={on} pick={pick} /> : s === 'sequence' ? <Sequence on={on} pick={pick} /> : s === 'deploy' ? <Machines on={on} pick={pick} /> : s === 'film' ? <Film /> : <Rules />}</div>
+          {drawn && <aside className="dg-about" aria-live="polite">{on ? <About p={part(on)} pick={pick} /> : <><p>{d('press')}</p>{s === 'block' && <ul className="dg-key"><li data-way><i aria-hidden="true" />{d('way')}</li><li><i aria-hidden="true" />{d('aside')}</li></ul>}</>}</aside>}
+        </div>
+      </section>
     </div>
   )
 }
 
-function Rules({ title, list }: { title: string; list: Rule[] }) {
-  const { d } = useWords()
-  return (
-    <div>
-      <h3>{title}</h3>
-      <ul>{list.map(r => <li key={r.id} data-bad={r.bad.length > 0 || undefined}><Icon name={r.bad.length ? 'x-circle' : 'check'} label={d(r.bad.length ? 'broken' : 'kept')} /><span>{d(`r_${r.sheet}_${r.id}`)}</span></li>)}</ul>
-    </div>
-  )
+/** What each picture must keep, as one text. A rule that is broken stops the release (diagrams.check.ts), so what stands here is so. */
+function Rules() {
+  const { d, has } = useWords(), rules = judge(MODEL, has), list = (s: Sheet, from: boolean) => rules.filter(r => r.sheet === s && !!r.from === from).map(r => `- ${d(`r_${s}_${r.id}`)}`)
+  const text = SHEETS.map(s => { const own = list(s, false), tied = list(s, true); return [`## ${d(s)}`, own.join('\n'), ...(tied.length ? [`### ${d('from_block')}`, tied.join('\n')] : [])].join('\n\n') }).join('\n\n')
+  return <div className="dg-rules"><ReactMarkdown components={{ h2: 'h3', h3: 'h4' }}>{text}</ReactMarkdown></div>
 }
 
-// ── the block diagram ──
+// ── the block diagram: the way in is drawn strong, the rest is thin and says its words for the block that is asked ──
 function Blocks({ on, pick }: Pick) {
-  const { d } = useWords(), at = useRef<HTMLDivElement>(null), [wide, setWide] = useState(0), id = useId()
-  useLayoutEffect(() => { const el = at.current!, see = () => setWide(el.clientWidth); see(); const o = new ResizeObserver(see); o.observe(el); return () => o.disconnect() }, [])
-  const l = layout(Math.max(300, wide)), p = on ? part(on) : null
+  const { d } = useWords(), at = useRef<HTMLDivElement>(null), [[wide, high], setSize] = useState([0, 0]), [near, setNear] = useState<string | null>(null), id = useId(), ask = on ?? near
+  useLayoutEffect(() => {
+    const el = at.current!, see = () => setSize([el.clientWidth, innerHeight - (innerWidth >= 1500 ? 380 : 480)])
+    see(); const o = new ResizeObserver(see); o.observe(el); addEventListener('resize', see); return () => { o.disconnect(); removeEventListener('resize', see) }
+  }, [])
+  const l = layout(Math.max(300, wide), Math.min(620, high)), mine = (x: { a: string; b: string }) => x.a === ask || x.b === ask, kin = new Set(l.lines.filter(mine).flatMap(x => [x.a, x.b]))
   return (
-    <>
-      <div className="dg-map" ref={at} data-words={l.words || undefined} style={{ height: l.h }}>
-        {wide > 0 && <>
-          <svg width={l.w} height={l.h} aria-hidden="true">
-            <defs>{['', '-on'].map(k => <marker key={k} id={id + k} className={`dg-tip${k}`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9" /></marker>)}</defs>
-            {[...l.lines].sort((x, y) => Number(on === x.a || on === x.b) - Number(on === y.a || on === y.b)).map(x => {
-              const lit = !!on && (x.a === on || x.b === on)
-              return <path key={x.a + x.b} d={road(x.pts)} data-on={lit || undefined} data-off={!!on && !lit || undefined} markerEnd={`url(#${id}${lit ? '-on' : ''})`} />
-            })}
-          </svg>
-          {l.words && l.lines.map(x => <span key={x.a + x.b} className="dg-word" aria-hidden="true" data-on={!!on && (x.a === on || x.b === on) || undefined} style={{ left: x.mid[0], top: x.mid[1] }}>{d(`l_${x.a}_${x.b}`)}</span>)}
-          {PARTS.map(q => (
-            <button key={q.id} type="button" className="dg-box" style={l.box(q)} aria-pressed={q.id === on} onClick={() => pick(q.id === on ? null : q.id)}>
-              <Icon name={q.icon} /><b>{d(`p_${q.id}`)}</b>
-            </button>
-          ))}
-        </>}
-      </div>
-      <div className="dg-about" aria-live="polite">{p ? <About p={p} /> : <p>{d('press')}</p>}</div>
-    </>
+    <div className="dg-map" ref={at} data-asked={!!ask || undefined} style={{ height: l.h, '--gap': `${l.gap}px` } as CSSProperties} onPointerLeave={() => setNear(null)}>
+      {wide > 0 && <>
+        <svg width={l.w} height={l.h} aria-hidden="true">
+          <defs>{['', '-way', '-on'].map(k => <marker key={k} id={id + k} className={`dg-tip${k}`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth={k ? 10 : 8} markerHeight={k ? 10 : 8} markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9" /></marker>)}</defs>
+          {[...l.lines].sort((x, y) => Number(mine(x)) - Number(mine(y))).map(x => <path key={x.a + x.b} d={road(x.pts)} data-way={x.way || undefined} data-on={mine(x) || undefined} markerEnd={`url(#${id}${mine(x) ? '-on' : x.way ? '-way' : ''})`} />)}
+        </svg>
+        {l.words && l.lines.filter(x => ask ? mine(x) : x.way).map(x => <span key={x.a + x.b} className="dg-word" aria-hidden="true" data-side={x.side} style={{ left: x.mid[0], top: x.mid[1] }}>{d(`l_${x.a}_${x.b}`)}</span>)}
+        {PARTS.map(q => (
+          <button key={q.id} type="button" className="dg-box" style={l.box(q)} aria-pressed={q.id === on} data-far={!!ask && q.id !== ask && !kin.has(q.id) || undefined} onPointerEnter={e => { if (e.pointerType === 'mouse') setNear(q.id) }} onClick={() => pick(q.id === on ? null : q.id)}>
+            <Icon name={q.icon} /><b>{d(`p_${q.id}`)}</b>
+          </button>
+        ))}
+      </>}
+    </div>
   )
 }
 
-/** One block: what it does, whom it talks to, where it runs, which sequences it is in. */
-function About({ p }: { p: Part }) {
-  const { d } = useWords(), name = (id: string) => d(`p_${id}`), n = copies(p), scenes = SCENES.filter(s => s.steps.flat().includes(p.id))
+/** One block: what it does, whom it calls and who calls it (each can be pressed in its turn), where it runs, which sequences it is in. */
+function About({ p, pick }: { p: Part; pick: Pick['pick'] }) {
+  const { d } = useWords(), n = copies(p), scenes = SCENES.filter(s => s.steps.flat().includes(p.id))
+  const list = (title: string, links: [string, string][], other: 0 | 1) => links.length > 0 && (
+    <div><h4>{title}</h4><ul>{links.map(l => <li key={l[other]}><button type="button" onClick={() => pick(l[other])}><Icon name={part(l[other]).icon} /><b>{d(`p_${l[other]}`)}</b><small>{d(`l_${l[0]}_${l[1]}`)}</small></button></li>)}</ul></div>
+  )
   return (
     <>
-      <h3>{name(p.id)}</h3>
+      <h3><Icon name={p.icon} />{d(`p_${p.id}`)}</h3>
       <p>{d(`d_${p.id}`)}</p>
+      <div className="dg-calls">{list(d('calls'), LINKS.filter(l => l[0] === p.id), 1)}{list(d('called'), LINKS.filter(l => l[1] === p.id), 0)}</div>
       <dl>
-        <div><dt>{d('talks')}</dt><dd><ul>{LINKS.filter(l => l.includes(p.id)).map(([a, b]) => <li key={a + b}>{d('carries', { from: name(a), to: name(b), what: d(`l_${a}_${b}`) })}</li>)}</ul></dd></div>
         <div><dt>{d('runs_at')}</dt><dd>{d(`at_${p.home}`)}{n > 0 && `, ${d('copies', { count: n })}`}</dd></div>
         <div><dt>{d('seen_in')}</dt><dd>{scenes.length ? scenes.map(s => d(`sc_${s.id}`)).join(', ') : d('no_scene')}</dd></div>
       </dl>
@@ -97,13 +90,13 @@ function About({ p }: { p: Part }) {
 }
 
 // ── the sequence diagram ──
-function Sequence({ on }: Pick) {
+function Sequence({ on, pick }: Pick) {
   const { d } = useWords(), [id, setId] = useState(SCENES[0].id), s = SCENES.find(x => x.id === id)!, lanes = lanesOf(s), n = lanes.length
   return (
     <>
       <div className="dg-pick" role="group" aria-label={d('sequence')}>{SCENES.map(x => <Chip key={x.id} pressed={x.id === id} onClick={() => setId(x.id)}>{d(`sc_${x.id}`)}</Chip>)}</div>
       <div className="tr-talk" style={{ '--n': n } as CSSProperties}>
-        <div className="tr-heads" aria-hidden="true">{lanes.map(p => <span key={p.id} data-on={p.id === on || undefined}><Icon name={p.icon} />{d(`q_${p.id}`)}</span>)}</div>
+        <div className="tr-heads">{lanes.map(p => <button key={p.id} type="button" aria-label={d(`p_${p.id}`)} aria-pressed={p.id === on} data-on={p.id === on || undefined} onClick={() => pick(p.id === on ? null : p.id)}><Icon name={p.icon} />{d(`q_${p.id}`)}</button>)}</div>
         <div className="tr-body"><div className="tr-lanes" aria-hidden="true">{lanes.map((p, i) => <i key={p.id} data-on={p.id === on || undefined} style={{ '--i': i } as CSSProperties} />)}</div>
         <ol>{s.steps.map(([x, y], i) => {
           const a = lanes.findIndex(p => p.id === x), b = lanes.findIndex(p => p.id === y), lo = Math.min(a, b), hi = Math.max(a, b), back = isBack(LINKS, x, y)

@@ -30,8 +30,10 @@ export const PARTS: Part[] = [
   { id: 'forms',  icon: 't-one',   at: [2, 2], home: 'main', runs: { forms: 1 } },
   { id: 'trace',  icon: 'log',     at: [3, 2], home: 'main', runs: { trace: 1 } },
   { id: 'disk',   icon: 'disc',    at: [4, 2], home: 'main' },
-  { id: 'spare',  icon: 'copy',    at: [5, 2], home: 'side', runs: { 'postgres-standby': 1 } },
+  { id: 'spare',  icon: 'copy',    at: [6, 1], home: 'side', runs: { 'postgres-standby': 1 } },
 ]
+/** The way a press goes, from you to the store: the middle row. Drawn strong; the rest is thin and says its words when asked. */
+export const onWay = (a: string, b: string) => part(a).at[1] === 1 && part(b).at[1] === 1
 /** Who starts talking to whom. The answer comes back on the same line. */
 export const LINKS: [from: string, to: string][] = [
   ['user', 'tunnel'], ['tunnel', 'web'], ['web', 'music'], ['music', 'gate'], ['gate', 'store'], ['store', 'spare'],
@@ -46,7 +48,7 @@ export const SCENES: Scene[] = [
 ]
 /** What the film tells, in this order: a picture, and the parts it points at. */
 export const FILM: { shows: 'block' | 'sequence' | 'deploy'; parts: string[] }[] = [
-  { shows: 'block', parts: ['user', 'tunnel', 'web', 'music', 'store', 'disk'] }, { shows: 'sequence', parts: ['user', 'tunnel', 'web', 'music', 'gate', 'store', 'disk'] }, { shows: 'deploy', parts: ['web', 'spare', 'fetch'] },
+  { shows: 'block', parts: ['user', 'tunnel', 'web', 'music', 'store', 'disk', 'news', 'watch'] }, { shows: 'sequence', parts: ['user', 'tunnel', 'web', 'music', 'gate', 'store', 'disk'] }, { shows: 'deploy', parts: ['web', 'spare', 'fetch', 'tunnel', 'gate'] },
 ]
 export const MODEL = { parts: PARTS, links: LINKS, scenes: SCENES, film: FILM }
 export type Model = typeof MODEL

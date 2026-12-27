@@ -1,7 +1,7 @@
 import { FILM_MADE } from './film.gen.ts'
 import { isBack, lanesOf, onLine, printOf, wires, type Model } from './model.ts'
 
-/* What makes each picture right, and what ties it to the others. The page shows these with the count they found; diagrams.check.ts stops a release when one breaks. */
+/* What makes each picture right, and what ties it to the others. The page has them in the tab Luật, as a text; diagrams.check.ts stops a release when one breaks. */
 export type Sheet = 'block' | 'sequence' | 'deploy' | 'film'
 export type Rule = { sheet: Sheet; id: string; /** the rule is about another picture: this one may only use what that one has */ from?: Sheet; n: number; bad: string[] }
 export const STEPS_MAX = 12, FILM_MAX = 120
@@ -31,6 +31,7 @@ export function judge(m: Model, has: (key: string) => boolean): Rule[] {
 
   const order = m.film.map(c => c.shows).join()
   rule('film', 'order', m.film.length, order === 'block,sequence,deploy' ? [] : [order])
+  rule('film', 'tells', 0, [])   // the words of the film are read by diagrams.check.ts
   rule('film', 'points', new Set(m.film.flatMap(c => c.parts)).size, m.film.flatMap(c => c.shows === 'sequence' ? c.parts.filter(p => !lanesOf(m.scenes[0], m.parts).some(q => q.id === p)) : c.parts.filter(p => !ids.has(p))), 'block')
   rule('film', 'same', 1, FILM_MADE.print === printOf(m) ? [] : [`made from ${FILM_MADE.print}, the pictures are ${printOf(m)} now`], 'block')
   rule('film', 'brief', FILM_MADE.seconds, FILM_MADE.seconds > 0 && FILM_MADE.seconds <= FILM_MAX && FILM_MADE.lines > 0 ? [] : [`${FILM_MADE.seconds} s, ${FILM_MADE.lines} lines of text`])
