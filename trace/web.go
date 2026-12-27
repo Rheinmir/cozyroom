@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
@@ -19,6 +20,7 @@ type server struct {
 	listen *Listen
 	watch  *Watch
 	parts  func() ([]Part, int64)
+	house  looker // nil without a cluster
 	owner  *lock
 	tell   *limiter
 	peek   *limiter
@@ -314,6 +316,16 @@ func (s *server) routes() http.Handler {
 			}
 		}
 		say(w, 200, v)
+	})
+	mine("GET /api/trace/health/{block}", func(w http.ResponseWriter, r *http.Request) {
+		block := r.PathValue("block")
+		if _, ok := blocks[block]; !ok {
+			no(w, 404, "no such block")
+			return
+		}
+		ctx, stop := context.WithTimeout(r.Context(), 8*time.Second)
+		defer stop()
+		say(w, 200, s.examine(ctx, block))
 	})
 	mine("GET /api/trace/run/{id}", func(w http.ResponseWriter, r *http.Request) {
 		id, day := r.PathValue("id"), r.URL.Query().Get("day")

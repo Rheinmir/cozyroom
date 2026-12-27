@@ -47,7 +47,11 @@ func inCluster() (*cluster, error) {
 }
 
 func (k *cluster) get(ctx context.Context, path string) (*http.Response, error) {
-	r, err := http.NewRequestWithContext(ctx, "GET", k.base+"/api/v1/namespaces/"+k.ns+path, nil)
+	return k.at(ctx, "/api/v1/namespaces/"+k.ns+path)
+}
+
+func (k *cluster) at(ctx context.Context, path string) (*http.Response, error) {
+	r, err := http.NewRequestWithContext(ctx, "GET", k.base+path, nil)
 	if err != nil {
 		return nil, err
 	}

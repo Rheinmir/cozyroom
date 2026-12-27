@@ -265,6 +265,23 @@ const open = async (route, o = {}) => {
   p.context().once('close', release)
   return p
 }
+/** The door to AGs (agents/), played: password x, one machine that is on with four sessions and one that is off. Keeps what was asked, sent and typed. */
+const agsDoor = async p => {
+  let me = { up: true, in: false, until: 0 }, ask = true
+  const got = { asked: [], sent: [], typed: [], set: x => { me = { ...me, ...x } } }, one = (id, x) => ({ id, agent: 'claude', alive: true, ask: false, busy: false, conv: '', cwd: '/home/ai/nha-bep', name: '', title: '', created: 1, structured: false, rmode: '', ...x })
+  const sessions = () => [one('s2', { agent: 'codex', cwd: '/home/ai/mot-thu-muc-co-cai-ten-rat-dai-khong-co-khoang-trang-nao', created: 9 }), one('s1', { conv: 'c1', structured: true, ask }), one('s3', { agent: 'shell', title: 'Khối: Kho dữ liệu' }), one('s4', { alive: false, title: 'đã đóng từ lâu' })]
+  const items = [{ id: 'a', t: 'user', text: 'Máy giặt kêu to' }, { id: 'b', t: 'tool', name: 'Bash', input: '{"command":"ls"}' }, { id: 'c', t: 'assistant', text: 'Tôi cần **xoá** thư mục cũ.' }], state = () => ({ alive: true, busy: ask, pending: ask ? [{ id: 'q1', kind: 'perm', tool: 'Bash', input: { command: 'rm -r giat', description: 'Xoá thư mục cũ' } }] : [] })
+  await p.routeWebSocket(/\/api\/v1\/agents\//, ws => { if (ws.url().includes('/term')) { ws.send(Buffer.from('nha-bep$ ')); ws.onMessage(m => { const x = JSON.parse(m); if (x.type === 'input') got.typed.push(x.data) }) } })
+  await p.route(/\/api\/v1\/agents\//, r => {
+    const q = r.request(), u = new URL(q.url()).pathname.replace('/api/v1/agents', ''), b = q.method() === 'POST' ? q.postDataJSON() : null, say = (x, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(x) }); got.asked.push(u)
+    if (u === '/me') return say(me); if (u === '/login') { if (b.password !== 'x') return say({ error: 'wrong' }, 401); me = { ...me, in: true, until: Date.now() + 1e7 }; return say(me) }
+    const block = u.match(/^\/block\/(\w+)/)?.[1]; if (block) got.sent.push({ do: 'block', block, ok: me.in }); if (!me.in) return say({ error: 'login' }, 401); if (block) return say({ machine: 'm1', session: 's3' })
+    if (u === '/machines') return say([{ id: 'm1', name: 'May-nha', online: true }, { id: 'm2', name: 'May-cu', online: false }]); if (u === '/sessions') return say([{ machine_id: 'm1', sessions: sessions() }]); if (u.endsWith('/names')) return say({ c1: 'Sửa máy giặt' })
+    const call = u.split('/call/')[1]; if (call && call !== 'chat.read' && call !== 'runner.state') got.sent.push({ do: call, ...b }); if (call === 'runner.answer') ask = false
+    return say(call === 'chat.read' ? b.after ? { items: [], next: 3, first: 0, more: false } : { items, next: 3, first: 0, more: false } : call?.startsWith('runner.') ? state() : {})
+  })
+  return got
+}
 /** open → fn(page) → always close (a throwing check must not keep its slot). */
 const withPage = async (route, o, fn) => { const p = await open(route, o); try { return await fn(p) } finally { await p.context().close().catch(() => {}) } }
 const openNow = async (route, { device = PHONE, theme = 'tron', bug = {}, player = false, store = {}, wait = '[data-track-row]' } = {}) => {
@@ -1815,8 +1832,8 @@ const CHECKS = {
     },
   },
   // 27/12/2026: "input ảnh vào để tự bóc ra màu tương ứng và thuật toán tự chọn bộ màu phối từ luật nữa khỏi call llm"
-  'FE-A46 a photo gives its colours and the combinations that hold them: it leaves the device in no request, a colour is taken off, added from the photo itself, and a combination opens': {
-    bug: { js: "{ const url = URL.createObjectURL; URL.createObjectURL = b => { fetch('/api/v1/health', { method: 'POST', body: b }).catch(() => {}); return url(b) } }", css: '.cl-found i{opacity:.5}' },
+  'FE-A46 a photo gives its colours and the combinations that hold them: it leaves the device in no request, a colour is taken off, added from the photo itself, a combination opens, and garments of several photos are cut out and put together': {
+    bug: { js: "{ const url = URL.createObjectURL; URL.createObjectURL = b => { fetch('/api/v1/health', { method: 'POST', body: b }).catch(() => {}); return url(b) } }", css: '.cl-found i{opacity:.5}.cl-size{display:none}' },
     run: async bug => (await Promise.all([DESKTOP, PHONE, { viewport: { width: 768, height: 1024 } }].map(device => withPage('/notes/colors?xem=anh', { device, bug, wait: '.cl-drop' }, async p => {
       const bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px: ${what}`) }, sent = [], rows = p.locator('.cl-found li button'), sets = p.locator('.cl-match li button'), first = () => sets.first().innerText()
       p.on('request', r => { if (r.method() !== 'GET') sent.push(`${r.method()} ${new URL(r.url()).pathname}`) })
@@ -1876,8 +1893,53 @@ const CHECKS = {
     })))).flat(),
   },
   // 27/12/2026: "diagram vẫn khó nhìn": twenty lines, all as strong, each with its words, in a little more than half of the screen
+  'FE-A48 Agents: a stranger finds the music assistant and one quiet button, and no name of a session is even asked for; behind the password of AGs the sessions that wait stand first, an answer and a message reach the agent, and its command line stands free of the bubble': {
+    bug: { css: '.ag-tabs .ui-seg-btn{width:64px}.ag-keys{position:fixed;bottom:8px;left:0;right:0}' },
+    run: async bug => (await Promise.all([DESKTOP, PHONE, { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true }].map(device => withPage('/ai', { device, bug, wait: '.as-input' }, async p => {
+      const W = device.viewport.width, bad = [], no = (ok, what) => { if (!ok) bad.push(`${W} px: ${what}`) }, got = await agsDoor(p), press = n => p.getByRole('button', { name: n, exact: true }).last().click(), up = got.set
+      const free = where => p.evaluate(where => { SETTLE(); const o = [], b = document.querySelector('.room-bubble')?.getBoundingClientRect(), touch = matchMedia('(pointer: coarse)').matches
+        for (const e of document.querySelectorAll('.ag-list button, .ag-tabs button, .ag-acts button, .ag-keys button, .ag-screen, .as-send')) { const r = e.getBoundingClientRect(), n = e.textContent.slice(0, 24) || e.className; if (!r.width) continue
+          if (touch && !e.matches('.ag-screen') && r.height < 43.5) o.push(`${where}: "${n}" is ${Math.round(r.height)} px high`)
+          if (r.left < -1 || r.right > innerWidth + 1) o.push(`${where}: "${n}" runs off the screen`)
+          if (b && !e.closest('.ag-list') && r.top < innerHeight && r.left < b.right - 4 && b.left + 4 < r.right && r.top < b.bottom - 4 && b.top + 4 < r.bottom) o.push(`${where}: the bubble lies over "${n}"`)
+          for (const x of e.querySelectorAll('span')) if (x.scrollWidth > x.clientWidth + 1 && !x.matches('.as-hist-meta, .as-hist-title')) o.push(`${where}: "${n}" is cut`) }
+        if (document.documentElement.scrollWidth > innerWidth) o.push(`${where}: the page can be pushed sideways`); return [...new Set(o)] }, where).then(l => l.forEach(x => no(false, x)))
+      // AGs is off: nothing offers what cannot be; then a stranger
+      up({ up: false }); await p.reload(); await p.locator('.as-input').waitFor(); await p.waitForTimeout(400); no(!await p.locator('.ag-door').count(), 'AGs is off and its button is still there')
+      up({ up: true }); await p.reload(); await p.locator('.ag-door').waitFor(); if (bug?.css) await p.addStyleTag({ content: bug.css }); no(!got.asked.some(x => /machines|sessions|names/.test(x)), 'a stranger makes the page ask for sessions'); no(!/Sửa máy giặt/.test(await p.locator('body').innerText()), 'a stranger reads the name of a session')
+      await p.locator('.ag-door').click(); await p.locator('.mu-pw input').fill('nope'); await p.keyboard.press('Enter'); await p.locator('.mu-pw-err').waitFor(); no(!await p.locator('.ag-list').count(), 'a wrong password opens the list')
+      await p.locator('.mu-pw input').fill('x'); await p.keyboard.press('Enter'); const rows = p.locator('.ag-list .as-hist-item'); await rows.nth(3).waitFor(); await p.waitForTimeout(300); await free('the list')
+      const names = await p.locator('.ag-list .as-hist-title').allInnerTexts(); no(names[1] === 'Sửa máy giặt', `the session that waits is not first: ${names.join(' | ')}`); no(names.includes('Khối: Kho dữ liệu') && !names.some(x => /đã đóng từ lâu/.test(x)), 'a command line is missing, or a closed session is still in the list')
+      await rows.nth(1).click(); await p.locator('.ag-ask').waitFor(); await p.waitForTimeout(500); no(/rm -r giat/.test(await p.locator('.ag-ask').innerText()), 'it is not said what the agent wants to do'); await free('the question')
+      await press('Cho phép'); await p.locator('.ag-ask').waitFor({ state: 'detached', timeout: 4000 }).catch(() => no(false, 'the question stays after its answer')); const a = got.sent.find(x => x.do === 'runner.answer'); no(a?.id === 'q1' && a.decision === 'allow' && a.session === 's1', `the answer did not reach the agent: ${JSON.stringify(a)}`)
+      await p.locator('.as-input').fill('cảm ơn nhé'); await p.keyboard.press('Enter'); await p.locator('.as-bubble', { hasText: 'cảm ơn nhé' }).waitFor({ timeout: 3000 }).catch(() => no(false, 'a message that was sent is not seen')); await p.waitForTimeout(200); no(got.sent.some(x => x.do === 'runner.send' && x.text === 'cảm ơn nhé'), 'the message did not reach the agent')
+      await press('Dòng lệnh'); await p.locator('.ag-screen[data-state=on]').waitFor({ timeout: 8000 }).catch(() => no(false, 'the command line does not come')); await p.waitForTimeout(400); no(got.sent.some(x => x.do === 'runner.to_term'), 'the talk is not handed to its command line'); await free('the command line')
+      no(await p.locator('.ag-screen').evaluate(e => e.getBoundingClientRect().height > innerHeight * .45), 'the command line is a small box'); no(/nha-bep\$/.test(await p.locator('.xterm-rows').innerText().catch(() => '')), 'what the machine writes is not shown')
+      if (await p.locator('.ag-keys').isVisible()) { await p.locator('.ag-keys button').nth(2).click(); await p.waitForTimeout(150); no(got.typed.includes('\x03'), 'the key Ctrl C types nothing') } else { await p.keyboard.type('ls'); await p.waitForTimeout(150); no(got.typed.join('').includes('ls'), 'typing does not reach the machine') }
+      return bad
+    })))).flat(),
+  },
+  'FE-A49 a block of the diagrams is examined and entered: looking takes the owner password and only reads, never says well when it could not look; the shell takes the password of AGs; a person and the world outside have neither': {
+    bug: { js: "{ const f = window.fetch; window.fetch = (u, o) => f(u, o).then(async r => /trace.health/.test(u) && r.ok ? new Response(JSON.stringify({ ...await r.json(), ok: true }), { headers: { 'content-type': 'application/json' } }) : r) }" },
+    run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
+      const bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px: ${what}`) }, got = await agsDoor(p), box = n => p.locator('.dg-box', { hasText: n }).first().click(), told = p.locator('.dg-now'), act = p.locator('.dg-do button'), looks = []
+      const H = { web: { ok: true, now: Date.now(), want: 3, ready: 3, since: Date.now() - 9e6, restarts: 0, mem: 3e7, bad: 0, lines: [{ t: Date.now(), text: 'GET /api/ebooks, 200, 4 ms' }] }, store: { ok: false, why: 'down', what: 'postgres', now: Date.now(), want: 1, ready: 0, restarts: 4, bad: 2, lines: [] }, disk: { ok: false, why: 'unread', now: Date.now(), ready: 0, restarts: 0, bad: 0, lines: [] } }
+      await p.route(/\/api\/v1\/(trace\/health|owner\/check)/, r => { const q = r.request(), u = q.url(); if (u.includes('/owner/check')) return r.fulfill({ status: q.headers()['x-owner-password'] === 'x' ? 204 : 401 }); looks.push(q.method()); const h = H[u.split('/').pop()]
+        return q.headers()['x-owner-password'] !== 'x' ? r.fulfill({ status: 401 }) : h ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(h) }) : r.fulfill({ status: 502 }) })
+      await p.waitForTimeout(100); for (const n of ['Bạn', 'Trang bên ngoài']) { await p.locator('.dg-box').filter({ hasText: n === 'Bạn' ? /^Bạn$/ : /bên ngoài/ }).click(); no(!await act.count(), `"${n}" can be examined`) }
+      await box('Trang cozyroom'); await act.first().click(); await p.locator('.mu-pw input').waitFor(); no(!looks.length, 'somebody without the password makes it look'); await p.locator('.mu-pw input').fill('x'); await p.keyboard.press('Enter'); await told.waitFor()
+      no(/Đang khoẻ/.test(await told.innerText()) && /3\/3/.test(await p.locator('.dg-health').innerText()), 'a block that is well does not say so')
+      await box('Kho dữ liệu'); await told.waitFor(); no(/Kho dữ liệu không chạy/.test(await told.innerText()), `a block that is down says "${await told.innerText()}"`)
+      await box('Ổ đĩa nhà'); await told.waitFor(); no(!/khoẻ/i.test(await told.innerText()), 'a disk that could not be read is called well')
+      await box('Theo dấu'); await p.locator('.dg-health [role=alert]').waitFor({ timeout: 4000 }).catch(() => no(false, 'nobody answered, and nothing says so')); no(!await told.count(), 'no answer came, and a sentence stands there'); no(looks.every(m => m === 'GET'), 'looking does more than read')
+      await p.evaluate(() => SETTLE()); for (const e of await act.all()) { const r = await e.boundingBox(); no(r.height >= 43.5, `"${await e.innerText()}" is ${r.height} px high`) } no(!await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'the page can be pushed sideways')
+      await act.nth(1).click(); await p.locator('.mu-pw input').waitFor(); no(!got.sent.some(x => x.do === 'block' && x.ok), 'a shell opened without the password'); await p.locator('.mu-pw input').fill('x'); await p.keyboard.press('Enter')
+      await p.waitForURL(/\/ai\?m=m1&s=s3&xem=lenh/, { timeout: 5000 }).catch(() => no(false, 'the shell of the block does not come')); no(got.sent.some(x => x.block === 'trace'), 'it is the shell of another block'); await p.locator('.ag-screen').waitFor({ timeout: 5000 }).catch(() => no(false, 'no command line is shown'))
+      return bad
+    })))).flat(),
+  },
   'FE-A44 the diagrams, one at a time over the whole width: the way in is strong, the other lines say their words when a block is asked; a block stays lit from picture to picture and tells whom it calls; no name is cut, no box or word over another; the rules are a text in their own tab': {
-    bug: { css: '.dg-parts button[aria-pressed="true"]{background:none!important}.dg-box{width:40px!important}' },
+    bug: { css: '.dg-parts button[aria-pressed="true"]{background:none!important}.dg-box{width:40px!important}.dg-works{display:none!important}' },
     run: async bug => (await Promise.all([DESKTOP, { viewport: { width: 1994, height: 1083 } }, PHONE, { viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true }, { viewport: { width: 768, height: 1024 } }].map(device => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
       const W = device.viewport.width, bad = [], tab = async n => { await p.locator('.dg-tabs button').nth(n).click(); await p.waitForTimeout(250) }
       const over = () => p.evaluate(() => { const o = [], box = [...document.querySelectorAll('.dg-box')], hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
@@ -1887,6 +1949,9 @@ const CHECKS = {
         return o })
       bad.push(...await over()); const quiet = await p.locator('.dg-word').count(); if (quiet > 8) bad.push(`${quiet} lines speak before anything is asked`)
       for (let i = 0, n = await p.locator('.dg-box').count(); i < n; i++) { await p.locator('.dg-box').nth(i).click(); bad.push(...await over()); if (!await p.locator('.dg-map path[data-on]').count() || !await p.locator('.dg-calls button').count()) bad.push(`block ${i}: nothing lights up, or nothing is told`) }
+      // what the house can do: a press lights its way and nothing else, tells the blocks, and the picture is in sight
+      if (await p.locator('.dg-box[aria-pressed="true"]').count()) await p.locator('.dg-box[aria-pressed="true"]').click()
+      const works = p.locator('.dg-works[data-all] button'); if (await works.count() < 28) bad.push(`${await works.count()} functions are listed`); else { await works.filter({ hasText: 'Phim' }).click(); await p.waitForTimeout(250); const lit = await p.locator('.dg-map path[data-on]').count(), near = await p.locator('.dg-box:not([data-far])').count(); if (lit !== 6 || near !== 7) bad.push(`films light ${lit} lines and ${near} blocks, expected 6 and 7`); if (!await p.evaluate(() => document.querySelector('.dg-map').getBoundingClientRect().bottom > 120)) bad.push('the way of a function lights up out of sight'); bad.push(...(await over()).map(x => `a function: ${x}`)); await p.locator('.dg-about .ui-btn--ghost').click(); if (await works.count() < 28) bad.push('there is no way back to the functions') }
       // which machine: written on the blocks. Two at a time: side by side, a step that is pointed at lights its one line; a phone keeps to one
       const chips = p.locator('.dg-bar .ui-chip'); await chips.last().click(); await p.waitForTimeout(150); if (await p.locator('.dg-box small').count() !== await p.locator('.dg-box').count()) bad.push('a block does not say its machine'); bad.push(...(await over()).map(x => `with machines: ${x}`))
       if (W >= 900) {

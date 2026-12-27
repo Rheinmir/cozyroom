@@ -86,6 +86,16 @@ export function chosen(l: Found[]): Found[] {
   return out
 }
 
+/** Several pieces worn together: the main colour of each speaks for it, its smaller blocks are accents. Where a piece is worn decides where its colour stands (dress). One piece alone is taken as it is. */
+export type Part = 'top' | 'legs' | 'other'
+const WHERE = { top: .25, other: .5, legs: .8 }
+export function together(l: { colors: Found[]; part: Part }[]): Found[] {
+  const some = l.filter(p => p.colors.length); if (some.length < 2) return some[0]?.colors ?? []
+  const all = some.flatMap(p => [...p.colors].sort((a, b) => b.share - a.share).map((c, i) => ({ ...c, share: (i ? .3 * c.share : 1) / some.length, at: [.5, WHERE[p.part] + i * .01] as [number, number] }))).sort((a, b) => b.share - a.share), out: Found[] = []
+  for (const c of all) { const same = out.find(o => apart(o.lab, c.lab) < 7); if (same) same.share += c.share; else out.push(c) }
+  return out.slice(0, 4)
+}
+
 /** How far two colours are for the eye (CIEDE2000). */
 export function apart([L1, a1, b1]: number[], [L2, a2, b2]: number[]) {
   const R = Math.PI / 180, c = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2, g = .5 * (1 - Math.sqrt(c ** 7 / (c ** 7 + 25 ** 7))), x1 = a1 * (1 + g), x2 = a2 * (1 + g), C1 = Math.hypot(x1, b1), C2 = Math.hypot(x2, b2)

@@ -38,7 +38,7 @@ const { total, lines } = JSON.parse(fs.readFileSync(`${TMP}/time.json`, 'utf8'))
 // ── where everything stands ──
 const S = 1.6, bl = layout(1080, 440, 70), put = ([x, y]) => [96 + x * S, 226 + y * S]
 const scene = MODEL.scenes[0], lanes = lanesOf(scene), LX = i => 250 + i * 236, SY = i => 384 + i * 44
-const M = { you: [72, 390, 284, 250], main: [520, 216, 830, 450], side: [1524, 300, 320, 336], net: [520, 776, 830, 128] }
+const M = { you: [72, 390, 284, 250], main: [520, 216, 830, 450], side: [1524, 216, 320, 450], net: [520, 776, 830, 128] }
 const places = {}
 for (const [m, [x, y, w]] of Object.entries(M)) MODEL.parts.filter(p => p.home === m).forEach((p, i) => { const cols = m === 'main' ? 4 : 1, bw = m === 'main' ? 185 : m === 'net' ? 300 : w - 48; places[p.id] = m === 'net' ? [x + w - bw - 24, y + 20, bw, 88] : [x + 24 + (i % cols) * (bw + 14), y + 104 + Math.floor(i / cols) * 112, bw, 98] })
 const boxes = MODEL.parts.map(p => { const b = bl.box(p), [x, y] = put([b.left, b.top]), l = lanes.findIndex(q => q.id === p.id); return { id: p.id, name: vi[`p_${p.id}`], n: copies(p), block: [x, y, b.width * S, b.height * S], seq: l < 0 ? null : [LX(l) - 96, 226, 192, 92], dep: places[p.id] } })
@@ -48,7 +48,7 @@ const w = wires(), roads = []   // the lines between two machines: straight, one
 const across = (k, x1, x2, y0, home) => (w.get(k) ?? []).forEach(([a, b], i) => { const away = MODEL.parts.find(p => p.id === a).home === home; roads.push({ a, b, x1: away ? x1 : x2, x2: away ? x2 : x1, y1: y0 + i * 72, y2: y0 + i * 72, word: vi[`l_${a}_${b}`] }) })
 across('main-you', 356, 510, 470, 'you'); across('main-side', 1360, 1514, 392, 'main')
 const down = [...(w.get('main-net') ?? []), ...(w.get('net-side') ?? [])]
-down.forEach(([a, b], i) => { const side = MODEL.parts.find(p => p.id === a).home === 'side', x = side ? 1674 : 560 + i * 256; roads.push(side ? { a, b, d: `M${x} 646V832Q${x} 840 ${x - 8} 840H1360`, x1: x, x2: x, y1: 730, y2: 750, word: vi[`l_${a}_${b}`] } : { a, b, x1: x, x2: x, y1: 676, y2: 766, word: vi[`l_${a}_${b}`] }) })
+down.forEach(([a, b], i) => { const side = MODEL.parts.find(p => p.id === a).home === 'side', x = side ? 1674 : 560 + i * 256; roads.push(side ? { a, b, d: `M${x} 676V832Q${x} 840 ${x - 8} 840H1360`, x1: x, x2: x, y1: 730, y2: 750, word: vi[`l_${a}_${b}`] } : { a, b, x1: x, x2: x, y1: 676, y2: 766, word: vi[`l_${a}_${b}`] }) })
 const [bx, by, bX, bY] = fs.readFileSync(path.join(FE, 'src/pages/hub/things.gen.ts'), 'utf8').match(/diagrams: \{"box":\[([\d,]+)\],"d":"([^"]+)/)[1].split(',').map(Number)
 const D = { total, said: said.map(({ part, lit, lines, all, steps, pick, at, sec }) => ({ part, lit, lines, all, steps, pick, at, sec })), at: Object.fromEntries(['room', 'block', 'sequence', 'deploy', 'end'].map(p => [p, at(p)])), boxes, links, steps, lanes: lanes.map((p, i) => LX(i)), roads, M, SY0: SY(0), spot: [(bx + bX) / 2000, (by + bY) / 2000], cast: MODEL.film.map(c => c.parts) }
 const url = f => 'file://' + path.join(FE, f), face = (name, file, w) => ['latin', 'vietnamese'].map(s => `@font-face{font-family:${name};font-weight:${w};src:url(${url(`src/fonts/${file}-${s}.woff2`)});${s === 'vietnamese' ? 'unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB' : ''}}`).join('')

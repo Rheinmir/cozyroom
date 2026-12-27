@@ -33,7 +33,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         navigateFallbackDenylist: [/^\/bao(\/|\.md$)/],   // /bao.md is a file an agent or a person opens, not a page of the app
-        globIgnores: ['**/node_modules/**/*', 'looks/**'],   // 80 looks: only the chosen one is kept on the device (below)
+        globIgnores: ['**/node_modules/**/*', 'looks/**', 'vendor/**'],   // many looks: only the chosen one is kept on the device (below); the command line of Agents (vendor/) comes when it is opened
         runtimeCaching: [
           {
             urlPattern: /\/looks\//,

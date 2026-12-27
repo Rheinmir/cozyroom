@@ -1,7 +1,7 @@
 ---
 type: draft
 title: Phòng Agents: mở và điều khiển phiên AGs từ cozyroom, khám và vào từng khối từ xa
-status: proposed
+status: approved
 tags: [agents, ai, system, diagrams, auth, fe]
 timestamp: 2026-12-27
 task:
@@ -9,7 +9,7 @@ task:
 
 # 271226-agents-room-be-fe
 **Type:** draft
-**Status:** proposed
+**Status:** approved (chủ nhà duyệt 27/12/2026)
 **Tags:** agents, ai, system, diagrams, auth, fe
 **Proposed:** 2026-12-27
 **Nhánh:** `kiluz/fe-bia`
@@ -90,7 +90,8 @@ Yêu cầu của chủ nhà ngày 27/12/2026:
 Bằng chứng ở tầng máy: luật mới trong `RULES.md` cùng kiểm tra trong `fe-ui-check.mjs` có tự thử; lượt gọi thử mọi đường không cho phép; lượt sai mật khẩu liên tiếp; lượt khám khi một khối bị tắt trên bản thử.
 
 ## Assumptions
-- [CẦN LÀM RÕ: Mở shell và điều khiển agent từ cozyroom dùng đăng nhập của AGs, hết hạn sau 12 giờ, có được không?] Đề nghị: được. Mật khẩu chủ nhà của cozyroom chỉ đủ để khám, không đủ để ra lệnh.
+- Chủ nhà chốt ngày 27/12/2026: mở shell và điều khiển agent bằng mật khẩu AGs, mỗi lần đăng nhập giữ 12 giờ. Mật khẩu chủ nhà của cozyroom chỉ đủ để khám.
+- (default) Cửa sang AGs là một dịch vụ nhỏ riêng (`agents/`) sau nginx, không phải vài dòng nginx: nginx không đếm được lượt sai mật khẩu và không tự hết hạn đăng nhập được.
 - (default) "Điều khiển qua cli" hiểu là: mỗi phiên là một CLI thật đang chạy trên máy (Claude, Codex, agy, shell), trang trò chuyện với nó và xem được dòng lệnh của nó. Phiên mở từ cozyroom cũng hiện trong `agentdock ls`.
 - (default) "AGs này" hiểu là thẻ trong cozyroom. Tên trong chính trang AGs chưa đổi.
 - (default) Phòng AI ở Trang chủ giữ chỗ cũ, chữ trên cửa đổi thành Agents.
@@ -109,7 +110,7 @@ Giao cả cho một agent vì bốn việc dùng chung một cửa và đều đ
 
 ## Self-review
 - Phủ yêu cầu: "đổi thành Agents" đã làm với thẻ, phần tên phòng ở T2; "design lại để mở phiên từ AGs" về T2; "điều khiển qua cli" về FR-006, FR-007; "remote shell" về T4; "check tình trạng sức khoẻ từ xa" về T3.
-- Placeholder: không còn chỗ bỏ trống nào ngoài một câu hỏi về quyền ở Assumptions.
+- Placeholder: không còn chỗ bỏ trống nào.
 - Tên gọi: trang Agents, cửa sang AGs, khám, mở shell dùng thống nhất.
 - Đã sửa khi soát: ý đầu là cất một khoá AGs trên máy chủ cho tiện. Bỏ, vì khi đó mật khẩu chủ nhà của cozyroom thành chìa khoá của mọi máy.
 

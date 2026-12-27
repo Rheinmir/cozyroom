@@ -1,0 +1,103 @@
+# Cửa sang AGs: dịch vụ riêng (agents/). Hỏi mật khẩu của chính AGs, chỉ cho qua vài việc có tên, không cất gì:
+# đăng nhập nằm trong cookie của trình duyệt, niêm phong bằng khoá chỉ có trong bộ nhớ, nên bản mới lên là đăng nhập lại.
+# AGs ở đâu và máy nhà tên gì nằm trong Secret, không vào repo:
+#   kubectl create secret generic cozyroom-agents -n cozyroom-k8s --from-literal=hub=http://<máy>:<cổng> --from-literal=home=<tên máy trong AGs>
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agents
+  namespace: cozyroom-k8s
+spec:
+  # một bản: khoá niêm phong và số lần sai mật khẩu ở trong bộ nhớ của nó
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: agents
+  template:
+    metadata:
+      labels:
+        app: agents
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # cùng máy với trang, xem k8s/frontend.yaml
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - rhein-e2144g-p630-16-256
+                      - rhein-k8s-s2-2698bv3-k620-8-128
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agents
+          image: 100.88.197.64:5000/cozyroom-agents:k8s
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8092
+          env:
+            - name: AGENTS_HUB
+              valueFrom:
+                secretKeyRef:
+                  name: cozyroom-agents
+                  key: hub
+                  optional: true
+            - name: AGENTS_HOME
+              valueFrom:
+                secretKeyRef:
+                  name: cozyroom-agents
+                  key: home
+                  optional: true
+            # shell của một khối không phải container thì đứng ở đây
+            - name: AGENTS_DIR
+              value: /home/olive
+            - name: AGENTS_NEWS
+              value: /home/olive/.local/share/cozyroom-news
+            - name: AGENTS_DISK
+              value: /mnt/k/music-from-F/250930music
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            httpGet:
+              path: /api/agents/ping
+              port: 8092
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/agents/ping
+              port: 8092
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 10m
+              memory: 24Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agents
+  namespace: cozyroom-k8s
+spec:
+  selector:
+    app: agents
+  ports:
+    - port: 8092
+      targetPort: 8092

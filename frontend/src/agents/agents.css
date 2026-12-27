@@ -1,0 +1,59 @@
+/* Agents (/ai). The list and the talk wear the clothes of the assistant page (as-); here is only what those do not have. */
+.ag-list section { display: flex; flex-direction: column; gap: 2px; }
+.ag-list .as-hint { margin: 0 12px; }
+.ag-list .as-hist-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ag-list .as-hist-title { -webkit-line-clamp: 1; }
+.ag-list [data-is="ask"] .as-hist-meta { color: var(--c-ink); font-weight: var(--fw-bold); }
+.ag-list [data-is="ask"] .as-hist-title::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--c-accent); vertical-align: 1px; }
+.ag-off { padding: 12px 0; }
+.ag-door.ui-btn { align-self: flex-start; margin-left: -4px; padding: 0 12px; color: var(--c-ink-2); font-size: var(--fs-small); }
+.ag-door.ui-btn:hover { color: var(--c-ink); }
+.ag-first .as-chat { padding-bottom: 24px; }
+
+.ag-one .ag-head .ui-ph-title { min-width: 0; font-size: var(--fs-lead); line-height: var(--lh-title); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.ag-tabs.ui-seg { align-self: flex-start; margin: 4px 0 16px; }
+.ag-tabs .ui-seg-btn { flex: none; }
+.ag-err { margin: 0 0 8px; }
+.ag-older.ui-btn { align-self: center; }
+.ag-wait { gap: 16px; }
+.as-hint[data-bad] { color: var(--c-danger); }
+
+/* what the agent did between two sentences: one line, opened when asked */
+.ag-work { color: var(--c-ink-2); font-size: var(--fs-small); line-height: var(--lh-body); }
+.ag-work summary { width: fit-content; max-width: 100%; min-height: 32px; display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; overflow-wrap: anywhere; }
+.ag-work summary::-webkit-details-marker { display: none; }
+.ag-work summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 2px 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.ag-work[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.ag-work summary:hover { color: var(--c-ink); }
+.ag-work ol { margin: 2px 0 6px; padding: 0 0 0 22px; font-family: var(--font-mono); font-size: var(--fs-caption); overflow-wrap: anywhere; }
+@media (pointer: coarse) { .ag-work summary { min-height: 44px; } }
+
+/* the agent waits for an answer */
+.ag-ask { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: var(--r-l); background: var(--c-surface-2); }
+.ag-ask h2 { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-heavy); line-height: var(--lh-title); }
+.ag-ask p { margin: 0; line-height: var(--lh-body); overflow-wrap: anywhere; }
+.ag-ask pre { margin: 0; max-height: 34dvh; padding: 12px 14px; overflow: auto; border-radius: var(--r-m); background: var(--c-surface-1); font-family: var(--font-mono); font-size: var(--fs-small); line-height: var(--lh-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ag-plan { max-height: 50dvh; overflow-y: auto; }
+.ag-q { display: flex; flex-direction: column; gap: 8px; }
+.ag-chips, .ag-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ag-acts { justify-content: flex-end; }
+
+.ag-new { display: flex; flex-direction: column; gap: 14px; padding: 4px 8px 8px; }
+.ag-new .as-sheet-h { margin-bottom: 0; }
+.ag-row { display: flex; flex-direction: column; gap: 6px; }
+.ag-sel { position: relative; display: block; }
+.ag-sel select { appearance: none; -webkit-appearance: none; padding-right: 44px; text-overflow: ellipsis; }
+.ag-sel .ui-icon { position: absolute; right: 12px; top: 50%; width: 22px; height: 22px; margin-top: -11px; pointer-events: none; }
+
+/* the command line takes what the window has left; only it scrolls */
+.app-main:has(> .as-page > .ag-one--cli) { display: flex; flex-direction: column; }
+.app-main:has(> .as-page > .ag-one--cli) > .room-tabs { flex: none; }
+.as-page:has(> .ag-one--cli) { flex: 1; min-height: 420px; margin-bottom: 0; }
+.ag-one--cli { max-width: none; }
+.ag-term { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 900px) { .ag-term { padding-bottom: 24px; } .ag-one--cli { padding-right: 84px; } }   /* the bubble stands beside it */
+.ag-screen { flex: 1; min-height: 0; min-width: 0; padding: 12px 6px 12px 14px; border-radius: var(--r-l); background-color: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line); font-family: var(--font-mono); overflow: hidden; }
+.ag-keys { display: none; gap: 6px; }
+.ag-keys button { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: var(--r-m); background: var(--c-surface-2); color: var(--c-ink); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-semibold); }
+.ag-keys button:active { background: var(--c-surface-3); }
+@media (pointer: coarse) { .ag-keys { display: flex; } }

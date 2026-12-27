@@ -40,12 +40,13 @@ func main() {
 
 	parts := func() ([]Part, int64) { return nil, 1 } // without a cluster there is nothing to see, and it says so
 	var w *Watch
+	var h looker
 	if c, err := inCluster(); err != nil {
 		log.Printf("no logs are read: %v", err)
 		w = newWatch(dir, env("TRACE_APP", "http://frontend"), k, parts, time.Now)
 	} else {
 		r := newReader(c, filepath.Join(dir, "place.json"), func(m Mark) { w.came(m); k.Add(m) }) // w is set below, before anything is read
-		parts = r.state
+		parts, h = r.state, c
 		w = newWatch(dir, env("TRACE_APP", "http://frontend"), k, parts, time.Now)
 		go r.run(ctx)
 		defer r.save()
@@ -58,7 +59,9 @@ func main() {
 			k.Tidy()
 		}
 	}()
-	srv := &http.Server{Addr: env("TRACE_ADDR", ":8091"), Handler: newServer(k, w, parts, pw).routes(),
+	web := newServer(k, w, parts, pw)
+	web.house = h
+	srv := &http.Server{Addr: env("TRACE_ADDR", ":8091"), Handler: web.routes(),
 		ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: time.Minute, IdleTimeout: time.Minute}
 	go func() { <-ctx.Done(); srv.Close() }()
 	log.Printf("trace on %s, %d marks of the last day, %d issues", srv.Addr, len(k.last), len(k.issues))

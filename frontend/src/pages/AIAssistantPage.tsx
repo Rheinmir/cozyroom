@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useSyncExternalStore, type ChangeEvent, type KeyboardEvent } from 'react'
+import { useState, useRef, useEffect, useCallback, useSyncExternalStore, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
@@ -64,16 +64,17 @@ function safeUUID(): string {
 
 // Wide desktop: the chat history is a column beside the chat; narrower screens open it in a sheet.
 const WIDE = typeof window !== 'undefined' ? window.matchMedia('(min-width: 1180px)') : null
-const useWide = () => useSyncExternalStore(f => { WIDE?.addEventListener('change', f); return () => WIDE?.removeEventListener('change', f) }, () => !!WIDE?.matches, () => false)
+export const useWide = () => useSyncExternalStore(f => { WIDE?.addEventListener('change', f); return () => WIDE?.removeEventListener('change', f) }, () => !!WIDE?.matches, () => false)
 
-export default function AIAssistantPage() {
+/** The music assistant. On its own it is a whole page; `bare`: one session beside the list of Agents, which has the side then. `foot` stands under the title. */
+export default function AIAssistantPage({ bare, foot, onBack }: { bare?: boolean; foot?: ReactNode; onBack?: () => void } = {}) {
   const { t } = useTranslation()
   const player = usePlayer()
   const bgSounds = useBgSounds()
   const dialogs = useDialogs()
   const location = useLocation()
   const navigate = useNavigate()
-  const wide = useWide()
+  const wide = useWide() && !bare
   const [messages, setMessages] = useState<Message[]>([
     { id: msgSeq++, role: 'assistant', text: t('ai.greeting') },
   ])
@@ -434,11 +435,12 @@ export default function AIAssistantPage() {
   )
 
   return (
-    <div className={wide ? 'as-page as-page--wide' : 'as-page'} ref={pageRef}>
+    <div className={bare ? 'as-bare' : wide ? 'as-page as-page--wide' : 'as-page'} ref={pageRef}>
       {wide && <aside className="as-side" aria-label={t('assistant.history')}>{historyList}</aside>}
       <div className="as-chat">
         <PageHeader
-          title={t('shell.ai')}
+          title={t(bare || onBack ? 'agents.music' : 'shell.ai')}
+          onBack={onBack}
           sub={model ? t('assistant.model_is', { model }) : t('assistant.model_auto')}
           actions={<>
             {!wide && <IconButton icon="history" label={t('assistant.history')} variant="soft" onClick={() => setHistoryOpen(true)} />}
@@ -446,6 +448,7 @@ export default function AIAssistantPage() {
             <IconButton icon="settings" label={t('assistant.options')} variant="soft" onClick={() => setOptionsOpen(true)} />
           </>}
         />
+        {foot}
 
         <div className="as-msgs" role="log" aria-live="polite" aria-label={t('assistant.conversation')}>
           {messages.map(msg => (

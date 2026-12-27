@@ -35,6 +35,9 @@ export async function loadNow(pw: string, day: string): Promise<Now> {
   return v
 }
 export const loadRun = (pw: string, id: string, day: string) => ask(`/run/${id}${day && `?day=${day}`}`, { 'X-Owner-Password': pw }).then(r => r.json()) as Promise<Mark[]>
+/** One block of the diagrams, looked at now. `why` is one word: down, few, late, failed, unread; `what` the part or job it is about. */
+export type Health = { ok: boolean; why?: string; what?: string; now: number; want?: number; ready: number; since?: number; restarts: number; mem?: number; bad: number; lines: { t?: number; text: string }[] }
+export const examine = (pw: string, block: string) => ask(`/health/${block}`, { 'X-Owner-Password': pw }).then(r => r.json()) as Promise<Health>
 export const settle = (pw: string, id: string, state: 'fixed' | 'skip' | 'open') => ask(`/issues/${id}`, { 'X-Owner-Password': pw }, { method: 'POST', body: JSON.stringify({ state }) }).then(() => {})
 
 /** How many troubles came since the owner last looked. 0 on a device that never opened the tab, and when nobody answers: the room never waits for this. */

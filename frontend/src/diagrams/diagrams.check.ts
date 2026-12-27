@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { MODEL, type Model } from './model.ts'
 import { judge } from './rules.ts'
+import { WORKS } from './works.ts'
 import { compare, open } from '../../scripts/diagrams-drift.mjs'
 
 const here = import.meta.dirname, faults: string[] = [], texts = ['vi', 'en'].map(l => [l, JSON.parse(fs.readFileSync(path.join(here, `../i18n/${l}.json`), 'utf8')).dia as Record<string, string>] as const)
@@ -33,6 +34,21 @@ if (fs.existsSync(K8S)) {
   for (const [name, n] of real) if (!(name in OFF)) { if (!drawn.has(name)) faults.push(`${name} runs, but is in no picture`); else if (drawn.get(name) !== n) faults.push(`${name}: ${n} copies run, the picture says ${drawn.get(name)}`) }
   for (const name of drawn.keys()) if (!real.has(name) && !NOT_WRITTEN.includes(name)) faults.push(`${name} is in the picture, but not in k8s/`)
 } else console.log('note: k8s/ not found, what runs is not held against the pictures here')
+
+// what the house can do: every page and card of the room, and every address the servers answer, belongs to a function on the list
+const SRC = (f: string) => fs.readFileSync(path.join(here, f), 'utf8'), routes = new Map([...SRC('../routes.ts').matchAll(/^  (\w+): +'([^']+)'/gm)].map(m => [m[1], m[2]]))
+const asked = new Set(WORKS.flatMap(w => w.api?.split(' ') ?? [])), doors = new Set([...SRC('../shell/rooms.ts').matchAll(/\bto: ROUTES\.(\w+)/g)].map(m => m[1])), INSIDE: Record<string, string> = { tracks: 'listen', albums: 'listen', artists: 'listen' }
+if (doors.size < 20) faults.push(`only ${doors.size} pages found in rooms.ts, this check must be mended`)
+const lost = (works: typeof WORKS) => [...doors].filter(k => !(k in INSIDE) && !works.some(w => w.to === routes.get(k)))
+for (const k of lost(WORKS)) faults.push(`the page "${k}" of rooms.ts is no function of works.ts`)
+if (!lost(WORKS.filter(w => w.id !== 'books')).length) faults.push('a function that is left out is not noticed')
+const NONE: Record<string, string> = { health: 'for the machine', metrics: 'for the machine', owner: 'the password of the owner', lastfm: 'not set up' }, ROUTER = path.join(here, '../../../backend/internal/api/routes.go')
+if (fs.existsSync(ROUTER)) {
+  const words = new Set([...fs.readFileSync(ROUTER, 'utf8').matchAll(/"(?:GET |POST |PUT |DELETE |PATCH )?\/(?:api\/)?([\w-]+)/g)].map(m => m[1]))
+  if (words.size < 25) faults.push(`only ${words.size} addresses found in routes.go, this check must be mended`)
+  for (const w of words) if (!asked.has(w) && !(w in NONE)) faults.push(`the server answers /${w}, and no function of works.ts asks for it`)
+  for (const w of asked) if (!words.has(w) && !['forms', 'trace', 'agents'].includes(w)) faults.push(`works.ts asks for /${w}, which the server does not answer`)
+}
 
 // each rule is seen to bite
 const broken = (change: (m: Model) => void) => { const m = structuredClone(MODEL); change(m); return judge(m, () => true).filter(r => r.bad.length).map(r => `${r.sheet}/${r.id}`) }

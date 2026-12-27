@@ -27,6 +27,8 @@ export const PARTS: Part[] = [
   { id: 'out',    icon: 'language', at: [3, 0], home: 'net' },
   { id: 'fetch',  icon: 'download', at: [4, 0], home: 'side', runs: { 'cloak-proxy': 1 } },
   { id: 'watch',  icon: 'eye',     at: [5, 0], home: 'main', runs: { 'postgres-failover': 1, 'stream-health-monitor': 1, 'kube-state-metrics': 1 }, auto: true },
+  { id: 'agents', icon: 'send',    at: [1, 2], home: 'main', runs: { agents: 1 } },
+  { id: 'ags',    icon: 'queue',   at: [0, 2], home: 'side' },   // an app of its own on the other machine, not one of ours in k8s/
   { id: 'forms',  icon: 't-one',   at: [2, 2], home: 'main', runs: { forms: 1 } },
   { id: 'trace',  icon: 'log',     at: [3, 2], home: 'main', runs: { trace: 1 } },
   { id: 'disk',   icon: 'disc',    at: [4, 2], home: 'main' },
@@ -37,7 +39,7 @@ export const onWay = (a: string, b: string) => part(a).at[1] === 1 && part(b).at
 /** Who starts talking to whom. The answer comes back on the same line. */
 export const LINKS: [from: string, to: string][] = [
   ['user', 'tunnel'], ['tunnel', 'web'], ['web', 'music'], ['music', 'gate'], ['gate', 'store'], ['store', 'spare'],
-  ['web', 'forms'], ['web', 'trace'], ['web', 'out'], ['music', 'disk'], ['music', 'fetch'], ['music', 'out'], ['fetch', 'out'],
+  ['web', 'agents'], ['agents', 'ags'], ['web', 'forms'], ['web', 'trace'], ['web', 'out'], ['music', 'disk'], ['music', 'fetch'], ['music', 'out'], ['fetch', 'out'],
   ['news', 'out'], ['news', 'web'], ['trace', 'music'], ['trace', 'forms'], ['watch', 'store'], ['watch', 'spare'], ['watch', 'user'],
 ]
 export type Scene = { id: string; steps: [from: string, to: string][] }

@@ -1,7 +1,8 @@
 // A photo gives the colours a person would name, always the same ones, and the combinations that hold them.   node src/colors/photo.check.ts
 // @ts-nocheck: runs in node, whose types the app does not carry
 import { SETS, labOf } from './book.ts'
-import { apart, chosen, colorAt, colorsOf, dress, matches } from './photo.ts'
+import { boxOf, cells, dyed, flat, labs, legsOf, painted, pick, plain, soften } from './cut.ts'
+import { apart, chosen, colorAt, colorsOf, dress, matches, together } from './photo.ts'
 
 const faults: string[] = [], no = (ok: boolean, what: string) => { if (!ok) faults.push(what) }
 // the pairs of Sharma, Wu and Dalal, with which every CIEDE2000 is tried
@@ -49,6 +50,37 @@ no(colorsOf(new Uint8ClampedArray(W * H * 4), W, H).length === 0 && matches([]).
 // the colours of a combination itself lead back to it, or to one that adds to them
 let home = 0; for (const s of SETS.filter(s => s.colors.length === 3)) if (matches(s.colors.slice(0, 2).map(c => ({ lab: c.lab, share: .5 })), 3, 40).some(m => m.off < .01 && m.worn.length === 2)) home++
 const three = SETS.filter(s => s.colors.length === 3).length; no(home === three, `${home} of ${three} combinations are found again by two of their colours`)
+
+// the garment out of its photo: shape(x, y) = the colour of the cloth there, or nothing; the ground is a wall with a light on it, or a street
+{ const w = 300, h = 360, rgb = (s: string) => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), row = (p: ArrayLike<number>, q: ArrayLike<number>) => { let both = 0, one = 0; for (let i = 0; i < p.length; i++) { if (p[i] && q[i]) both++; if (p[i] || q[i]) one++ } return both / one }   // 1 = the same shape
+  const scene = (cloth: (x: number, y: number) => string | null, busy: boolean) => { let r = 11; const dice = () => (r = r * 16807 % 2147483647) / 2147483647, px = new Uint8ClampedArray(w * h * 4), is = new Uint8Array(w * h), street = Array.from({ length: 60 }, () => ['#b9a27c', '#7d8a5c', '#c8c2b4', '#8f9aa6', '#a8674a', '#dcd3bd'][Math.floor(dice() * 6)])
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, c = cloth(x, y), k = c ? 1 - .25 * (.5 + .5 * Math.sin(x / 13 + y / 40)) ** 2 : busy ? 1 : .86 + .12 * x / w, q = rgb(c ?? (busy ? street[Math.floor(y / 36) * 6 + Math.floor(x / 50)] : '#f1eee8')); is[i] = c ? 1 : 0; for (let n = 0; n < 3; n++) px[i * 4 + n] = q[n] * k + (dice() - .5) * 9; px[i * 4 + 3] = 255 }
+    return { px, is, lab: labs(px, w * h) } }
+  const shirt = (x: number, y: number) => y > 60 && y < 300 && x > 90 && x < 210 || y > 60 && y < 130 && x > 40 && x < 260, legs = (x: number, y: number) => y > 40 && y < 330 && x > 95 && x < 205 && !(y > 130 && Math.abs(x - 150) < (y - 130) / 12), line = (l: [number, number, number, number][], v: number, m = new Uint8Array(w * h)) => { for (const [a, b, c, d] of l) for (let s = 0; s <= 80; s++) { const x = a + (c - a) * s / 80, y = b + (d - b) * s / 80; for (let q = -7; q <= 7; q++) for (let u = -7; u <= 7; u++) if (u * u + q * q < 50) m[Math.round(y + q) * w + Math.round(x + u)] = v } return m }
+  const share = (cut: ArrayLike<number>) => Uint8Array.from({ length: w * h }, (_, i) => cut[i * 4 + 3] > 127 ? 1 : 0)
+  // on an even ground without help, stripes and all
+  const striped = scene((x, y) => shirt(x, y) ? (y + 30) % 60 < 20 ? '#e9c46a' : '#27406e' : null, false), t0 = performance.now(), on = plain(striped.lab, w, h)!, cut = on && soften(striped.px, striped.lab, on, w, h), ms = performance.now() - t0
+  no(!!on && row(share(cut), striped.is) > .96, `a striped shirt on a wall: ${on ? row(share(cut), striped.is).toFixed(3) : 'nothing'} of it is cut out`); no(ms < 1500, `cutting out takes ${Math.round(ms)} ms`)
+  if (on) {
+    const own = labs(cut, w * h), { who, blocks } = flat(own, cut, w, h, colorsOf(cut, w, h)), box = boxOf(cut, w, h)!
+    no(blocks.length === 2 && apart(blocks[0].lab, labOf('#27406e')) < 12 && apart(blocks[1].lab, labOf('#e9c46a')) < 12, `stripes become ${blocks.map(b => `${b.hex} ${b.share.toFixed(2)}`)}`); no(Math.abs(blocks.reduce((q, b) => q + b.share, 0) - 1) < .02 && blocks[0].share > .55, 'the shares of the blocks are wrong')
+    no(!legsOf(cut, w, box), 'a shirt is taken for trousers')
+    const seen = new Set<string>(), f = painted(cut, who, blocks.map(b => rgb(b.hex))); for (let i = 0; i < w * h; i++) if (f[i * 4 + 3] > 250) seen.add(`${f[i * 4]},${f[i * 4 + 1]},${f[i * 4 + 2]}`); no(seen.size === 2, `${seen.size} colours in the flat picture of two blocks`)
+    // dyed red: the blue is red, the yellow stays, the folds stay
+    const red = labOf('#b0232f'), d = labs(dyed(cut, own, blocks, 0, red, w, h), w * h), at = (l: ArrayLike<number>, x: number, y: number) => [0, 1, 2].map(c => { let s = 0; for (let q = -2; q <= 2; q++) for (let u = -2; u <= 2; u++) s += l[((y + q) * w + x + u) * 3 + c]; return s / 25 })
+    no(at(d, 150, 135)[1] > 35, 'the main colour is not dyed'); no(apart(at(d, 150, 160), at(own, 150, 160)) < 6, 'the yellow stripes are dyed with it')
+    const step = (l: ArrayLike<number>) => { let lo = 1e9, hi = 0; for (let x = 100; x < 200; x += 4) { const v = at(l, x, 140)[0]; lo = Math.min(lo, v); hi = Math.max(hi, v) } return hi - lo }; no(step(d) > step(own) * .5, 'the folds are gone after dyeing') }
+  const trousers = scene((x, y) => legs(x, y) ? '#b98a55' : null, false), onT = plain(trousers.lab, w, h); no(!!onT && row(onT, trousers.is) > .95 && legsOf(soften(trousers.px, trousers.lab, onT, w, h), w, boxOf(soften(trousers.px, trousers.lab, onT, w, h), w, h)!), 'trousers on a wall are not cut out, or not known by their legs')
+  // in a street: nothing by itself, one stroke takes the shirt, a stroke of "leave" takes the sleeve off
+  const street = scene((x, y) => shirt(x, y) ? '#22335c' : null, true), c = cells(street.lab, w, h); no(!plain(street.lab, w, h), 'a street is taken for an even ground')
+  const one = pick(street.lab, w, h, c, line([[130, 120, 170, 250]], 1), null); no(!!one && row(one, street.is) > .9, `one stroke in a street gives ${one ? row(one, street.is).toFixed(3) : 'nothing'} of the shirt`)
+  const less = pick(street.lab, w, h, c, line([[232, 70, 232, 120]], 2, line([[130, 120, 170, 250]], 1)), null); no(!!less && !less[95 * w + 232] && !!less[200 * w + 150], 'a stroke of "leave" takes nothing away, or all')
+  no(!pick(street.lab, w, h, c, new Uint8Array(w * h), null), 'without a stroke something is cut out of a street')
+  no(JSON.stringify(one) === JSON.stringify(pick(street.lab, w, h, c, line([[130, 120, 170, 250]], 1), null)), 'the second cut is another one') }
+// several pieces: one alone is as it was, together the main colour of each comes before the small ones, and each stands where it is worn
+{ const f = (hex: string, share: number) => ({ hex, lab: labOf(hex), share, at: [.5, .5] as [number, number], skin: false, core: 1 }), top = { part: 'top' as const, colors: [f('#22335c', .6), f('#b0232f', .3), f('#efe3c6', .1)] }, low = { part: 'legs' as const, colors: [f('#b98a55', 1)] }, l = together([top, low])
+  no(together([top]) === top.colors && together([]).length === 0, 'one piece alone is changed'); no(l.slice(0, 2).map(c => c.hex).sort().join() === '#22335c,#b98a55', `the main colours do not lead: ${l.map(c => c.hex)}`); no(l.length <= 4 && l.find(c => c.hex === '#b98a55')!.at[1] > .62, 'the trousers do not stand below')
+  no(together([low, { ...low, part: 'top' }]).length === 1, 'the same colour twice stays two') }
 
 if (faults.length) { console.error('photo.check: FAIL\n  ' + faults.join('\n  ')); process.exit(1) }
 console.log(`photo.check: PASS (${cases.length} photos, ${three} combinations found again)`)

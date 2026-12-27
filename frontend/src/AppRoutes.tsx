@@ -38,7 +38,7 @@ const FormsPage = lazyPage(() => import('./forms/FormsPage'))
 const FormPage = lazyPage(() => import('./forms/FormPage'))
 const VisitPage = lazyPage(() => import('./forms/VisitPage'))
 const PrintPage = lazyPage(() => import('./forms/PrintPage'))
-const AIAssistantPage = lazyPage(() => import('./pages/AIAssistantPage'))
+const AgentsPage = lazyPage(() => import('./agents/AgentsPage'))
 const AIStatsPage = lazyPage(() => import('./pages/AIStatsPage'))
 const MusicStatsPage = lazyPage(() => import('./pages/MusicStatsPage'))
 const ToolsPage = lazyPage(() => import('./pages/ToolsPage'))
@@ -106,7 +106,7 @@ export default function AppRoutes() {
           <Route path={ROUTES.notes}       element={<NotesPage />} />
           <Route path={ROUTES.forms}       element={<FormsPage />} />
           <Route path={ROUTES.form}        element={<FormPage />} />
-          <Route path={ROUTES.ai}          element={<AIAssistantPage />} />
+          <Route path={ROUTES.ai}          element={<AgentsPage />} />
           <Route path={ROUTES.aiStats}    element={<AIStatsPage />} />
           <Route path={ROUTES.musicStats} element={<MusicStatsPage />} />
           <Route path={ROUTES.tools}       element={<ToolsPage />} />

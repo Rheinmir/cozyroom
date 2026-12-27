@@ -490,7 +490,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-A44 — Sơ đồ: bốn hình, một bộ khối
 - **Vì sao:** Chủ nhà, 27/12/2026: "cabinet thêm thẻ show block diagram, sequence diagram, deployment diagram, video và tiêu chí viết từng sơ đồ, sự liên quan của chúng tới nhau, ví dụ sequence diagram chỉ được viết các thành phần có xuất hiện trong block diagram".
 - **Cách làm:** `src/diagrams/model.ts` là chỗ duy nhất ghi khối, đường nối, trình tự, máy; bốn hình ở `/system/diagrams` đều vẽ từ đó. Thêm hay bớt một dịch vụ trong `k8s/` thì sửa `model.ts` và chữ `dia.*`, rồi làm lại phim: `scripts/diagrams-film/film.mjs`.
-- **Đo / ngưỡng:** Mỗi lần một sơ đồ, rộng hết màn hình, hoặc hai sơ đồ cạnh nhau, không bao giờ ba: khối ở máy nào thì ghi ngay trên khối (fail); đường chính đậm và có chữ, đường phụ mảnh và chỉ nói khi hỏi tới khối của nó, chữ không đè chữ (fail). `rules.ts` là luật của từng sơ đồ, trang hiện đúng danh sách đó thành một bài md ở tab Luật; chủ nhà sửa bài đó ngay tại chỗ, chữ được dịch vụ biểu mẫu giữ (`forms/texts.go`), chữ cũ còn 20 bản, máy khác sửa trước thì không đè (fail); phép kiểm của máy vẫn theo `rules.ts`; phim giải thích căn nhà, không đọc luật (fail). Trình tự và phim chỉ dùng khối đã có trong sơ đồ khối, mũi tên chỉ đi trên đường đã có; triển khai đủ mọi khối, số bản khớp `k8s/*.yaml`; phim làm từ đúng bản đang có, dưới 2 phút, có phụ đề; không địa chỉ, không mật khẩu (fail). Khối đã bấm vẫn sáng khi sang sơ đồ khác; chỉ vào một bước của trình tự thì đúng một đường sáng trong sơ đồ khối đặt cạnh (fail). `scripts/diagrams-drift.mjs` so sơ đồ với thứ đang chạy, chỉ đọc, mỗi chỗ lệch một dòng; điều chủ nhà bảo bỏ qua ghi vào `left-out.json`.
+- **Đo / ngưỡng:** Mỗi lần một sơ đồ, rộng hết màn hình, hoặc hai sơ đồ cạnh nhau, không bao giờ ba: khối ở máy nào thì ghi ngay trên khối (fail); đường chính đậm và có chữ, đường phụ mảnh và chỉ nói khi hỏi tới khối của nó, chữ không đè chữ (fail). `rules.ts` là luật của từng sơ đồ, trang hiện đúng danh sách đó thành một bài md ở tab Luật; chủ nhà sửa bài đó ngay tại chỗ, chữ được dịch vụ biểu mẫu giữ (`forms/texts.go`), chữ cũ còn 20 bản, máy khác sửa trước thì không đè (fail); phép kiểm của máy vẫn theo `rules.ts`; phim giải thích căn nhà, không đọc luật (fail). Mọi chức năng có tên trong `works.ts`: trang hay thẻ mới, địa chỉ mới của máy chủ mà không thuộc chức năng nào là fail; bấm một chức năng thì đúng đường đi của nó sáng (fail). Trình tự và phim chỉ dùng khối đã có trong sơ đồ khối, mũi tên chỉ đi trên đường đã có; triển khai đủ mọi khối, số bản khớp `k8s/*.yaml`; phim làm từ đúng bản đang có, dưới 2 phút, có phụ đề; không địa chỉ, không mật khẩu (fail). Khối đã bấm vẫn sáng khi sang sơ đồ khác; chỉ vào một bước của trình tự thì đúng một đường sáng trong sơ đồ khối đặt cạnh (fail). `scripts/diagrams-drift.mjs` so sơ đồ với thứ đang chạy, chỉ đọc, mỗi chỗ lệch một dòng; điều chủ nhà bảo bỏ qua ghi vào `left-out.json`.
 - **Kiểm:** [máy] `diagrams.check.ts`, FE-A44, FE-A47.
 - **Baseline:** 0 lỗi. Đạt.
 
@@ -502,10 +502,24 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Baseline:** 0 lỗi. Đạt.
 
 ### FE-A46 — Từ một tấm ảnh ra bộ phối, bằng luật
-- **Vì sao:** Chủ nhà, 27/12/2026: "chức năng chọn màu cho quần áo … cần pipeline cho input ảnh vào để tự bóc ra màu tương ứng và thuật toán tự chọn bộ màu phối từ luật nữa khỏi call llm".
-- **Cách làm:** `src/colors/photo.ts` bóc màu và xếp hạng bộ phối ngay trong trình duyệt. Bỏ nền quanh mép ảnh, gộp nếp gấp cùng một màu vải, so bằng CIEDE2000. Luật xếp bộ: giữ màu của người ta trước, thêm một hai màu, có sáng có tối, một màu nổi, có màu trầm.
-- **Đo / ngưỡng:** Ảnh không rời máy: không yêu cầu mạng nào mang nó đi (fail). Cùng một ảnh luôn ra cùng một kết quả, dưới 1,5 giây (fail). Bấm vào ảnh lấy thêm màu, bỏ chọn màu thì bộ phối đổi theo (fail). Ô màu luôn hiện đúng màu, không làm mờ. Nút ≥ 44 px, chữ không bị cắt (fail).
+- **Vì sao:** Chủ nhà, 27/12/2026: "chức năng chọn màu cho quần áo … cần pipeline cho input ảnh vào để tự bóc ra màu tương ứng và thuật toán tự chọn bộ màu phối từ luật nữa khỏi call llm". Cùng ngày: "tải ảnh lên cho nhiều ảnh … lấy tách cả form áo ra để ghép", "mấy áo màu phức tạp … vẽ phần phức tạp thành khối màu rồi phối".
+- **Cách làm:** `src/colors/photo.ts` bóc màu và xếp hạng bộ phối ngay trong trình duyệt. Bỏ nền quanh mép ảnh, gộp nếp gấp cùng một màu vải, so bằng CIEDE2000. Luật xếp bộ: giữ màu của người ta trước, thêm một hai màu, có sáng có tối, một màu nổi, có màu trầm. `src/colors/cut.ts` tách món đồ khỏi ảnh: nền trơn thì tự tách, nền rối thì tô một nét. Áo nhiều màu gộp thành tối đa 4 khối, khối lớn nhất dẫn đầu. Nhiều món thì màu chính của từng món đi trước.
+- **Đo / ngưỡng:** Ảnh không rời máy: không yêu cầu mạng nào mang nó đi (fail). Cùng một ảnh luôn ra cùng một kết quả, dưới 1,5 giây (fail). Bấm vào ảnh lấy thêm màu, bỏ chọn màu thì bộ phối đổi theo (fail). Ô màu luôn hiện đúng màu, không làm mờ. Nút ≥ 44 px, chữ không bị cắt (fail). Ảnh thử nền trơn: tách trúng trên 95% hình, nền rối với một nét: trên 90% (fail). Nhuộm màu khác vẫn còn nếp gấp, màu phụ giữ nguyên (fail). Món đồ kéo, phóng, dời bằng phím được (fail).
 - **Kiểm:** [máy] `photo.check.ts`, FE-A46.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A48 — Agents: khách chỉ thấy trợ lý nhạc, chủ nhà điều khiển phiên thật
+- **Vì sao:** Chủ nhà, 27/12/2026: "AGs này đổi thành Agents, phần chat AI thì design lại để mở phiên từ AGs và điều khiển qua cli"; "Đồng ý, khoá bằng mật khẩu AGs".
+- **Cách làm:** `src/agents/` nói chuyện với một cửa hẹp (`agents/`, `/api/agents`), cửa đó hỏi mật khẩu AGs và chỉ cho qua vài việc đã ghi sẵn. Phiên trên máy nhà đứng cạnh trợ lý nhạc; cùng một phiên xem được hai cách: trò chuyện và dòng lệnh.
+- **Đo / ngưỡng:** Chưa đăng nhập thì trang không hỏi và không hiện tên phiên nào (fail). AGs tắt thì không mời đăng nhập (fail). Phiên chờ trả lời đứng đầu, nói rõ agent muốn làm gì (fail). Trả lời, nhắn, phím bấm tới đúng phiên (fail). Dòng lệnh dùng hết chỗ trống, nút tròn không đè lên nó (fail). Không thứ gì trong này vào bộ theo dấu hay nhật ký nginx. xterm.js chỉ tải khi mở dòng lệnh. Nút ≥ 44 px trên điện thoại, chữ không bị cắt (fail).
+- **Kiểm:** [máy] FE-A48; `talk.check.ts`; `agents/agents_test.go`.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A49 — Khối nào cũng khám được, vào được
+- **Vì sao:** Chủ nhà, 27/12/2026: "mấy block này thì cho phép remote shell để check tình trạng sức khoẻ từ xa luôn".
+- **Cách làm:** Khám là `trace/health.go`: chỉ đọc, không nhận chữ gõ vào, cần mật khẩu chủ nhà. Shell là `agents/block.go`: làm được mọi thứ trong khối, cần mật khẩu AGs, tự đóng sau 30 phút không gõ. Thêm khối vào `model.ts` thì thêm vào cả hai bảng đó.
+- **Đo / ngưỡng:** Không xem được thì không được nói "khoẻ" (fail). Khối chết nói đúng tên phần chết (fail). Hai bảng trong Go khớp `model.ts` từng khối, từng số bản (fail). Người dùng và trang bên ngoài không có nút (fail).
+- **Kiểm:** [máy] FE-A49; `fe-static.mjs`; `trace/health_test.go`.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)
@@ -746,6 +760,8 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A44 | Sơ đồ: bốn hình, một bộ khối | máy (check.ts, ui-check) | đạt |
 | FE-A45 | Bảng màu: cả quyển, tìm được, chép được | máy (check.ts, ui-check) | đạt |
 | FE-A46 | Từ một tấm ảnh ra bộ phối, bằng luật | máy (check.ts, ui-check) | đạt |
+| FE-A48 | Agents: khách chỉ thấy trợ lý nhạc | máy (check.ts, ui-check, go) | đạt |
+| FE-A49 | Khối nào cũng khám được, vào được | máy (ui-check, static, go) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

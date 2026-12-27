@@ -1,4 +1,5 @@
 import { FILM_MADE } from './film.gen.ts'
+import { linesOf, WORKS } from './works.ts'
 import { isBack, lanesOf, onLine, printOf, wires, type Model } from './model.ts'
 
 /* What makes each picture right, and what ties it to the others. The page has them in the tab Luật, as a text; diagrams.check.ts stops a release when one breaks. */
@@ -16,6 +17,8 @@ export function judge(m: Model, has: (key: string) => boolean): Rule[] {
   rule('block', 'lines', m.links.length, m.links.filter(([a, b]) => a === b || !ids.has(a) || !ids.has(b) || !has(`l_${a}_${b}`)).map(l => l.join('-')))
   rule('block', 'alone', m.parts.length, m.parts.filter(p => !m.links.some(l => l.includes(p.id))).map(p => p.id))
   rule('block', 'real', m.parts.reduce((n, p) => n + Object.keys(p.runs ?? {}).length, 0), [])   // held against k8s/*.yaml by diagrams.check.ts
+
+  rule('block', 'works', WORKS.length, WORKS.filter(w => !has(`w_${w.id}`) || !has(`v_${w.id}`) || linesOf(w).some(([a, b]) => !m.links.some(l => l[0] === a && l[1] === b))).map(w => w.id))   // and none is left out: diagrams.check.ts
 
   rule('sequence', 'cast', new Set(steps.flatMap(x => [x.a, x.b])).size, steps.flatMap(x => [x.a, x.b]).filter(p => !ids.has(p)), 'block')
   rule('sequence', 'roads', steps.length, steps.filter(x => !onLine(m.links, x.a, x.b)).map(x => `${x.s}: ${x.a}-${x.b}`), 'block')

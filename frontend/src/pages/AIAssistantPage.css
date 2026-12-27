@@ -7,6 +7,7 @@
 }
 .as-chat { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .as-page--wide { gap: 32px; }
+.as-bare { flex: 1; min-width: 0; display: flex; }
 .as-side {
   flex: none; width: 304px; margin: 0 -12px; position: sticky; top: 0; align-self: flex-start; max-height: calc(100dvh - var(--bar-h) - var(--room-h)); overflow-y: auto;
   padding: 32px 12px 24px; overscroll-behavior: contain;   /* the sides leave room for the glow of the button (FE-S07) */

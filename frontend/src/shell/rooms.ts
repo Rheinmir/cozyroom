@@ -43,7 +43,7 @@ export const ROOMS: Room[] = [
     { to: ROUTES.forms, icon: 't-one', label: 'forms.title' },
     { to: ROUTES.colors, icon: 'palette', label: 'mau.title' },
   ] },
-  { key: 'ai',     base: ROUTES.ai,       label: 'shell.ai', titled: true,     line: 'rooms.ai_line', pages: [
+  { key: 'ai',     base: ROUTES.ai,       label: 'agents.title', line: 'rooms.ai_line', pages: [
     { to: ROUTES.ai,      icon: 'ai',    label: 'rooms.ai_chat' },
     { to: ROUTES.aiStats, icon: 'stats', label: 'shell.ai_stats' },
   ] },

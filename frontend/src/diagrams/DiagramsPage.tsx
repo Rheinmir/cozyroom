@@ -1,12 +1,14 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { usePlayer } from '../PlayerContext'
-import { Chip, Icon, PageHeader, Segmented } from '../ui'
+import { Button, Chip, Icon, PageHeader, Segmented } from '../ui'
 import { FILM_MADE } from './film.gen'
 import { LINKS, PARTS, SCENES, copies, isBack, lanesOf, part, wires, type Part, type Spot } from './model'
 import { layout, road } from './draw'
+import { Health, canExamine } from './Health'
 import { Rules } from './Rules'
+import { CORNERS, linesOf, partsOf, WORKS, type Work } from './works'
 import type { Sheet } from './rules'
 import '../trace/trace.css'
 import './diagrams.css'
@@ -14,8 +16,8 @@ import './diagrams.css'
 const SHEETS: Sheet[] = ['block', 'sequence', 'deploy', 'film'], TABS = [...SHEETS, 'rules'] as const
 type Tab = (typeof TABS)[number]
 const DRAWN = ['block', 'sequence', 'deploy'] as const
-/** A step of the sequence that is pointed at: its line lights up in the block diagram beside it. */
-type Line = [from: string, to: string] | null
+/** Lines that light up in the block diagram: the step of the sequence that is pointed at beside it, or the way of one function. */
+type Line = [from: string, to: string]
 const EN: Partial<Record<Tab, string>> = { block: 'Block diagram', sequence: 'Sequence diagram', deploy: 'Deployment diagram' }   // the names people know them by, beside the Vietnamese ones
 type Pick = { on: string | null; pick: (id: string | null) => void }
 const useWords = () => { const { t, i18n } = useTranslation(); return { d: (k: string, o: Record<string, unknown> = {}) => t(`dia.${k}`, o), has: (k: string) => i18n.exists(`dia.${k}`), en: i18n.language === 'en' } }
@@ -23,8 +25,9 @@ const useWords = () => { const { t, i18n } = useTranslation(); return { d: (k: s
 /** /system/diagrams: pictures of the house, one over the whole screen or two side by side, never three: which machine a block stands on is written on the blocks themselves instead.
  *  Beside or under them the block that was pressed; then a film that explains them, and the rules they keep. All of it comes from model.ts. The address keeps what is open: xem, canh (the one beside), may (machines). */
 export default function DiagramsPage() {
-  const { d, en } = useWords(), [on, pick] = useState<string | null>(null), [step, setStep] = useState<Line>(null), [params, setParams] = useSearchParams()
+  const { d, en } = useWords(), [on, setOn] = useState<string | null>(null), [work, setWork] = useState<Work | null>(null), see = useRef<HTMLDivElement>(null), [step, setStep] = useState<Line | null>(null), [params, setParams] = useSearchParams()
   const s: Tab = TABS.find(x => x === params.get('xem')) ?? 'block', drawn = s !== 'film' && s !== 'rules', mate = drawn ? DRAWN.find(x => x === params.get('canh') && x !== s) : undefined, home = params.get('may') === '1'
+  const pick = (id: string | null) => { setOn(id); setWork(null) }, walk = (w: Work | null) => { setOn(null); setWork(w); if (w) see.current?.scrollIntoView({ block: 'nearest' }) }, lit = mate && step ? [step] : work ? linesOf(work) : null
   const go = (next: { xem?: Tab; canh?: string; may?: boolean }) => {
     const xem = next.xem ?? s, canh = next.canh ?? (mate === xem ? s : params.get('canh') ?? ''), may = next.may ?? home   // the tab of the picture beside: the two change places
     setStep(null); setParams({ ...(xem !== 'block' ? { xem } : {}), ...(canh && canh !== xem ? { canh } : {}), ...(may ? { may: '1' } : {}) }, { replace: true })
@@ -33,7 +36,7 @@ export default function DiagramsPage() {
     <section key={x} aria-labelledby={`dg-h-${x}`} className="dg-sheet" data-is={x}>
       <h2 id={`dg-h-${x}`}>{d(x)}{!en && EN[x] && <small lang="en">{EN[x]}</small>}</h2>
       <p className="dg-q">{d(`${x}_q`)}</p>
-      <div className="dg-pic">{x === 'block' ? <Blocks on={on} pick={pick} home={home} step={mate ? step : null} /> : x === 'sequence' ? <Sequence on={on} pick={pick} home={home} point={setStep} /> : x === 'deploy' ? <Machines on={on} pick={pick} /> : x === 'film' ? <Film /> : <Rules sheets={SHEETS} />}</div>
+      <div className="dg-pic" ref={x === 'block' ? see : undefined}>{x === 'block' ? <Blocks on={on} pick={pick} home={home} lit={lit} /> : x === 'sequence' ? <Sequence on={on} pick={pick} home={home} point={setStep} /> : x === 'deploy' ? <Machines on={on} pick={pick} /> : x === 'film' ? <Film /> : <Rules sheets={SHEETS} />}</div>
     </section>
   )
   return (
@@ -46,20 +49,20 @@ export default function DiagramsPage() {
       </div>
       <div className="dg-body" data-drawn={drawn || undefined} data-two={!!mate || undefined}>
         {sheet(s)}{mate && sheet(mate)}
-        {drawn && <aside className="dg-about" aria-live="polite">{on ? <About p={part(on)} pick={pick} /> : <><p>{d(mate ? 'press_two' : 'press')}</p>{(s === 'block' || mate === 'block') && <ul className="dg-key"><li data-way><i aria-hidden="true" />{d('way')}</li><li><i aria-hidden="true" />{d('aside')}</li></ul>}</>}</aside>}
+        {drawn && <aside className="dg-about" aria-live="polite">{on ? <About p={part(on)} pick={pick} walk={walk} /> : work ? <Way w={work} pick={pick} walk={walk} /> : <><p>{d(mate ? 'press_two' : 'press')}</p>{(s === 'block' || mate === 'block') && <ul className="dg-key"><li data-way><i aria-hidden="true" />{d('way')}</li><li><i aria-hidden="true" />{d('aside')}</li></ul>}<Works walk={walk} /></>}</aside>}
       </div>
     </div>
   )
 }
 
 // ── the block diagram: the way in is drawn strong, the rest is thin and says its words for the block that is asked ──
-function Blocks({ on, pick, home, step }: Pick & { home: boolean; step: Line }) {
-  const { d } = useWords(), at = useRef<HTMLDivElement>(null), [[wide, high], setSize] = useState([0, 0]), [near, setNear] = useState<string | null>(null), id = useId(), ask = step ? null : on ?? near, asked = !!ask || !!step
+function Blocks({ on, pick, home, lit }: Pick & { home: boolean; lit: Line[] | null }) {
+  const { d } = useWords(), at = useRef<HTMLDivElement>(null), [[wide, high], setSize] = useState([0, 0]), [near, setNear] = useState<string | null>(null), id = useId(), ask = lit ? null : on ?? near, asked = !!ask || !!lit
   useLayoutEffect(() => {
     const el = at.current!, see = () => setSize([el.clientWidth, innerHeight - (innerWidth >= 1500 ? 340 : 440)])
     see(); const o = new ResizeObserver(see); o.observe(el); addEventListener('resize', see); return () => { o.disconnect(); removeEventListener('resize', see) }
   }, [])
-  const l = layout(Math.max(300, wide), Math.min(620, high)), mine = (x: { a: string; b: string }) => step ? step.includes(x.a) && step.includes(x.b) : x.a === ask || x.b === ask, kin = new Set(l.lines.filter(mine).flatMap(x => [x.a, x.b]))
+  const l = layout(Math.max(300, wide), Math.min(620, high)), mine = (x: { a: string; b: string }) => lit ? lit.some(l => l.includes(x.a) && l.includes(x.b)) : x.a === ask || x.b === ask, kin = new Set(l.lines.filter(mine).flatMap(x => [x.a, x.b]))
   return (
     <div className="dg-map" ref={at} data-asked={asked || undefined} style={{ height: l.h, '--gap': `${l.gap}px` } as CSSProperties} onPointerLeave={() => setNear(null)}>
       {wide > 0 && <>
@@ -79,8 +82,8 @@ function Blocks({ on, pick, home, step }: Pick & { home: boolean; step: Line }) 
 }
 
 /** One block: what it does, whom it calls and who calls it (each can be pressed in its turn), where it runs, which sequences it is in. */
-function About({ p, pick }: { p: Part; pick: Pick['pick'] }) {
-  const { d } = useWords(), n = copies(p), scenes = SCENES.filter(s => s.steps.flat().includes(p.id))
+function About({ p, pick, walk }: { p: Part; pick: Pick['pick']; walk: Walk }) {
+  const { d } = useWords(), n = copies(p), works = WORKS.filter(w => partsOf(w).includes(p.id)), scenes = SCENES.filter(s => s.steps.flat().includes(p.id))
   const list = (title: string, links: [string, string][], other: 0 | 1) => links.length > 0 && (
     <div><h4>{title}</h4><ul>{links.map(l => <li key={l[other]}><button type="button" onClick={() => pick(l[other])}><Icon name={part(l[other]).icon} /><b>{d(`p_${l[other]}`)}</b><small>{d(`l_${l[0]}_${l[1]}`)}</small></button></li>)}</ul></div>
   )
@@ -88,7 +91,9 @@ function About({ p, pick }: { p: Part; pick: Pick['pick'] }) {
     <>
       <h3><Icon name={p.icon} />{d(`p_${p.id}`)}</h3>
       <p>{d(`d_${p.id}`)}</p>
+      {canExamine(p.id) && <Health key={p.id} id={p.id} name={d(`p_${p.id}`)} />}
       <div className="dg-calls">{list(d('calls'), LINKS.filter(l => l[0] === p.id), 1)}{list(d('called'), LINKS.filter(l => l[1] === p.id), 0)}</div>
+      {works.length < WORKS.length - 3 && works.length > 0 && <div className="dg-works"><h4>{d('used_by', { count: works.length })}</h4><div>{works.map(w => <WorkName key={w.id} w={w} walk={walk} />)}</div></div>}
       <dl>
         <div><dt>{d('runs_at')}</dt><dd>{d(`at_${p.home}`)}{n > 0 && `, ${d('copies', { count: n })}`}</dd></div>
         <div><dt>{d('seen_in')}</dt><dd>{scenes.length ? scenes.map(s => d(`sc_${s.id}`)).join(', ') : d('no_scene')}</dd></div>
@@ -97,8 +102,33 @@ function About({ p, pick }: { p: Part; pick: Pick['pick'] }) {
   )
 }
 
+type Walk = (w: Work | null) => void
+function WorkName({ w, walk }: { w: Work; walk: Walk }) { const { d } = useWords(); return <button type="button" onClick={() => walk(w)}><Icon name={w.icon} />{d(`w_${w.id}`)}</button> }
+/** What the house can do, by the corner it is found in. One press shows through which blocks it goes. */
+function Works({ walk }: { walk: Walk }) {
+  const { d } = useWords(), { t } = useTranslation()
+  return (
+    <div className="dg-works" data-all>
+      <h3>{d('works', { count: WORKS.length })}</h3>
+      {CORNERS.map(c => <section key={c}><h4>{c === 'quiet' ? d('quiet') : t(`places.${c}`)}</h4><div>{WORKS.filter(w => w.place === c).map(w => <WorkName key={w.id} w={w} walk={walk} />)}</div></section>)}
+    </div>
+  )
+}
+/** One function: what happens, the blocks it goes through in that order, and the door to it. */
+function Way({ w, pick, walk }: { w: Work; pick: Pick['pick']; walk: Walk }) {
+  const { d } = useWords()
+  return (
+    <>
+      <h3><Icon name={w.icon} />{d(`w_${w.id}`)}</h3>
+      <p>{d(`v_${w.id}`)}</p>
+      <div className="dg-calls"><div><h4>{d('through')}</h4><ul>{partsOf(w).map(id => <li key={id}><button type="button" onClick={() => pick(id)}><Icon name={part(id).icon} /><b>{d(`p_${id}`)}</b></button></li>)}</ul></div></div>
+      <div className="dg-do">{w.to && <Link className="ui-btn ui-btn--soft" to={w.to}>{d('open')}</Link>}<Button variant="ghost" onClick={() => walk(null)}>{d('all_works')}</Button></div>
+    </>
+  )
+}
+
 // ── the sequence diagram ──
-function Sequence({ on, pick, home, point }: Pick & { home: boolean; point: (l: Line) => void }) {
+function Sequence({ on, pick, home, point }: Pick & { home: boolean; point: (l: Line | null) => void }) {
   const { d } = useWords(), [id, setId] = useState(SCENES[0].id), s = SCENES.find(x => x.id === id)!, lanes = lanesOf(s), n = lanes.length
   return (
     <>
