@@ -5,6 +5,7 @@ import path from 'node:path'
 import { MODEL, type Model } from './model.ts'
 import { judge } from './rules.ts'
 import { WORKS } from './works.ts'
+import { WORDS as FILM_WORDS } from '../../scripts/diagrams-film/words.mjs'
 import { compare, open } from '../../scripts/diagrams-drift.mjs'
 
 const here = import.meta.dirname, faults: string[] = [], texts = ['vi', 'en'].map(l => [l, JSON.parse(fs.readFileSync(path.join(here, `../i18n/${l}.json`), 'utf8')).dia as Record<string, string>] as const)
@@ -19,6 +20,16 @@ for (const [l, words] of texts) for (const [k, v] of Object.entries(words)) if (
 const RULEY = { vi: /\bluật\b|tiêu chí|phải có mặt|chỉ được dùng/i, en: /\brules?\b|criteri|makes it right/i }
 for (const l of ['vi', 'en'] as const) for (const s of fs.readFileSync(path.join(here, `../../public/diagrams/film.${l}.vtt`), 'utf8').split(/\n+/)) if (RULEY[l].test(s)) faults.push(`the film reads a rule out: ${s}`)
 for (const [l, s] of [['vi', 'Luật quan trọng nhất: chỉ dùng ô đã có'], ['en', 'What makes it right: everything is there']] as const) if (!RULEY[l].test(s)) faults.push(`a rule read out in ${l} is not noticed`)
+
+// 27/12/2026: "motion của nối 2 điểm hoặc nhiều điểm, thông tin truyền đạt đi từ từ": one sentence follows at most two lines, all of them real, and then opens the card of a block the light has reached
+const legged = (words: { part: string; go?: string[]; card?: string }[], m: Model) => words.flatMap((w, i) => {
+  if (!w.go) return w.card ? [`sentence ${i + 1} opens a card before the light has gone anywhere`] : []
+  const ends = w.go.flatMap(g => g.split('-'))
+  return [...w.go.filter(g => !m.links.some(l => l.join('-') === g)).map(g => `sentence ${i + 1} follows ${g}, a line that is not there`), ...(w.go.length > 2 ? [`sentence ${i + 1} follows ${w.go.length} lines at once`] : []), ...(!w.card || !ends.includes(w.card) ? [`sentence ${i + 1} tells of ${w.card}, the light was at ${ends.join(', ')}`] : [])]
+})
+faults.push(...legged(FILM_WORDS, MODEL).map(x => `the film: ${x}`))
+{ const said = new Set(FILM_WORDS.filter(w => w.part === 'block').flatMap(w => (w.go ?? []).flatMap((g: string) => g.split('-')))), cast = MODEL.film[0].parts; for (const p of cast) if (!said.has(p)) faults.push(`the film never shows ${p}`) }
+for (const [bad, w] of [['a line that is not there', { go: ['user-store'], card: 'store' }], ['three at once', { go: ['user-tunnel', 'tunnel-web', 'web-music'], card: 'web' }], ['no card', { go: ['user-tunnel'] }], ['a card too early', { card: 'web' }]] as const) if (!legged([{ part: 'block', ...w } as never], MODEL).length) faults.push(`the film: ${bad} is not noticed`)
 
 // what runs: every app of k8s/*.yaml stands in the block diagram with its number of copies, and nothing stands there that does not exist
 const K8S = path.join(here, '../../../k8s'), OFF = { 'postgres-monitor': 'its work is done by postgres-failover', headlamp: 'a tool for whoever repairs the machine', 'postgres-migrate': 'ran once' } as Record<string, string>

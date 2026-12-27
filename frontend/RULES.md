@@ -543,6 +543,14 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Kiểm:** [máy] FE-A52.
 - **Baseline:** 0 lỗi. Đạt.
 
+### FE-A53 — Đường đi được kể từng chặng
+- **Vì sao:** Chủ nhà, 27/12/2026, gửi một đoạn phim bản đồ chuyến bay: "update cách này vào cách làm video cũng như vẽ sơ đồ, luồng motion của nối 2 điểm hoặc nhiều điểm và thông tin truyền đạt đi từ từ".
+- **Cách làm trên trang:** Bấm một chức năng, một khối hay một trình tự thì vệt sáng (`.dg-run`) đi từ khối này sang khối kia; tới nơi khối mới sáng, chữ và dòng bên cạnh mới hiện. Mọi thời điểm tính từ `--i` (chặng thứ mấy), không có đồng hồ trong JS. Chỉ trỏ chuột vào thì hiện ngay, không chạy.
+- **Cách làm trong phim** (`scripts/diagrams-film`): toàn cảnh trước; mỗi câu một chặng (`go` trong `words.mjs`, nhiều nhất hai đường); máy quay bay vào đúng hai khối, phần còn lại mờ đi; vệt sáng đi chậm; tới nơi mới mở thẻ của khối (`card`), viền thẻ chạy một vòng; hết chuyện thì lùi ra toàn cảnh.
+- **Đo / ngưỡng:** Mỗi lúc đúng một vệt sáng; chưa tới thì khối, chữ, dòng bên cạnh chưa hiện; chạy một lần rồi cả đường còn sáng; máy xin bớt chuyển động thì hiện hết ngay (fail). Câu nào trong phim đi quá hai đường, đi đường không có thật, hoặc mở thẻ của khối vệt sáng chưa tới là fail.
+- **Kiểm:** [máy] FE-A53, `diagrams.check.ts`.
+- **Baseline:** 0 lỗi. Đạt.
+
 ## 4b. Biểu mẫu (B)
 
 ### FE-B01 — Ba kiểu soạn là ba cách nhìn cùng một biểu mẫu
@@ -786,6 +794,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A50 | Trang, bìa, tab và bảng đi từ chỗ cũ tới chỗ mới | máy | đạt |
 | FE-A51 | Bấm, kéo, vuốt đều có phản hồi | máy | đạt |
 | FE-A52 | Biểu đồ tự vẽ khi được nhìn thấy | máy | đạt |
+| FE-A53 | Đường đi được kể từng chặng | máy (check.ts, ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

@@ -2216,3 +2216,9 @@
 - Owner, the same evening: "sao cuộn xuống lại cuộn hết, chỉ cuộn thanh bên cạnh thôi chứ", "giữ nguyên frontend, không chia divider", and the empty corner above the words is taken. `/system/diagrams` from 1500 px: the words beside the picture begin at the title and scroll by themselves, the picture stays. FE-A44.
 - Owner: "2 vệt vàng chạy không hết này là ý đồ hay slop". Slop: six looks wore a 64 px dash at one end of the bars, like a loading bar that got stuck. They wear one even line now, and `barEdge` in `scripts/gallery/doors.mjs` refuses such a dash.
 - Found by the gate: when the song ended while a finger held another song of the queue, no song could be dragged any more. The drag is put back now. FE-A51.
+
+## [2026-12-27] feat | Diagrams and the film are told leg by leg
+- Owner sent a clip of a flight map: "update cách này vào cách làm video cũng như vẽ sơ đồ, luồng motion của nối 2 điểm hoặc nhiều điểm và thông tin truyền đạt đi từ từ".
+- `/system/diagrams`: pressing a function, a block or a sequence sends one light along the lines; a block, its words and its row in the list wake up when the light arrives. FE-A53.
+- The film (`scripts/diagrams-film`): the camera flies to the two blocks of the sentence, the rest fades back, the light travels, the card of the block opens on arrival. 22 sentences, 91 s. `diagrams.check.ts` refuses a sentence that follows more than two lines or tells of a block the light has not reached.
+- The checks no longer measure a button while it is still springing back from a press (only FE-A51 looks at that): two releases were stopped by it.

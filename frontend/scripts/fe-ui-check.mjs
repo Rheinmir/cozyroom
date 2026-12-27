@@ -284,13 +284,14 @@ const agsDoor = async p => {
 }
 /** open → fn(page) → always close (a throwing check must not keep its slot). */
 const withPage = async (route, o, fn) => { const p = await open(route, o); try { return await fn(p) } finally { await p.context().close().catch(() => {}) } }
-const openNow = async (route, { device = PHONE, theme = 'tron', bug = {}, player = false, store = {}, wait = '[data-track-row]' } = {}) => {
+const openNow = async (route, { device = PHONE, theme = 'tron', bug = {}, player = false, store = {}, feel = false, wait = '[data-track-row]' } = {}) => {
   const ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
   await ctx.route(u => u.origin !== BASE, r => r.abort())
   const ls = { 'cozyroom-theme': theme, ...store }
   if (player) ls['hs-player'] = JSON.stringify({ track: TRACKS[0], queue: TRACKS.slice(0, 5), queueIdx: 0, progress: 0, repeat: 'off', shuffleMode: 'off', quality: 'auto' })
   await ctx.addInitScript(o => { for (const [k, v] of Object.entries(o)) if (v !== null) localStorage.setItem(k, v) }, ls)   // theme: null = never chose a look
   await ctx.addInitScript(CARDS)
+  if (!feel) await ctx.addInitScript(() => { const go = Element.prototype.animate; Element.prototype.animate = function (k, o) { return go.call(this, k, [k].flat().every(f => f && Object.keys(f).every(x => ['scale', 'offset', 'easing'].includes(x))) ? { ...o, duration: 1 } : o) } })   // a button that is still springing back is a pixel or two too small: only FE-A51 looks at the press itself
   if (route.startsWith('/notes/forms')) await ctx.addInitScript(() => sessionStorage.setItem('cozyroom_owner_password', 'x'))
   if (bug.js) await ctx.addInitScript(bug.js)
   const p = await ctx.newPage()
@@ -1260,11 +1261,11 @@ const CHECKS = {
         const last = await p.evaluate(() => document.documentElement.dataset.theme)
         if (last !== names.at(-1)) bad.push(`chose ${names.at(-1)} in the full window, but the theme is ${last}`)
       }
-      await p.keyboard.press('Escape'); await p.waitForTimeout(200)
+      await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.theme-sheet'), null, { timeout: 3000 }).catch(() => {})
       if (await p.locator('.theme-sheet').count()) bad.push('Esc does not close the full window')
       await btn.click(); await p.waitForTimeout(400)
       if (await p.locator('.home-sheet .set-theme[aria-pressed="true"]').count() !== 1) bad.push('the look in use is missing from the short list')
-      await p.keyboard.press('Escape'); await p.waitForTimeout(200)
+      await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.home-sheet'), null, { timeout: 3000 }).catch(() => {})
       if (await sw.count()) bad.push('Esc does not close them')
       return bad
     })))).flat(),
@@ -1939,7 +1940,7 @@ const CHECKS = {
   },
   'FE-A51 a press is felt: what is pressed dips and springs back; the heart bursts only when the song is really liked; a song of the queue is dragged or moved by keys and the one playing plays on; a sideways swipe over the mini player changes the song': {
     bug: { css: '.npq-grip{pointer-events:none!important}' },
-    run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/music/tracks', { device, bug, player: true }, async p => {
+    run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/music/tracks', { device, bug, player: true, feel: true }, async p => {
       const bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px: ${what}`) }, touch = device === PHONE, cdp = await p.context().newCDPSession(p)
       const size = sel => p.locator(sel).first().evaluate(e => +(getComputedStyle(e).scale.replace('none', '1')))
       const pp = touch ? '.mini-pp' : '.pbar-pp', at = await p.locator(pp).boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2, finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
@@ -1964,6 +1965,23 @@ const CHECKS = {
         no(!await p.locator('[data-held]').count() && (await rows()).join() === r0.slice(1).join(), `the song ended under a drag: ${(await rows()).join(' | ')}`); await G(0, 64, true); await first(r0[2]); no((await rows())[1] === r0[1], 'after that no song can be dragged any more') }
       if (touch) { const next = (await rows())[0]; await p.locator('.npo-close').tap(); await p.locator('.npo').waitFor({ state: 'detached' }); await p.waitForTimeout(300); const m = await p.locator('.mini-open').boundingBox(), my = m.y + 24, mx = m.x + m.width - 20, swipe = async far => { await finger('touchStart', mx, my); for (let i = 1; i < 9; i++) await finger('touchMove', mx - far * i / 8, my); await finger('touchEnd'); await p.waitForTimeout(500) }
         await swipe(24); no(await p.locator('.mini-title').innerText() === now, 'a small slip of the finger changes the song'); await swipe(150); no(await p.locator('.mini-title').innerText() === next, `a swipe does not bring the next song but "${await p.locator('.mini-title').innerText()}"`); no(!await p.locator('.npo').count(), 'a swipe opens Now Playing') }
+      return bad
+    })))).flat(),
+  },
+  'FE-A53 a way through the diagram is told leg by leg: the light goes to one block after the other, a block and its words wake up when it arrives, it runs once and leaves the whole way lit; with less motion asked for all of it is there at once': {
+    bug: { css: '.dg [data-hop], .dg-run, .dg-told li, .dg-steps *{animation-delay:0s!important}' },
+    run: async bug => (await Promise.all([[DESKTOP, false], [PHONE, false], [DESKTOP, true]].map(([device, calm]) => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
+      const bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px${calm ? ', less motion' : ''}: ${what}`) }
+      if (calm) await p.emulateMedia({ reducedMotion: 'reduce' })
+      // the clock of the animations is ours, so a slow machine changes nothing: what is seen at a moment is asked at that moment
+      const at = ms => p.evaluate(ms => { const l = document.getAnimations().filter(a => a.effect.target?.closest?.('.dg') && /^dg-/.test(a.animationName ?? '')); for (const a of l) { a.pause(); a.currentTime = ms } const o = e => +getComputedStyle(e).opacity
+        return { runs: l.length, endless: l.filter(a => a.effect.getComputedTiming().iterations === Infinity).length, lights: [...document.querySelectorAll('.dg-run[data-is="head"]')].filter(e => o(e) > .5).length, stubs: [...document.querySelectorAll('.dg-run')].filter(e => o(e) > .02).length, awake: [...document.querySelectorAll('.dg-box:not([data-far])')].filter(e => o(e) > .9).length, words: [...document.querySelectorAll('.dg-word')].filter(e => o(e) > .9).length, told: [...document.querySelectorAll('.dg-told li')].filter(e => o(e) > .9).length, steps: [...document.querySelectorAll('.dg-steps .tr-step')].filter(e => o(e) > .9).length } }, ms)
+      await p.locator('.dg-works[data-all] button').filter({ hasText: 'Phim' }).click(); await p.locator('.dg-map path[data-on]').first().waitFor({ state: 'attached' })
+      if (calm) { const x = await at(0); no(!x.runs && x.awake === 7 && x.told === 7, `something still moves: ${JSON.stringify(x)}`); return bad }
+      const a = await at(310), b = await at(2000), c = await at(20000)
+      no(a.lights === 1 && b.lights === 1 && a.stubs === 2 && b.stubs === 2 && !c.stubs, `${a.lights}, then ${b.lights} lights are on their way, expected one; pieces of light that can be seen: ${a.stubs}, ${b.stubs}, ${c.stubs}, expected 2, 2, 0`); no(a.awake === 1 && a.told === 1, `the light has not arrived anywhere yet, and ${a.awake} blocks are awake, ${a.told} are told`); no(b.awake > a.awake && b.awake < 7 && b.told < 7, `half way ${b.awake} blocks are awake and ${b.told} told`)
+      no(!c.lights && c.awake === 7 && c.told === 7 && !c.endless && (device === PHONE || c.words === 6), `at the end: ${JSON.stringify(c)}`)
+      await p.locator('.dg-tabs button').nth(1).click(); await p.locator('.dg-steps').waitFor(); const n = await p.locator('.dg-steps .tr-step').count(), d = await at(1100), e = await at(20000); no(d.steps > 0 && d.steps < n / 2 && e.steps === n && !e.endless, `the sequence shows ${d.steps} of ${n} steps at first, ${e.steps} at the end`)
       return bad
     })))).flat(),
   },

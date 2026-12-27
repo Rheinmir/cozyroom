@@ -58,6 +58,25 @@
 .dg-word[data-side="after"] { max-width: 120px; transform: translate(10px, -50%); }
 .dg-word[data-side="on"] { max-width: none; padding: 2px 6px; border-radius: var(--r-s); background: var(--c-bg); transform: translate(-50%, -50%); }
 
+/* what was pressed is told leg by leg (FE-A53): a light runs from block to block, once; the line stays lit behind it, the block it reaches wakes up, then its words */
+.dg { --hop: .62s; }
+.dg-map > svg > path[data-on][data-hop] { stroke-dasharray: var(--len) 9999px; animation: dg-draw var(--hop) linear calc(var(--i) * var(--hop)) backwards; }
+.dg-map.dg-map > svg > path.dg-run { stroke: var(--c-ink); stroke-width: 11; stroke-linecap: round; stroke-dasharray: .1px 9999px; opacity: 0; --back: 0px; animation: dg-run var(--hop) linear calc(var(--i) * var(--hop)); }
+.dg-map.dg-map > svg > path.dg-run[data-is="tail"] { stroke-width: 6; stroke-dasharray: 34px 9999px; --back: 34px; }
+.dg-box[data-hop] { animation: dg-wake .5s var(--ease-out) calc(var(--i) * var(--hop) - .04s) backwards; }
+.dg-word[data-hop] { animation: dg-tell .3s ease-out calc((var(--i) + .55) * var(--hop)) backwards; }
+.dg-told li { animation: dg-tell .3s ease-out calc(var(--i) * var(--hop)) backwards; }
+.dg-steps .tr-step { animation: dg-tell .3s ease-out calc(var(--i) * .46s) backwards; }
+.dg-steps .tr-arrows i { --cut: inset(-9px calc(100% - 9px) -9px 0); animation: dg-reach .46s linear calc(var(--i) * .46s) backwards; } .dg-steps .tr-arrows i[data-left] { --cut: inset(-9px 0 -9px calc(100% - 9px)); }
+.dg-steps .tr-arrows i::before { content: ""; position: absolute; inset: -6px 0 -5px; background: radial-gradient(circle at 5px 50%, var(--c-ink) 4.5px, transparent 5px); opacity: 0; animation: dg-cross .46s linear calc(var(--i) * .46s); } .dg-steps .tr-arrows i[data-left]::before { animation-direction: reverse; }
+@keyframes dg-draw { from { stroke-dashoffset: var(--len); marker-end: none; } 98% { marker-end: none; } to { stroke-dashoffset: 0px; } }
+@keyframes dg-run { from { stroke-dashoffset: var(--back); opacity: 1; } 92% { opacity: 1; } to { stroke-dashoffset: calc(var(--back) - var(--len)); opacity: 0; } }
+@keyframes dg-wake { from { opacity: .45; box-shadow: 0 0 0 0 var(--c-accent); } 35% { opacity: 1; box-shadow: 0 0 0 4px var(--c-accent); } }
+@keyframes dg-tell { from { opacity: 0; } }
+@keyframes dg-reach { from { clip-path: var(--cut); } to { clip-path: inset(-9px 0); } }
+@keyframes dg-cross { from { transform: none; opacity: 1; } to { transform: translateX(calc(100% - 10px)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dg [data-hop], .dg-run, .dg-told li, .dg-steps * , .dg-steps i::before { animation: none !important; } }
+
 /* the block that is asked */
 .dg-about { min-width: 0; color: var(--c-ink-2); }
 .dg-about h3 { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--c-ink); font-size: var(--fs-lead); }

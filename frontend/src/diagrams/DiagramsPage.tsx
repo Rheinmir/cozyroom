@@ -71,16 +71,22 @@ function Blocks({ on, pick, home, lit }: Pick & { home: boolean; lit: Line[] | n
     see(); const o = new ResizeObserver(see); o.observe(el); addEventListener('resize', see); return () => { o.disconnect(); removeEventListener('resize', see) }
   }, [])
   const l = layout(Math.max(300, wide), Math.min(620, high)), mine = (x: { a: string; b: string }) => lit ? lit.some(l => l.includes(x.a) && l.includes(x.b)) : x.a === ask || x.b === ask, kin = new Set(l.lines.filter(mine).flatMap(x => [x.a, x.b]))
+  // what was pressed is told leg by leg: a light goes along the line, the block it reaches wakes up, then the next leg. A block that is only pointed at shows its lines at once.
+  const told: Line[] = lit ?? (on ? l.lines.filter(mine).map(x => [x.a, x.b]) : []), run = told.length ? (lit ? '' : on) + told.join() : '', leg = (x: { a: string; b: string }) => lit ? told.findIndex(q => q.includes(x.a) && q.includes(x.b)) : 0
+  const reached = (id: string) => { const i = told.findIndex(q => q.includes(id)); return i < 0 ? undefined : (lit ? i : 0) + (told[i][1] === id ? 1 : 0) }
+  const hop = (x: { a: string; b: string; pts: [number, number][] }) => run ? { 'data-hop': '', style: { '--i': leg(x), '--len': `${x.pts.reduce((n, p, i) => i ? n + Math.abs(p[0] - x.pts[i - 1][0]) + Math.abs(p[1] - x.pts[i - 1][1]) : 0, 0)}px` } as CSSProperties } : {}
   return (
     <div className="dg-map" ref={at} data-asked={asked || undefined} style={{ height: l.h, '--gap': `${l.gap}px` } as CSSProperties} onPointerLeave={() => setNear(null)}>
       {wide > 0 && <>
         <svg width={l.w} height={l.h} aria-hidden="true">
           <defs>{['', '-way', '-on'].map(k => <marker key={k} id={id + k} className={`dg-tip${k}`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth={k ? 10 : 8} markerHeight={k ? 10 : 8} markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 9 5 1 9" /></marker>)}</defs>
-          {[...l.lines].sort((x, y) => Number(mine(x)) - Number(mine(y))).map(x => <path key={x.a + x.b} d={road(x.pts)} data-way={x.way || undefined} data-on={mine(x) || undefined} markerEnd={`url(#${id}${mine(x) ? '-on' : x.way ? '-way' : ''})`} />)}
+          {l.lines.map(x => <path key={x.a + x.b} d={road(x.pts)} data-way={x.way || undefined} markerEnd={`url(#${id}${x.way ? '-way' : ''})`} />)}
+          {l.lines.filter(mine).map(x => <path key={run + x.a + x.b} d={road(x.pts)} data-on="" markerEnd={`url(#${id}-on)`} {...hop(x)} />)}
+          {run && l.lines.filter(mine).flatMap(x => { const back = lit && told[leg(x)][0] === x.b; return ['tail', 'head'].map(k => <path key={run + k + x.a + x.b} className="dg-run" data-is={k} d={road(back ? [...x.pts].reverse() : x.pts)} {...hop(x)} />) })}
         </svg>
-        {l.words && l.lines.filter(x => asked ? mine(x) : x.way).map(x => <span key={x.a + x.b} className="dg-word" aria-hidden="true" data-side={x.side} style={{ left: x.mid[0], top: x.mid[1] }}>{d(`l_${x.a}_${x.b}`)}</span>)}
+        {l.words && l.lines.filter(x => asked ? mine(x) : x.way).map(x => <span key={(asked ? run : '') + x.a + x.b} className="dg-word" aria-hidden="true" data-side={x.side} data-hop={asked && run ? '' : undefined} style={{ left: x.mid[0], top: x.mid[1], '--i': leg(x) } as CSSProperties}>{d(`l_${x.a}_${x.b}`)}</span>)}
         {PARTS.map(q => (
-          <button key={q.id} type="button" className="dg-box" style={l.box(q)} aria-pressed={q.id === on} data-far={asked && q.id !== ask && !kin.has(q.id) || undefined} onPointerEnter={e => { if (e.pointerType === 'mouse') setNear(q.id) }} onClick={() => pick(q.id === on ? null : q.id)}>
+          <button key={q.id} type="button" className="dg-box" data-hop={reached(q.id) || undefined} style={{ ...l.box(q), '--i': reached(q.id) } as CSSProperties} aria-pressed={q.id === on} data-far={asked && q.id !== ask && !kin.has(q.id) || undefined} onPointerEnter={e => { if (e.pointerType === 'mouse') setNear(q.id) }} onClick={() => pick(q.id === on ? null : q.id)}>
             {!home && <Icon name={q.icon} />}<b>{d(`p_${q.id}`)}</b>{home && <small>{d(`m_${q.home}`)}</small>}
           </button>
         ))}
@@ -129,7 +135,7 @@ function Way({ w, pick, walk }: { w: Work; pick: Pick['pick']; walk: Walk }) {
     <>
       <h3><Icon name={w.icon} />{d(`w_${w.id}`)}</h3>
       <p>{d(`v_${w.id}`)}</p>
-      <div className="dg-calls"><div><h4>{d('through')}</h4><ul>{partsOf(w).map(id => <li key={id}><button type="button" onClick={() => pick(id)}><Icon name={part(id).icon} /><b>{d(`p_${id}`)}</b></button></li>)}</ul></div></div>
+      <div className="dg-calls"><div><h4>{d('through')}</h4><ul className="dg-told" key={w.id}>{partsOf(w).map((id, i) => <li key={id} style={{ '--i': i } as CSSProperties}><button type="button" onClick={() => pick(id)}><Icon name={part(id).icon} /><b>{d(`p_${id}`)}</b></button></li>)}</ul></div></div>
       <div className="dg-do">{w.to && <Link className="ui-btn ui-btn--soft" to={w.to}>{d('open')}</Link>}<Button variant="ghost" onClick={() => walk(null)}>{d('all_works')}</Button></div>
     </>
   )
@@ -144,10 +150,10 @@ function Sequence({ on, pick, home, point }: Pick & { home: boolean; point: (l: 
       <div className="tr-talk" style={{ '--n': n } as CSSProperties}>
         <div className="tr-heads">{lanes.map(p => <button key={p.id} type="button" aria-label={d(`p_${p.id}`)} aria-pressed={p.id === on} data-on={p.id === on || undefined} onClick={() => pick(p.id === on ? null : p.id)}>{!home && <Icon name={p.icon} />}{d(`q_${p.id}`)}{home && <small>{d(`m_${p.home}`)}</small>}</button>)}</div>
         <div className="tr-body"><div className="tr-lanes" aria-hidden="true">{lanes.map((p, i) => <i key={p.id} data-on={p.id === on || undefined} style={{ '--i': i } as CSSProperties} />)}</div>
-        <ol onPointerLeave={() => point(null)}>{s.steps.map(([x, y], i) => {
+        <ol key={s.id} className="dg-steps" onPointerLeave={() => point(null)}>{s.steps.map(([x, y], i) => {
           const a = lanes.findIndex(p => p.id === x), b = lanes.findIndex(p => p.id === y), lo = Math.min(a, b), hi = Math.max(a, b), back = isBack(LINKS, x, y)
           return (
-            <li key={i} className="tr-step" onPointerEnter={e => { if (e.pointerType === 'mouse') point([x, y]) }} data-right={lo >= n / 2 || undefined} style={{ '--lo': lo, '--hi': hi } as CSSProperties}>
+            <li key={i} className="tr-step" onPointerEnter={e => { if (e.pointerType === 'mouse') point([x, y]) }} data-right={lo >= n / 2 || undefined} style={{ '--lo': lo, '--hi': hi, '--i': i } as CSSProperties}>
               <small className="tr-at u-num">{i + 1}</small>
               <span className="tr-say"><b>{d(`s_${s.id}_${i + 1}`)}</b><span className="tr-hear">{d('carries', { from: d(`p_${x}`), to: d(`p_${y}`), what: back ? d('answer') : '' })}</span></span>
               <span className="tr-arrows" aria-hidden="true"><i data-left={b < a || undefined} data-back={back || undefined} /></span>

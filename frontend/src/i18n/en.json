@@ -1677,7 +1677,9 @@
     "w_guard": "Watch and tell when it breaks",
     "v_guard": "Watches the store, moves to the spare when needed and writes to you.",
     "w_mcp": "Music for other agents",
-    "v_mcp": "An agent outside comes through the same door and can do what the assistant does."
+    "v_mcp": "An agent outside comes through the same door and can do what the assistant does.",
+    "r_block_flow": "When a function is pressed a light goes leg by leg: a block wakes up and its words appear when the light reaches it. It runs once, then rests.",
+    "r_film_leg": "One sentence, one leg: the camera flies to two blocks, a light goes from one to the other, and the card of the block opens when the light has arrived."
   },
   "mau": {
     "title": "Colours",

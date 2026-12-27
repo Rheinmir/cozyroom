@@ -50,7 +50,7 @@ export const SCENES: Scene[] = [
 ]
 /** What the film tells, in this order: a picture, and the parts it points at. */
 export const FILM: { shows: 'block' | 'sequence' | 'deploy'; parts: string[] }[] = [
-  { shows: 'block', parts: ['user', 'tunnel', 'web', 'music', 'store', 'disk', 'news', 'watch'] }, { shows: 'sequence', parts: ['user', 'tunnel', 'web', 'music', 'gate', 'store', 'disk'] }, { shows: 'deploy', parts: ['web', 'spare', 'fetch', 'tunnel', 'gate'] },
+  { shows: 'block', parts: ['user', 'tunnel', 'web', 'music', 'gate', 'store', 'disk', 'news', 'watch'] }, { shows: 'sequence', parts: ['user', 'tunnel', 'web', 'music', 'gate', 'store', 'disk'] }, { shows: 'deploy', parts: ['web', 'spare', 'fetch', 'tunnel', 'gate'] },
 ]
 export const MODEL = { parts: PARTS, links: LINKS, scenes: SCENES, film: FILM }
 export type Model = typeof MODEL

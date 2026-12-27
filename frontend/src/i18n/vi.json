@@ -1677,7 +1677,9 @@
     "w_guard": "Canh và báo khi hỏng",
     "v_guard": "Trông kho, đổi sang bản dự phòng khi cần rồi nhắn cho bạn.",
     "w_mcp": "Cho agent khác dùng nhạc",
-    "v_mcp": "Agent bên ngoài gọi cùng cửa với trang, làm được việc của trợ lý."
+    "v_mcp": "Agent bên ngoài gọi cùng cửa với trang, làm được việc của trợ lý.",
+    "r_block_flow": "Bấm một chức năng thì vệt sáng đi từng chặng: tới khối nào, khối đó mới sáng và chữ mới hiện. Chạy một lần rồi đứng yên.",
+    "r_film_leg": "Mỗi câu một chặng: máy quay bay vào hai khối, vệt sáng đi từ khối này sang khối kia, tới nơi mới mở thẻ nói khối đó làm gì."
   },
   "mau": {
     "title": "Bảng màu",

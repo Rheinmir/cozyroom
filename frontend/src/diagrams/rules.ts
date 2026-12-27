@@ -20,6 +20,8 @@ export function judge(m: Model, has: (key: string) => boolean): Rule[] {
 
   rule('block', 'works', WORKS.length, WORKS.filter(w => !has(`w_${w.id}`) || !has(`v_${w.id}`) || linesOf(w).some(([a, b]) => !m.links.some(l => l[0] === a && l[1] === b))).map(w => w.id))   // and none is left out: diagrams.check.ts
 
+  rule('block', 'flow', 0, [])   // what moves on the page is held by FE-A53
+
   rule('sequence', 'cast', new Set(steps.flatMap(x => [x.a, x.b])).size, steps.flatMap(x => [x.a, x.b]).filter(p => !ids.has(p)), 'block')
   rule('sequence', 'roads', steps.length, steps.filter(x => !onLine(m.links, x.a, x.b)).map(x => `${x.s}: ${x.a}-${x.b}`), 'block')
   rule('sequence', 'ends', m.scenes.length, m.scenes.filter(s => { const f = m.parts.find(p => p.id === s.steps[0][0]); return !(f?.id === 'user' || f?.auto) || s.steps[s.steps.length - 1][1] !== 'user' }).map(s => s.id))
@@ -35,6 +37,7 @@ export function judge(m: Model, has: (key: string) => boolean): Rule[] {
   const order = m.film.map(c => c.shows).join()
   rule('film', 'order', m.film.length, order === 'block,sequence,deploy' ? [] : [order])
   rule('film', 'tells', 0, [])   // the words of the film are read by diagrams.check.ts
+  rule('film', 'leg', 0, [])   // the words again: diagrams.check.ts
   rule('film', 'points', new Set(m.film.flatMap(c => c.parts)).size, m.film.flatMap(c => c.shows === 'sequence' ? c.parts.filter(p => !lanesOf(m.scenes[0], m.parts).some(q => q.id === p)) : c.parts.filter(p => !ids.has(p))), 'block')
   rule('film', 'same', 1, FILM_MADE.print === printOf(m) ? [] : [`made from ${FILM_MADE.print}, the pictures are ${printOf(m)} now`], 'block')
   rule('film', 'brief', FILM_MADE.seconds, FILM_MADE.seconds > 0 && FILM_MADE.seconds <= FILM_MAX && FILM_MADE.lines > 0 ? [] : [`${FILM_MADE.seconds} s, ${FILM_MADE.lines} lines of text`])
