@@ -361,12 +361,12 @@ S .room-sign { border-radius: 14px; }
 S .app-shell[data-home]::after { opacity: 0; }`,
 
   // a plate of the dictionary: the picture lies on its combination, one colour on top of the other, and the name stands on the paper under it
-  swatch: () => `S { --frame-in: 16px; --paper-top: 14px; --fine: inset 0 0 0 1px rgba(36, 40, 40, .1); --bar-edge: none; --bar-edge-h: 0px; --wada: ${stack(266)}; }
-@media (max-width: 899px) { S { --frame-in: 11px; } }
+  swatch: () => `S { --frame-in: 16px; --under: 16px; --paper-top: 14px; --fine: inset 0 0 0 1px rgba(36, 40, 40, .1); --bar-edge: none; --bar-edge-h: 0px; --wada: ${stack(266)}; }
+@media (max-width: 899px) { S { --frame-in: 8px; --under: 8px; } }
 ${Object.entries(PLATES).map(([k, n]) => `S .door-${k} { --wada: ${stack(n)}; }`).join('\n')}
-${T} { background: var(--wada) 0 0 / 100% calc(100% - var(--hub-text) - 16px) no-repeat, #fffdf7; box-shadow: 0 1px 2px rgba(52, 46, 36, .18), 0 16px 26px -18px rgba(52, 46, 36, .5); }
+${T} { background: var(--wada) 0 0 / 100% calc(100% - var(--hub-text) - var(--under)) no-repeat, #fffdf7; box-shadow: 0 1px 2px rgba(52, 46, 36, .18), 0 16px 26px -18px rgba(52, 46, 36, .5); }
 S .home-tile.hub-paper { background: var(--wada) 0 0 / 100% 12px no-repeat, #fffdf7; padding-top: 24px; }
-${ART} { inset: var(--frame-in) var(--frame-in) calc(var(--hub-text) + 16px + var(--frame-in)); border-radius: 1px; box-shadow: 0 0 0 4px #fffdf7; }
+${ART} { inset: var(--frame-in) var(--frame-in) calc(var(--hub-text) + var(--under) + var(--frame-in)); border-radius: 1px; box-shadow: 0 0 0 3px #fffdf7; }
 /* the plates of the scene keep their printed colours */
 S .app-shell[data-home]::after { content: none; }`,
 

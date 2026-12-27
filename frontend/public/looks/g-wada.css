@@ -33,8 +33,8 @@
 @media (min-width: 900px) { :root[data-theme="g-wada"][data-theme] .app-shell[data-home]::before { background: url(/looks/style-wada.webp) center / cover no-repeat, #faf6ec; } }
 :root[data-theme="g-wada"][data-theme] .home-custom { background: #f8e8dd; }
 /* the doors: swatch */
-:root[data-theme="g-wada"][data-theme] { --frame-in: 16px; --paper-top: 14px; --fine: inset 0 0 0 1px rgba(36, 40, 40, .1); --bar-edge: none; --bar-edge-h: 0px; --wada: linear-gradient(#e31f26 0% 25%, #ebd3a2 25% 50%, #8fa071 50% 75%, #00978d 75% 100%); }
-@media (max-width: 899px) { :root[data-theme="g-wada"][data-theme] { --frame-in: 11px; } }
+:root[data-theme="g-wada"][data-theme] { --frame-in: 16px; --under: 16px; --paper-top: 14px; --fine: inset 0 0 0 1px rgba(36, 40, 40, .1); --bar-edge: none; --bar-edge-h: 0px; --wada: linear-gradient(#e31f26 0% 25%, #ebd3a2 25% 50%, #8fa071 50% 75%, #00978d 75% 100%); }
+@media (max-width: 899px) { :root[data-theme="g-wada"][data-theme] { --frame-in: 8px; --under: 8px; } }
 :root[data-theme="g-wada"][data-theme] .door-music { --wada: linear-gradient(#f8b6ba 0% 25%, #dd4027 25% 50%, #b7c2a9 50% 75%, #0093a5 75% 100%); }
 :root[data-theme="g-wada"][data-theme] .door-films { --wada: linear-gradient(#f3a257 0% 25%, #f68c50 25% 50%, #40456a 50% 75%, #064f6e 75% 100%); }
 :root[data-theme="g-wada"][data-theme] .door-books { --wada: linear-gradient(#ae5224 0% 25%, #ebd3a2 25% 50%, #635a3a 50% 75%, #064f6e 75% 100%); }
@@ -47,9 +47,9 @@
 :root[data-theme="g-wada"][data-theme] .door-ai { --wada: linear-gradient(#eeb480 0% 33.33%, #c1c494 33.33% 66.67%, #6450a1 66.67% 100%); }
 :root[data-theme="g-wada"][data-theme] .door-system { --wada: linear-gradient(#ae5224 0% 25%, #eeb480 25% 50%, #b5decc 50% 75%, #34454c 75% 100%); }
 :root[data-theme="g-wada"][data-theme] .door-news { --wada: linear-gradient(#f8b6ba 0% 25%, #dd4027 25% 50%, #b7c2a9 50% 75%, #0093a5 75% 100%); }
-:root[data-theme="g-wada"][data-theme] .home-tile { background: var(--wada) 0 0 / 100% calc(100% - var(--hub-text) - 16px) no-repeat, #fffdf7; box-shadow: 0 1px 2px rgba(52, 46, 36, .18), 0 16px 26px -18px rgba(52, 46, 36, .5); }
+:root[data-theme="g-wada"][data-theme] .home-tile { background: var(--wada) 0 0 / 100% calc(100% - var(--hub-text) - var(--under)) no-repeat, #fffdf7; box-shadow: 0 1px 2px rgba(52, 46, 36, .18), 0 16px 26px -18px rgba(52, 46, 36, .5); }
 :root[data-theme="g-wada"][data-theme] .home-tile.hub-paper { background: var(--wada) 0 0 / 100% 12px no-repeat, #fffdf7; padding-top: 24px; }
-:root[data-theme="g-wada"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: var(--frame-in) var(--frame-in) calc(var(--hub-text) + 16px + var(--frame-in)); border-radius: 1px; box-shadow: 0 0 0 4px #fffdf7; }
+:root[data-theme="g-wada"][data-theme] .home-tile:not(.hub-paper) .hub-art { inset: var(--frame-in) var(--frame-in) calc(var(--hub-text) + var(--under) + var(--frame-in)); border-radius: 1px; box-shadow: 0 0 0 3px #fffdf7; }
 /* the plates of the scene keep their printed colours */
 :root[data-theme="g-wada"][data-theme] .app-shell[data-home]::after { content: none; }
 :root[data-theme="g-wada"][data-theme] .np { --paper-bg: #fdfcf9; --paper-ink: #291d1b; --np-ink-2: #4b403d; --np-line: rgba(41,29,27,0.32); --np-mark: #006774; }
