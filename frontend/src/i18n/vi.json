@@ -1565,7 +1565,16 @@
     "m_you": "thiết bị của bạn",
     "m_main": "máy chính",
     "m_side": "máy phụ",
-    "m_net": "internet"
+    "m_net": "internet",
+    "edit": "Sửa luật",
+    "edit_keep": "Lưu",
+    "edit_back": "Về bản gốc",
+    "edit_back_line": "Trang hiện lại luật ban đầu. Bản bạn viết vẫn được cất.",
+    "edit_drop": "Bỏ phần đang sửa",
+    "edit_drop_line": "Những chữ chưa lưu sẽ mất.",
+    "edit_how": "## là tiêu đề, - là gạch đầu dòng. Ai mở trang cũng đọc được. Đổi chữ ở đây không đổi những gì máy tự kiểm.",
+    "edit_failed": "Chưa lưu được. Chữ của bạn vẫn còn ở đây, thử lại sau ít phút.",
+    "edit_newer": "Có bản mới hơn vừa lưu ở nơi khác. Chữ của bạn vẫn còn, bấm Lưu lần nữa để thay."
   },
   "mau": {
     "title": "Bảng màu",
@@ -1607,6 +1616,27 @@
     "s_text": "Chữ này đọc có dễ không?",
     "s_button": "Đặt chỗ",
     "in_sets": "Có trong {{n}} bộ",
-    "from": "Màu trên màn hình là bản gần nhất với mực in trong sách. Số liệu:"
+    "from": "Màu trên màn hình là bản gần nhất với mực in trong sách. Số liệu:",
+    "photo": "Từ ảnh",
+    "photo_drop": "Chọn ảnh món đồ",
+    "photo_here": "Bấm để chọn hoặc chụp, kéo thả, hay dán ảnh vào đây. Ảnh được đọc ngay trên máy bạn, không gửi đi đâu.",
+    "photo_reading": "Đang đọc ảnh…",
+    "photo_bad": "Không đọc được ảnh này. Thử một ảnh JPG hoặc PNG.",
+    "photo_alt": "Ảnh bạn chọn",
+    "photo_tap": "Bấm vào ảnh để lấy thêm một màu.",
+    "photo_other": "Ảnh khác",
+    "photo_found": "Màu trong ảnh",
+    "photo_skin": "có thể là da",
+    "photo_sets": "Bộ hợp với các màu này",
+    "photo_pick": "Chọn ít nhất một màu",
+    "photo_pick_hint": "Bấm một màu trong danh sách, hoặc bấm thẳng vào ảnh.",
+    "add": "Thêm",
+    "r_close": "khớp đủ màu",
+    "r_near": "gần đủ màu",
+    "r_part": "giữ {{n}} trong {{of}} màu",
+    "r_clear": "sáng tối rõ",
+    "r_one": "một màu nổi",
+    "r_soft": "màu trầm",
+    "all_yours": "Đủ rồi, không cần thêm"
   }
 }

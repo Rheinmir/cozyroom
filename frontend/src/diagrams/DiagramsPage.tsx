@@ -1,13 +1,13 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import ReactMarkdown from 'react-markdown'
 import { useSearchParams } from 'react-router-dom'
 import { usePlayer } from '../PlayerContext'
 import { Chip, Icon, PageHeader, Segmented } from '../ui'
 import { FILM_MADE } from './film.gen'
-import { LINKS, MODEL, PARTS, SCENES, copies, isBack, lanesOf, part, wires, type Part, type Spot } from './model'
+import { LINKS, PARTS, SCENES, copies, isBack, lanesOf, part, wires, type Part, type Spot } from './model'
 import { layout, road } from './draw'
-import { judge, type Sheet } from './rules'
+import { Rules } from './Rules'
+import type { Sheet } from './rules'
 import '../trace/trace.css'
 import './diagrams.css'
 
@@ -33,7 +33,7 @@ export default function DiagramsPage() {
     <section key={x} aria-labelledby={`dg-h-${x}`} className="dg-sheet" data-is={x}>
       <h2 id={`dg-h-${x}`}>{d(x)}{!en && EN[x] && <small lang="en">{EN[x]}</small>}</h2>
       <p className="dg-q">{d(`${x}_q`)}</p>
-      <div className="dg-pic">{x === 'block' ? <Blocks on={on} pick={pick} home={home} step={mate ? step : null} /> : x === 'sequence' ? <Sequence on={on} pick={pick} home={home} point={setStep} /> : x === 'deploy' ? <Machines on={on} pick={pick} /> : x === 'film' ? <Film /> : <Rules />}</div>
+      <div className="dg-pic">{x === 'block' ? <Blocks on={on} pick={pick} home={home} step={mate ? step : null} /> : x === 'sequence' ? <Sequence on={on} pick={pick} home={home} point={setStep} /> : x === 'deploy' ? <Machines on={on} pick={pick} /> : x === 'film' ? <Film /> : <Rules sheets={SHEETS} />}</div>
     </section>
   )
   return (
@@ -50,13 +50,6 @@ export default function DiagramsPage() {
       </div>
     </div>
   )
-}
-
-/** What each picture must keep, as one text. A rule that is broken stops the release (diagrams.check.ts), so what stands here is so. */
-function Rules() {
-  const { d, has } = useWords(), rules = judge(MODEL, has), list = (s: Sheet, from: boolean) => rules.filter(r => r.sheet === s && !!r.from === from).map(r => `- ${d(`r_${s}_${r.id}`)}`)
-  const text = SHEETS.map(s => { const own = list(s, false), tied = list(s, true); return [`## ${d(s)}`, own.join('\n'), ...(tied.length ? [`### ${d('from_block')}`, tied.join('\n')] : [])].join('\n\n') }).join('\n\n')
-  return <div className="dg-rules"><ReactMarkdown components={{ h2: 'h3', h3: 'h4' }}>{text}</ReactMarkdown></div>
 }
 
 // ── the block diagram: the way in is drawn strong, the rest is thin and says its words for the block that is asked ──

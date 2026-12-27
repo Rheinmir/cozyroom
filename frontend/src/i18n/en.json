@@ -1565,7 +1565,16 @@
     "m_you": "your device",
     "m_main": "main machine",
     "m_side": "second machine",
-    "m_net": "internet"
+    "m_net": "internet",
+    "edit": "Edit the rules",
+    "edit_keep": "Save",
+    "edit_back": "Back to the first version",
+    "edit_back_line": "The page shows the first rules again. What you wrote is kept in store.",
+    "edit_drop": "Drop the changes",
+    "edit_drop_line": "What is not saved is lost.",
+    "edit_how": "## is a heading, - is a bullet. Whoever opens the page can read it. Other words here do not change what the machine checks.",
+    "edit_failed": "Not saved. Your words are still here, try again in a few minutes.",
+    "edit_newer": "A newer version was just saved elsewhere. Your words are still here, press Save again to replace it."
   },
   "mau": {
     "title": "Colours",
@@ -1607,6 +1616,27 @@
     "s_text": "Is this easy to read?",
     "s_button": "Book a seat",
     "in_sets": "In {{n}} combinations",
-    "from": "What a screen shows is the nearest it can do to the printed ink. Values:"
+    "from": "What a screen shows is the nearest it can do to the printed ink. Values:",
+    "photo": "From a photo",
+    "photo_drop": "Choose a photo of the piece",
+    "photo_here": "Press to choose or take one, drop it, or paste it here. It is read on your own device and sent nowhere.",
+    "photo_reading": "Reading the photo…",
+    "photo_bad": "This photo cannot be read. Try a JPG or a PNG.",
+    "photo_alt": "The photo you chose",
+    "photo_tap": "Press the photo to take one more colour.",
+    "photo_other": "Another photo",
+    "photo_found": "Colours in the photo",
+    "photo_skin": "may be skin",
+    "photo_sets": "Combinations for these colours",
+    "photo_pick": "Choose at least one colour",
+    "photo_pick_hint": "Press a colour in the list, or press the photo itself.",
+    "add": "Add",
+    "r_close": "holds every colour",
+    "r_near": "close to every colour",
+    "r_part": "keeps {{n}} of {{of}} colours",
+    "r_clear": "light against dark",
+    "r_one": "one strong colour",
+    "r_soft": "quiet colours",
+    "all_yours": "Nothing to add"
   }
 }

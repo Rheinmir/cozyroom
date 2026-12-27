@@ -24,6 +24,12 @@
 .dg .dg-rules h3 { margin: var(--sp-8) 0 var(--sp-2); font: 700 var(--fs-lead)/1.3 var(--font-title); break-after: avoid; } .dg .dg-rules h3:first-child { margin-top: 0; }
 .dg .dg-rules h4 { break-after: avoid; margin: var(--sp-4) 0 var(--sp-1); font-size: var(--fs-body); font-weight: var(--fw-semibold); }
 .dg .dg-rules ul { padding-left: 1.2em; list-style: disc; break-inside: avoid; } .dg-rules li { padding: 3px 0; }
+.dg-act { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-6); }
+/* writing them anew: the text on the left, what it becomes on the right */
+.dg-edit { display: grid; gap: var(--sp-4) var(--sp-10, 48px); } .dg-edit .dg-rules { columns: auto; }
+.dg-edit textarea { width: 100%; min-height: min(560px, 60dvh); padding: var(--sp-4); border: 0; border-radius: var(--r-m); background: var(--c-surface-2); color: var(--c-ink); font: 16px/1.6 var(--font-sans); resize: vertical; field-sizing: content; }
+.dg-edit > p { margin: 0; color: var(--c-ink-2); font-size: var(--fs-small); } .dg-edit .dg-act { margin: 0; }
+@media (min-width: 1000px) { .dg-edit { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1400px; } .dg-edit > p, .dg-edit > .dg-act { grid-column: 1 / -1; } }
 
 /* the blocks */
 .dg-map { position: relative; }

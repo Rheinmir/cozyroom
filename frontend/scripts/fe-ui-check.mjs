@@ -1814,6 +1814,50 @@ const CHECKS = {
       }), 6)).flat())]
     },
   },
+  // 27/12/2026: "input ảnh vào để tự bóc ra màu tương ứng và thuật toán tự chọn bộ màu phối từ luật nữa khỏi call llm"
+  'FE-A46 a photo gives its colours and the combinations that hold them: it leaves the device in no request, a colour is taken off, added from the photo itself, and a combination opens': {
+    bug: { js: "{ const url = URL.createObjectURL; URL.createObjectURL = b => { fetch('/api/v1/health', { method: 'POST', body: b }).catch(() => {}); return url(b) } }", css: '.cl-found i{opacity:.5}' },
+    run: async bug => (await Promise.all([DESKTOP, PHONE, { viewport: { width: 768, height: 1024 } }].map(device => withPage('/notes/colors?xem=anh', { device, bug, wait: '.cl-drop' }, async p => {
+      const bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px: ${what}`) }, sent = [], rows = p.locator('.cl-found li button'), sets = p.locator('.cl-match li button'), first = () => sets.first().innerText()
+      p.on('request', r => { if (r.method() !== 'GET') sent.push(`${r.method()} ${new URL(r.url()).pathname}`) })
+      // a blue shirt over camel trousers and a small red tie, on a pale wall
+      const cloth = png(300, 400, (x, y) => x > 140 && x < 162 && y > 90 && y < 170 ? [160, 48, 44] : x > 80 && x < 220 && y > 70 && y < 210 ? [38, 60, 104] : x > 95 && x < 205 && y >= 210 && y < 370 ? [185, 138, 85] : [238, 234, 228])
+      await p.locator('.cl-drop input').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') }); await p.waitForTimeout(300); no(await p.locator('.cl-drop').count() === 1, 'a broken picture is taken')
+      await p.locator('.cl-drop input').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: cloth }); await rows.first().waitFor(); await sets.first().waitFor(); await p.waitForTimeout(200)
+      const seen = await p.locator('.cl-found li button > i').evaluateAll(l => l.map(e => [getComputedStyle(e).backgroundColor.match(/\d+/g).map(Number), +getComputedStyle(e).opacity])), near = c => seen.some(([q]) => q.every((v, i) => Math.abs(v - c[i]) < 14))
+      no(near([38, 60, 104]) && near([185, 138, 85]), `the shirt and the trousers are not found: ${JSON.stringify(seen)}`); no(!near([238, 234, 228]), 'the wall is taken for a colour'); no(seen.every(([, o]) => o === 1), 'a colour is shown paler than it is')
+      no(await sets.count() >= 6, `${await sets.count()} combinations`)
+      const was = await first(); await rows.first().click(); await p.waitForTimeout(150); no(await first() !== was, 'without one of the colours the answer stays the same'); await rows.first().click(); await p.waitForTimeout(150); no(await first() === was, 'the same colours give another answer')
+      const n = await rows.count(), img = p.locator('.cl-photo img'), q = await img.boundingBox(); await img.click({ position: { x: q.width * .07, y: q.height * .07 } }); await p.waitForTimeout(150); no(await rows.count() === n + 1, 'a press on the photo takes no colour')
+      for (const x of await p.evaluate(() => { SETTLE(); const o = []; for (const e of document.querySelectorAll('.cl-photo button')) { const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) o.push(`"${e.textContent}" is ${Math.round(r.width)}x${Math.round(r.height)}`); if (e.scrollWidth > e.clientWidth + 1) o.push(`"${e.textContent}" is cut`) } if (document.documentElement.scrollWidth > innerWidth) o.push('the page can be pushed sideways'); return o.slice(0, 5) })) no(false, x)
+      if (device === DESKTOP) no(await p.locator('.cl-one').count() === 1, 'the best combination is not shown beside the photo')
+      await sets.nth(2).click(); await p.locator('.cl-one').waitFor(); no(/bo=\d+/.test(p.url()), 'the combination has no address of its own'); if (device !== DESKTOP) { await p.keyboard.press('Escape'); await p.locator('.cl-one').waitFor({ state: 'detached' }) }
+      await p.locator('.cl-bar .ui-seg-btn').first().click(); await p.locator('.cl-find').waitFor(); await p.locator('.cl-bar .ui-seg-btn').nth(2).click(); no(await rows.count() === n + 1, 'the photo is forgotten when one looks at the book')
+      no(!sent.length, `something was sent: ${sent[0]}`)
+      return bad
+    })))).flat(),
+  },
+  // 27/12/2026: "cho tui edit ngay trên đây luôn được ko"
+  'FE-A47 the rules of the diagrams are written where they stand: only the owner, what is typed is seen at once and kept, somebody else\'s newer words are not lost, and the first words can come back': {
+    bug: { js: "{ const f = window.fetch; window.fetch = (u, o) => f(u, o?.method === 'PUT' ? { ...o, body: o.body.replace(/\"at\":\"[^\"]*\"/, '\"at\":\"2\"') } : o) }", css: '.dg-edit textarea{height:20px!important;min-height:0!important}' },
+    run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/system/diagrams', { device, bug, wait: '.dg-box' }, async p => {
+      const bad = [], no = (ok, what) => { if (!ok) bad.push(`${device.viewport.width} px: ${what}`) }; let kept = { text: '', at: '' }, puts = 0
+      await p.route(/\/api\/v1\/(forms\/texts\/|owner\/check)/, r => { const q = r.request(), say = (status, x) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(x) })
+        if (q.url().includes('/owner/check')) return r.fulfill({ status: 401 }); if (q.method() === 'GET') return say(200, kept); if (q.headers()['x-owner-password'] !== 'x') return say(401, { error: 'owner' })
+        const b = q.postDataJSON(); puts++; if (b.at !== kept.at) return say(409, { error: 'rev' }); kept = { text: b.text, at: String(puts) }; say(200, kept) })
+      await p.reload(); await p.locator('.dg-box').first().waitFor(); const tab = n => p.locator('.dg-tabs button').nth(n).click(), page = p.locator('.dg-rules'), act = p.locator('.dg-act button'), field = p.locator('.dg-edit textarea')
+      await tab(4); await page.waitFor(); const own = await page.innerText(); await act.first().click(); await p.locator('.mu-pw').waitFor(); no(!await field.count(), 'a stranger is given the field'); await p.keyboard.press('Escape'); await p.locator('.mu-pw').waitFor({ state: 'detached' })
+      await p.evaluate(() => sessionStorage.setItem('cozyroom_owner_password', 'x')); await act.first().click(); await field.waitFor(); await field.fill('## Thử\n\n- một luật mới'); no((await page.innerText()).includes('một luật mới'), 'what is typed is not seen')
+      for (const x of await p.evaluate(() => { SETTLE(); const o = [], f = document.querySelector('.dg-edit textarea').getBoundingClientRect(); if (f.height < 200 || f.width < 300) o.push(`the field is ${Math.round(f.width)}x${Math.round(f.height)}`); for (const e of document.querySelectorAll('.dg-act button')) if (e.getBoundingClientRect().height < 43.5) o.push(`"${e.textContent}" is too low`); if (document.documentElement.scrollWidth > innerWidth) o.push('the page can be pushed sideways'); return o })) no(false, x)
+      await tab(0); await tab(4); no(await field.inputValue() === '## Thử\n\n- một luật mới', 'the words are gone after a look at a picture')
+      await p.locator('.dg-act [type=submit]').click(); await field.waitFor({ state: 'detached', timeout: 4000 }).catch(() => no(false, 'saving does not end')); no(kept.text.includes('một luật mới'), 'the words are not kept'); if (bad.length) return bad
+      // somebody else wrote in the meantime: refused, and mine are still in the field
+      await act.first().click(); await field.fill('## Của tôi'); kept = { text: '## Của người khác', at: '99' }; await p.locator('.dg-act [type=submit]').click(); await p.waitForTimeout(500); no(kept.text === '## Của người khác', 'newer words are written over'); no(await field.count() === 1 && await field.inputValue() === '## Của tôi', 'my words are lost')
+      await p.locator('.dg-act [type=button]').click(); await p.locator('[role=alertdialog] button, [role=dialog] button').last().click(); await field.waitFor({ state: 'detached' }); no((await page.innerText()).includes('Của người khác'), 'the newer words are not shown')
+      await act.nth(1).click(); await p.locator('[role=alertdialog] button, [role=dialog] button').last().click(); await p.waitForTimeout(500); no(await page.innerText() === own, 'the first words do not come back')
+      return bad
+    })))).flat(),
+  },
   'FE-A45 the colour dictionary: all of it is there, it is found by number, family and code, a press copies the code that is chosen, and no word of it is cut': {
     bug: { css: '.cl-one .ui-seg{width:120px}.cl-one .ui-seg-btn{flex:1 1 0!important;min-width:0!important}.cl-one .ui-seg-btn span{overflow:hidden!important}.cl-grid li:nth-child(n+300){display:none}' },
     run: async bug => (await Promise.all([DESKTOP, PHONE].map(device => withPage('/notes/colors?bo=264', { device, bug, wait: '.cl-one' }, async p => {

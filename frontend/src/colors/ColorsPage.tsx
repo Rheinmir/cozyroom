@@ -4,6 +4,8 @@ import { useSearchParams } from 'react-router-dom'
 import { useDialogs } from '../DialogContext'
 import { Button, Chip, EmptyState, Icon, PageHeader, Segmented, Sheet, contrast } from '../ui'
 import { COLORS, FAMILIES, SETS, asCss, asJson, code, colorsFor, hexIn, setsFor, type Color, type Family, type Format, type Set3 } from './book'
+import FromPhoto from './FromPhoto'
+import { dress, type Found } from './photo'
 import './colors.css'
 
 const stripes = (l: Color[]) => ({ background: `linear-gradient(${l.map((c, i) => `${c.hex} ${i * 100 / l.length}% ${(i + 1) * 100 / l.length}%`).join(', ')})` })
@@ -12,20 +14,21 @@ const MAKER = 'Matt DesLauriers, MIT'
 const WIDE = '(min-width: 1000px)'
 const useWide = () => { const [on, set] = useState(() => matchMedia(WIDE).matches); useEffect(() => { const m = matchMedia(WIDE), see = () => set(m.matches); m.addEventListener('change', see); return () => m.removeEventListener('change', see) }, []); return on }
 
-/** /notes/colors: the colour dictionary of Sanzo Wada, to choose from. ?bo=264 is a combination, ?mau=17 a colour; both can be sent to somebody. */
+/** /notes/colors: the colour dictionary of Sanzo Wada, to choose from. ?bo=264 is a combination, ?mau=17 a colour; both can be sent to somebody. ?xem=anh starts from a photo. */
 export default function ColorsPage() {
   const { t } = useTranslation(), [params, setParams] = useSearchParams(), wide = useWide()
   const [q, setQ] = useState(''), [size, setSize] = useState(0), [families, setFamilies] = useState<Family[]>([]), ask = useDeferredValue({ q, size, families })
-  const color = COLORS[+(params.get('mau') ?? 0) - 1], picked = color ? undefined : SETS[+(params.get('bo') ?? 0) - 1], view = params.get('xem') === 'mau' ? 'mau' : 'bo'
-  const go = (next: Record<string, string>) => setParams({ ...(view === 'mau' ? { xem: 'mau' } : {}), ...next }, { replace: true, preventScrollReset: true })
-  const hits = useMemo(() => view === 'bo' ? setsFor(ask) : colorsFor(ask), [ask, view]), own = hexIn(q)
-  const shown = picked ?? (color ? undefined : wide ? SETS[263] : undefined), clear = () => { setQ(''); setSize(0); setFamilies([]) }
-  const detail = color ? <OneColor color={color} onSet={n => go({ bo: String(n) })} /> : shown && <OneSet key={shown.n} set={shown} onColor={n => go({ mau: String(n) })} />
+  const color = COLORS[+(params.get('mau') ?? 0) - 1], picked = color ? undefined : SETS[+(params.get('bo') ?? 0) - 1], view = (['mau', 'anh'] as const).find(v => v === params.get('xem')) ?? 'bo', photo = view === 'anh', [{ best, yours }, setBest] = useState<{ best?: Set3; yours: Found[] }>({ yours: [] })
+  const go = (next: Record<string, string>) => setParams({ ...(view !== 'bo' ? { xem: view } : {}), ...next }, { replace: true, preventScrollReset: true })
+  const hits = useMemo(() => view === 'mau' ? colorsFor(ask) : setsFor(ask), [ask, view]), own = hexIn(q)
+  const shown = picked ?? (color ? undefined : wide ? photo ? best : SETS[263] : undefined), clear = () => { setQ(''); setSize(0); setFamilies([]) }
+  const detail = color ? <OneColor color={color} onSet={n => go({ bo: String(n) })} /> : shown && <OneSet key={shown.n} set={shown} worn={yours.length ? dress(shown, yours) : shown.colors} onColor={n => go({ mau: String(n) })} />
   return (
     <div className="cl">
       <PageHeader title={t('mau.title')} sub={t('mau.lead')} />
       <div className="cl-bar">
-        <Segmented label={t('mau.view')} value={view} onChange={v => setParams(v === 'mau' ? { xem: 'mau' } : {}, { replace: true })} options={[{ value: 'bo', label: t('mau.sets', { n: SETS.length }) }, { value: 'mau', label: t('mau.colors', { n: COLORS.length }) }]} />
+        <Segmented label={t('mau.view')} value={view} onChange={v => setParams(v !== 'bo' ? { xem: v } : {}, { replace: true })} options={[{ value: 'bo', label: t('mau.sets', { n: SETS.length }) }, { value: 'mau', label: t('mau.colors', { n: COLORS.length }) }, { value: 'anh', label: t('mau.photo') }]} />
+        {!photo && <>
         <div className="cl-find">
           <Icon name="search" />
           <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('mau.find')} aria-label={t('mau.find')} autoComplete="off" autoCorrect="off" spellCheck={false} />
@@ -36,9 +39,10 @@ export default function ColorsPage() {
           {FAMILIES.map(f => <Chip key={f} pressed={families.includes(f)} onClick={() => setFamilies(families.includes(f) ? families.filter(x => x !== f) : view === 'bo' ? [...families, f] : [f])}><i className="cl-dot" data-f={f} />{t(`mau.f_${f}`)}</Chip>)}
         </div>
         <p className="cl-say" role="status">{own ? t('mau.near', { hex: own }) : view === 'bo' ? t('mau.n_sets', { n: hits.length }) : t('mau.n_colors', { n: hits.length })}</p>
+        </>}
       </div>
       <div className="cl-main">
-        {!hits.length ? <EmptyState icon="palette" title={t('mau.none')} action={<Button onClick={clear}>{t('mau.clear')}</Button>}>{t('mau.none_hint')}</EmptyState> : (
+        {photo ? <FromPhoto picked={picked} stripes={s => stripes(s.colors)} onSet={n => go(n ? { bo: String(n) } : {})} onBest={(best, yours) => setBest({ best, yours })} /> : !hits.length ? <EmptyState icon="palette" title={t('mau.none')} action={<Button onClick={clear}>{t('mau.clear')}</Button>}>{t('mau.none_hint')}</EmptyState> : (
           <ul className="cl-grid" data-view={view}>
             {view === 'bo'
               ? (hits as Set3[]).map(s => <li key={s.n}><button type="button" aria-pressed={s === shown} aria-label={t('mau.set_name', { n: s.n, colors: s.colors.map(c => c.name).join(', ') })} onClick={() => go({ bo: String(s.n) })}><i style={stripes(s.colors)} /><span>{s.n}</span></button></li>)
@@ -63,9 +67,9 @@ function useFormat() { const [f, set] = useState(format); return [f, (v: Format)
 const TAKE: [string, (s: Set3) => string][] = [['CSS', asCss], ['JSON', asJson]], LETTERS = 'Aa'
 const FORMATS: { value: Format; label: string }[] = [{ value: 'hex', label: 'HEX' }, { value: 'rgb', label: 'RGB' }, { value: 'cmyk', label: 'CMYK' }]
 
-function OneSet({ set, onColor }: { set: Set3; onColor: (n: number) => void }) {
+function OneSet({ set, worn, onColor }: { set: Set3; /** in the order it is worn */ worn: Color[]; onColor: (n: number) => void }) {
   const { t } = useTranslation(), copy = useCopy(), [f, setF] = useFormat(), [turn, setTurn] = useState(0), l = set.colors
-  const turned = l.map((_, i) => l[(i + turn) % l.length]), pairs = l.flatMap((a, i) => l.slice(i + 1).map(b => ({ a, b, r: contrast(a.hex, b.hex) }))).filter(p => p.r >= 4.5).sort((x, y) => y.r - x.r)
+  const turned = l.map((_, i) => worn[(i + turn) % l.length]), pairs = l.flatMap((a, i) => l.slice(i + 1).map(b => ({ a, b, r: contrast(a.hex, b.hex) }))).filter(p => p.r >= 4.5).sort((x, y) => y.r - x.r)
   return (
     <div className="cl-one">
       <header><h2>{t('mau.set', { n: set.n })}</h2><Segmented label={t('mau.format')} value={f} onChange={setF} options={FORMATS} /></header>

@@ -275,6 +275,7 @@ func (s *server) routes() http.Handler {
 	})
 
 	s.linkRoutes(mine, visitor)
+	s.textRoutes(mine, visitor)
 
 	// taking finds an open form by its link, or answers for it.
 	taking := func(w http.ResponseWriter, r *http.Request) *Form {

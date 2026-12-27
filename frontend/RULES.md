@@ -490,8 +490,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 ### FE-A44 — Sơ đồ: bốn hình, một bộ khối
 - **Vì sao:** Chủ nhà, 27/12/2026: "cabinet thêm thẻ show block diagram, sequence diagram, deployment diagram, video và tiêu chí viết từng sơ đồ, sự liên quan của chúng tới nhau, ví dụ sequence diagram chỉ được viết các thành phần có xuất hiện trong block diagram".
 - **Cách làm:** `src/diagrams/model.ts` là chỗ duy nhất ghi khối, đường nối, trình tự, máy; bốn hình ở `/system/diagrams` đều vẽ từ đó. Thêm hay bớt một dịch vụ trong `k8s/` thì sửa `model.ts` và chữ `dia.*`, rồi làm lại phim: `scripts/diagrams-film/film.mjs`.
-- **Đo / ngưỡng:** Mỗi lần một sơ đồ, rộng hết màn hình, hoặc hai sơ đồ cạnh nhau, không bao giờ ba: khối ở máy nào thì ghi ngay trên khối (fail); đường chính đậm và có chữ, đường phụ mảnh và chỉ nói khi hỏi tới khối của nó, chữ không đè chữ (fail). `rules.ts` là luật của từng sơ đồ, trang hiện đúng danh sách đó thành một bài md ở tab Luật; phim giải thích căn nhà, không đọc luật (fail). Trình tự và phim chỉ dùng khối đã có trong sơ đồ khối, mũi tên chỉ đi trên đường đã có; triển khai đủ mọi khối, số bản khớp `k8s/*.yaml`; phim làm từ đúng bản đang có, dưới 2 phút, có phụ đề; không địa chỉ, không mật khẩu (fail). Khối đã bấm vẫn sáng khi sang sơ đồ khác; chỉ vào một bước của trình tự thì đúng một đường sáng trong sơ đồ khối đặt cạnh (fail). `scripts/diagrams-drift.mjs` so sơ đồ với thứ đang chạy, chỉ đọc, mỗi chỗ lệch một dòng; điều chủ nhà bảo bỏ qua ghi vào `left-out.json`.
-- **Kiểm:** [máy] `diagrams.check.ts`, FE-A44.
+- **Đo / ngưỡng:** Mỗi lần một sơ đồ, rộng hết màn hình, hoặc hai sơ đồ cạnh nhau, không bao giờ ba: khối ở máy nào thì ghi ngay trên khối (fail); đường chính đậm và có chữ, đường phụ mảnh và chỉ nói khi hỏi tới khối của nó, chữ không đè chữ (fail). `rules.ts` là luật của từng sơ đồ, trang hiện đúng danh sách đó thành một bài md ở tab Luật; chủ nhà sửa bài đó ngay tại chỗ, chữ được dịch vụ biểu mẫu giữ (`forms/texts.go`), chữ cũ còn 20 bản, máy khác sửa trước thì không đè (fail); phép kiểm của máy vẫn theo `rules.ts`; phim giải thích căn nhà, không đọc luật (fail). Trình tự và phim chỉ dùng khối đã có trong sơ đồ khối, mũi tên chỉ đi trên đường đã có; triển khai đủ mọi khối, số bản khớp `k8s/*.yaml`; phim làm từ đúng bản đang có, dưới 2 phút, có phụ đề; không địa chỉ, không mật khẩu (fail). Khối đã bấm vẫn sáng khi sang sơ đồ khác; chỉ vào một bước của trình tự thì đúng một đường sáng trong sơ đồ khối đặt cạnh (fail). `scripts/diagrams-drift.mjs` so sơ đồ với thứ đang chạy, chỉ đọc, mỗi chỗ lệch một dòng; điều chủ nhà bảo bỏ qua ghi vào `left-out.json`.
+- **Kiểm:** [máy] `diagrams.check.ts`, FE-A44, FE-A47.
 - **Baseline:** 0 lỗi. Đạt.
 
 ### FE-A45 — Bảng màu: cả quyển từ điển, tìm được, thử được, chép được
@@ -499,6 +499,13 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Cách làm:** `src/colors/book.json` giữ đủ 159 màu và 348 bộ phối theo đúng số trong sách; trang ở `/notes/colors`. Tìm theo tên, số bộ, họ màu, hay một mã màu có sẵn (ra màu gần nhất). Không tự đặt thêm màu hay bộ nào.
 - **Đo / ngưỡng:** Thiếu hay sai một bộ là fail. Bấm vào màu là chép đúng mã đang chọn (fail). Mỗi bộ xem được trên áo quần, trên màn hình, và nói cặp nào đọc rõ chữ (≥ 4,5). Chữ không bị cắt, nút ≥ 44 px trên điện thoại.
 - **Kiểm:** [máy] `book.check.ts`, FE-A45.
+- **Baseline:** 0 lỗi. Đạt.
+
+### FE-A46 — Từ một tấm ảnh ra bộ phối, bằng luật
+- **Vì sao:** Chủ nhà, 27/12/2026: "chức năng chọn màu cho quần áo … cần pipeline cho input ảnh vào để tự bóc ra màu tương ứng và thuật toán tự chọn bộ màu phối từ luật nữa khỏi call llm".
+- **Cách làm:** `src/colors/photo.ts` bóc màu và xếp hạng bộ phối ngay trong trình duyệt. Bỏ nền quanh mép ảnh, gộp nếp gấp cùng một màu vải, so bằng CIEDE2000. Luật xếp bộ: giữ màu của người ta trước, thêm một hai màu, có sáng có tối, một màu nổi, có màu trầm.
+- **Đo / ngưỡng:** Ảnh không rời máy: không yêu cầu mạng nào mang nó đi (fail). Cùng một ảnh luôn ra cùng một kết quả, dưới 1,5 giây (fail). Bấm vào ảnh lấy thêm màu, bỏ chọn màu thì bộ phối đổi theo (fail). Ô màu luôn hiện đúng màu, không làm mờ. Nút ≥ 44 px, chữ không bị cắt (fail).
+- **Kiểm:** [máy] `photo.check.ts`, FE-A46.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)
@@ -738,6 +745,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A43 | Theo dấu: biết hỏng ở đâu, không báo tốt khi chưa biết | máy (ui-check) | đạt |
 | FE-A44 | Sơ đồ: bốn hình, một bộ khối | máy (check.ts, ui-check) | đạt |
 | FE-A45 | Bảng màu: cả quyển, tìm được, chép được | máy (check.ts, ui-check) | đạt |
+| FE-A46 | Từ một tấm ảnh ra bộ phối, bằng luật | máy (check.ts, ui-check) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

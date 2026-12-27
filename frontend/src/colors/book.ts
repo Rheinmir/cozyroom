@@ -9,8 +9,9 @@ export type Set3 = { n: number; colors: Color[] }
 
 export const rgbOf = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
 const lin = (v: number) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
-export function labOf(hex: string) {
-  const [r, g, b] = rgbOf(hex).map(lin), f = (t: number) => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116
+export const labOf = (hex: string) => { const [r, g, b] = rgbOf(hex); return labRgb(r, g, b) }
+export function labRgb(R: number, G: number, B: number) {
+  const r = lin(R), g = lin(G), b = lin(B), f = (t: number) => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116
   const x = f((.4124 * r + .3576 * g + .1805 * b) / .9505), y = f(.2126 * r + .7152 * g + .0722 * b), z = f((.0193 * r + .1192 * g + .9505 * b) / 1.089)
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
 }
