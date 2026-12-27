@@ -2162,3 +2162,8 @@
 - `/system/diagrams`, a card in Cabinet (its thing is the toolbox). `frontend/src/diagrams/model.ts` is the only place where blocks, lines, sequences and machines are written; the three diagrams and the film are drawn from it, `rules.ts` holds what makes each right and what ties it to the block diagram, and the page shows that list.
 - `diagrams.check.ts` stops a release when a sequence uses a block or a line the block diagram has not, when `k8s/*.yaml` runs something that is in no picture or in another number, or when the film was made from an older picture. FE-A44 looks at the page.
 - The film: `scripts/diagrams-film/film.mjs` (`voice`, `look`, `make`), 70 s, Vietnamese voice made on this machine, text in both languages.
+
+## [2026-12-27] fix | the light around a plant follows the plant of the room that is worn
+- Owner, with a picture: "ủa hình như vòng selected không liên quan gì luôn này".
+- Leaves grow by chance and hide what stands behind them, so a plant has eleven shapes over the 146 rooms; the outlines were drawn once, from a room nobody wears. Now `things.sh` asks every look and `things.gen.ts` keeps one line per shape (`SHAPES`, `SHAPE_OF`); `hub/things.ts` gives the page those of the look that is worn. `fe-static` stops a look without outlines.
+- The toolbox opens and two rolled drawings come up when the card Sơ đồ is pointed at (`act("diagrams")`, FE-A36); the paint box on the shelf shows its cards (`act("colors")`, for the card that comes next). The sign of Cabinet hangs a little further from the edge: with two cards it ran off a phone.

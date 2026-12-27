@@ -184,6 +184,7 @@ for (const f of code) {
 {
   const doors = [...fs.readFileSync(path.join(ROOT, 'src/shell/rooms.ts'), 'utf8').matchAll(/\{ key: '(\w+)',\s+to: [^\n]*wears:/g)].map(m => m[1]), things = fs.readFileSync(path.join(ROOT, 'src/pages/hub/things.gen.ts'), 'utf8')
   if (!doors.length) fails.push('FE-A33 src/shell/rooms.ts: no doors found, this check must be mended')
+  for (const f of fs.readdirSync(path.join(ROOT, 'public/looks/room')).filter(f => f.endsWith('.webp'))) if (!things.includes(`'${f.slice(0, -5)}': '`)) fails.push(`FE-A33 the look "${f.slice(0, -5)}" has no outlines of its own room. Run scripts/room-art/things.sh`)
   for (const d of doors) if (!things.includes(`\n  ${d}: {`)) fails.push(`FE-A33 src/shell/rooms.ts "${d}": no thing of the room stands for this card. Give it one in scripts/room-art/room.cpp (TAG) and things.mjs (KEYS), then run scripts/room-art/things.sh`)
 }
 

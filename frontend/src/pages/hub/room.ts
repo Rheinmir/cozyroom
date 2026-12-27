@@ -7,7 +7,7 @@ export const SPOTS: Record<Place['key'], { box: [x: number, y: number, w: number
   nook:    { box: [.165, .13, .37, .41], sign: [.325, .305] },
   window:  { box: [.54, .11, .33, .42], sign: [.70, .185] },
   desk:    { box: [.085, .47, .35, .29],  sign: [.275, .70] },
-  cabinet: { box: [.69, .35, .225, .34],  sign: [.80, .655] },
+  cabinet: { box: [.69, .35, .225, .34],  sign: [.77, .655] },
 }
 
 const watch = (fn: () => void) => { const o = new MutationObserver(fn); o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); return () => o.disconnect() }

@@ -16,10 +16,12 @@ ACTS = {
     'forms':  (14, 70, 484, 136, 150, 90),
     'ai':     (16, 340, 756, 184, 124, 105),
     'system': (14, 980, 546, 150, 194, 90), 'cat': (14, 1034, 482, 156, 98, 130),
+    'diagrams': (14, 948, 744, 132, 168, 70),
+    'colors': (12, 128, 556, 104, 100, 75),
     'music':  (12, 292, 530, 146, 174, 95),   # half a breath: to and fro as long as a song plays
 }
 # drawn together: far enough from each other that none throws its light or its shadow on another
-GROUPS = [['books', 'comics', 'notes', 'arxiv', 'system', 'forms'], ['github', 'github2', 'news', 'ai', 'top', 'music'], ['films', 'cat']]
+GROUPS = [['books', 'comics', 'notes', 'arxiv', 'system', 'forms'], ['github', 'github2', 'news', 'ai', 'top', 'music'], ['films', 'cat', 'diagrams', 'colors']]
 NOTES = [(612, 614, 58, 78), (590, 614, 92, 80)]   # the two notes of the melody, drawn alone
 ONLY = os.environ.get('ONLY', '').split()   # when a change in room.cpp touches a few of them: ONLY="music films" acts.sh
 if ONLY: GROUPS = [g for g in ([a for a in g if a in ONLY] for g in GROUPS) if g]

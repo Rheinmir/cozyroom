@@ -1,33 +1,35 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { PLACES, type Place } from '../../shell/rooms'
 import { useWeather } from './Moods'
-import { THINGS } from './things.gen'
+import { wornLook } from '../../theme'
+import { useThemeName } from '../../ui'
+import { isThing, thingsIn } from './things'
 
 /** The things of a corner: one for each of its own functions, then the ones left over, for the cards its owner adds. */
-export const thingsOf = (p: Place) => [...p.doors.map(d => d.key as string), ...[1, 2, 3].map(n => p.key + n).filter(k => k in THINGS)]
+export const thingsOf = (p: Place) => [...p.doors.map(d => d.key as string), ...[1, 2, 3].map(n => p.key + n).filter(isThing)]
 const OWNER = new Map(PLACES.flatMap(p => thingsOf(p).map(k => [k, p.key] as const)))
 
 let pen: CanvasRenderingContext2D | null = null
-const shapes = new Map<string, Path2D>()
+const shapes = new Map<string, Path2D>()   // by the line itself: a thing may have another one in another look
 /** The thing at a point of the picture (thousandths), the smaller one where two lie over each other, and the corner it belongs to. */
 export function thingAt(x: number, y: number): { thing: string; place: Place['key'] } | null {
   pen ??= document.createElement('canvas').getContext('2d')
   let best: string | null = null, size = Infinity
-  for (const [k, { box: [l, t, r, b], d }] of Object.entries(THINGS)) {
+  for (const [k, { box: [l, t, r, b], d }] of Object.entries(thingsIn(wornLook()))) {
     if (x < l || x > r || y < t || y > b || (r - l) * (b - t) >= size || !OWNER.has(k)) continue
-    if (!shapes.has(k)) shapes.set(k, new Path2D(d))
-    if (pen?.isPointInPath(shapes.get(k)!, x, y)) { best = k; size = (r - l) * (b - t) }
+    if (!shapes.has(d)) shapes.set(d, new Path2D(d))
+    if (pen?.isPointInPath(shapes.get(d)!, x, y)) { best = k; size = (r - l) * (b - t) }
   }
   return best ? { thing: best, place: OWNER.get(best)! } : null
 }
 
 /** The light around the things of a corner: a thin line around each, a strong one around the thing whose card is pointed at (FE-A33). */
 export function Outlines({ place, lit }: { place?: Place; lit: string | null }) {
-  const weather = useWeather()
+  const weather = useWeather(), things = thingsIn(useThemeName())
   return (
     <svg className="things" viewBox="0 0 1000 1000" aria-hidden="true">
       {place && thingsOf(place).filter(k => k === lit || place.doors.some(d => d.key === k)).map(k => {
-        const d = k === lit && !(weather && k === 'arxiv') && THINGS[k].end || THINGS[k].d   // pointed at, it moves (Acts), and the line goes where it goes
+        const d = k === lit && !(weather && k === 'arxiv') && things[k].end || things[k].d   // pointed at, it moves (Acts), and the line goes where it goes
         return <g key={k} data-thing={k} className={k === lit ? 'is-lit' : undefined}><path d={d} /><path d={d} pathLength={1} /></g>
       })}
     </svg>
@@ -54,8 +56,8 @@ export function Bloom({ place, cards, closing, lit, onPoint, onEnter }: { place:
     const lay = () => {
       const home = el.offsetParent!.getBoundingClientRect(), pic = document.querySelector('.room-pic')!.getBoundingClientRect(), k = pic.width / 1000
       const sign = document.querySelector(`.room-spot[data-place="${place.key}"] .room-sign`)!.getBoundingClientRect()
-      const own = new Set(place.doors.map(d => d.key as string)), thing = (key: string): Box => { const [l, t, r, b] = THINGS[key].box; return [pic.left + l * k, pic.top + t * k, pic.left + r * k, pic.top + b * k] }
-      const mine = [...own].filter(x => x in THINGS).map(thing), rest = [...OWNER.keys()].filter(x => !own.has(x)).map(thing)
+      const things = thingsIn(wornLook()), own = new Set(place.doors.map(d => d.key as string)), thing = (key: string): Box => { const [l, t, r, b] = things[key].box; return [pic.left + l * k, pic.top + t * k, pic.left + r * k, pic.top + b * k] }
+      const mine = [...own].filter(isThing).map(thing), rest = [...OWNER.keys()].filter(x => !own.has(x)).map(thing)
       const [sx, sy] = [sign.left + sign.width / 2, sign.top + sign.height / 2], ways = layouts(n)
       const frame: Box = [home.left + 12, home.top + 12, home.right - 12, home.bottom - 12]
       const kept = [...document.querySelectorAll('.home-top > *, .recent > *')].map((e): Box => { const r = document.createRange(); r.selectNodeContents(e); const q = e.matches('h1') ? r.getBoundingClientRect() : e.getBoundingClientRect(); return [q.left - 6, q.top - 6, q.right + 6, q.bottom + 26]   /* an ornament may stand out above a card */ })
