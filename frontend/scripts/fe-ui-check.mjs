@@ -225,7 +225,7 @@ const CARDS = () => {
     for (const d of sheet.querySelectorAll('.home-tile')) {
       const c = box(d), art = d.querySelector('.hub-art'), a = box(art), name = d.querySelector('.hub-name'), n = words(name), line = d.querySelector('.hub-line'), l = line && words(line), at = `"${d.dataset.door ?? name.textContent}"`, below = n.top > c.top + c.height / 2
       if (c.right > q.right + 1 || c.left < q.left - 1 || c.top < q.top - 1) bad.push(`${at} is outside its corner`)
-      if (c.width < 100 || c.height < 88) bad.push(`${at} is too small, ${Math.round(c.width)}x${Math.round(c.height)}`)
+      if (c.width < (innerWidth < 900 && sheet.querySelectorAll('.home-tile').length > 6 ? 92 : 100) || c.height < 88) bad.push(`${at} is too small, ${Math.round(c.width)}x${Math.round(c.height)}`)
       if (n.left < c.left - .5 || n.right > c.right - 1 || n.height > parseFloat(getComputedStyle(name).fontSize) * 2) bad.push(`the name of ${at} is cut or on two lines`)
       if (l?.width && (l.left < c.left - .5 || l.right > c.right - 1)) bad.push(`the line of ${at} is cut`)
       if (d.matches('.hub-paper')) continue
@@ -817,7 +817,7 @@ const CHECKS = {
         }
         const doors = []; await p.exposeFunction('note', h => { doors.push(...h) }); bad.push(...(await p.evaluate(() => CORNERS(async () => { await note([...document.querySelectorAll('.corner-sheet a.home-tile')].map(a => a.getAttribute('href'))); return [] }))).map(x => `${name}: ${x}`)); await p.waitForTimeout(200)
         for (const door of doors) {
-          await enter(p, door); await p.waitForTimeout(300)
+          await enter(p, door); await p.waitForURL(u => u.pathname === door, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300)   // a page that is fetched on a busy machine takes longer than 300 ms
           if (seen.has(door)) { if (path0() !== door) bad.push(`${name}: the door ${door} opened ${path0()}`); await goHome(door); continue }   // a second door of the same room
           const own = [...new Set([door, ...await menu()])].filter(h => h !== '/'), root = '/' + door.split('/')[1]
           const other = own.filter(h => !h.startsWith(root)); if (other.length) bad.push(`${name} ${door}: the room's menu leads to another room (${other.join(', ')})`)

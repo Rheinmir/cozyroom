@@ -15,7 +15,7 @@
 .cl-own input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
 .cl-own:focus-within { outline: 2px solid var(--c-ink); }
 .cl-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); flex-basis: 100%; }
-@media (max-width: 899px) { .cl-chips { flex: none; flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 32px); margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; } .cl-chips > * { flex: none; } }
+@media (max-width: 899px) { .cl-chips { flex: none; flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 32px); margin: -14px -16px; padding: 16px; scrollbar-width: none; } .cl-chips > * { flex: none; } }
 .cl-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(128, 128, 128, .5); }
 .cl-dot[data-f="red"] { background: #e31f26; } .cl-dot[data-f="pink"] { background: #f9c1ce; } .cl-dot[data-f="orange"] { background: #f47820; } .cl-dot[data-f="yellow"] { background: #ffdd00; } .cl-dot[data-f="brown"] { background: #7c4226; }
 .cl-dot[data-f="green"] { background: #437742; } .cl-dot[data-f="blue"] { background: #005b8d; } .cl-dot[data-f="purple"] { background: #6450a1; } .cl-dot[data-f="gray"] { background: #9ea9a7; }

@@ -131,7 +131,10 @@ function useCloser(at: number) {
     }
     move()
     addEventListener('resize', move)
-    return () => removeEventListener('resize', move)
+    // one's own cards come after the sheet is open and make it higher
+    const sheet = document.querySelector('.corner-sheet'), grows = new ResizeObserver(move)
+    if (sheet) grows.observe(sheet)
+    return () => { removeEventListener('resize', move); grows.disconnect() }
   }, [at])
   return pic
 }
