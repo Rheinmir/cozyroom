@@ -519,7 +519,7 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Chủ nhà, 27/12/2026: "mấy block này thì cho phép remote shell để check tình trạng sức khoẻ từ xa luôn".
 - **Cách làm:** Khám là `trace/health.go`: chỉ đọc, không nhận chữ gõ vào, cần mật khẩu chủ nhà. Shell là `agents/block.go`: làm được mọi thứ trong khối, cần mật khẩu AGs, tự đóng sau 30 phút không gõ. Thêm khối vào `model.ts` thì thêm vào cả hai bảng đó.
 - **Đo / ngưỡng:** Không xem được thì không được nói "khoẻ" (fail). Khối chết nói đúng tên phần chết (fail). Hai bảng trong Go khớp `model.ts` từng khối, từng số bản (fail). Người dùng và trang bên ngoài không có nút (fail).
-- **Kiểm:** [máy] FE-A49; `fe-static.mjs`; `trace/health_test.go`.
+- **Kiểm:** [máy] FE-A49; `diagrams.check.ts`; `trace/health_test.go`.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)
@@ -761,7 +761,7 @@ Trong 953 luật cũ, không luật nào nói về virtualization, ngân sách r
 | FE-A45 | Bảng màu: cả quyển, tìm được, chép được | máy (check.ts, ui-check) | đạt |
 | FE-A46 | Từ một tấm ảnh ra bộ phối, bằng luật | máy (check.ts, ui-check) | đạt |
 | FE-A48 | Agents: khách chỉ thấy trợ lý nhạc | máy (check.ts, ui-check, go) | đạt |
-| FE-A49 | Khối nào cũng khám được, vào được | máy (ui-check, static, go) | đạt |
+| FE-A49 | Khối nào cũng khám được, vào được | máy (ui-check, check.ts, go) | đạt |
 | FE-M01 | input ≥ 16 px | máy | đạt |
 | FE-M02 | không tràn ngang | máy | đạt |
 | FE-M03 | safe-area | máy (giả lập) + tay | đạt giả lập, chưa xem trên máy thật |

@@ -50,6 +50,25 @@ if (fs.existsSync(ROUTER)) {
   for (const w of asked) if (!words.has(w) && !['forms', 'trace', 'agents'].includes(w)) faults.push(`works.ts asks for /${w}, which the server does not answer`)
 }
 
+// FE-A49: a block that is drawn and that trace/ or agents/ does not know cannot be examined or entered; one they know by another shape is examined wrong
+const goTable = (f: string) => { const g = path.join(here, '../../..', f); return fs.existsSync(g) ? fs.readFileSync(g, 'utf8').replace(/\r/g, '').match(/var blocks = map[^\n]*\{\n([\s\S]*?)\n\}/)?.[1] ?? '' : null }
+const look = goTable('trace/health.go'), into = goTable('agents/block.go')
+if (look === null || into === null) console.log('note: trace/ or agents/ not found, FE-A49 is not held against them here')
+else {
+  const L = new Map([...look.matchAll(/^\s*"(\w+)":\s*(nil|\{[^}]*\})/gm)].map(m => [m[1], Object.fromEntries([...m[2].matchAll(/"([\w-]+)": (\d+)/g)].map(x => [x[1], +x[2]]))])), I = new Map([...into.matchAll(/^\s*"(\w+)":\s*"([^"]*)"/gm)].map(m => [m[1], m[2]]))
+  const line = (x: object) => JSON.stringify(Object.entries(x).sort()), apart = (parts: Model['parts']) => {
+    const o: string[] = [], ours = parts.filter(p => !['user', 'out', 'ags'].includes(p.id))
+    for (const p of ours) {
+      if (!L.has(p.id)) o.push(`trace/health.go does not know the block "${p.id}"`); else if (line(L.get(p.id)!) !== line(p.runs ?? {})) o.push(`trace/health.go "${p.id}" looks at ${line(L.get(p.id)!)}, the diagrams say ${line(p.runs ?? {})}`)
+      const app = I.get(p.id)?.match(/\/([\w-]+)/)?.[1]; if (!I.has(p.id)) o.push(`agents/block.go does not know the block "${p.id}"`); else if (app ? !(app in (p.runs ?? {})) : !!p.runs) o.push(`agents/block.go "${p.id}" enters ${app ?? 'the machine'}, the diagrams say ${line(p.runs ?? {})}`)
+    }
+    for (const [n, m] of [['trace/health.go', L], ['agents/block.go', I]] as const) for (const k of m.keys()) if (!ours.some(p => p.id === k)) o.push(`${n} knows "${k}", which is no block`)
+    return o
+  }
+  faults.push(...apart(MODEL.parts))
+  if (apart(MODEL.parts.slice(0, -1)).length !== 2 || apart(MODEL.parts.map(p => p.id === 'web' ? { ...p, runs: { frontend: 2 } } : p)).length !== 1) faults.push('a block that differs in trace/ or agents/ is not noticed')
+}
+
 // each rule is seen to bite
 const broken = (change: (m: Model) => void) => { const m = structuredClone(MODEL); change(m); return judge(m, () => true).filter(r => r.bad.length).map(r => `${r.sheet}/${r.id}`) }
 const bites: [string, (m: Model) => void][] = [

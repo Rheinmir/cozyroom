@@ -242,21 +242,6 @@ if (fs.existsSync(nginx)) {
   if (!page || page !== route || page !== query) fails.push(`FE-A22 the arXiv topics differ: feeds.ts [${page}], nginx.conf location [${route}], nginx.conf map [${query}]`)
 } else console.log('note: nginx.conf not found, FE-P12 and FE-A22 not checked here')
 
-// ── FE-A49 ── (a block that is drawn and that trace/ or agents/ does not know cannot be examined or entered; one they know by another shape is examined wrong)
-{
-  const { PARTS } = await import(new URL('../src/diagrams/model.ts', import.meta.url)), go = f => { const g = path.join(ROOT, '..', f); return fs.existsSync(g) ? read(g).match(/var blocks = map[^\n]*\{\n([\s\S]*?)\n\}/)?.[1] ?? '' : null }
-  const look = go('trace/health.go'), into = go('agents/block.go'), ours = PARTS.filter(p => !['user', 'out', 'ags'].includes(p.id)), line = x => JSON.stringify(Object.entries(x).sort())
-  if (look === null || into === null) console.log('note: trace/ or agents/ not found, FE-A49 not held against them here')
-  else {
-    const L = new Map([...look.matchAll(/^\s*"(\w+)":\s*(nil|\{[^}]*\})/gm)].map(m => [m[1], m[2] === 'nil' ? {} : Object.fromEntries([...m[2].matchAll(/"([\w-]+)": (\d+)/g)].map(x => [x[1], +x[2]]))])), I = new Map([...into.matchAll(/^\s*"(\w+)":\s*"([^"]*)"/gm)].map(m => [m[1], m[2]]))
-    for (const p of ours) {
-      if (!L.has(p.id)) fails.push(`FE-A49 trace/health.go does not know the block "${p.id}" of src/diagrams/model.ts`); else if (line(L.get(p.id)) !== line(p.runs ?? {})) fails.push(`FE-A49 trace/health.go "${p.id}" looks at ${line(L.get(p.id))}, the diagrams say ${line(p.runs ?? {})}`)
-      if (!I.has(p.id)) fails.push(`FE-A49 agents/block.go does not know the block "${p.id}" of src/diagrams/model.ts`); else { const app = I.get(p.id).match(/\/([\w-]+)/)?.[1]; if (app ? !(app in (p.runs ?? {})) : !!p.runs) fails.push(`FE-A49 agents/block.go "${p.id}" enters ${app ?? 'the machine'}, the diagrams say ${line(p.runs ?? {})}`) }
-    }
-    for (const [n, m] of [['trace/health.go', L], ['agents/block.go', I]]) for (const k of m.keys()) if (!ours.some(p => p.id === k)) fails.push(`FE-A49 ${n} knows "${k}", which is no block of the diagrams`)
-  }
-}
-
 if (debt < cap) console.log(`Known text debt went down (${cap} -> ${debt}). Run with --write to lock it in.`)
 if (fails.length) { console.log(fails.map(f => 'FAIL ' + f).join('\n')); console.log(`\nfe-static: ${fails.length} violation(s)`); process.exit(1) }
 console.log(`fe-static: PASS (${files.length} files, ${debt} known text items left)`)
