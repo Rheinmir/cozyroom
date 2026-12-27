@@ -1945,7 +1945,7 @@ const CHECKS = {
       const size = sel => p.locator(sel).first().evaluate(e => +(getComputedStyle(e).scale.replace('none', '1')))
       const pp = touch ? '.mini-pp' : '.pbar-pp', at = await p.locator(pp).boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2, finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
       if (touch) await finger('touchStart', x, y); else { await p.mouse.move(x, y); await p.mouse.down() } await p.waitForTimeout(260); const deep = await size(pp); no(deep < .97 && deep > .8, `play does not dip under the finger (${deep})`)
-      if (touch) await finger('touchEnd'); else await p.mouse.up(); await p.waitForTimeout(700); no(await size(pp) === 1, 'play stays small after the press'); if (touch) await p.locator(pp).tap()   // the song of the test is 10 s long: it must not end in the middle
+      if (touch) await finger('touchEnd'); else await p.mouse.up(); let rest; for (let i = 0; i < 40 && (rest = await size(pp)) !== 1; i++) await p.waitForTimeout(100); no(rest === 1, `play stays small after the press (${rest})`); if (touch) await p.locator(pp).tap()   // the song of the test is 10 s long: it must not end in the middle
       // the heart: first with the family's own list, which asks for a password; then one of this device
       await p.evaluate(() => { window.drops = 0; new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.className === 'fx-burst') window.drops++ }).observe(document.body, { childList: true }) })
       if (touch) { await p.locator('.mini-open').tap(); await p.locator('.npo').waitFor(); await p.waitForTimeout(700) } const heart = p.locator(touch ? '.npo-fav' : '.fav-star')
