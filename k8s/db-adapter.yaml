@@ -17,6 +17,9 @@ spec:
       labels:
         app: db-adapter
     spec:
+      # The first process of the pod then clears away what the readiness check leaves behind; PgBouncer does not. Without it
+      # one dead `timeout` stayed every 10 s, and after 12 hours the 64 MB were full (both pods, 27/12 12:35).
+      shareProcessNamespace: true
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

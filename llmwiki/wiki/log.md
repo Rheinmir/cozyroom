@@ -2141,4 +2141,5 @@
 - Tried on a separate copy (namespace, deleted afterwards), limit 30 s: writing again 5 to 10 s after the limit, 896 confirmed writes and none lost, way back 16 s without writing. Never tried on the live database.
 - Limits: the site itself, the music and the primary are on one machine; when that one is off, nothing takes over. From s2 the answers are slower (about 175 ms a query, slow line).
 - `cloudflared` stays at home beside the frontend; live has another tunnel and config than `k8s/cloudflared.yaml`, so only its affinity was patched live. Do not apply that file.
-- Open: some tunnel connections still crawl (45 to 140 KB/s, 12 of 23 reads at 02:14), also new ones, so it is not one bad pod.
+- Tunnel connections crawled (12 of 23 reads at 02:14): lost packets under `cubic`. `bbr`, live since 15:09 by commit 3ac0bcd on `kiluz/fe-bia`, solved it: 0 of 180 reads below 220 KB/s at 17:24.
+- `db-adapter`: the login check left one dead `timeout` every 10 s, because PgBouncer as first process does not clear them away; both pods ran out of memory after 12 hours (12:35). `shareProcessNamespace: true`, live since 17:26.
