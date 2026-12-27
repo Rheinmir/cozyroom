@@ -2223,6 +2223,10 @@
 - The film (`scripts/diagrams-film`): the camera flies to the two blocks of the sentence, the rest fades back, the light travels, the card of the block opens on arrival. 22 sentences, 91 s. `diagrams.check.ts` refuses a sentence that follows more than two lines or tells of a block the light has not reached.
 - The checks no longer measure a button while it is still springing back from a press (only FE-A51 looks at that): two releases were stopped by it.
 
+## [2026-12-27] fix | Two names were the wrong way round: the room is "Chat AI", the site of the sessions is "Agents"
+- Owner: "Chat AI giữ nguyên, Agent phải thay cho tên Ags chứ sao giờ bị ngược vậy". The door in the Desk corner, its page and its block in the diagrams are "Chat AI" (en "AI chat"); what was called AGs in the texts, in the diagrams and on the owner's own link card is "Agents". The film was made again with the new names.
+- FE-A51 stopped a release: on a busy machine the button was measured before it had come to rest. It now waits for the rest, 4 s at most.
+
 ## [2026-12-26] fix | what the tab Theo dấu found: a mute PgBouncer, a spare database that never started
 - Books and pictures that waited 60 s: one of the two `db-adapter` pods lost the name of `postgres` on 22/12 and let every login wait, while its open port kept it "ready". `k8s/db-adapter.yaml` uses the address of the Service and the readiness check logs in for real; the backend gives up connecting after 5 s (`internal/trace/store.go`).
 - Spare database: `gosu` hung on node s2 on 17/12, before Postgres began. `k8s/postgres-standby.yaml` starts as user 70, so `gosu` is not used; a copy that failed no longer starts an empty database.
