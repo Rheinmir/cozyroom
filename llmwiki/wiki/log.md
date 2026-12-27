@@ -2196,3 +2196,7 @@
 - Owner: "chức năng chọn màu cho quần áo còn cần pipeline cho input ảnh vào để tự bóc ra màu tương ứng và thuật toán tự chọn bộ màu phối từ luật nữa khỏi call llm" and "cho tui edit ngay trên đây luôn được ko".
 - `/notes/colors?xem=anh`: a photo is chosen, dropped, pasted or taken; `src/colors/photo.ts` leaves out the ground, joins the folds of one cloth and ranks the 348 combinations (your colours first, one or two added, light against dark, one strong colour, something quiet). It runs in the browser: no model, no request carries the photo. The combination is tried on with the shirt above and the trousers below, as in the photo. FE-A46, `photo.check.ts`.
 - `/system/diagrams` tab Luật: the owner writes the text where it stands and sees it beside. The forms service keeps it (`forms/texts.go`, `GET|PUT /api/forms/texts/diagram-rules`, the last 20 versions, a change made from an older one is refused); empty words lead back to `rules.ts`. The checks go on following `rules.ts`. FE-A47.
+
+## [2026-12-27] propose | Agents: sessions of AGs driven from cozyroom, a block of the diagrams examined and entered
+- Owner: "AGs này đổi thành Agents, phần chat AI thì design lại để mở phiên từ AGs và điều khiển qua cli" and "mấy block này thì cho phép remote shell để check tình trạng sức khoẻ từ xa luôn".
+- The card was renamed at once. The rest waits for leave: `sources/draft/271226-agents-room-be-fe.md`, `html/271226-agents-room-seq.html` with two mock-ups. One question is open: a shell opens with the login of AGs, not with the owner password of cozyroom.

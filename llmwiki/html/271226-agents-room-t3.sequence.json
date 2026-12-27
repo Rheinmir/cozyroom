@@ -1,0 +1,111 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T3 · Khám một khối",
+  "output": "271226-agents-room-t3.html",
+  "viewBox": [
+   1000,
+   488
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "all",
+    "label": "Đường chính",
+    "focus": [
+     "u",
+     "tr",
+     "box"
+    ],
+    "note": "Từ lúc bấm tới lúc thấy kết quả."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "u",
+   "type": "external",
+   "label": "Bạn",
+   "sublabel": "trình duyệt"
+  },
+  {
+   "id": "tr",
+   "type": "backend",
+   "label": "Bộ theo dấu",
+   "sublabel": "chỉ đọc"
+  },
+  {
+   "id": "box",
+   "type": "backend",
+   "label": "Khối",
+   "sublabel": "đang chạy"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "u",
+   "to": "tr",
+   "y": 170,
+   "label": "bấm Khám",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m1",
+   "from": "tr",
+   "to": "box",
+   "y": 208,
+   "label": "đọc trạng thái",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m2",
+   "from": "tr",
+   "to": "box",
+   "y": 246,
+   "label": "đọc vài dòng nhật ký",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "box",
+   "to": "tr",
+   "y": 284,
+   "label": "số bản, bộ nhớ, lỗi",
+   "variant": "return"
+  },
+  {
+   "id": "m4",
+   "from": "tr",
+   "to": "u",
+   "y": 322,
+   "label": "một câu: khoẻ hay hỏng",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "u",
+   "to": "tr",
+   "y": 360,
+   "label": "gõ lệnh riêng: không nhận",
+   "variant": "security"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "tr",
+   "from": 164,
+   "to": 374,
+   "type": "backend"
+  },
+  {
+   "participant": "box",
+   "from": 202,
+   "to": 298,
+   "type": "backend"
+  }
+ ]
+}

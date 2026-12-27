@@ -1,0 +1,132 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "T4 · Vào một khối",
+  "output": "271226-agents-room-t4.html",
+  "viewBox": [
+   1000,
+   526
+  ],
+  "animation": "trace",
+  "quality_profile": "showcase",
+  "views": [
+   {
+    "id": "all",
+    "label": "Đường chính",
+    "focus": [
+     "u",
+     "gate",
+     "ags",
+     "cli"
+    ],
+    "note": "Từ lúc bấm tới lúc thấy kết quả."
+   }
+  ]
+ },
+ "participants": [
+  {
+   "id": "u",
+   "type": "external",
+   "label": "Bạn",
+   "sublabel": "trình duyệt"
+  },
+  {
+   "id": "gate",
+   "type": "cloud",
+   "label": "Cửa cozyroom",
+   "sublabel": "nginx"
+  },
+  {
+   "id": "ags",
+   "type": "backend",
+   "label": "AGs",
+   "sublabel": "đăng nhập riêng"
+  },
+  {
+   "id": "cli",
+   "type": "backend",
+   "label": "Phiên",
+   "sublabel": "CLI trên máy"
+  }
+ ],
+ "segments": [],
+ "messages": [
+  {
+   "id": "m0",
+   "from": "u",
+   "to": "gate",
+   "y": 170,
+   "label": "bấm Mở shell",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m1",
+   "from": "gate",
+   "to": "u",
+   "y": 208,
+   "label": "chưa đăng nhập: hỏi",
+   "variant": "security"
+  },
+  {
+   "id": "m2",
+   "from": "gate",
+   "to": "ags",
+   "y": 246,
+   "label": "mở shell đúng máy",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m3",
+   "from": "ags",
+   "to": "cli",
+   "y": 284,
+   "label": "đứng sẵn trong khối",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m4",
+   "from": "u",
+   "to": "cli",
+   "y": 322,
+   "label": "gõ lệnh",
+   "variant": "emphasis"
+  },
+  {
+   "id": "m5",
+   "from": "cli",
+   "to": "u",
+   "y": 360,
+   "label": "kết quả",
+   "variant": "return"
+  },
+  {
+   "id": "m6",
+   "from": "ags",
+   "to": "cli",
+   "y": 398,
+   "label": "30 phút không gõ: đóng",
+   "variant": "security"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "gate",
+   "from": 164,
+   "to": 260,
+   "type": "backend"
+  },
+  {
+   "participant": "ags",
+   "from": 240,
+   "to": 412,
+   "type": "backend"
+  },
+  {
+   "participant": "cli",
+   "from": 278,
+   "to": 412,
+   "type": "backend"
+  }
+ ]
+}
