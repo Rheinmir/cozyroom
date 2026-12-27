@@ -2137,3 +2137,9 @@
 - Owner: "cái máy vinyl bản mới hình đĩa to mà trong lạc quẻ thế, cái cũ đẹp bao nhiêu, tôi chỉ muốn chèn cái ảnh bìa vào tâm nhỏ đó thôi mà trồi áp hiệu ứng vô như render ánh sáng trong game thôi". All 145 rooms, their icons and frames are those of before (dbeea52), byte for byte.
 - Fault: a small wish was answered by drawing the thing anew. Stopped at the build: `scripts/room-art/rooms.lock` keeps the print of every room the owner liked, `fe-static.mjs` (FE-A30) refuses another one without the owner's words. Proved with the room of yesterday: FAIL, with the old one: PASS.
 - `disc.sh` draws the label once white and once black in every look; the page multiplies the cover by the light and lays the haze over it, the horn stays in front (`disc.gen.ts`). The cover turns, the light does not. About three minutes for all 145.
+
+## [2026-12-27] feat | Theo dau: press a line, see the way it went as blocks and as a sequence
+- Owner: "tui muốn ấn vào 1 dòng và thấy được sơ đồ nó được gọi từ đâu trước khi nó xuất hiện thì phải chờ các lệnh nào và cuối cùng kết thúc ở đâu khi về với end user dạng block và sequence diagram ấy".
+- `src/trace/way.ts` pairs the marks of one tap (door, music server, store, outside) into commands, `TapWay.tsx` draws them. Only the page changed: the marks were there already. The newest taps stand open in the main column now.
+- Fixed on the way: the mark of an opened page is told when its frame is there, the old list took it for the beginning.
+- Seen with it: `GET /api/playlists` asks the store 40 times, once for every playlist.

@@ -484,7 +484,8 @@ Script chỉ đọc. Mọi request không phải GET đều bị chặn và đư
 - **Vì sao:** Chủ nhà, 26/12/2026: "giờ tui cần 1 hệ thống tracing mọi thứ và visualize trong 1 tab ở cozyroom thiết kế với 0 lỗi". Trước đó 149 lần hỏng trong một ngày không ai được báo, và lý do không được ghi ở đâu.
 - **Cách làm:** `src/trace/`: `send.ts` gửi dấu (trang mở, bài có tiếng sau bao lâu, lỗi trên màn hình, hình không hiện, câu hỏi không ai trả lời), `words.ts` đổi lời của máy thành lời thường, `TracePage.tsx` là tab ở `/system/trace`. Không gửi chữ người ta gõ hay đọc. Không phần nào của app chờ dịch vụ `trace/`.
 - **Đo / ngưỡng:** Câu đầu nói đúng tình hình; bộ theo dấu mất dấu hay không trả lời thì không được hiện "tốt" (fail). Một lần chạm vào chỗ hỏng là thấy bước hỏng, có biểu tượng và chữ, không chỉ có màu (fail). Có bảng số cho biểu đồ; nút ≥ 44 px trên điện thoại; không gì cử động mãi. Chấm đứng yên trên thẻ Hệ thống chỉ hiện khi có chỗ hỏng mới, chỉ trên máy đã mở tab; phòng không chờ nó (fail). Mọi câu hỏi của một lần chạm mang một mã (fail).
-- **Kiểm:** [máy] FE-A43; `words.check.ts`, `send.check.ts`.
+- **Đường đi của một lượt** (chủ nhà, 27/12/2026: "ấn vào 1 dòng và thấy được sơ đồ nó được gọi từ đâu trước khi nó xuất hiện thì phải chờ các lệnh nào và cuối cùng kết thúc ở đâu khi về với end user dạng block và sequence diagram"): bấm một dòng ở "Chỗ hỏng" hay "Những lượt mới nhất" ra ba hình: các lệnh phải chờ trên cùng một trục giờ, sơ đồ khối các nơi lệnh đi qua (thời gian của riêng từng nơi, cộng lại bằng cả lượt chờ), sơ đồ tuần tự bắt đầu và kết thúc ở "Máy của bạn" (fail). `way.ts` tính, `TapWay.tsx` vẽ bằng khối và chữ thường.
+- **Kiểm:** [máy] FE-A43; `words.check.ts`, `way.check.ts`, `send.check.ts`.
 - **Baseline:** 0 lỗi. Đạt.
 
 ## 4b. Biểu mẫu (B)

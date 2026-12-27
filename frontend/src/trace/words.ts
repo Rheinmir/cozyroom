@@ -17,6 +17,7 @@ const ROADS: [RegExp, string][] = [
   [/^\/(api|music)\/(stats|plays)|^\/api\/ai\/stats/, 'stats'],
   [/lyrics|translate|detect-language/, 'lyrics'],
   [/^\/api\/lastfm/, 'lastfm'],
+  [/^\/api\/ambient/, 'noise'],
   [/^\/(api|explore)\/trending/, 'github'],
   [/^\/(feeds|bao|explore)\b/, 'paper'],
   [/^\/(api\/)?ai\b|^\/api\/(chat|assistant)/, 'ai'],
@@ -81,19 +82,16 @@ export function stepOf(m: Mark): Say {
   return { key: m.at, thing }
 }
 
-export type Step = Mark & { many: number }
-/** The steps of one tap that belong to the trouble `x`, in order; the same quiet step again and again is one line. */
-export function stepsOf(marks: Mark[], x?: Pick<Trouble, 'do'>): Step[] {
-  const all = [...marks].sort((a, b) => a.t - b.t || PLACE_KEYS.indexOf(a.at) - PLACE_KEYS.indexOf(b.at))
-  const broken = new Set(all.filter(m => m.bad).map(m => roadIn(m.at === 'store' || m.at === 'out' || m.at === 'music' && m.on ? m.on ?? '' : m.do === 'nothing' ? m.on ?? '' : m.do)).filter(Boolean))
-  const road = x && roadIn(x.do)
-  const mine = !x ? all : all.filter(m => m.at === 'me' || m.bad || [m.do, m.on ?? ''].some(s => { const r = roadIn(s); return r && (r === road || !road && broken.has(r)) }))
-  const out: Step[] = []
-  for (const m of mine) {
-    const last = out[out.length - 1]
-    if (last && !last.bad && !m.bad && last.at === m.at && last.do === m.do && last.on === m.on) {
-      last.ms = Math.max(m.t + (m.ms ?? 0), last.t + (last.ms ?? 0)) - last.t; last.many++
-    } else out.push({ ...m, many: 1 })
+/** What is asked of whom: a command of the app, or what the music server asks of the store and of others. */
+export function orderOf(d: string, at = ''): Say {
+  const [verb, ...rest] = d.split(' '), name = rest.join(' ')
+  if (at === 'store') {
+    if (verb === 'select' && name) return { key: 'read', name }
+    if (/^(insert|update|delete|create|alter|with)$/.test(verb) && name) return { key: 'write', name }
+    return { key: verb === 'connect' ? 'connect' : verb === 'begin' ? 'begin' : verb === 'commit' || verb === 'rollback' ? 'end' : 'store' }
   }
-  return out
+  if (at === 'out') return { key: 'out', name: d.replace(/^(GET|POST|PUT|page) /, '').replace(/^https?:\/\//, '') }
+  if (at === 'music') return { key: 'inside', name: d }
+  if (verb === 'job') return { key: 'job', name }
+  return { key: verb === 'GET' || verb === 'HEAD' ? 'get' : 'send', thing: thingOf(roadIn(d)) }
 }

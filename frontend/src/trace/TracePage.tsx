@@ -7,8 +7,9 @@ import { useOwnerGate } from '../music/ownerGate'
 import { checkOwner } from '../ownerAuth'
 import { lazyPage } from '../staleChunk'
 import { Button, EmptyState, Icon, IconButton, Skeleton, SkeletonRows } from '../ui'
-import { TraceError, loadNow, loadRun, settle, type Hour, type Now } from './api'
-import { reasonOf, stepOf, stepsOf, titleOf, type Say, type Step, type Trouble } from './words'
+import { type TraceError, loadNow, settle, type Hour, type Now } from './api'
+import { TapWay } from './TapWay'
+import { reasonOf, stepOf, titleOf, type Say, type Trouble } from './words'
 import './trace.css'
 
 const MachineLog = lazyPage(() => import('../pages/RequestLogPage'))
@@ -18,7 +19,7 @@ function useSay() {
   const { t, i18n } = useTranslation(), lang = i18n.language === 'en' ? 'en-GB' : 'vi-VN'
   const thing = (k?: string) => t(`trace.t_${k || 'some'}`)
   const app = (name = '') => { const k = `trace.part_${name.replace(/-/g, '_')}`; return i18n.exists(k) ? t(k) : name }
-  const say = (prefix: 'x' | 's', s: Say) => {
+  const say = (prefix: 'x' | 's' | 'd', s: Say) => {
     const line = t(`trace.${prefix}_${s.key}`, { thing: thing(s.thing), name: app(s.name) })
     return line[0].toUpperCase() + line.slice(1)
   }
@@ -31,7 +32,7 @@ function useSay() {
     took: (ms: number) => ms < 1000 ? t('trace.ms', { n: Math.round(ms) }) : ms < 90_000 ? t('trace.sec', { n: (ms / 1000).toLocaleString(lang, { maximumFractionDigits: 1 }) }) : t('trace.min', { n: Math.round(ms / 60_000) }),
   }
 }
-type Words = ReturnType<typeof useSay>
+export type Words = ReturnType<typeof useSay>
 
 /** The one sentence the tab opens with, and the line under it. */
 function headline(v: Now, w: Words): [string, string] {
@@ -79,42 +80,6 @@ function Hours({ hours, w }: { hours: Hour[]; w: Words }) {
   )
 }
 
-/** The way one tap went, from the finger to where it broke. */
-function Steps({ runs, day, x, w }: { runs: string[]; day: string; x?: Trouble; w: Words }) {
-  const { t } = w, [pw] = usePw()
-  const q = useQuery({
-    queryKey: ['trace', 'run', day, ...runs], staleTime: Infinity, retry: false,
-    // the newest one; its details may be gone already, then the one before
-    queryFn: async () => { for (const id of runs) { try { return await loadRun(pw, id, day) } catch (e) { if ((e as TraceError).status !== 404) throw e } } return [] },
-  })
-  if (q.isPending) return <SkeletonRows count={3} />
-  const steps = q.data ? stepsOf(q.data, x) : []
-  if (!steps.length) return <p className="tr-none">{t(q.error ? 'trace.off' : 'trace.no_steps')}</p>
-  const from = steps[0].t, all = Math.max(1, ...steps.map(s => s.t + (s.ms ?? 0) - from))
-  const who = q.data!.find(m => m.kind)?.kind
-  // the deepest broken step is the one the trouble is named after; the ones above only pass it on
-  const cause = steps.filter(s => s.bad).sort((a, b) => ['me', 'door', 'music', 'job', 'out', 'store'].indexOf(b.at) - ['me', 'door', 'music', 'job', 'out', 'store'].indexOf(a.at) || b.t - a.t)[0]
-  return (
-    <>
-      <p className="tr-when">{t(who ? 'trace.run_on' : 'trace.run', { at: w.at(from), who })}</p>
-      <ol className="tr-steps">{steps.map((s, i) => <Line key={i} s={s} from={from} all={all} cause={s === cause} w={w} />)}</ol>
-    </>
-  )
-}
-
-function Line({ s, from, all, cause, w }: { s: Step; from: number; all: number; cause: boolean; w: Words }) {
-  const { t } = w, why = s.bad ? reasonOf(s) : '', took = s.ms ? w.took(s.ms) : ''
-  return (
-    <li className="tr-step" data-cause={cause || undefined}>
-      <b>{cause && <Icon name="x-circle" label={t('trace.broken_here')} />}{w.say('s', stepOf(s))}{s.many > 1 && ` ${t('trace.times', { count: s.many })}`}</b>
-      <span className="tr-took u-num">{cause && why ? t(`trace.w_${why}`) : took}</span>
-      <small>{t(`trace.at_${s.at}`)}{cause && why && took ? `, ${took}` : ''}</small>
-      <span className="tr-line" aria-hidden="true"><i style={{ left: `${Math.min(98.5, (s.t - from) / all * 100)}%`, width: `${Math.max(1.5, Math.min(100, (s.ms ?? 0) / all * 100))}%` }} /></span>
-      {cause && s.why && <code>{s.why}</code>}
-    </li>
-  )
-}
-
 function Row({ x, day, now, w, children }: { x: Trouble; day: string; now: number; w: Words; children: ReactNode }) {
   const { t } = w, [open, setOpen] = useState(false), why = reasonOf(x)
   const late = !day && now - x.last < 3_600_000
@@ -125,7 +90,7 @@ function Row({ x, day, now, w, children }: { x: Trouble; day: string; now: numbe
         <span className="tr-n u-num">{t('trace.n_times', { count: x.n, n: w.n(x.n) })}</span>
         <Icon name="chevron-down" />
       </button>
-      {open && <div className="tr-open">{x.runs.length ? <Steps runs={x.runs} day={day} x={x} w={w} /> : x.why && <p className="tr-none">{t('trace.said')} <code>{x.why}</code></p>}{children}</div>}
+      {open && <div className="tr-open">{x.runs.length ? <TapWay runs={x.runs} day={day} road={x.do} w={w} /> : x.why && <p className="tr-none">{t('trace.said')} <code>{x.why}</code></p>}{children}</div>}
     </li>
   )
 }
@@ -144,7 +109,7 @@ function Jobs({ v, w }: { v: Now; w: Words }) {
 /** /system/trace: is everything all right, and if not, where did it break. One sentence, six places, a day, the troubles; one press shows the way a tap went. */
 export default function TracePage() {
   const w = useSay(), { t } = w, [pw, again] = usePw(), { withOwner, sheet } = useOwnerGate(), qc = useQueryClient(), { toast } = useDialogs()
-  const [day, setDay] = useState(''), [log, setLog] = useState(false)
+  const [day, setDay] = useState(''), [log, setLog] = useState(false), [all, setAll] = useState(false)
   const q = useQuery<Now, TraceError>({ queryKey: ['trace', 'now', day], queryFn: () => loadNow(pw, day), enabled: !!pw, retry: false, refetchInterval: day ? false : 30_000, placeholderData: old => old })
   const shut = useMutation({
     mutationFn: ({ id, state }: { id: string; state: 'fixed' | 'skip' | 'open' }) => settle(pw, id, state),
@@ -193,17 +158,25 @@ export default function TracePage() {
       </section>
 
       <div className="tr-two">
+      <div>
       <section aria-labelledby="tr-bad">
         <h2 id="tr-bad">{t('trace.troubles')}</h2>
         {v.issues.length ? <ul className="tr-list">{v.issues.map(x => <Row key={x.id} x={x} day={v.day} now={v.now} w={w}>{close(x)}</Row>)}</ul> : <p className="tr-none">{t('trace.no_troubles')}</p>}
       </section>
+
+      {v.newest.length > 0 && <section aria-labelledby="tr-new">
+        <h2 id="tr-new">{t('trace.newest')}</h2>
+        <p className="tr-none">{t('trace.newest_line')}</p>
+        <ul className="tr-list">{v.newest.slice(0, all ? 30 : 6).map(r => <TapRow key={r.id} r={r} w={w} />)}</ul>
+        {!all && v.newest.length > 6 && <button type="button" className="tr-all" onClick={() => setAll(true)}>{t('trace.newest_all', { n: v.newest.length })}</button>}
+      </section>}
+      </div>
 
       <div>
       {!v.day && !!v.jobs?.length && <section aria-labelledby="tr-jobs"><h2 id="tr-jobs">{t('trace.jobs')}</h2><Jobs v={v} w={w} /></section>}
 
       <section className="tr-rest">
         {v.shut.length > 0 && <details className="tr-more"><summary>{t('trace.shut', { n: v.shut.length })}</summary><ul className="tr-list">{v.shut.map(x => <Row key={x.id} x={x} day={v.day} now={v.now} w={w}><div className="tr-acts"><Button variant="soft" disabled={shut.isPending} onClick={() => shut.mutate({ id: x.id, state: 'open' })}>{t('trace.reopen')}</Button></div></Row>)}</ul></details>}
-        {v.newest.length > 0 && <details className="tr-more"><summary>{t('trace.newest')}</summary><ul className="tr-list">{v.newest.slice(0, 12).map(r => <TapRow key={r.id} r={r} w={w} />)}</ul></details>}
         {v.parts.length > 0 && <details className="tr-more"><summary>{t('trace.parts')}</summary><ul className="tr-plain">{v.parts.map(p => <li key={p.name}><b>{w.app(p.app)}</b><span>{t(p.ready ? 'trace.part_on' : 'trace.part_off', { at: `${w.at(p.since)} ${new Date(p.since).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' })}` })}{p.restarts > 0 && `, ${t('trace.part_again', { count: p.restarts })}`}</span></li>)}</ul></details>}
       </section>
       </div>
@@ -225,7 +198,7 @@ function TapRow({ r, w }: { r: Now['newest'][number]; w: Words }) {
         <span className="tr-n u-num">{r.ms ? w.took(r.ms) : ''}</span>
         <Icon name="chevron-down" />
       </button>
-      {open && <div className="tr-open"><Steps runs={[r.id]} day="" w={w} /></div>}
+      {open && <div className="tr-open"><TapWay runs={[r.id]} day="" w={w} /></div>}
     </li>
   )
 }

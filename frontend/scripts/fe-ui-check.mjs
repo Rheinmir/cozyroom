@@ -92,6 +92,11 @@ const RUN = 'a'.repeat(32), FROM = Date.now() - 600_000
 const traceRun = [
   { t: FROM, id: RUN, at: 'me', do: 'page', on: '/read/books', ms: 300, kind: 'iPhone' }, { t: FROM + 20, id: RUN, at: 'door', do: 'GET /api/ebooks', ms: 2100, code: 500, bad: true, kind: 'iPhone' },
   { t: FROM + 24, id: RUN, at: 'music', do: 'GET /api/ebooks', ms: 2090, code: 500, bad: true }, { t: FROM + 30, id: RUN, at: 'store', do: 'database', on: 'GET /api/ebooks', ms: 2000, bad: true, why: 'dial tcp …: i/o timeout' },
+  // beside it: one that asks the store many times and somebody outside, one of the forms, a few quick ones
+  { t: FROM + 21, id: RUN, at: 'door', do: 'GET /api/playlists', ms: 640, code: 200 }, { t: FROM + 23, id: RUN, at: 'music', do: 'GET /api/playlists', ms: 636, code: 200 },
+  { t: FROM + 24, id: RUN, at: 'store', do: 'select playlists', on: 'GET /api/playlists', ms: 9 }, ...Array.from({ length: 30 }, (_, i) => ({ t: FROM + 34 + i * 2, id: RUN, at: 'store', do: 'select playlist_tracks', on: 'GET /api/playlists', ms: 2 })),
+  { t: FROM + 100, id: RUN, at: 'out', do: 'translate.googleapis.com', on: 'GET /api/playlists', ms: 540 },
+  { t: FROM + 22, id: RUN, at: 'door', do: 'GET /api/forms/links', ms: 3, code: 200 }, ...['stats', 'videos', 'notes', 'albums', 'tracks'].map((x, i) => ({ t: FROM + 25 + i, id: RUN, at: 'door', do: `GET /api/${x}`, ms: 4 + i, code: 304 })),
 ]
 const traceNow = (more = {}) => ({
   now: Date.now(), day: '', have: ['2026-12-26', '2026-12-25'], sight: 'ok', since: FROM, full: false, wait: 1400, songs: 144, key: 'k', newest: [{ id: RUN, t: FROM, do: 'page', on: '/read/books', ms: 300, bad: true, kind: 'iPhone' }], parts: [],
@@ -1858,11 +1863,16 @@ const CHECKS = {
         await p.locator('.tr-row button').first().click(); await p.locator('.tr-step').first().waitFor()
         const cause = p.locator('.tr-step[data-cause]'); no(await cause.count() === 1, 'the broken step has no mark of its own')
         no(await cause.locator('.ui-icon[aria-label]').isVisible() && await cause.locator('b').isVisible() && /chờ quá lâu/.test(await cause.innerText()), 'the broken step is told by its colour alone')
+        // 27/12/2026: "ấn vào 1 dòng và thấy được sơ đồ nó được gọi từ đâu … phải chờ các lệnh nào và cuối cùng kết thúc ở đâu khi về với end user dạng block và sequence diagram"
+        const way = () => p.locator('.tr-way').first().evaluate(e => { const x = i => i.getBoundingClientRect(), mid = q => q.left + q.width / 2, lanes = [...e.querySelectorAll('.tr-lanes i')].map(i => Math.round(x(i).left)); return { asks: e.querySelectorAll('.tr-asks li').length, boxes: [...e.querySelectorAll('.tr-box')].map(b => b.dataset.at).join('>'), heads: [...e.querySelectorAll('.tr-heads span')].every((s, i) => Math.abs(mid(x(s)) - lanes[i]) < 4), said: [...e.querySelectorAll('.tr-talk .tr-say b')].map(b => b.textContent.trim()), off: [...e.querySelectorAll('.tr-arrows i:not(.tr-self)')].filter(i => ![x(i).left, x(i).right].every(v => lanes.some(l => Math.abs(l - v) < 3))).length } })
+        const one = await way(); no(one.asks > 1 && one.boxes === 'me>door>music>store', `the way of the broken command: ${one.asks} commands, ${one.boxes}`); no(one.heads && !one.off, 'the arrows do not go from place to place'); no(one.said.length === 5 && /500/.test(one.said[4]), `it does not end on the device: ${one.said.join(' / ')}`)
+        await p.locator('.tr-asks button', { hasText: '/api/playlists' }).first().click(); const two = await way()
+        no(two.boxes === 'me>door>music>store>out' && two.said.some(s => /30 lần/.test(s)) && /Về tới máy bạn/.test(two.said.at(-1)) && !two.off, `another command was pressed: ${two.boxes}, ${two.said.join(' / ')}`)
         await p.locator('.tr-more summary').first().click(); no(await p.locator('.tr table tbody tr').count() === 24, 'the day has no table')
         for (const x of await p.evaluate(phone => { const out = []
           if (document.documentElement.scrollWidth > innerWidth) out.push('the page is wider than the screen')
           for (const e of document.querySelectorAll('.tr button, .tr summary')) { const q = e.getBoundingClientRect(); if (phone && q.width && q.height < 43.5) out.push(`"${e.textContent.slice(0, 20)}" is ${Math.round(q.height)} px high`) }
-          for (const e of document.querySelectorAll('.tr *')) if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).overflowX === 'hidden') out.push(`${e.className || e.tagName} is cut`)
+          for (const e of document.querySelectorAll('.tr :not(.tr-hear)')) if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).overflowX === 'hidden') out.push(`${e.className || e.tagName} is cut`)
           if (document.getAnimations().some(a => a.effect?.target?.closest?.('.tr') && a.effect.getComputedTiming().iterations === Infinity)) out.push('something never stops moving')
           return out }, device === PHONE)) bad.push(at + x)
         return bad

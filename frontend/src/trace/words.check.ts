@@ -1,7 +1,7 @@
 // node src/trace/words.check.ts
 import en from '../i18n/en.json' with { type: 'json' }
 import vi from '../i18n/vi.json' with { type: 'json' }
-import { PLACE_KEYS, THINGS, WHYS, reasonOf, stepOf, stepsOf, thingOf, titleOf, type Mark } from './words.ts'
+import { PLACE_KEYS, THINGS, WHYS, orderOf, reasonOf, thingOf, titleOf } from './words.ts'
 
 let n = 0
 const stop = () => (globalThis as unknown as { process: { exit(code: number): never } }).process.exit(1)
@@ -19,19 +19,8 @@ eq([named('me', 'crash /music'), named('me', 'image /looks'), named('me', 'nothi
 eq([reasonOf({ why: 'dial tcp …: i/o timeout' }), reasonOf({ why: 'open …: no such file or directory' }), reasonOf({ why: 'dial tcp: lookup postgres: no such host' }), reasonOf({ code: 502 }), reasonOf({ why: 'something odd', code: 500 })], ['timeout', 'file', 'name', 'nobody', ''], 'reasons')
 eq([named('music', 'panic', 'nil map'), named('store', 'database'), titleOf({ at: 'music', do: 'forms' }).thing], ['panic', 'base', 'forms'], 'titles without a road')
 
-const run: Mark[] = [
-  { t: 10, at: 'door', do: 'GET /api/ebooks', ms: 2100, code: 500, bad: true },
-  { t: 0, at: 'me', do: 'page', on: '/read/books' },
-  { t: 12, at: 'music', do: 'GET /api/ebooks', ms: 2000, code: 500, bad: true },
-  { t: 14, at: 'store', do: 'database', on: 'GET /api/ebooks', ms: 3 }, { t: 20, at: 'store', do: 'database', on: 'GET /api/ebooks', ms: 5 },
-  { t: 30, at: 'store', do: 'database', on: 'GET /api/ebooks', ms: 1970, bad: true, why: 'i/o timeout' },
-  { t: 11, at: 'door', do: 'GET /api/stats', ms: 9, code: 200 },
-]
-const s = stepsOf(run, { do: 'GET /api/ebooks' })
-eq(s.map(m => `${m.at}${m.many > 1 ? m.many : ''}${m.bad ? '!' : ''}`).join(' '), 'me door! music! store2 store!', 'the steps of the trouble only, repeats as one')
-eq(s[3].ms, 11, 'a repeated step lasts from its first to its last')
-eq(stepsOf(run).length, 6, 'without a trouble every step is there')
-eq(stepsOf([{ t: 0, at: 'me', do: 'play', on: 'abcdef12', bad: true, why: 'silent' }, { t: 1, at: 'door', do: 'GET /stream/{id}', bad: true, code: 500 }], { do: 'play' }).length, 2, 'a song keeps the road it took')
+eq([orderOf('GET /api/ebooks').key, orderOf('POST /api/lastfm/now').key, orderOf('select tracks', 'store').name, orderOf('insert track_plays', 'store').key, orderOf('connect', 'store').key, orderOf('database', 'store').key, orderOf('translate.googleapis.com', 'out').name],
+  ['get', 'send', 'tracks', 'write', 'connect', 'store', 'translate.googleapis.com'], 'commands')
 
 // every key that can come out of here has its words, in both languages
 for (const [lang, all] of Object.entries({ vi, en })) {
@@ -42,5 +31,6 @@ for (const [lang, all] of Object.entries({ vi, en })) {
   for (const k of WHYS) need(`w_${k}`)
   for (const k of ['job', 'late', 'restarted', 'down', 'shut', 'front', 'crash', 'image', 'nothing', 'lastfm', 'missing', 'song', 'song_slow', 'slow', 'unsaved', 'panic', 'base']) need(`x_${k}`)
   for (const k of ['page', 'play', 'crash', 'image', 'nothing', 'store', 'out', 'job', 'inside', 'door', 'music', 'front']) need(`s_${k}`)
+  for (const k of ['get', 'send', 'read', 'write', 'connect', 'begin', 'end', 'store', 'out', 'inside', 'job']) need(`d_${k}`)
 }
 console.log(`trace words: ${n} checks PASS`)
