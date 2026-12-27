@@ -24,6 +24,7 @@ while IFS= read -r f; do
 done < <(find frontend/src -name '*.check.ts' | sort)
 [ "$N" -gt 0 ] || { echo "GATE: no *.check.ts found"; exit 1; }
 echo "check.ts: $N files PASS"
+node frontend/scripts/gallery/build.mjs --check || { echo "GATE: a look is older than the lines it is made from"; exit 1; }
 python3 -B frontend/scripts/reports-digest.py --self-test > "$TMP/check" || { cat "$TMP/check"; echo "GATE: the reports let a made-up number through"; exit 1; }
 docker build -t "$TAG" -f Dockerfile.frontend . > "$TMP/build.log" 2>&1 || { grep -E 'FAIL|FE-|rror' "$TMP/build.log" || tail -30 "$TMP/build.log"; echo "GATE: build failed"; exit 1; }
 C="$(docker create "$TAG")"; docker cp "$C:/usr/share/nginx/html" "$TMP/dist" > /dev/null; docker rm "$C" > /dev/null

@@ -2,6 +2,7 @@
 // specs.mjs + scenes.json -> public/looks/<key>.css (one look, asked for only when it is chosen) and src/gallery.gen.ts (names, shelves,
 // the colours the cover engine needs). Colours are pushed until every pair of words and surface can be read; a look that cannot be
 // brought there stops the build. Run after changing a line:  node scripts/gallery/build.mjs
+// --check writes nothing and fails when a file on disk is not what the lines say now (the gate asks).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -142,10 +143,15 @@ S { --viz-1: #2064bd; --viz-2: #b0480c; --viz-3: #00715e; --viz-4: #805a00; --vi
   return out.replace(/\bS(?= [{.:]|\s\{)/g, S)
 }
 
-fs.mkdirSync(OUT, { recursive: true })
 const files = SPECS.map(s => [`g-${s.k}.css`, css(s)])
 if (new Set(SPECS.map(s => s.k)).size !== SPECS.length) errors.push('two looks share a key')
 if (errors.length) { console.error(errors.join('\n')); process.exit(1) }
+if (process.argv.includes('--check')) {
+  const old = files.filter(([n, c]) => !fs.existsSync(path.join(OUT, n)) || fs.readFileSync(path.join(OUT, n), 'utf8').replace(/\r/g, '') !== c.replace(/\r/g, '')).map(([n]) => n)
+  if (old.length) { console.error(`gallery: ${old.join(', ')} not made anew after a change. Run node scripts/gallery/build.mjs`); process.exit(1) }
+  console.log(`gallery: ${files.length} looks are what their lines say`); process.exit(0)
+}
+fs.mkdirSync(OUT, { recursive: true })
 for (const f of fs.readdirSync(OUT)) if (/^g-.*\.css$/.test(f) && !files.some(([n]) => n === f)) fs.rmSync(path.join(OUT, f))
 for (const [n, c] of files) fs.writeFileSync(path.join(OUT, n), c)
 const q = JSON.stringify

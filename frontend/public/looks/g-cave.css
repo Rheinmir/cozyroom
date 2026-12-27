@@ -42,5 +42,5 @@
 /* our own drawings printed in the two inks of the look */
 :root[data-theme="g-cave"][data-theme] .hub-pic { filter: grayscale(1) brightness(0.8) contrast(1.2); }
 :root[data-theme="g-cave"][data-theme] .door-system .hub-pic { filter: grayscale(1) brightness(1.7) contrast(.85); }
-:root[data-theme="g-cave"][data-theme] :is(.door-comics, .door-notes, .door-forms, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #c67a3c, #3a1c0c); mix-blend-mode: color; }
+:root[data-theme="g-cave"][data-theme] :is(.door-comics, .door-notes, .door-forms, .door-diagrams, .door-ai, .door-system, .door-github, .door-arxiv, .door-top, .link-tile) .hub-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #c67a3c, #3a1c0c); mix-blend-mode: color; }
 :root[data-theme="g-cave"][data-theme] .np { --paper-bg: #2a1a12; --paper-ink: #fefaf6; --np-ink-2: #bfb8b4; --np-line: rgba(254,250,246,0.32); --np-mark: #f4b26d; }

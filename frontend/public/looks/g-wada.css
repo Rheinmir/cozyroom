@@ -46,6 +46,7 @@
 :root[data-theme="g-wada"][data-theme] .door-forms { --wada: linear-gradient(#f9c1ce 0% 33.33%, #a5c8d1 33.33% 66.67%, #0093a5 66.67% 100%); }
 :root[data-theme="g-wada"][data-theme] .door-ai { --wada: linear-gradient(#eeb480 0% 33.33%, #c1c494 33.33% 66.67%, #6450a1 66.67% 100%); }
 :root[data-theme="g-wada"][data-theme] .door-system { --wada: linear-gradient(#ae5224 0% 25%, #eeb480 25% 50%, #b5decc 50% 75%, #34454c 75% 100%); }
+:root[data-theme="g-wada"][data-theme] .door-diagrams { --wada: linear-gradient(#7c4226 0% 33.33%, #eeb480 33.33% 66.67%, #005b8d 66.67% 100%); }
 :root[data-theme="g-wada"][data-theme] .door-news { --wada: linear-gradient(#f8b6ba 0% 25%, #dd4027 25% 50%, #b7c2a9 50% 75%, #0093a5 75% 100%); }
 :root[data-theme="g-wada"][data-theme] .home-tile { background: var(--wada) 0 0 / 100% calc(100% - var(--hub-text) - var(--under)) no-repeat, #fffdf7; box-shadow: 0 1px 2px rgba(52, 46, 36, .18), 0 16px 26px -18px rgba(52, 46, 36, .5); }
 :root[data-theme="g-wada"][data-theme] .home-tile.hub-paper { background: var(--wada) 0 0 / 100% 12px no-repeat, #fffdf7; padding-top: 24px; }

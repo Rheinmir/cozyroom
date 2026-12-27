@@ -17,7 +17,7 @@ const WADA = JSON.parse(fs.readFileSync(new URL('./wada.json', import.meta.url),
 /** One combination of the dictionary as it stands on its page: equal bands, one on top of the other. */
 const stack = n => { const c = WADA[n]; return `linear-gradient(${c.map(([, h], i) => `${h} ${+(i * 100 / c.length).toFixed(2)}% ${+((i + 1) * 100 / c.length).toFixed(2)}%`).join(', ')})` }
 /** Which combination each card carries, by its number in the book. */
-const PLATES = { music: 264, films: 309, books: 343, comics: 284, github: 140, arxiv: 330, top: 325, notes: 254, forms: 227, ai: 175, system: 263, diagrams: 221, news: 264 }
+const PLATES = { music: 264, films: 309, books: 343, comics: 284, github: 140, arxiv: 330, top: 325, notes: 254, forms: 227, ai: 175, system: 263, diagrams: 161, news: 264 }
 
 export const KINDS = {
   panel: p => `${T} { box-shadow: 0 0 0 1px var(--c-line-2), 0 16px 26px -16px rgba(0, 0, 0, .55); }`,
