@@ -1,4 +1,6 @@
-FROM golang:alpine AS builder
+# Stay on 1.26 (as in go.mod): Google Translate answers 429 to every program built with Go 1.27,
+# and lyrics are translated no more. Before raising it, translate a foreign song with the new build.
+FROM golang:1.26-alpine AS builder
 WORKDIR /app
 COPY backend/ .
 RUN go mod tidy && \

@@ -2247,3 +2247,8 @@
 - `cloudflared` stays at home beside the frontend; live has another tunnel and config than `k8s/cloudflared.yaml`, so only its affinity was patched live. Do not apply that file.
 - Tunnel connections crawled (12 of 23 reads at 02:14): lost packets under `cubic`. `bbr`, live since 15:09 by commit 3ac0bcd on `kiluz/fe-bia`, solved it: 0 of 180 reads below 220 KB/s at 17:24.
 - `db-adapter`: the login check left one dead `timeout` every 10 s, because PgBouncer as first process does not clear them away; both pods ran out of memory after 12 hours (12:35). `shareProcessNamespace: true`, live since 17:26.
+
+## [2026-12-28] fix | foreign songs were not translated: the backend was built with Go 1.27
+- `Dockerfile` took `golang:alpine`, so the build moved by itself from 1.26 (`go.mod`) to 1.27. Google Translate answers 429 to every request of a program built with Go 1.27 (seen with 1.27.4), from the same machine and with the same text that 1.26 gets answered; both HTTP/1.1 and HTTP/2. Probably its new TLS greeting (ML-DSA signatures); not proven.
+- Same 20 songs, same machine, `translateLines`: Go 1.26.12 20 of 20, Go 1.27.4 1 of 20. `Dockerfile` now says `golang:1.26-alpine`. Whoever builds without Docker must use 1.26 too.
+- Not live yet when this was written.
