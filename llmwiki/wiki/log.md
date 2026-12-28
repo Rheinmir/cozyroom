@@ -2251,4 +2251,4 @@
 ## [2026-12-28] fix | foreign songs were not translated: the backend was built with Go 1.27
 - `Dockerfile` took `golang:alpine`, so the build moved by itself from 1.26 (`go.mod`) to 1.27. Google Translate answers 429 to every request of a program built with Go 1.27 (seen with 1.27.4), from the same machine and with the same text that 1.26 gets answered; both HTTP/1.1 and HTTP/2. Probably its new TLS greeting (ML-DSA signatures); not proven.
 - Same 20 songs, same machine, `translateLines`: Go 1.26.12 20 of 20, Go 1.27.4 1 of 20. `Dockerfile` now says `golang:1.26-alpine`. Whoever builds without Docker must use 1.26 too.
-- Not live yet when this was written.
+- Live since 28/12: image `go126-f5b8a3d`, `sha256:1e68ba6a...`. Way back: `merged-9e8b2f0`, `sha256:20b42021...`.
